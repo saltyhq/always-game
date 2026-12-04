@@ -13,13 +13,13 @@
 |---|---|---|
 | Acts / chapters | 3 / 10 | Together (1-6), Apart (7-8), Home (9-10) |
 | Steps (playable beats) | 119 | every one listed in BEAT_LIST.md with minutes |
-| Main levels | 29 | 3-4 per chapter, 12-20 sections each, checkpoints every ~4 sections |
+| Main levels | 18-24 | 30 (+10 explore hubs, 10 secret rooms, 6 challenges) |
 | Explore hubs | 10 | one walkable space per chapter, no enemies, NPC + 3 keepsakes + landmark |
 | Bosses | 7 | Pigeon King, Paranoia, Big Sal, David, The Weight, The Storm, The Collapse |
 | Mini-games | 23 | 2 versus (billiards, ping pong), 21 co-op/versus/fourth-wall (below) |
 | Interactive scenes | 50 | tap to advance on either phone, shared choices remembered |
 | Secret rooms / challenges | 10 / 6 | secret doors in levels; challenges unlock per chapter |
-| Artifacts | 215 | 16 key artifacts, 51 artifacts, 148 keepsakes |
+| Artifacts | 30-40 | 251 collectibles (artifacts, keys, keepsakes, 11 caps, 11 hair ties), all reachable |
 
 ## Core platforming (both phones)
 Run, jump, punch/act, swap (solo practice). **Co-op verbs:** stand on head, boost wall (lift the friend up a ledge), toss (throw the friend ~8 tiles), heavy plates/crates that need two, latched buttons, timed doors, crumbling bridges, springs, movers, ladders. **Down, not out:** a hero at 0 hearts floats in a bubble; the partner touches it to revive (Luna may assist). Hearts: 3 per hero (James orange, Sarah green, with full/half/empty states). Gems are shared.
@@ -115,15 +115,15 @@ Progress is per phone (host's save drives online sessions). Steps unlock in orde
 ## Spec table (Jim's targets vs build)
 | Spec | Target | Build |
 |---|---|---|
-| Main levels | 18-24 | 29 (+10 explore hubs) |
+| Main levels | 18-24 | 30 (+10 explore hubs, 10 secret rooms, 6 challenges) |
 | Bosses | 4-5+ | 7 |
 | Mini-games | varied | 28 (+ Spartaints replay mode: 6 shifts, Daily Special, Endless Rush) |
-| Artifacts | 30-40 | 215 (67 artifacts/keys + 148 keepsakes) |
+| Artifacts | 30-40 | 251 collectibles (artifacts, keys, keepsakes, 11 caps, 11 hair ties), all reachable |
 | Props | 150-250 | 170 |
-| Unique art assets | 400-700 | ~1,680 drawn frames/tiles/layers; ~850 counted per sprite sheet/object (tests/count-assets.mjs) |
-| Music tracks | 6-10 | 10 |
-| Sound effects | 150-250 | 183 |
+| Unique art assets | 400-700 | ~1,790 drawn frames/tiles/layers/icons (tests/count-assets.mjs) |
+| Music tracks | 6-10 | 13 |
+| Sound effects | 150-250 | 198 |
 | UI screens | 10-15 | 15 |
-| Icons | 80-120 | 156 shapes |
-| Playtime | 2-6 h | ~5 h main path, ~6 h with extras (BEAT_LIST.md) |
+| Icons | 80-120 | 167 shapes (+249 artifact icons) |
+| Playtime | 2-6 h | ~5.6 h main path (133 beats, BEAT_LIST.md); extras add ~1 h for completionists |
 | Level first clear | 4-7 min | ~4-5 min per level by estimate (12-20 sections + 2 explore pockets) |
