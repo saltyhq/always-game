@@ -1,67 +1,51 @@
-# ALWAYS — Art Bible
+# Always. - Art Bible
 
-Everything is procedural: sprites, tiles, backgrounds, icons, music and SFX are generated in code at startup. There are no image or audio files besides the generated app icons. No copyrighted assets are used.
+**Look:** chunky, warm 16-px-tile pixel art drawn entirely in code (no image files except the app icon). Brown rock with speckles, grassy ledges with a light top edge, pastel gradient skies with parallax layers, blue gems, a hearts-plus-gem-counter HUD. Every sprite has a 1-px dark outline (#1a1220) so it reads on any background. Nearest-neighbour scaling only; integer pixel positions.
 
-## Look
-- **Cute, chunky, warm 8-bit.** Chibi heroes about 18×22 px with big heads, 1 px dark outline (`#1a1220`), rosy cheeks and two-tone shading.
-- **Low-res buffer** about 184 px tall, integer-scaled with nearest-neighbour filtering. Every edge stays crisp on Retina.
-- **Palette mood per act:**
-  - Act I: peach and lavender skies, saturated grass, golden windows.
-  - Act II: dusk purples, cave blues, stormy greys.
-  - Act III: mint, moss, sunrise gold, with vines over concrete.
-- **Ink:** `#1a1220` for outlines and text shadows. Cream `#fff6e0` for UI text. Gold `#ffd75e` for highlights.
+## Global palette rules
+- Outline #1a1220; UI ink #3a2018; paper #f2e4c4; gold accent #ffd75e; gem blue #5aa8ff / #c8ecff.
+- Each chapter owns one **signature color** (map node, chapter title chip, album page header) and one sky family. Hard chapters desaturate; Act III re-greens.
+- **Orange and green are reserved for the health hearts** (James orange #ff8a2a, Sarah green #4ac05a). They are not used as character or UI theme colors.
 
 ## Characters
-| Who | Read | Colours |
+| Who | Look | Notes |
 |---|---|---|
-| James | Brown hair, **blue eyes**, newsboy **flat cap** worn for life, teal hoodie | `#2fa89a` hoodie, `#5e3a22` hair, `#3a8aff` iris |
-| Sarah | **Long flowing brown hair** (swings in run/jump), **green eyes**, mustard jacket | `#e8b030` jacket, `#8a5432` hair, `#2fb85a` iris |
-| Officer Ruiz | Police cap, kind face | navy |
-| Lupe | Puerta Vallarta's heart, red apron | warm reds |
-| Earl (trombone), Mae (market vendor), Roxy Strings (violin), Mr. Ansel (old camera), Corvin "The Raven" (dark-circus guitar busker), Hank (Vermont cabin) | Chapter III–IV cast | instrument props drawn in hand |
-| Dex, Sal, Nana, Kit, the Conductor, the Ranger, Maya, Otto | Supporting cast | Each has a distinct hair/coat silhouette |
+| **James** | chibi (2.5 heads), brown hair, **blue eyes**, **newsboy flat cap** worn for life, teal jacket | Grey hair from Ch9 (old set). Ch8: capless (full hair) while Sarah wears the cap |
+| **Sarah** | chibi, **long flowing brown hair** that sways, **green eyes**, warm yellow top | Grey from Ch9. Ch8: wears James's cap over her long hair |
+| Sprite sets | 8: james, james_old, james_nocap, james_old_nocap, sarah, sarah_old, sarah_cap, sarah_old_cap | 216 drawn frames (idle, run, jump, fall, climb, punch, carry, toss, cheer, sad, sit, lie, bubble...) |
+| Portraits | 23 characters x 7 moods (161) | dialogue boxes |
+| NPCs | 22: Ruiz, Lupe, Dex, Big Sal, Nana Bea, Kit, the Conductor, Ranger Oak, Maya, Big Earl, Miss Mae, Roxy Strings, Mr. Ansel, Corvin "The Raven", Hank, David, Vic, Walt, Rosa, Nell, Otto, Bubba (loud fan, Row 40) | 252 frames; instrument NPCs play note bursts |
 
-- **Hero poses (15):** idle, run, jump, fall, punch, lift, hurt, climb, cheer, push, sit, sad, chill, talk, wave.
-- **Eye variants:** open, blink, happy, hurt, sleepy, determined.
-- **Aged variants:** grey streaks in the same brown hair (James keeps the cap, greying at the temples; Sarah gets a grey streak in her long hair), used in Chapter VIII and the ending.
-- **Looks apply everywhere:** sprites, portraits, cutscenes, title screen and the older versions.
-- **NPC poses (8):** idle, talk, wave, happy, sad, hurt, point, cheer.
-- **Portraits:** 28×28 per mood for dialog.
+## Companions
+- **Luna**: tiny black cat, gold halo, soft white glow, little wings; floats with a bob; pounce/revive/hint poses; also a cutscene prop (front step, Deli window, overgrown, cottage window).
+- **Fredrick**: stocky brown digger with a white chest blaze. **Levi**: lanky grey barker with floppy ears. **Biscuit**: small golden callback dog. Poses: run, sit, pant, dig, bark, fetch. Name tags only for the first 5 s of a level.
 
-## Enemies (14)
-- critter, bee, frog, pigeon, puff, spiky snail, thug, drone, bat, armored beetle, crow, snapper, rover, wisp.
-- Each enemy has 2–3 frames and a readable silhouette at 16 px.
-- Friendly shapes (round, big eyes) early; mechanical and overgrown shapes late.
+## Chapters: palette, tiles, landmarks
+| Ch | Signature | Tilesets | Backgrounds | Landmarks / hub |
+|---|---|---|---|---|
+| 1 First Night | coral #ff9a7a | meadow, city | dusk, rooftop, park at night | police station, Shooters pool hall; hub The Walking Path |
+| 2 Cloud Nine | lilac #c8a0ff | city, night, haze | rooftop, cloud nine, munchies | Puerta Vallarta; hub The Old Neighborhood |
+| 3 The Big Easy | apricot #ffb05a | city, meadow | NOLA, stadium, Garden District | French Market, stadium, green streetcar; hub Jackson Square |
+| 4 Cold Cabin | rust #c8603a | autumn, snow | Vermont woods, Vermont snow | primitive cabin; hub The Cabin Clearing |
+| 5 Brooklyn Deli | mint #9ae86a | city, night | deli night, stairwell | "Brooklyn Deli" storefront; hub The Deli Block |
+| 6 Night Watch | night blue #7ab0ff | night, city | alley, rooftop, docks | police plaza; hub Precinct Plaza |
+| 7 The Fall | dust #c09070 | meadow, cave, city, highland | quarry, cave, munchies, climb | Lupe's; hub Lupe's Street |
+| 8 Separate Ways | slate #90a8c8 | highland, meadow | station, storm, dawn road | train station; hub The Station Platform |
+| 9 Life on the Road | sun #ffc06a | desert, highland, meadow | desert, wild, coast | Nell's diner, the van, lighthouse; hub The Diner Lot |
+| 10 Overgrown | leaf #8ad070 | ruin, highland, valley | ruins, flood, wild, valley | the cottage; hub The Cottage Garden |
+30 backgrounds (93 parallax layers), 11 tilesets (16 edge/corner variants each), 14 buildings, 170 props in themed groups (city/deli, office, NOLA, Vermont, desert, coast, dog park, stairwell, station, ruins, valley/cottage, park) scattered per background.
 
-## Bosses (6)
-- Pigeon King: crowned and fat.
-- Paranoia: a fog blob with many eyes.
-- Big Sal: wide coat and fists.
-- The Weight: a stone golem with a crystal on its back.
-- The Storm: a cloud with one eye.
-- The Collapse: a ruined building with stone hands and a core.
+## Enemies and bosses
+15 enemy types (critter, bee, frog, pigeon, puff, snail, thug, drone, bat, beetle, crow, snapper, rover, onion, wisp), 6 frames each: a 4-frame cycle (base, bob, step, squash) + white hurt flash + stomp squash (90 frames); stunned enemies show orbiting stars. 7 bosses, each with intro, idle, attack, hurt flash, special and death states; David has posters, a trophy shelf and a two-sided ego balloon.
 
-## Worlds
-- **Tilesets (10):** meadow, city brick, haze/cloud, night city, cave crystal, highland, ruin with vines, valley, **autumn** and **snow** (Vermont: frosted caps, icicles).
-- **Autotiles:** grass caps with hanging blades, stones, bricks, cloud puffs, vines.
-- **Parallax background sets (25):** park, dusk, parknight, rooftop, cloud9, munchies, alley, docks, quarry, cave, climb, station, storm, dawnroad, ruins, flood, wild, valley, **nola** (French Quarter balconies), **stadium**, **river** (Mississippi), **garden** (Garden District oaks), **vtwoods**, **vtsnow**, **vtnight**.
-  - Layers: banded, dithered skies; mountains, skylines, trees and palms; ruins with ivy; stars, sun, moon and clouds.
-- **Buildings:**
-  - The police station (opening).
-  - Puerta Vallarta: adobe walls, papel picado, cacti, wooden doors, and a green sign. It is referenced warmly and not as a trademark.
-  - **Shooters** pool hall (neon sign), French Market stalls, the Saints dome, the green streetcar, Hank's cabin, train station and exit gate.
-- **Cutscene sets:** walking-path parking lot (car, lamp, path sign, police station), Shooters interior, star sky with shooting star, front step with porch light, **Brewhaha** basement club (brick, pipes, neon mug, OPEN MIC chalkboard, curtain, spotlights), market stalls, riverside steps, old camera on a tripod, cabin interior (wood stove, woodpile, bed), sepia postcards.
-- **Mood effects:** buzz (gentle camera sway, warm tint, "hic!" bubbles), haze (soft drifting smoke overlay), cold (breath puffs, frost vignette, snow, falling leaves), kiss glow.
-- **Props:** about 40 prop types plus seeded variants (benches, lamps, hydrants, signs, mushrooms, flowers, cars with moss, cones, crates, crystals, fences, pines and more), scattered per biome.
+## Artifacts and keepsakes
+- 12x12 silhouettes, 156 shapes, two story colors each (213 unique icon images for 215 items). **One clear shape** per item (pool ball, ticket stub, streetcar token, onion, bell, pinecone, mitten, van keychain, tomato, Luna's paw...).
+- **Tell:** a soft cream glow plus one orbiting 4-point twinkle (never a big flashing burst); a pickup plays a small sparkle and chime.
+- **Placement:** off the main path, in the explore pockets (loft, overlook, hollow), visible from the path so players see them and choose to detour.
+- **Album:** polaroids with washi tape (gold tape for key artifacts), one page per chapter. Full list with palettes and captions: ARTIFACT_CATALOG.md.
 
-## Effects and UI
-- **Effects:** about 40 particle presets (dust, sparkle, gem burst, hearts, confetti, leaves, fireflies, rain, embers, bubbles, shockwave, feathers, zzz, notes, lightning and more).
-- **UI icons:** about 90 generated icons (artifacts, UI glyphs, arrows, food and music).
-- **Buttons:** wooden-plank buttons and dark-plum panels with a lavender top edge.
-- **Font:** a custom 5×7 pixel font. Text uses an outline for legibility on any background.
-- **App icon / share card:** a pixel heart over the two tiny friends on a sunset hill (generated by `tests/make-icons.mjs`).
+## UI art (scrapbook)
+Kraft paper panels with grain, washi tape corners, polaroids, pixel buttons with a dark base, light top edge and corner rivets. See UX_UI.md.
 
-## Audio
-- **WebAudio chiptune, 10 generated songs:** title, one per chapter, boss, mini and ending. They use square/triangle/noise channels.
-- **About 180 SFX presets:** hand-tuned plus generated families (notes, enemy cries, per-world steps, UI ticks).
-- The Duet side game drops the music and builds its groove from note SFX.
+## App icon
+45x45 pixel design scaled x4/x11: the wordmark **"Always."** in cream with a dark outline and drop shadow, over a sunset (purple to peach), crescent moon and stars, and a grassy brown-rock ledge with blue gems. Generated by tools/make-icons.py.

@@ -1,4 +1,4 @@
-// Six bosses. Host simulates; guests render from packed state. Each boss has a co-op hook.
+// Seven bosses. Host simulates; guests render from packed state. Each boss has a co-op hook.
 import { Audio } from './audio.js';
 import { Net } from './net.js';
 import { drawText } from './font.js';
@@ -271,7 +271,83 @@ class Collapse extends Boss {
     g.globalAlpha = 1;
   }
 }
+
+// 7) David, "Team" Leader at Brookstone Team Realty (a parody): preaches teamwork, practices none of it.
+// Co-op rule: one friend punches his buzzword posters back at him (cracks his smug shield), the other topples
+// his trophy shelf. Only with BOTH done does he melt down. Final phase: his ego balloon - hit BOTH sides to pop it.
+const WORDS = ['SYNERGY!', 'EXCELLENCE!', 'TEAMWORK!', 'HUSTLE!', 'CIRCLE BACK!', 'PER MY EMAIL', 'BE A LEADER!'];
+export { WORDS as DAVID_WORDS };
+class David extends Boss {
+  constructor(sc) { super('david', sc, 7); this.x = this.W * 0.72; this.y = this.floor; this.firstState = 'preach'; this.cracks = 0; this.crackT = 0; this.shelfHits = 0; this.toppled = false; this.hits = 0; this.huddled = {}; this.bal = { l: -9, r: -9 }; this.balloonDone = false; this.say = ''; this.sayT = 0; this.wi = 0; }
+  get shelfX() { return 4 * T; } get shelfY() { return 10 * T; }
+  speak(t) { this.say = t; this.sayT = 2.2; }
+  think(dt) {
+    const ph = this.phase(); this.sayT = Math.max(0, this.sayT - dt);
+    if (this.crackT > 0) { this.crackT -= dt; if (this.crackT <= 0 && this.st === 'preach') this.cracks = 0; }
+    // reflected posters hitting him
+    for (const pr of this.sc.proj) if (pr.kind.startsWith('rposter') && Math.abs(pr.x - this.x) < 16 && pr.y > this.y - 50 && pr.y < this.y) { pr.life = 0; if (this.st === 'preach' || this.st === 'huddle' || this.st === 'ego') { this.cracks = Math.min(2, this.cracks + 1); this.crackT = 8; this.flash = 0.2; Audio.sfx('hit_thug'); this.speak(['Did my own poster just...', 'That is NOT on brand!', 'Ow. Synergy. OW.'][this.cracks % 3]); } }
+    if (this.st === 'preach' || this.st === 'ego') {
+      const lo = this.W * 0.55, hi = this.W * 0.86; this.x += Math.sin(this.t * 0.8) * 30 * dt; this.x = clamp(this.x, lo, hi); this.face = this.target().rx < this.x ? -1 : 1;
+      const rate = this.st === 'ego' ? 2.4 : 1.9 - ph * 0.3;
+      if (this.t % rate < dt) { const tg = this.target(); const dx = tg.rx - this.x, dy = tg.ry - 10 - (this.y - 34), d = Math.hypot(dx, dy) || 1; this.wi = (this.wi + 1) % WORDS.length; this.sc.proj.push({ x: this.x + this.face * 10, y: this.y - 34, vx: dx / d * 68, vy: dy / d * 68, life: 6, kind: 'poster' + this.wi }); Audio.sfx('shoot'); if (Math.random() < 0.5) this.speak(WORDS[this.wi]); }
+      if (this.t % 3.3 < dt && this.t > 1) { const tg = this.target(); this.sc.proj.push({ x: this.x, y: this.y - 40, vx: clamp((tg.rx - this.x) * 0.9, -170, 170), vy: -170, g: 300, life: 4, kind: 'clip' }); Audio.sfx('whiff'); }
+      for (const th of [5, 3]) if (this.hp <= th && this.hp > th - 2 && !this.huddled[th] && this.st === 'preach') { this.huddled[th] = 1; this.st = 'huddle'; this.t = 0; this.speak('MANDATORY TEAM HUDDLE!'); Audio.sfx('roar'); }
+      if (this.st === 'preach' && this.hp <= 3 && !this.balloonDone && this.huddled[3]) { this.st = 'ego'; this.t = 0; this.bal = { l: -9, r: -9 }; this.speak('Do you know who I AM?'); }
+      if (this.st === 'preach' && this.cracks >= 2 && this.toppled) { this.st = 'meltdown'; this.t = 0; this.hits = 0; this.speak('My trophies! My... BRAND!'); Audio.sfx('zap'); }
+    } else if (this.st === 'huddle') {
+      if (this.t % 0.8 < dt && this.t < 3) { this.sc.proj.push({ x: this.x - 20, y: this.floor - 7, vx: -55 - Math.random() * 25, vy: 0, life: 9, kind: 'suit' }); Audio.sfx('hit_critter'); }
+      if (this.t > 3.4) { this.st = 'preach'; this.t = 0; }
+    } else if (this.st === 'meltdown') {
+      if (this.t > 4.5) this.recover();
+    }
+  }
+  recover() { this.st = 'preach'; this.t = 0; this.cracks = 0; this.toppled = false; this.shelfHits = 0; this.speak('Facilities restocked my trophies. Back to EXCELLENCE.'); }
+  hit(kind, part) {
+    if (this.dead) return;
+    if (kind === 'reflect') { const [x, y] = String(part).split(',').map(Number); let best = null, bd = 30; for (const pr of this.sc.proj) if (pr.kind.startsWith('poster')) { const d = Math.hypot(pr.x - x, pr.y - y); if (d < bd) { bd = d; best = pr; } } let w = 0; if (best) { best.life = 0; w = +best.kind.slice(6) || 0; } const dx = this.x - x, dy = this.y - 30 - y, d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x, y, vx: dx / d * 200, vy: dy / d * 200, life: 3, kind: 'rposter' + w }); Audio.sfx('punch'); return; }
+    if (part === 'shelf') { if (this.toppled || this.st === 'meltdown') return; this.shelfHits++; this.sc.app.shake(3); Audio.sfx('crate'); if (this.shelfHits >= 3) { this.toppled = true; Audio.sfx('slam'); this.sc.fx.burst('debris', this.shelfX, this.shelfY - 20, { col: '#ffd75e' }); this.speak('NOT THE TROPHIES! Those are for "Top Performer"!'); } return; }
+    if (part === 'balL' || part === 'balR') { if (this.st !== 'ego') return; this.bal[part === 'balL' ? 'l' : 'r'] = this.t; Audio.sfx('stomp'); const win = this.sc.app.mode === 'online' ? 1.4 : 2.6; if (Math.abs(this.bal.l - this.bal.r) < win) { this.balloonDone = true; this.hp = Math.max(1, this.hp - 2); this.flash = 0.4; this.sc.app.shake(8); Audio.sfx('bossdie'); this.sc.fx.burst('confetti', this.x, this.y - 110); this.st = 'meltdown'; this.t = 0; this.hits = 0; this.speak('My EGO! It was... load-bearing!'); } return; }
+    super.hit(kind, part);
+  }
+  onHit() { this.hits++; if (this.hits >= 2 && this.hp > 0) this.recover(); }
+  vulnerable() { return this.st === 'meltdown'; }
+  balXY() { return [this.x, this.y - 118 + Math.sin(this.t * 1.5) * 8]; }
+  hurtboxes() { return this.st === 'meltdown' || this.st === 'intro' ? [] : [[this.x - 10, this.y - 44, 20, 44]]; }
+  weakpoints() { const w = []; if (!this.toppled && this.st !== 'meltdown') w.push([this.shelfX - 14, this.shelfY - 40, 28, 40, 'shelf', 'punch']); if (this.st === 'meltdown') w.push([this.x - 14, this.y - 52, 28, 30, 'david', 'any']); if (this.st === 'ego') { const [bx, by] = this.balXY(); w.push([bx - 36, by - 14, 22, 30, 'balL', 'any'], [bx + 14, by - 14, 22, 30, 'balR', 'any']); } return w; }
+  extra() { return { c: this.cracks, sh: this.shelfHits, tp: this.toppled ? 1 : 0, s: this.sayT > 0 ? this.say : '', bl: [+this.bal.l.toFixed(2), +this.bal.r.toFixed(2)], bd: this.balloonDone ? 1 : 0 }; }
+  unextra(b) { this.cracks = b.c; this.shelfHits = b.sh; this.toppled = !!b.tp; if (b.s && b.s !== this.say) { this.say = b.s; this.sayT = 2; } if (!b.s) this.sayT = 0; this.bal = { l: b.bl[0], r: b.bl[1] }; this.balloonDone = !!b.bd; }
+  draw(g, cx, cy) {
+    this.smooth(1 / 60); this.sayT = Math.max(0, this.sayT - 1 / 60);
+    const need = []; if (this.cracks < 2) need.push('PUNCH his posters back (' + this.cracks + '/2)'); if (!this.toppled) need.push('TOPPLE the trophy shelf (' + this.shelfHits + '/3)');
+    this.hint = this.st === 'meltdown' ? 'He\'s melting down! HIT HIM!' : this.st === 'ego' ? 'EGO BALLOON! Hit BOTH sides together!' : this.st === 'huddle' ? 'Mandatory huddle! Jump the middle managers!' : need.join(' + ');
+    // motivational posters on the wall and the trophy shelf
+    const wallY = 40 - cy; const posters = [['TEAMWORK', '#5a8ac8'], ['EXCELLENCE', '#c8a040'], ['SYNERGY', '#8a5ac8'], ['HUSTLE', '#c84a4a']];
+    posters.forEach(([w, c], i) => { const x = Math.round(this.W * (0.2 + i * 0.2) - cx); px(g, '#1a1220', x - 23, wallY - 1, 46, 26); px(g, c, x - 22, wallY, 44, 24); px(g, '#fff6e0', x - 18, wallY + 3, 36, 10); drawText(g, w, x, wallY + 15, '#fff6e0', { align: 'center' }); px(g, '#ffd75e', x - 4, wallY + 5, 8, 6); });
+    const sx = this.shelfX - cx, sy = this.shelfY - cy, wob = this.shelfHits && !this.toppled ? Math.round(Math.sin(this.t * 30) * this.shelfHits) : 0;
+    if (!this.toppled) { px(g, '#3a2418', sx - 14 + wob, sy - 42, 28, 42); px(g, '#6a4228', sx - 12 + wob, sy - 40, 24, 38); for (let r = 0; r < 3; r++) { px(g, '#3a2418', sx - 12 + wob, sy - 28 + r * 12, 24, 2); for (let k = 0; k < 3; k++) { px(g, '#ffd75e', sx - 9 + k * 7 + wob, sy - 38 + r * 12, 4, 6); px(g, '#c8a040', sx - 10 + k * 7 + wob, sy - 32 + r * 12, 6, 2); } } drawText(g, '#1 BOSS', sx + wob, sy - 50, '#ffd75e', { align: 'center', outline: '#1a1220' }); }
+    else { px(g, '#3a2418', sx - 22, sy - 12, 42, 12); px(g, '#6a4228', sx - 20, sy - 10, 38, 8); for (let k = 0; k < 7; k++) px(g, '#ffd75e', sx - 26 + k * 9, sy - 4 - (k % 2) * 2, 4, 4); }
+    const x = this.x - cx, y = this.y - cy, f = this.face; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2.5);
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const melt = this.st === 'meltdown';
+    // podium
+    px(g, '#2a2a3a', x - f * 26 - 12, y - 22, 24, 22); px(g, '#3a3a4e', x - f * 26 - 12, y - 22, 24, 3); drawText(g, 'BTR', x - f * 26, y - 14, '#ffd75e', { align: 'center' });
+    // David: navy suit, gold tie, very confident hair
+    const suit = fl ? '#ffffff' : '#2a3a6a', bob = melt ? Math.round(Math.sin(this.t * 20)) : 0;
+    px(g, '#1a1220', x - 9, y - 4, 7, 4); px(g, '#1a1220', x + 2, y - 4, 7, 4); px(g, suit, x - 8, y - 18, 16, 14); px(g, suit, x - 10, y - 34 + bob, 20, 18); px(g, '#fff6e0', x - 3, y - 34 + bob, 6, 12); px(g, '#e8b030', x - 1, y - 33 + bob, 2, 11);
+    px(g, suit, x + f * 9 - 2, y - 32 + bob, 4, 12 - (melt ? 0 : 6)); if (!melt) { px(g, '#e8c0a0', x + f * 12 - 2, y - 38, 4, 4); px(g, suit, x + f * 10 - 2, y - 36, 4, 6); }
+    px(g, '#e8c0a0', x - 8, y - 50 + bob, 16, 16); px(g, '#6a4a2a', x - 9, y - 54 + bob, 18, 6); px(g, '#6a4a2a', x - 9, y - 50 + bob, 3, 5); px(g, '#ffffff', x + 2, y - 54 + bob, 5, 1);
+    px(g, '#1a1220', x - 4, y - 44 + bob, 2, 2); px(g, '#1a1220', x + 2, y - 44 + bob, 2, 2); px(g, '#2a2a30', x + 7, y - 46 + bob, 4, 1);
+    if (melt) { px(g, '#7ad0ff', x - 4, y - 42 + bob, 1, 3 + Math.floor(this.t * 6) % 3); px(g, '#7ad0ff', x + 3, y - 42 + bob, 1, 3 + Math.floor(this.t * 6 + 1) % 3); px(g, '#1a1220', x - 3, y - 38 + bob, 6, 2); } else { px(g, '#ffffff', x - 4, y - 39, 8, 2); px(g, '#1a1220', x - 4, y - 37, 8, 1); }
+    // the ego balloon
+    if (this.st === 'ego' || (this.balloonDone && this.st === 'meltdown' && this.t < 0.3)) { const [bx0, by0] = this.balXY(), bx = bx0 - cx, by = by0 - cy; g.strokeStyle = '#1a1220'; g.beginPath(); g.moveTo(x, y - 54); g.lineTo(bx, by + 30); g.stroke(); g.fillStyle = '#1a1220'; g.beginPath(); g.ellipse(bx, by, 37, 31, 0, 0, 7); g.fill(); g.fillStyle = '#ff8ab0'; g.beginPath(); g.ellipse(bx, by, 36, 30, 0, 0, 7); g.fill(); px(g, '#ffd0e0', bx - 22, by - 20, 10, 6); drawText(g, 'EGO', bx, by - 4, '#fff6e0', { align: 'center', scale: 2, outline: '#a83a6a' });
+      const now = this.t; for (const [side, k] of [[-1, 'l'], [1, 'r']]) { const lit = now - this.bal[k] < (this.sc.app.mode === 'online' ? 1.4 : 2.6); px(g, lit ? '#7affb0' : '#ffd75e', bx + side * 26 - 3, by - 3, 6, 6); if (Math.floor(now * 4) % 2) drawText(g, side < 0 ? 'HIT!' : 'HIT!', bx + side * 26, by + 14, '#ffd75e', { align: 'center', outline: '#1a1220' }); } }
+    if (melt && Math.floor(this.t * 3) % 2) drawText(g, 'MELTDOWN!', x, y - 72, '#ff8a7a', { align: 'center', outline: '#1a1220' });
+    // smug shield
+    if (!melt && this.st !== 'intro' && !this.dead) { g.globalAlpha = 0.18 + (2 - this.cracks) * 0.08; g.strokeStyle = '#ffd75e'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 28, 20, 32, 0, 0, 7); g.stroke(); g.lineWidth = 1; g.globalAlpha = this.dead ? Math.max(0, 1 - this.t / 2.5) : 1; if (this.cracks > 0) { px(g, '#ffffff', x - 12, y - 46, 1, 8); px(g, '#ffffff', x - 11, y - 38, 3, 1); } if (this.cracks > 1) { px(g, '#ffffff', x + 11, y - 30, 1, 10); px(g, '#ffffff', x + 8, y - 22, 3, 1); } }
+    g.globalAlpha = 1;
+    if (this.sayT > 0 && this.say) { const w = this.say.length * 6 + 8; const bxx = Math.round(clamp(x - w / 2, 4, this.sc.app.VW - w - 4)), byy = Math.round(y - 84); px(g, '#1a1220', bxx - 1, byy - 1, w + 2, 13); px(g, '#fff6e0', bxx, byy, w, 11); drawText(g, this.say, bxx + 4, byy + 2, '#3a2a40'); }
+  }
+}
 export function makeBoss(id, sc) {
-  const C = { pigeon: PigeonKing, paranoia: Paranoia, kingpin: Kingpin, weight: Weight, storm: Storm, collapse: Collapse }[id];
+  const C = { pigeon: PigeonKing, paranoia: Paranoia, kingpin: Kingpin, weight: Weight, storm: Storm, collapse: Collapse, david: David }[id];
   return new C(sc);
 }

@@ -57,13 +57,19 @@ export function drawChibi(def, pose) {
     // brown hair peeking out under a newsboy flat cap
     px(g, def.hair, hx - 1, hy + 1, 2, 5); px(g, def.hair, hx + 11, hy + 1, 2, 4); px(g, def.hair, hx + 1, hy + 2, 3, 1); px(g, def.hairL, hx - 1, hy + 2, 1, 2);
     if (age > 1) { px(g, '#b9b4ad', hx - 1, hy + 3, 1, 3); px(g, '#b9b4ad', hx + 12, hy + 2, 1, 2); }
+    if (def.nocap) { px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 14, 2); px(g, def.hairL, hx + 2, hy - 1, 6, 1); px(g, def.hair, hx + 3, hy - 2, 3, 1); px(g, def.hair, hx + 8, hy - 2, 2, 1); if (age > 1) px(g, '#b9b4ad', hx + 1, hy, 2, 1); } else {
     const cap = def.cap || '#6e5e50', capL = def.capL || '#8e7e6c', capD = def.capD || '#4a3e36';
+    if (def.trucker) { // baseball / trucker cap: tall foam front, mesh back, long flat bill, top button
+      const fr2 = def.capF || capL; px(g, cap, hx, hy - 3, 12, 5); px(g, cap, hx - 1, hy - 1, 13, 3); px(g, fr2, hx + 5, hy - 4, 7, 5); px(g, capD, hx - 1, hy + 1, 13, 1);
+      for (let k = 0; k < 5; k += 2) px(g, capD, hx + k, hy - 2, 1, 1); px(g, capD, hx + 8, hy + 2, 8, 1); px(g, cap, hx + 9, hy + 1, 7, 1); px(g, capL, hx + 5, hy - 5, 2, 1);
+    } else {
     px(g, cap, hx, hy - 2, 12, 4); px(g, cap, hx - 1, hy - 1, 14, 3); px(g, capL, hx + 1, hy - 2, 8, 1); px(g, capD, hx - 1, hy + 1, 14, 1);
-    px(g, capD, hx + 8, hy + 2, 6, 1); px(g, cap, hx + 9, hy + 1, 5, 1); px(g, capD, hx + 5, hy - 2, 1, 3); px(g, capL, hx + 5, hy - 3, 2, 1);
+    px(g, capD, hx + 8, hy + 2, 6, 1); px(g, cap, hx + 9, hy + 1, 5, 1); px(g, capD, hx + 5, hy - 2, 1, 3); px(g, capL, hx + 5, hy - 3, 2, 1); if (def.plaid) { for (let k = 1; k < 12; k += 3) px(g, def.plaid, hx + k, hy - 2, 1, 4); px(g, def.plaid, hx - 1, hy, 14, 1); } } }
   } else if (def.style === 'sarah') {
     px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 3, 7); px(g, def.hair, hx + 10, hy, 3, 5); px(g, def.hair, hx + 2, hy + 2, 4, 1);
     px(g, def.hairL, hx + 3, hy - 1, 5, 1); px(g, '#ffd75e', hx + 9, hy + 1, 2, 1); // clip
     if (age > 1) { px(g, '#d8d2ca', hx + 2, hy - 1, 6, 1); }
+    if (def.capOn) { const cap = '#6e5e50', capL = '#8e7e6c', capD = '#4a3e36'; px(g, cap, hx, hy - 3, 12, 4); px(g, cap, hx - 1, hy - 2, 14, 3); px(g, capL, hx + 1, hy - 3, 8, 1); px(g, capD, hx - 1, hy, 14, 1); px(g, capD, hx + 8, hy + 1, 6, 1); px(g, cap, hx + 9, hy, 5, 1); px(g, capD, hx + 5, hy - 3, 1, 3); }
   } else {
     if (def.hat) { px(g, def.hat, hx - 1, hy, 14, 2); px(g, def.hat, hx + 1, hy - 3, 10, 3); if (def.badge) px(g, '#ffd75e', hx + 5, hy - 2, 2, 2); }
     else if (def.bald) { px(g, def.hair, hx - 1, hy + 2, 2, 4); px(g, def.hair, hx + 11, hy + 2, 2, 4); }
@@ -135,7 +141,16 @@ export const NPCS = {
   roxy: { name: 'Roxy Strings', skin: '#f0c8a8', skinD: '#d0a888', hair: '#c83a8a', shirt: '#1e1a22', shirtD: '#121016', pants: '#2a2a3a', pantsD: '#1a1a24', shoe: '#e85a4a', shoeL: '#ff8a7a', eye: '#1a1220', blush: '#f09090', style: 'npc', longHair: true, inst: 'violin' },
   ansel: { name: 'Mr. Ansel', skin: '#e8c8a8', skinD: '#c8a888', hair: '#e8e4e0', shirt: '#6a5a4a', shirtD: '#4a3e32', pants: '#3a3228', pantsD: '#2a241c', shoe: '#2a1a1a', shoeL: '#4a3a3a', eye: '#1a1220', blush: '#e0a090', style: 'npc', beard: true, glasses: true },
   corvin: { name: 'The Raven', skin: '#f4ece6', skinD: '#d8ccc4', hair: '#1a1220', shirt: '#2a1420', shirtD: '#1a0c14', pants: '#1a1218', pantsD: '#0e0a0e', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c84a5a', style: 'npc', hat: '#120c12', inst: 'guitar' },
+  bubba: { name: 'Loud Fan, Row 40', skin: '#e8b090', skinD: '#c89070', hair: '#5a3a2a', shirt: '#d8b04a', shirtD: '#a8842a', pants: '#1e1a22', pantsD: '#121016', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#e88a7a', style: 'npc', beard: true, hat: '#1e1a22' },
   hank: { name: 'Hank', skin: '#e0b090', skinD: '#c09070', hair: '#8a6a4a', shirt: '#c8403a', shirtD: '#982a26', pants: '#4a5a7a', pantsD: '#3a4a6a', shoe: '#4a3020', shoeL: '#6a4a30', eye: '#1a1220', blush: '#e09080', style: 'npc', beard: true, hat: '#3a3a3a' },
+  david: { name: 'David', skin: '#e8c0a0', skinD: '#c8a080', hair: '#6a4a2a', shirt: '#2a3a6a', shirtD: '#1e2a50', pants: '#2a3a6a', pantsD: '#1e2a50', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#e09080', style: 'npc' },
+  vic: { name: 'Vic', skin: '#d8a070', skinD: '#b88050', hair: '#3a2a2a', shirt: '#e8e4dc', shirtD: '#c0bab0', pants: '#3a3a4a', pantsD: '#2a2a3a', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#d08060', style: 'npc', apron: true, beard: true },
+  gus: { name: 'Gus', skin: '#d8a880', skinD: '#b88a62', hair: '#2a2228', shirt: '#fff6e0', shirtD: '#d8ccb8', pants: '#3a3a4a', pantsD: '#2a2a38', shoe: '#2a2a3a', shoeL: '#4a4a5a', eye: '#1a1220', blush: '#e89a8a', style: 'npc', beard: '#2a2228' },
+  austin: { name: 'Austin', skin: '#f0c09a', skinD: '#d49a76', hair: '#c8a060', shirt: '#3a6ab0', shirtD: '#2a4e88', pants: '#c8b088', pantsD: '#a89068', shoe: '#2a2a3a', shoeL: '#4a4a5a', eye: '#1a1220', blush: '#e89a8a', style: 'npc', hat: '#e8e0d0' },
+  alex: { name: 'Alex', skin: '#b8805a', skinD: '#966244', hair: '#2a1e1a', shirt: '#e8c040', shirtD: '#c09a2a', pants: '#4a5a7a', pantsD: '#36425a', shoe: '#2a1e1a', shoeL: '#4a3a30', eye: '#1a1220', blush: '#c87a6a', style: 'npc', beard: true },
+  walt: { name: 'Walt', skin: '#8a5a3c', skinD: '#6c4430', hair: '#d8d4cc', shirt: '#6a7a5a', shirtD: '#4e5a42', pants: '#4a4038', pantsD: '#3a322a', shoe: '#2a1e1a', shoeL: '#4a3a30', eye: '#1a1220', blush: '#a86a4a', style: 'npc', beard: true, hat: '#c2453b' },
+  rosa: { name: 'Rosa', skin: '#c8906a', skinD: '#a8704a', hair: '#8a8a8a', shirt: '#8a5ab0', shirtD: '#6a3a90', pants: '#3a3448', pantsD: '#2a2438', shoe: '#2a1e1a', shoeL: '#4a3a30', eye: '#1a1220', blush: '#d08a7a', style: 'npc', hat: '#e8b030' },
+  nell: { name: 'Nell', skin: '#f0c8a8', skinD: '#d0a888', hair: '#e8c040', shirt: '#ff8ab0', shirtD: '#d86a90', pants: '#ff8ab0', pantsD: '#d86a90', shoe: '#fff6e0', shoeL: '#ffffff', eye: '#1a1220', blush: '#ff9a9a', style: 'npc', apron: true },
   otto: { name: 'Otto', skin: '#f0d0b0', skinD: '#d0b090', hair: '#a05a2a', shirt: '#e0e0d0', shirtD: '#b0b0a0', pants: '#4a4a5a', pantsD: '#3a3a4a', shoe: '#2a2a2a', shoeL: '#4a4a4a', eye: '#1a1220', blush: '#f0a0a0', style: 'npc', glasses: true },
 };
 export function buildNPC(def) {
@@ -231,6 +246,11 @@ EN.ghost = (pal, f) => enemyCanvas(14, 14, g => { // haze wisp (paranoia minions
   px(g, '#fff', 4, 4, 2, 3); px(g, '#fff', 8, 4, 2, 3); px(g, '#1a1220', 5, 5, 1, 2); px(g, '#1a1220', 9, 5, 1, 2);
 });
 
+EN.onion = (pal, f) => enemyCanvas(14, 15, g => {
+  const o = f & 1; px(g, pal.a, 3, 5 + o, 8, 9); px(g, pal.a, 2, 7 + o, 10, 5); px(g, pal.l, 4, 6 + o, 2, 6); px(g, pal.d, 9, 7 + o, 2, 6); px(g, pal.d, 6, 5 + o, 1, 9);
+  px(g, '#5aa04a', 6, 1 + o, 2, 4); px(g, '#7ac85a', 4, 0 + o, 2, 3); px(g, '#7ac85a', 8, 0 + o, 2, 3); px(g, '#c8b090', 5, 14, 4, 1);
+  px(g, '#1a1220', 4, 8 + o, 2, 2); px(g, '#1a1220', 8, 8 + o, 2, 2); px(g, '#9ae86a', 4, 11 + o, 6, 1); px(g, '#7ad0ff', 3, 10 + o, 1, 2);
+});
 export const ENEMY_TYPES = {
   critter: { art: 'critter', pal: { a: '#c8784a', l: '#e8a070', d: '#8a4a2a' }, hp: 1, beh: 'walk', speed: 30, name: 'Scamper' },
   bee: { art: 'bee', pal: { a: '#ffcf3a', d: '#3a2a1a' }, hp: 1, beh: 'fly', speed: 26, name: 'Buzzle' },
@@ -245,13 +265,21 @@ export const ENEMY_TYPES = {
   crow: { art: 'crow', pal: { a: '#3a3a4a', d: '#2a2a3a' }, hp: 1, beh: 'swoop', speed: 60, name: 'Storm Crow' },
   snapper: { art: 'snapper', pal: { a: '#d84a5a', l: '#ff8a8a' }, hp: 1, beh: 'snap', speed: 0, name: 'Snapjaw' },
   rover: { art: 'rover', pal: { a: '#8a7a6a', l: '#b0a090' }, hp: 2, beh: 'charge', speed: 70, name: 'Rust Rover' },
+  onion: { art: 'onion', pal: { a: '#e8d0e8', l: '#fff6ff', d: '#b890b8' }, hp: 1, beh: 'hop', speed: 28, name: 'Stinkbulb', stink: true },
   wisp: { art: 'ghost', pal: { a: '#6a5aa0' }, hp: 1, beh: 'drift', speed: 22, name: 'Doubt Wisp' },
 };
 export function buildEnemies() {
   const out = {};
   for (const k in ENEMY_TYPES) {
     const t = ENEMY_TYPES[k]; const n = t.art === 'thug' ? 3 : 2;
-    const fr = []; for (let i = 0; i < n; i++) { const c = EN[t.art](t.pal, i); fr.push([c, flipCanvas(c)]); }
+    const base = []; for (let i = 0; i < n; i++) base.push(EN[t.art](t.pal, i));
+    // 4-frame cycle: step A, A with a 1px bob, step B, B squashed a touch; thugs keep their 3rd (windup) frame
+    const bob = (c) => { const [d, g] = mkCanvas(c.width, c.height); g.drawImage(c, 0, -1); return d; };
+    const squash = (c, k = 0.86) => { const [d, g] = mkCanvas(c.width, c.height); const h = Math.round(c.height * k), w = Math.round(c.width * (2 - k)); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round((c.width - w) / 2), c.height - h, w, h); return d; };
+    const flash = (c) => { const [d, g] = mkCanvas(c.width, c.height); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(0, 0, c.width, c.height); return d; };
+    const cyc = n === 3 ? [base[0], base[1], base[2], bob(base[0])] : [base[0], bob(base[0]), base[1], squash(base[1], 0.93)];
+    const fr = cyc.map(c => [c, flipCanvas(c)]);
+    fr.hurt = [flash(base[0]), flipCanvas(flash(base[0]))]; fr.squash = [squash(base[0], 0.55), flipCanvas(squash(base[0], 0.55))];
     out[k] = fr;
   }
   return out;

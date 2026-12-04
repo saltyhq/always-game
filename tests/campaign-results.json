@@ -1,0 +1,1525 @@
+{
+ "records": [
+  {
+   "key": "0-0",
+   "type": "cut",
+   "id": "intro",
+   "forced": false,
+   "sec": 4.7
+  },
+  {
+   "key": "0-1",
+   "type": "level",
+   "id": "HUB-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-2",
+   "type": "cut",
+   "id": "shooters",
+   "forced": false,
+   "sec": 4.2
+  },
+  {
+   "key": "0-3",
+   "type": "mini",
+   "id": "billiards",
+   "forced": false,
+   "sec": 47.5
+  },
+  {
+   "key": "0-4",
+   "type": "cut",
+   "id": "afterpool",
+   "forced": false,
+   "sec": 2.3
+  },
+  {
+   "key": "0-5",
+   "type": "level",
+   "id": "1-1",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s01:",
+   "type": "secret",
+   "id": "s01",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-5",
+   "type": "level",
+   "id": "1-1",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-6",
+   "type": "cut",
+   "id": "stars",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "0-7",
+   "type": "mini",
+   "id": "stars",
+   "forced": false,
+   "sec": 11.1
+  },
+  {
+   "key": "0-8",
+   "type": "cut",
+   "id": "kiss",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "0-9",
+   "type": "cut",
+   "id": "frontstep",
+   "forced": false,
+   "sec": 5
+  },
+  {
+   "key": "0-10",
+   "type": "level",
+   "id": "1-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s02:",
+   "type": "secret",
+   "id": "s02",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-10",
+   "type": "level",
+   "id": "1-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-11",
+   "type": "level",
+   "id": "1-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-12",
+   "type": "boss",
+   "id": "pigeon",
+   "forced": false,
+   "sec": 20.4
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-13",
+   "type": "cut",
+   "id": "ch1end",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "0-14",
+   "type": "cut",
+   "id": "brewhaha",
+   "forced": false,
+   "sec": 2.6
+  },
+  {
+   "key": "0-15",
+   "type": "mini",
+   "id": "comedy",
+   "forced": false,
+   "sec": 51.7
+  },
+  {
+   "key": "0-16",
+   "type": "cut",
+   "id": "brewhaha_after",
+   "forced": false,
+   "sec": 2.2
+  },
+  {
+   "key": "1-0",
+   "type": "cut",
+   "id": "rooftop",
+   "forced": false,
+   "sec": 2.5
+  },
+  {
+   "key": "1-1",
+   "type": "level",
+   "id": "HUB-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-2",
+   "type": "level",
+   "id": "2-1",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s03:",
+   "type": "secret",
+   "id": "s03",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-2",
+   "type": "level",
+   "id": "2-1",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-3",
+   "type": "level",
+   "id": "2-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s04:",
+   "type": "secret",
+   "id": "s04",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-3",
+   "type": "level",
+   "id": "2-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-4",
+   "type": "cut",
+   "id": "garage",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-5",
+   "type": "mini",
+   "id": "pingpong",
+   "forced": true,
+   "sec": 170.7
+  },
+  {
+   "key": "1-6",
+   "type": "level",
+   "id": "2-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-7",
+   "type": "cut",
+   "id": "pv_usual",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "1-8",
+   "type": "mini",
+   "id": "tug",
+   "forced": false,
+   "sec": 23
+  },
+  {
+   "key": "1-9",
+   "type": "boss",
+   "id": "paranoia",
+   "forced": true,
+   "sec": 153.6
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-10",
+   "type": "cut",
+   "id": "ch2end",
+   "forced": false,
+   "sec": 1.5
+  },
+  {
+   "key": "2-0",
+   "type": "cut",
+   "id": "nola_arrive",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "2-1",
+   "type": "level",
+   "id": "HUB-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-2",
+   "type": "level",
+   "id": "NO-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-3",
+   "type": "cut",
+   "id": "trombone",
+   "forced": false,
+   "sec": 1.5
+  },
+  {
+   "key": "2-4",
+   "type": "mini",
+   "id": "secondline",
+   "forced": false,
+   "sec": 42.8
+  },
+  {
+   "key": "2-5",
+   "type": "cut",
+   "id": "saints",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "2-6",
+   "type": "level",
+   "id": "NO-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-7",
+   "type": "cut",
+   "id": "violin_spot",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-8",
+   "type": "mini",
+   "id": "violin",
+   "forced": false,
+   "sec": 35.2
+  },
+  {
+   "key": "2-9",
+   "type": "cut",
+   "id": "riverwalk",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-10",
+   "type": "mini",
+   "id": "photo",
+   "forced": false,
+   "sec": 23.4
+  },
+  {
+   "key": "2-11",
+   "type": "cut",
+   "id": "circus",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "2-12",
+   "type": "mini",
+   "id": "busker",
+   "forced": false,
+   "sec": 48
+  },
+  {
+   "key": "2-13",
+   "type": "level",
+   "id": "NO-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-14",
+   "type": "cut",
+   "id": "sandwich",
+   "forced": false,
+   "sec": 0.9
+  },
+  {
+   "key": "2-15",
+   "type": "mini",
+   "id": "sandwich",
+   "forced": false,
+   "sec": 76.7
+  },
+  {
+   "key": "2-16",
+   "type": "cut",
+   "id": "sandwich_eat",
+   "forced": false,
+   "sec": 0.6
+  },
+  {
+   "key": "2-17",
+   "type": "cut",
+   "id": "nola_postcard",
+   "forced": false,
+   "sec": 0.7
+  },
+  {
+   "key": "3-0",
+   "type": "cut",
+   "id": "vt_arrive",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "3-1",
+   "type": "level",
+   "id": "VT-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-2",
+   "type": "cut",
+   "id": "vt_cabin",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "3-3",
+   "type": "level",
+   "id": "HUB-4",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-4",
+   "type": "mini",
+   "id": "fire",
+   "forced": false,
+   "sec": 46.4
+  },
+  {
+   "key": "3-5",
+   "type": "mini",
+   "id": "vtstars",
+   "forced": false,
+   "sec": 11.1
+  },
+  {
+   "key": "3-6",
+   "type": "cut",
+   "id": "vt_night",
+   "forced": false,
+   "sec": 1.7
+  },
+  {
+   "key": "3-7",
+   "type": "level",
+   "id": "VT-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-8",
+   "type": "cut",
+   "id": "vt_postcard",
+   "forced": false,
+   "sec": 0.7
+  },
+  {
+   "key": "4-0",
+   "type": "cut",
+   "id": "deli_arrive",
+   "forced": false,
+   "sec": 3.2
+  },
+  {
+   "key": "4-1",
+   "type": "level",
+   "id": "HUB-5",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-2",
+   "type": "level",
+   "id": "BD-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-3",
+   "type": "mini",
+   "id": "couch",
+   "forced": false,
+   "sec": 54.3
+  },
+  {
+   "key": "4-4",
+   "type": "cut",
+   "id": "deli_home",
+   "forced": false,
+   "sec": 3.2
+  },
+  {
+   "key": "4-5",
+   "type": "cut",
+   "id": "office",
+   "forced": false,
+   "sec": 3.9
+  },
+  {
+   "key": "4-6",
+   "type": "boss",
+   "id": "david",
+   "forced": true,
+   "sec": 153.6
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-7",
+   "type": "cut",
+   "id": "quit",
+   "forced": false,
+   "sec": 2.2
+  },
+  {
+   "key": "4-8",
+   "type": "cut",
+   "id": "dogsit",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "4-9",
+   "type": "mini",
+   "id": "dogs",
+   "forced": false,
+   "sec": 50.9
+  },
+  {
+   "key": "4-10",
+   "type": "level",
+   "id": "BD-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-11",
+   "type": "cut",
+   "id": "deli_night",
+   "forced": false,
+   "sec": 3.5
+  },
+  {
+   "key": "5-0",
+   "type": "mini",
+   "id": "loading",
+   "forced": false,
+   "sec": 25.9
+  },
+  {
+   "key": "5-1",
+   "type": "cut",
+   "id": "robbery",
+   "forced": false,
+   "sec": 1.7
+  },
+  {
+   "key": "5-2",
+   "type": "level",
+   "id": "HUB-6",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-3",
+   "type": "mini",
+   "id": "rooftops",
+   "forced": false,
+   "sec": 54.8
+  },
+  {
+   "key": "5-4",
+   "type": "level",
+   "id": "3-1",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s05:",
+   "type": "secret",
+   "id": "s05",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-4",
+   "type": "level",
+   "id": "3-1",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-5",
+   "type": "level",
+   "id": "3-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-6",
+   "type": "level",
+   "id": "3-3",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s06:",
+   "type": "secret",
+   "id": "s06",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-6",
+   "type": "level",
+   "id": "3-3",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-7",
+   "type": "boss",
+   "id": "kingpin",
+   "forced": false,
+   "sec": 17.3
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-8",
+   "type": "cut",
+   "id": "ch3end",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-0",
+   "type": "cut",
+   "id": "thefall",
+   "forced": false,
+   "sec": 2.3
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "forced": true,
+   "sec": 173.3
+  },
+  {
+   "key": "6-2",
+   "type": "level",
+   "id": "4-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s07:",
+   "type": "secret",
+   "id": "s07",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-4",
+   "type": "cut",
+   "id": "rockbottom",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "6-5",
+   "type": "level",
+   "id": "HUB-7",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-6",
+   "type": "mini",
+   "id": "kitchen",
+   "forced": false,
+   "sec": 76.8
+  },
+  {
+   "key": "6-7",
+   "type": "level",
+   "id": "4-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-8",
+   "type": "boss",
+   "id": "weight",
+   "forced": false,
+   "sec": 5.3
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-9",
+   "type": "cut",
+   "id": "ch4end",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "7-0",
+   "type": "cut",
+   "id": "goodbye",
+   "forced": false,
+   "sec": 3.3
+  },
+  {
+   "key": "7-1",
+   "type": "level",
+   "id": "HUB-8",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-2",
+   "type": "level",
+   "id": "5-1",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s08:",
+   "type": "secret",
+   "id": "s08",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-2",
+   "type": "level",
+   "id": "5-1",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-3",
+   "type": "cut",
+   "id": "phonecall",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "7-4",
+   "type": "mini",
+   "id": "duet",
+   "forced": false,
+   "sec": 38.2
+  },
+  {
+   "key": "7-5",
+   "type": "level",
+   "id": "5-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-6",
+   "type": "boss",
+   "id": "storm",
+   "forced": false,
+   "sec": 23.4
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-7",
+   "type": "level",
+   "id": "5-3",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s09:",
+   "type": "secret",
+   "id": "s09",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-7",
+   "type": "level",
+   "id": "5-3",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-8",
+   "type": "cut",
+   "id": "reunion",
+   "forced": false,
+   "sec": 2.6
+  },
+  {
+   "key": "8-0",
+   "type": "cut",
+   "id": "road_start",
+   "forced": false,
+   "sec": 3.4
+  },
+  {
+   "key": "8-1",
+   "type": "level",
+   "id": "RD-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-2",
+   "type": "cut",
+   "id": "road_diner",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "8-3",
+   "type": "level",
+   "id": "HUB-9",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-4",
+   "type": "mini",
+   "id": "roadtrip",
+   "forced": true,
+   "sec": 173.4
+  },
+  {
+   "key": "8-5",
+   "type": "cut",
+   "id": "road_montage",
+   "forced": false,
+   "sec": 2.6
+  },
+  {
+   "key": "8-6",
+   "type": "level",
+   "id": "RD-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-7",
+   "type": "level",
+   "id": "RD-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-8",
+   "type": "cut",
+   "id": "road_postcard",
+   "forced": false,
+   "sec": 0.7
+  },
+  {
+   "key": "9-0",
+   "type": "cut",
+   "id": "overgrown",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "9-1",
+   "type": "level",
+   "id": "6-1",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-2",
+   "type": "level",
+   "id": "6-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s10:",
+   "type": "secret",
+   "id": "s10",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-2",
+   "type": "level",
+   "id": "6-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-3",
+   "type": "cut",
+   "id": "campfire",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "9-4",
+   "type": "mini",
+   "id": "drive",
+   "forced": true,
+   "sec": 173.2
+  },
+  {
+   "key": "9-5",
+   "type": "level",
+   "id": "6-3",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-6",
+   "type": "level",
+   "id": "6-4",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-7",
+   "type": "boss",
+   "id": "collapse",
+   "forced": false,
+   "sec": 19.5
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-8",
+   "type": "cut",
+   "id": "cottage",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "9-9",
+   "type": "level",
+   "id": "HUB-10",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-10",
+   "type": "mini",
+   "id": "harvest",
+   "forced": false,
+   "sec": 47
+  },
+  {
+   "key": "9-11",
+   "type": "cut",
+   "id": "ending",
+   "forced": false,
+   "sec": 5.5
+  },
+  {
+   "key": "credits::",
+   "type": "credits",
+   "forced": false,
+   "sec": 0
+  }
+ ],
+ "softlocks": [
+  {
+   "key": "1-5",
+   "type": "mini",
+   "id": "pingpong",
+   "what": "stuck 170s in PingPong phase=undefined"
+  },
+  {
+   "key": "1-9",
+   "type": "boss",
+   "id": "paranoia",
+   "what": "stuck 150s in LevelScene phase=undefined"
+  },
+  {
+   "key": "4-6",
+   "type": "boss",
+   "id": "david",
+   "what": "stuck 150s in LevelScene phase=undefined"
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "what": "stuck 170s in Hold phase=play"
+  },
+  {
+   "key": "8-4",
+   "type": "mini",
+   "id": "roadtrip",
+   "what": "stuck 170s in Drive phase=play"
+  },
+  {
+   "key": "9-4",
+   "type": "mini",
+   "id": "drive",
+   "what": "stuck 170s in Drive phase=play"
+  }
+ ],
+ "credits": true,
+ "guestScene": "CreditsScene",
+ "secretsEntered": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09",
+  "s10"
+ ],
+ "secretsProgress": {
+  "s01": true,
+  "s02": true,
+  "s03": true,
+  "s04": true,
+  "s05": true,
+  "s06": true,
+  "s07": true,
+  "s08": true,
+  "s09": true,
+  "s10": true
+ },
+ "challenges": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": true,
+  "c5": true,
+  "c6": true
+ },
+ "extras": {
+  "s01": true,
+  "s02": true,
+  "s03": true,
+  "s04": true,
+  "s05": true,
+  "s06": true,
+  "s07": true,
+  "s08": true,
+  "s09": true,
+  "s10": true,
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": true,
+  "c5": true,
+  "c6": true
+ },
+ "lunaSeen": [
+  "level:HUB-1",
+  "level:1-1",
+  "level:secret-s03",
+  "level:2-3",
+  "level:paranoia",
+  "level:NO-1",
+  "level:HUB-4",
+  "level:3-2",
+  "level:secret-s06",
+  "level:4-1",
+  "level:4-2",
+  "level:secret-s07",
+  "level:HUB-7",
+  "level:weight",
+  "level:5-2",
+  "level:5-3",
+  "level:secret-s09",
+  "level:RD-2",
+  "level:6-2",
+  "level:6-4"
+ ],
+ "dogsSeen": [
+  "BD-2:fredrick",
+  "HUB-6:fredrick",
+  "3-1:fredrick",
+  "secret-s05:fredrick",
+  "3-2:fredrick",
+  "3-3:fredrick",
+  "secret-s06:fredrick",
+  "kingpin:fredrick",
+  "4-1:fredrick",
+  "4-2:fredrick",
+  "secret-s07:fredrick",
+  "HUB-7:fredrick",
+  "4-3:fredrick",
+  "weight:fredrick",
+  "HUB-8:fredrick",
+  "5-1:fredrick",
+  "secret-s08:fredrick",
+  "5-2:fredrick",
+  "storm:fredrick",
+  "5-3:fredrick",
+  "secret-s09:fredrick",
+  "RD-1:fredrick",
+  "HUB-9:fredrick",
+  "RD-3:fredrick",
+  "RD-2:fredrick",
+  "6-1:fredrick",
+  "6-2:fredrick",
+  "secret-s10:fredrick",
+  "6-3:fredrick",
+  "6-4:fredrick",
+  "collapse:fredrick",
+  "HUB-10:fredrick"
+ ],
+ "dogsUnlocked": true,
+ "artifactsHost": 209,
+ "artifactsGuest": 209,
+ "totalArtifacts": 211,
+ "missing": [
+  "k2",
+  "k12"
+ ],
+ "stepsDone": 116,
+ "errors": [
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR undefined is not an object (evaluating 'this.rounds[this.r].length') @ TypeError: undefined is not an object (evaluating 'this.rounds[this.r].length') |     at showLen (http://localhost:8787/js/minis.js:894:41)",
+  "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
+  "guest PAGEERR InvalidStateError: Failed to start the audio device @ "
+ ]
+}

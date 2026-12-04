@@ -1,3 +1,4 @@
+import { Settings } from './ui.js';
 // Cutscene player: staged characters on a themed backdrop, portraits, typewriter dialogue, emotes,
 // props (cars, blankets, porches), special skies (stars), buzz/haze moods, lying poses and in-scene choices.
 import { SCENES } from './story.js';
@@ -7,9 +8,10 @@ import { mkCanvas } from './util.js';
 import { drawText, wrapText, textWidth } from './font.js';
 import { Audio } from './audio.js';
 import { FX } from './fx.js';
-import { icon } from './icons.js';
+import { icon, healthHeart } from './icons.js';
 import { Net } from './net.js';
 import { drawClub, drawFan, drawTable } from './brewhaha.js';
+import { drawLuna, drawDog } from './companions.js';
 
 const S_SNOW = (S) => !!S.snow;
 const R = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -25,7 +27,7 @@ export class CutScene {
     for (const k of ['james', 'sarah']) this.actors[k] = { x: (S.pos[k] ?? 8) * 16, face: k === 'james' ? 1 : -1, anim: 'idle', emote: null, et: 0, tx: null, dy: (S.dy && S.dy[k]) || 0 };
     for (const [k, v] of Object.entries(S.npc || {})) this.actors[k] = { x: v * 16, face: -1, anim: 'idle', npc: true, dy: (S.dy && S.dy[k]) || 0 };
     this.titleT = S.title ? 2.2 : 0;
-    this.buzz = S.buzz || 0; this.haze = S.haze || 0; this.playing = S.play || null; this.flashT = 0; this.shoot = -1; this.choiceRects = [];
+    this.buzz = S.buzz || 0; this.haze = S.haze || 0; this.siren = S.siren || 0; this.stink = S.stink || 0; this.snap = null; this.playing = S.play || null; this.flashT = 0; this.shoot = -1; this.choiceRects = [];
     this.ground = null; this.applyPanel();
   }
   get panel() { return this.lines[this.i]; }
@@ -40,8 +42,14 @@ export class CutScene {
     if (p.emote) for (const [k, e] of Object.entries(p.emote)) if (this.actors[k]) { this.actors[k].emote = e; this.actors[k].et = e === 'smoke' ? 4 : 2.5; }
     if (p.buzz !== undefined) this.buzz = p.buzz;
     if (p.haze !== undefined) this.haze = p.haze;
+    if (p.siren !== undefined) { this.siren = p.siren; if (p.siren) Audio.sfx('error'); }
+    if (p.stink !== undefined) this.stink = p.stink;
+    if (p.snap !== undefined) { this.snap = p.snap; if (p.snap) Audio.sfx('select'); }
     if (p.shoot) this.shoot = 0;
     if (p.kiss) { Audio.sfx('sparkle'); }
+    if (p.flag) { this.flagT = 0; Audio.sfx('whistle'); }
+    if (p.chomp) { this.chompT = 0; this.chompHit = false; this.chomper = p.chomp; }
+    if (p.rub) { this.rubWho = p.rub; this.rubT = 0; } else this.rubWho = null;
     if (p.artifact && this.app.gotArtifact) this.app.gotArtifact(p.artifact, true);
     if (p.flash) this.flashT = 0.5;
     if (p.play !== undefined) this.playing = p.play;
@@ -73,7 +81,7 @@ export class CutScene {
     this.t += dt; this.titleT -= dt; this.fx.update(dt);
     const p = this.panel; if (!p) return;
     const txt = this.pendingChoice ? '' : p.text;
-    if (this.titleT <= 0) { const before = Math.floor(this.chars); this.chars = Math.min(txt.length || p.text.length, this.chars + dt * 48); if (Math.floor(this.chars) !== before && Math.floor(this.chars) % 3 === 0) Audio.sfx('voice_' + (p.who || 'narr')); }
+    if (this.titleT <= 0) { const before = Math.floor(this.chars); this.chars = Math.min(txt.length || p.text.length, this.chars + dt * [48, 110, 9999][Settings.textSpeed]); if (Math.floor(this.chars) !== before && Math.floor(this.chars) % 3 === 0) Audio.sfx('voice_' + (p.who || 'narr')); }
     const gy = this.groundY || (this.app.VH - 34), ox = Math.round((this.app.VW - 22 * 16) / 2);
     for (const [k, a] of Object.entries(this.actors)) {
       if (a.tx !== null && a.tx !== undefined) { const d = a.tx - a.x; if (Math.abs(d) < 1) { a.x = a.tx; a.tx = null; a.walking = false; } else { a.x += Math.sign(d) * Math.min(Math.abs(d), 60 * dt); a.face = Math.sign(d); a.walking = true; } }
@@ -83,6 +91,12 @@ export class CutScene {
       if (a.emote === 'heart' && Math.random() < 0.04) this.fx.burst('hearts', hx, hy - 10);
       if (a.emote === 'note' && Math.random() < 0.03) this.fx.burst('notes', hx + 4, hy - 12);
     }
+    if (this.chompT >= 0) { this.chompT += dt; const m = this.actors.james, j = this.actors[this.chomper] || this.actors.sarah;
+      if (!this.chompHit && this.chompT > 0.42) { this.chompHit = true; this.bitten = true; Audio.sfx('chomp'); setTimeout(() => Audio.sfx('hurt'), 90); const ax = ox + m.x + (j.x > m.x ? 5 : -5), ay = gy - 12; this.fx.burst('hearts', ax, ay - 6); this.fx.burst('sparkle', ax, ay); this.fx.burst('stars', ax, ay - 4); m.emote = '!'; m.et = 1.6; m.anim = 'hurt'; if (this.app.shake) this.app.shake(2); if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {} this.heartGag = { t: 0 }; }
+      if (this.chompT > 1.6) this.chompT = -1; }
+    if (this.heartGag) this.heartGag.t += dt;
+    if (this.flagT >= 0) { this.flagT += dt; if (this.flagT > 0.9 && !this.flagLanded) { this.flagLanded = true; Audio.sfx('land'); } if (this.flagT > 5.5) this.flagT = -1; }
+    if (this.rubWho) this.rubT += dt;
     if (p.kiss) { const m = this.actors.james, j = this.actors.sarah; const cx = ox + (m.x + j.x) / 2; if (Math.random() < 0.12) this.fx.burst('hearts', cx, gy - 14); if (Math.random() < 0.3) this.fx.add(cx + (Math.random() - 0.5) * 70, gy - 10 - Math.random() * 60, 0, -6, 1.6, Math.random() < 0.5 ? '#fff1a8' : '#ffb0d0', 1, 0, 1); }
     if (this.haze && Math.random() < 0.05 * this.haze) this.fx.burst('haze', Math.random() * this.app.VW, gy - 20 - Math.random() * 40);
     const bgk = this.S.bg;
@@ -147,6 +161,13 @@ export class CutScene {
       fr(g, c, x, gy - 16, w, 11); fr(g, c, x + 12, gy - 26, 30, 10); fr(g, cd, x, gy - 6, w, 2); fr(g, '#ffe8a0', x + w - 3, gy - 14, 3, 3); fr(g, '#e84a4a', x, gy - 14, 2, 3);
       fr(g, pr.night ? '#3a4a7a' : '#a8d0e8', x + 15, gy - 24, 11, 7); fr(g, pr.night ? '#3a4a7a' : '#a8d0e8', x + 28, gy - 24, 11, 7);
       for (const wx of [x + 8, x + 42]) { fr(g, '#1a1a22', wx, gy - 8, 11, 8); fr(g, '#8a8a9a', wx + 4, gy - 5, 3, 3); }
+      if (pr.driver && (pr.driverUntil === undefined || this.i < pr.driverUntil)) { // someone waiting in the car: face in the driver window, glancing at the mirror
+        const f = this.app.faces[pr.driver]; const wx = x + 28, wy = gy - 24; g.save(); g.beginPath(); g.rect(wx, wy, 11, 7); g.clip();
+        const mirror = Math.floor(this.t / 1.6) % 3 === 2, bob = Math.round(Math.sin(this.t * 2)) * 0.5;
+        g.drawImage(mirror ? this.app.flipped(f) : f, wx + (mirror ? 0 : -1), wy - 2 + bob); g.restore();
+        fr(g, '#2a2a30', wx + 3, wy, 5, 2); if (mirror) fr(g, '#d8e8f0', wx + 4, wy, 3, 1);
+        if (pr.open === undefined && Math.floor(this.t * 2) % 7 === 0) fr(g, '#ffffff', wx + 9, wy + 1, 1, 1);
+      }
       if (pr.open && (pr.openFrom === undefined || this.i >= pr.openFrom)) { fr(g, cd, x - 2, gy - 36, 4, 20); fr(g, c, x - 1, gy - 36, 14, 4); fr(g, '#2a1a22', x + 1, gy - 16, 10, 6); if (!pr.blanketOut || this.i < pr.blanketOut) { fr(g, '#c84a5a', x + 2, gy - 15, 8, 4); fr(g, '#ffd75e', x + 4, gy - 15, 1, 4); } }
       return;
     }
@@ -161,6 +182,57 @@ export class CutScene {
     if (k === 'stove') { fr(g, '#2a2a30', x - 10, gy - 24, 20, 24); fr(g, '#3a3a44', x - 9, gy - 23, 18, 2); fr(g, '#2a2a30', x - 2, gy - 70, 4, 46); const lit = this.S.fire ?? 1; if (lit) { fr(g, '#ff8a3a', x - 6, gy - 16, 12, 8); fr(g, '#ffd75e', x - 3, gy - 14, 6, 5); if (Math.random() < 0.3) this.fx.add(x + (Math.random() - 0.5) * 8, gy - 16, 0, -12, 0.6, '#ffb05a', 1); g.globalAlpha = 0.12; g.fillStyle = '#ffb05a'; g.beginPath(); g.arc(x, gy - 12, 40, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; } else fr(g, '#4a3a3a', x - 6, gy - 16, 12, 8); return; }
     if (k === 'woodpile') { for (let r2 = 0; r2 < 3; r2++) for (let i = 0; i < 4 - r2; i++) { fr(g, '#8a5a36', x - 14 + i * 8 + r2 * 4, gy - 7 - r2 * 6, 7, 6); fr(g, '#d8b088', x - 12 + i * 8 + r2 * 4, gy - 5 - r2 * 6, 3, 2); } return; }
     if (k === 'bed') { fr(g, '#5a3a22', x - 30, gy - 12, 60, 12); fr(g, '#5a3a22', x - 30, gy - 22, 4, 22); fr(g, '#e8e0d0', x - 26, gy - 16, 12, 4); fr(g, pr.c || '#c84a5a', x - 14, gy - 16, 42, 5); for (let i = 0; i < 42; i += 6) fr(g, '#ffd75e', x - 14 + i, gy - 16, 2, 5); return; }
+    if (k === 'hammock') { // orange two-person hammock between two trees (their real one), gently swaying
+      const w = pr.w || 70, sw = Math.sin(this.t * 1.4) * (pr.swing ?? 2); for (const tx of [x - w / 2, x + w / 2]) { fr(g, '#5a3a28', tx - 3, gy - 64, 6, 64); fr(g, '#3e6a4a', tx - 16, gy - 86, 32, 22); fr(g, '#3e6a4a', tx - 11, gy - 94, 22, 10); fr(g, '#5a8a5a', tx - 8, gy - 90, 10, 8); fr(g, '#e8dcc4', tx - 3, gy - 42, 6, 2); }
+      for (let i = 0; i <= w - 8; i++) { const u = i / (w - 8), y = gy - 40 + Math.sin(u * Math.PI) * 16, xx = x - w / 2 + 4 + i + Math.sin(u * Math.PI) * sw; fr(g, '#ff8a3a', xx, y - 2, 1, 4); fr(g, '#d8642a', xx, y + 2, 1, 1); if (i % 5 === 0) fr(g, '#ffb070', xx, y - 2, 1, 1); } return; }
+    if (k === 'kayaks') { // two kayaks pulled up on the bank, paddles crossed
+      fr(g, '#1a1220', x - 34, gy - 7, 40, 7); fr(g, '#d84a4a', x - 33, gy - 6, 38, 5); fr(g, '#2a1e3a', x - 22, gy - 6, 8, 2); fr(g, '#1a1220', x - 4, gy - 13, 40, 7); fr(g, '#ffd75e', x - 3, gy - 12, 38, 5); fr(g, '#2a1e3a', x + 8, gy - 12, 8, 2);
+      for (let i = 0; i < 26; i++) { fr(g, '#c8a070', x - 10 + i, gy - 22 + Math.round(i * 0.6), 1, 1); fr(g, '#c8a070', x - 10 + i, gy - 6 - Math.round(i * 0.6), 1, 1); } fr(g, '#d84a4a', x - 13, gy - 24, 4, 4); fr(g, '#ffd75e', x + 15, gy - 24, 4, 4); return; }
+    if (k === 'footbridge') { // the walking bridge over the river (they jump off it)
+      const w = pr.w || 160; fr(g, '#3a7ab0', x - w / 2 - 40, gy - 2, w + 80, 4); fr(g, '#6a4a38', x - w / 2, gy - 50, w, 5); fr(g, '#8a6a50', x - w / 2, gy - 50, w, 2); for (let i = 0; i <= w; i += 10) fr(g, '#5a3a28', x - w / 2 + i, gy - 62, 2, 12); fr(g, '#8a6a50', x - w / 2, gy - 63, w, 2); fr(g, '#5a3a28', x - w / 2 + 8, gy - 45, 5, 45); fr(g, '#5a3a28', x + w / 2 - 13, gy - 45, 5, 45); return; }
+    if (k === 'hathooks') { // cottage door: a row of hooks, every cap he ever wore; hair ties looped on the last hook
+      fr(g, '#5a3a24', x - 1, gy - 50, 3, 50); fr(g, '#5a3a24', x - 6, gy - 2, 13, 2); x += 0; gy += 14; fr(g, '#6a4228', x - 30, gy - 58, 60, 4); const caps = [['#6e5e50', '#4a3e36'], ['#4a4a52', '#2e2e36'], ['#1e1a22', '#d8b04a'], ['#e8dcc4', '#b8a888'], ['#22365c', '#141f38']];
+      caps.forEach(([c, d], i) => { const hx = x - 26 + i * 12; fr(g, '#c8a070', hx + 2, gy - 55, 2, 3); fr(g, c, hx - 1, gy - 52, 9, 4); fr(g, d, hx + 4, gy - 49, 5, 1); }); const ties = ['#e86a9a', '#ffd75e', '#8a4ab0', '#b49ae0']; ties.forEach((c, i) => { fr(g, c, x + 30 + (i % 2) * 3, gy - 52 + i * 3, 4, 2); }); return; }
+    if (k === 'dock') { fr(g, '#3a7ab0', x - 70, gy - 2, 140, 4); fr(g, '#6a4a38', x - 36, gy - 10, 72, 5); fr(g, '#8a6a50', x - 36, gy - 10, 72, 2); for (let i = 0; i < 4; i++) fr(g, '#4a3428', x - 34 + i * 22, gy - 5, 3, 5); return; }
+    if (k === 'bleachers') { // stadium stands behind the heroes: stepped concrete rows + a bobbing crowd in black and gold
+      for (let r = 0; r < 4; r++) { const yy = gy - 4 - r * 8, w = 220; fr(g, r % 2 ? '#6a6a78' : '#7a7a88', x - w / 2, yy, w, 8); fr(g, '#4a4a58', x - w / 2, yy + 7, w, 1); }
+      for (let i = 0; i < 26; i++) { const r = 2 + (i % 2), cx = x - 104 + i * 8 + (r % 2) * 4, bob = Math.round(Math.sin(this.t * 4 + i * 1.7) * 1); if (Math.abs(cx - x - 24) < 7) continue; fr(g, i % 3 ? '#1e1a22' : '#d8b04a', cx - 2, gy - 4 - r * 8 - 6 + bob, 5, 6); fr(g, ['#e8b090', '#a87050', '#7a4a30', '#f0c8a8'][i % 4], cx - 1, gy - 4 - r * 8 - 10 + bob, 3, 4); }
+      return; }
+    if (k === 'spartfront') { // Spartaints: cream stucco corner bar, red-white awning, neon sign with a little Spartan helmet, pizza in the window
+      const W = 150, H = 92, L0 = x - W / 2, T0 = gy - H, fl = Math.sin(this.t * 7) > -0.85 ? 1 : 0.35; fr(g, '#1a1220', L0 - 1, T0 - 1, W + 2, H + 1); fr(g, '#e8d8b8', L0, T0, W, H); for (let r = 4; r < H; r += 9) fr(g, '#d8c8a8', L0, T0 + r, W, 1);
+      fr(g, '#1a1220', x - 58, T0 + 4, 116, 20); fr(g, '#2a1a2a', x - 57, T0 + 5, 114, 18); g.globalAlpha = fl; drawText(g, 'SPARTAINTS', x + 8, T0 + 10, '#ff6a5a', { align: 'center', outline: '#5a1a1a' }); g.globalAlpha = 1;
+      fr(g, '#d8a83a', x - 50, T0 + 8, 12, 9); fr(g, '#c84a3a', x - 46, T0 + 5, 4, 4); fr(g, '#1a1220', x - 48, T0 + 12, 8, 2); fr(g, '#d8a83a', x - 49, T0 + 16, 2, 3); // helmet
+      for (let i = 0; i < W + 8; i += 10) { fr(g, '#c84a3a', L0 - 4 + i, T0 + 26, 5, 9); fr(g, '#fff6e0', L0 + 1 + i, T0 + 26, 5, 9); } fr(g, '#1a1220', L0 - 4, T0 + 35, W + 8, 1);
+      for (const wx of [L0 + 10, L0 + 100]) { fr(g, '#5a3a28', wx - 2, T0 + 44, 44, 34); fr(g, '#ffd890', wx, T0 + 46, 40, 30); fr(g, '#c8904a', wx + 8, T0 + 62, 24, 6); fr(g, '#c8402a', wx + 10, T0 + 62, 20, 4); fr(g, '#ffe090', wx + 12, T0 + 62, 3, 2); fr(g, '#ffe090', wx + 22, T0 + 63, 3, 2); }
+      g.globalAlpha = fl; drawText(g, 'OPEN', L0 + 120, T0 + 49, '#ff6a5a', { align: 'center' }); g.globalAlpha = 1; drawText(g, 'PIZZA', L0 + 30, T0 + 49, '#8a3a2a', { align: 'center' });
+      fr(g, '#3a2418', x - 13, T0 + 44, 26, 48); fr(g, '#8a2a2a', x - 11, T0 + 46, 22, 46); fr(g, '#ffd890', x - 7, T0 + 50, 14, 14); fr(g, '#ffd75e', x + 7, T0 + 70, 2, 2);
+      drawText(g, 'PIZZA * GRINDERS * BAR', x, T0 + 39, '#5a3a28', { align: 'center' }); return; }
+    if (k === 'barfront') { // fictional French Quarter bar: weathered brick, candlelit arched windows, iron balcony, hanging anvil sign
+      const W = 132, H = 96, L0 = x - W / 2, T0 = gy - H; fr(g, '#1a1220', L0 - 1, T0 - 1, W + 2, H + 1); fr(g, '#7a4636', L0, T0, W, H);
+      for (let r = 0; r < H; r += 5) for (let c = (r / 5) % 2 ? 4 : 0; c < W; c += 9) fr(g, ((r * 7 + c * 3) % 11) < 3 ? '#8a5444' : '#6a3a2c', L0 + c, T0 + r, 8, 4);
+      fr(g, '#c8a888', L0 + 8, T0 + 30, 22, 14); fr(g, '#b89878', L0 + 90, T0 + 60, 26, 12); fr(g, '#c8a888', L0 + 100, T0 + 10, 14, 8); // plaster patches
+      fr(g, '#2a1a22', L0 - 4, T0 + 34, W + 8, 2); for (let i = 0; i <= W + 8; i += 5) fr(g, '#2a1a22', L0 - 4 + i, T0 + 22, 1, 12); fr(g, '#2a1a22', L0 - 4, T0 + 22, W + 8, 1); // iron balcony
+      const flick = 0.75 + 0.25 * Math.sin(this.t * 9) * Math.sin(this.t * 3.3);
+      for (const wx of [L0 + 12, L0 + 92]) { fr(g, '#3a2418', wx - 2, T0 + 46, 32, 34); g.globalAlpha = flick; fr(g, '#ffc86a', wx, T0 + 50, 28, 28); fr(g, '#ffe8b0', wx + 10, T0 + 62, 8, 10); g.globalAlpha = 1; fr(g, '#3a2418', wx + 13, T0 + 50, 2, 28); fr(g, '#3a2418', wx, T0 + 63, 28, 2); fr(g, '#5a3420', wx - 6, T0 + 46, 5, 34); fr(g, '#5a3420', wx + 29, T0 + 46, 5, 34); }
+      fr(g, '#3a2418', x - 14, T0 + 44, 28, 52); fr(g, '#6a4228', x - 12, T0 + 46, 24, 50); for (let i = 0; i < 4; i++) fr(g, '#5a3620', x - 12 + i * 6, T0 + 46, 1, 50); fr(g, '#ffd75e', x + 7, T0 + 72, 2, 2);
+      fr(g, '#1a1220', x - 50, T0 + 2, 100, 14); fr(g, '#2a3a2a', x - 49, T0 + 3, 98, 12); drawText(g, "THE BLACKSMITH'S REST", x, T0 + 6, '#ffd75e', { align: 'center' });
+      fr(g, '#1a1220', L0 + W, T0 + 40, 14, 1); fr(g, '#1a1220', L0 + W + 12, T0 + 40, 1, 4); fr(g, '#2a2a30', L0 + W + 6, T0 + 44, 12, 4); fr(g, '#2a2a30', L0 + W + 9, T0 + 48, 6, 3); fr(g, '#2a2a30', L0 + W + 7, T0 + 51, 10, 2); // anvil sign
+      g.globalAlpha = 0.18 * flick; fr(g, '#ffc86a', L0 + 4, gy - 3, W - 8, 3); g.globalAlpha = 1; return; }
+    if (k === 'van') { const bb = building('van'); g.drawImage(bb, Math.round(x - bb.width / 2), gy - bb.height + 2); return; }
+    if (k === 'boxes') { for (let i = 0; i < (pr.n || 3); i++) { const bx = x - 12 + (i % 2) * 12, by = gy - 10 - Math.floor(i / 2) * 10; fr(g, '#8a6a42', bx, by, 12, 10); fr(g, '#c8a060', bx + 1, by + 1, 10, 8); fr(g, '#8a6a42', bx + 5, by + 1, 2, 8); } if (pr.label) drawText(g, pr.label, x, gy - 34, '#fff6e0', { align: 'center', outline: '#3a2018' }); return; }
+    if (k === 'luna') { drawLuna(g, x, gy + (pr.dy || 0), this.t, pr.f || 1); return; }
+    if (k === 'dog') { drawDog(g, pr.d, x, gy, this.t + x, pr.f || 1, pr.act || 'pant', !!pr.mv); return; }
+    if (k === 'couch') { fr(g, '#1a1220', x - 31, gy - 17, 62, 17); fr(g, '#7a8a4a', x - 30, gy - 16, 60, 15); fr(g, '#5a6a34', x - 30, gy - 16, 6, 15); fr(g, '#5a6a34', x + 24, gy - 16, 6, 15); fr(g, '#9aa860', x - 22, gy - 10, 44, 3); fr(g, '#c8b060', x - 4, gy - 14, 6, 4); return; }
+    if (k === 'table') { // dinner outside the cottage: tomatoes and mashed potatoes
+      fr(g, '#6a4a2a', x - 30, gy - 16, 60, 4); fr(g, '#5a3a22', x - 26, gy - 12, 3, 12); fr(g, '#5a3a22', x + 23, gy - 12, 3, 12); fr(g, '#fff6e0', x - 30, gy - 17, 60, 2); for (let i = 0; i < 60; i += 6) fr(g, '#e85a6a', x - 30 + i, gy - 17, 3, 2);
+      if (pr.food === undefined || this.i >= pr.food) {
+        fr(g, '#e8e0d0', x - 22, gy - 21, 16, 4); for (let i = 0; i < 4; i++) { fr(g, '#d8302a', x - 21 + i * 4, gy - 24 - (i % 2), 4, 4); fr(g, '#4a9a3a', x - 20 + i * 4, gy - 25 - (i % 2), 2, 1); }
+        fr(g, '#e8e0d0', x + 4, gy - 21, 18, 4); fr(g, '#fff6d8', x + 6, gy - 26, 14, 5); fr(g, '#fff6d8', x + 9, gy - 28, 8, 2); fr(g, '#ffd75e', x + 11, gy - 27, 4, 2);
+        if (Math.random() < 0.06) this.fx.add(x + 13 + (Math.random() - 0.5) * 6, gy - 30, 0, -8, 1.2, '#ffffff', 1);
+      }
+      return;
+    }
+    if (k === 'garden') { for (let i = 0; i < (pr.n || 5); i++) { const tx = x + i * 9; fr(g, '#5a3a22', tx, gy - 20, 1, 20); fr(g, '#4a8a3a', tx - 3, gy - 16, 7, 9); fr(g, '#5aa04a', tx - 2, gy - 18, 5, 3); fr(g, '#e8402a', tx - 3, gy - 12 + (i % 2) * 3, 3, 3); fr(g, '#e8402a', tx + 2, gy - 9, 3, 3); } return; }
     if (k === 'porch') { // house front with a lit porch and steps
       fr(g, '#5a4a6a', x - 70, gy - 88, 140, 88); for (let y = gy - 86; y < gy; y += 5) fr(g, '#4a3c5a', x - 70, y, 140, 1);
       for (let i = 0; i < 18; i++) fr(g, '#3a2a3a', x - 76 + i * 2, gy - 88 - i, 152 - i * 4, 1);
@@ -174,13 +246,15 @@ export class CutScene {
   draw(g) {
     const VW = this.app.VW, VH = this.app.VH; const camX = this.t * 4, S = this.S;
     const gy = this.groundY = VH - 34;
-    const b = this.buzz, wx = b ? Math.round(Math.sin(this.t * 1.6) * 2 * b) : 0, wy = b ? Math.round(Math.sin(this.t * 2.3) * b) : 0;
+    const b = Settings.motion ? this.buzz : 0, wx = b ? Math.round(Math.sin(this.t * 1.6) * 2 * b) : 0, wy = b ? Math.round(Math.sin(this.t * 2.3) * b) : 0;
     g.save(); if (b) g.translate(wx, wy);
     if (S.sky === 'stars') this.drawStars(g, VW, gy);
     else if (S.interior === 'brewhaha') { const ox0 = Math.round((VW - 22 * 16) / 2); drawClub(g, VW, VH, this.t, { floorY: gy, stageX: ox0 + 6 * 16, stageW: 120, neonX: ox0 + 15 * 16, neonY: 68, boardX: ox0 + 19 * 16 }); }
     else if (S.interior === 'cabin') this.drawCabin(g, VW, VH, gy);
+    else if (S.interior === 'apartment') this.drawApartment(g, VW, VH, gy);
     else if (S.interior) this.drawInterior(g, VW, VH, gy);
     else drawBackground(g, this.bg, camX, 0, VW, VH, this.t);
+    if (S.night) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#3a3a78'; g.fillRect(0, 0, VW, VH); g.restore(); g.globalAlpha = 0.5; g.fillStyle = '#fff6e0'; for (let i = 0; i < 22; i++) g.fillRect((i * 53 + 17) % VW, (i * 29) % Math.round(VH * 0.35), 1, 1); g.globalAlpha = 1; }
     if (!S.interior && (!this.ground || this.ground.width !== VW)) {
       const [c, gg] = mkCanvas(VW, 48); const tsx = Math.ceil(VW / 16);
       if (S.lot) { fr(gg, '#4a4654', 0, 0, VW, 48); fr(gg, '#6a6474', 0, 0, VW, 2); for (let i = 0; i < 160; i++) fr(gg, Math.random() < 0.5 ? '#3e3a48' : '#56525e', Math.random() * VW, 2 + Math.random() * 46, 1, 1); }
@@ -197,10 +271,12 @@ export class CutScene {
     if (p0 && p0.kiss) { const m = this.actors.james, j = this.actors.sarah; const cx = ox + (m.x + j.x) / 2, cy = gy - 8; const rr = 46 + Math.sin(this.t * 2) * 4; const grd = g.createRadialGradient(cx, cy, 2, cx, cy, rr); grd.addColorStop(0, 'rgba(255,190,220,0.55)'); grd.addColorStop(1, 'rgba(255,190,220,0)'); g.fillStyle = grd; g.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
     const age = this.age;
     for (const [k, a] of Object.entries(this.actors)) {
+      if (S.hideUntil && S.hideUntil[k] !== undefined && this.i < S.hideUntil[k]) continue; // e.g. still sitting in her car
       let frm;
       if (a.npc) { const spr = this.app.npcSprites[k]; if (!spr) continue; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length; const set = talking ? spr.talk : spr.idle; frm = set[Math.floor(this.t * (talking ? 8 : 2)) % set.length]; if (a.face > 0) frm = this.app.flipped(frm); }
       else {
-        const set = this.app.heroSprites[k + (age ? '_old' : '')] || this.app.heroSprites[k];
+        const base = k + (age ? '_old' : ''), swap = (S.capFrom !== undefined && this.i >= S.capFrom) || (S.capUntil !== undefined && this.i < S.capUntil);
+        const set = (swap && this.app.heroSprites[base + (k === 'james' ? '_nocap' : '_cap')]) || this.app.heroSprites[base] || this.app.heroSprites[k];
         let an = a.walking ? 'run' : a.anim; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length;
         if (an === 'lie') { const f2 = (set.idle || set.sit)[0][a.face > 0 ? 1 : 0]; g.save(); g.translate(Math.round(ox + a.x), gy - Math.round(f2.width / 2) + 1); g.rotate(a.face > 0 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(f2, -Math.round(f2.width / 2), -Math.round(f2.height / 2)); g.restore(); this.drawEmote(g, a, ox + a.x + a.face * 8, gy - 22); continue; }
         if (an === 'idle' && talking) an = 'talk';
@@ -209,7 +285,17 @@ export class CutScene {
       const shv = a.anim === 'shiver' ? (Math.floor(this.t * 20) % 2 ? 1 : -1) : 0;
       const x = Math.round(ox + a.x - frm.width / 2) + shv, y = gy - frm.height + 1 - (a.dy || 0);
       g.globalAlpha = 0.25; g.fillStyle = '#1a1220'; g.fillRect(ox + a.x - 6, gy - (a.dy || 0), 12, 1); g.globalAlpha = 1;
-      g.drawImage(frm, x, y);
+      if (k === this.chomper && this.chompT >= 0 && this.chompT < 1.0) { const t2 = this.chompT, m = this.actors.james, dir = m.x > a.x ? 1 : -1;
+        const lean = t2 < 0.3 ? -2 * (t2 / 0.3) : t2 < 0.42 ? -2 + 8 * ((t2 - 0.3) / 0.12) : 6 * Math.max(0, 1 - (t2 - 0.42) / 0.5);
+        const sy = t2 < 0.3 ? 1 - 0.12 * (t2 / 0.3) : t2 < 0.5 ? 1.12 : 1 + 0.12 * Math.max(0, 1 - (t2 - 0.5) / 0.3), sx = 2 - sy;
+        g.save(); g.translate(Math.round(x + frm.width / 2 + dir * lean), y + frm.height); g.scale(sx, sy); g.drawImage(frm, -frm.width / 2, -frm.height); g.restore();
+        if (t2 > 0.42 && t2 < 1.0) { const k2 = Math.min(1, (t2 - 0.42) * 8), cxp = ox + (m.x + a.x) / 2, cyp = y - 26 - Math.round((t2 - 0.42) * 10); g.globalAlpha = Math.min(1, (1.0 - t2) * 4); drawText(g, 'CHOMP!', cxp, cyp, '#ff8ab8', { align: 'center', outline: '#1a1220', scale: k2 > 0.6 ? 1 : 1 }); g.globalAlpha = 1; }
+      } else g.drawImage(frm, x, y);
+      if (k === 'james' && this.bitten || k === 'james' && this.rubWho === 'james') { const ax = Math.round(ox + a.x + (this.actors.sarah && this.actors.sarah.x > a.x ? 4 : -5)), ay = y + 15; fr(g, '#e8508a', ax, ay, 1, 1); fr(g, '#e8508a', ax + 2, ay, 1, 1); fr(g, '#e8508a', ax, ay + 2, 1, 1); fr(g, '#e8508a', ax + 2, ay + 2, 1, 1);
+        if (this.rubWho === 'james') { const wob = Math.round(Math.sin(this.rubT * 14) * 1.5); fr(g, '#1a1220', ax - 1 + wob, ay - 1, 4, 3); fr(g, '#f0c8a8', ax + wob, ay, 2, 1); if (Math.floor(this.rubT * 3) % 2 === 0) { fr(g, '#c8e8ff', ax - 3, ay - 5, 1, 2); fr(g, '#c8e8ff', ax + 4, ay - 6, 1, 2); } } }
+      if (k === 'james' && this.heartGag && this.heartGag.t < 4.5) { const t = this.heartGag.t, hx0 = Math.round(ox + a.x - 18), hy0 = y - 30; g.globalAlpha = Math.min(1, (4.5 - t) * 2);
+        for (let i = 0; i < 3; i++) { const half = i === 2 && t > 0.55, shk = i === 2 && t > 0.2 && t < 0.55 ? (Math.floor(t * 30) % 2 ? 1 : -1) : 0; g.drawImage(healthHeart('james', half ? 'half' : 'full'), hx0 + i * 12 + shk, hy0); }
+        if (t > 0.55 && t < 2.6) drawText(g, '-1/2', hx0 + 40, hy0 - 2 - Math.round((t - 0.55) * 5), '#fff6e0', { outline: '#1a1220' }); g.globalAlpha = 1; }
       if (a.emote === 'smoke') { fr(g, '#6a4a8a', ox + a.x + a.face * 7 - 1, y + 16, 4, 2); fr(g, '#ff8a3a', ox + a.x + a.face * 7, y + 15, 2, 1); }
       if (a.npc && NPCS[k] && NPCS[k].inst) this.drawInst(g, NPCS[k].inst, Math.round(ox + a.x), y, a.face, this.playing === k);
       if (a.anim === 'shiver' && Math.random() < 0.02) this.fx.add(ox + a.x + 6, y + 4, 4, -4, 0.6, '#c8e0ff', 1);
@@ -217,12 +303,22 @@ export class CutScene {
     }
     if (S.interior === 'brewhaha') { for (let i = 0; i < 7; i++) { const x = ox + 1 * 16 + i * 46; drawFan(g, x, VH - 4, i, this.t, this.panel && this.panel.laugh ? 'laugh' : 'idle'); if (i < 6) drawTable(g, x + 23, VH - 8); } }
     this.fx.draw(g, 0, 0);
+    if (this.flagT >= 0) { const m = this.actors.james, j = this.actors.sarah, f = this.actors.bubba || m; const t2 = Math.min(1, this.flagT / 0.9);
+      const sx = ox + f.x, sy = gy - 50, ex = ox + (m.x + j.x) / 2 + 2, ey = gy - 2; const fx2 = sx + (ex - sx) * t2, fy = sy + (ey - sy) * t2 - Math.sin(t2 * Math.PI) * 26;
+      g.save(); g.translate(Math.round(fx2), Math.round(fy)); g.rotate(t2 < 1 ? Math.sin(this.flagT * 18) * 0.6 : 0.25); const fl = t2 < 1 ? Math.round(Math.sin(this.flagT * 25) * 1.5) : 0;
+      fr(g, '#1a1220', -5, -5 + fl, 11, 8); fr(g, '#ffd23a', -4, -4 + fl, 9, 6); fr(g, '#fff0a0', -3, -3 + fl, 3, 1); fr(g, '#e8e0d0', -1, 2, 3, 3); g.restore(); }
     if (this.haze) { g.globalAlpha = 0.12 * this.haze; g.fillStyle = '#b08aff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 0.08 * this.haze; for (let i = 0; i < 5; i++) { const hx = ((i * 97 + this.t * (6 + i * 2)) % (VW + 120)) - 60; g.fillStyle = '#e8d8ff'; g.beginPath(); g.ellipse(hx, gy - 30 - i * 12, 60, 14, 0, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
+    if (this.stink) { if (!this.waves) this.waves = []; if (Math.random() < 0.06 * this.stink) this.waves.push({ x: Math.random() * VW, y: gy + 4, a: 1 }); this.waves = this.waves.filter(w => (w.y -= 0.35, w.a -= 0.004) > 0); g.fillStyle = '#9ae86a'; for (const w of this.waves) { g.globalAlpha = w.a * 0.55; for (let i = 0; i < 14; i++) g.fillRect(Math.round(w.x + Math.sin(w.y / 9 + i / 2) * 4), Math.round(w.y - i * 2), 1, 2); } g.globalAlpha = 1; }
+    if (this.siren) { const ph = Math.floor(this.t * 3) % 2; const grd = g.createLinearGradient(ph ? 0 : VW, 0, ph ? VW * 0.5 : VW * 0.5, 0); grd.addColorStop(0, ph ? 'rgba(255,60,80,0.32)' : 'rgba(70,120,255,0.32)'); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.fillRect(0, 0, VW, VH); }
     if (S.cold) { g.globalAlpha = 0.08; g.fillStyle = '#c8e0ff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
     if (this.flashT > 0) { g.globalAlpha = Math.min(1, this.flashT * 2); g.fillStyle = '#fff8e8'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
     if (S.postcard) this.drawPostcard(g, VW, VH, S.postcard);
+    if (this.snap) this.drawSnap(g, VW, VH, this.snap);
     if (b) { g.globalAlpha = 0.06 * b; g.fillStyle = '#ff9a7a'; g.fillRect(-4, -4, VW + 8, VH + 8); g.globalAlpha = 1; }
     g.restore();
+    if (this.flagT > 0.9) { const sf = this.app.safe, k = Math.min(1, (this.flagT - 0.9) * 5), out = this.flagT > 4.8 ? Math.min(1, (this.flagT - 4.8) * 2) : 0, bw = 230, bx = Math.round(VW / 2 - bw / 2), by = Math.round(VH * 0.36 - (1 - k + out) * (VH * 0.36 + 40));
+      fr(g, '#1a1220', bx - 2, by - 2, bw + 4, 34); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#fff6e0' : '#1a1220', bx + i, by, 8, 4); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#1a1220' : '#fff6e0', bx + i, by + 26, 8, 4); fr(g, '#2a2a34', bx, by + 4, bw, 22);
+      drawText(g, 'FLAG ON THE PLAY!', VW / 2, by + 7, '#ffd23a', { align: 'center', outline: '#1a1220' }); drawText(g, 'TOO MUCH TONGUE - 5 YARD PENALTY', VW / 2, by + 17, '#fff6e0', { align: 'center' }); }
     // dialogue box
     const p = this.panel; const safe = this.app.safe;
     if (this.titleT > 0) { g.globalAlpha = Math.min(1, this.titleT); g.fillStyle = '#140c1c'; g.fillRect(0, VH / 2 - 18, VW, 34); drawText(g, S.title, VW / 2, VH / 2 - 8, '#ffd75e', { align: 'center', scale: 2, shadow: '#5a3a2a' }); g.globalAlpha = 1; return; }
@@ -275,10 +371,39 @@ export class CutScene {
     fr(g, '#4a2e1c', 0, gy, VW, VH - gy); for (let x = 0; x < VW; x += 18) fr(g, '#3a2414', x, gy, 1, VH - gy); fr(g, '#6e4a2e', 0, gy, VW, 1);
     drawText(g, 'NO HEAT. NO FRILLS.', ox + 4 * 16, 40, '#e8d0a0', { align: 'center', outline: '#2a1a10' }); drawText(g, 'ENJOY!  - HANK', ox + 4 * 16, 50, '#e8d0a0', { align: 'center', outline: '#2a1a10' });
   }
+  drawApartment(g, VW, VH, gy) { // third floor above the Brooklyn Deli: cramped, loud, onion-scented, theirs
+    fr(g, '#8a4a3a', 0, 0, VW, gy); for (let y = 0; y < gy; y += 5) for (let x = (y / 5) % 2 ? 0 : 6; x < VW; x += 12) fr(g, '#7a3e32', x, y, 11, 1);
+    const ox = Math.round((VW - 22 * 16) / 2), wx = ox + 15 * 16;
+    // window: night street, the green glow of the deli sign from below
+    fr(g, '#2a1a14', wx - 26, 26, 52, 44); fr(g, '#14182a', wx - 24, 28, 48, 40); for (let i = 0; i < 6; i++) fr(g, '#ffd27a', wx - 20 + i * 8, 40 + (i % 3) * 6, 3, 3);
+    g.globalAlpha = 0.35 + Math.sin(this.t * 3) * 0.05; fr(g, '#9ae86a', wx - 24, 56, 48, 12); g.globalAlpha = 1; fr(g, '#2a1a14', wx - 1, 28, 2, 40); fr(g, '#2a1a14', wx - 24, 46, 48, 2); fr(g, '#5a3a2a', wx - 28, 70, 56, 3);
+    for (let i = 0; i < 14; i++) { const lx = ox + 2 * 16 + i * 18, ly = 16 + Math.round(Math.sin(i / 13 * Math.PI) * 6); fr(g, '#3a2a2a', lx, ly - 1, 18, 1); fr(g, ['#ffd75e', '#ff8ab0', '#9ae86a', '#7ac8ff'][i % 4], lx + 8, ly, 2, 3); }
+    // the tintype and a postcard, hung crooked
+    fr(g, '#3a2418', ox + 5 * 16 - 9, 34, 18, 22); fr(g, '#c8a878', ox + 5 * 16 - 7, 36, 14, 18); fr(g, '#5a3a22', ox + 5 * 16 - 4, 44, 3, 8); fr(g, '#5a3a22', ox + 5 * 16 + 1, 44, 3, 8);
+    fr(g, '#fff6e0', ox + 7 * 16, 38, 16, 11); fr(g, '#7a3a8a', ox + 7 * 16 + 11, 39, 4, 4); fr(g, '#3a7a4a', ox + 7 * 16 + 2, 44, 8, 1);
+    // radiator
+    const rx = ox + 1 * 16; for (let i = 0; i < 6; i++) fr(g, '#b8b0a8', rx + i * 4, gy - 20, 3, 20); fr(g, '#8a847c', rx, gy - 4, 24, 2);
+    if (Math.floor(this.t * 0.7) % 4 === 0 && this.t % 1.43 < 0.4) drawText(g, 'CLANK', rx + 12, gy - 30, '#fff6e0', { align: 'center', outline: '#3a2018' });
+    fr(g, '#6a4a32', 0, gy, VW, VH - gy); for (let x = 0; x < VW; x += 20) fr(g, '#5a3e2a', x, gy, 1, VH - gy); fr(g, '#8a6a4a', 0, gy, VW, 1);
+  }
+  drawSnap(g, VW, VH, snap) { // road-trip montage: a tilted snapshot of where the van is parked today
+    const w = 128, h = 92, x = Math.round(VW / 2 - w / 2), y = 58; g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(Math.sin(snap.length) * 0.05); g.translate(-w / 2, -h / 2);
+    fr(g, '#1a1220', -1, -1, w + 2, h + 2); fr(g, '#fff6e0', 0, 0, w, h); const ix = 6, iy = 6, iw = w - 12, ih = h - 24;
+    const sk = { CANYON: ['#f08a5a', '#ffd090'], TWINE: ['#7ac0f0', '#d8f0ff'], SPRINGS: ['#5a6ab0', '#c8a8e0'], REDWOODS: ['#8ac8a0', '#d8f0d8'], BADLANDS: ['#2a2a5a', '#e88a6a'], 'BIG SKY': ['#4a8ae0', '#c8e8ff'] }[snap] || ['#7ac0f0', '#fff4d8'];
+    for (let r = 0; r < ih; r++) { fr(g, r < ih / 2 ? sk[0] : sk[1], ix, iy + r, iw, 1); }
+    if (snap === 'CANYON') { for (let i = 0; i < 6; i++) fr(g, i % 2 ? '#b8582e' : '#d8703e', ix + i * 20, iy + 24 + (i % 3) * 6, 20, ih - 24 - (i % 3) * 6); fr(g, '#5a8ac8', ix, iy + ih - 4, iw, 4); }
+    else if (snap === 'TWINE') { fr(g, '#4a9a4a', ix, iy + ih - 12, iw, 12); g.fillStyle = '#c8a060'; g.beginPath(); g.arc(ix + iw / 2, iy + ih - 26, 18, 0, 7); g.fill(); g.strokeStyle = '#8a6a3a'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(ix + iw / 2, iy + ih - 26, 4 + i * 3, 0.3 * i, 0.3 * i + 3); g.stroke(); } drawText(g, "WORLD'S BIGGEST", ix + iw / 2, iy + 4, '#3a2018', { align: 'center' }); }
+    else if (snap === 'SPRINGS') { fr(g, '#6a7a8a', ix, iy + ih - 18, iw, 18); fr(g, '#7ad0e8', ix + 20, iy + ih - 14, iw - 40, 10); for (let i = 0; i < 6; i++) fr(g, '#ffffff', ix + 26 + i * 12, iy + ih - 22 - ((this.t * 8 + i * 5) % 18), 2, 2); for (let i = 0; i < 20; i++) fr(g, '#ffffff', ix + (i * 23) % iw, iy + (i * 7) % 30, 1, 1); }
+    else if (snap === 'REDWOODS') { for (let i = 0; i < 7; i++) { fr(g, '#8a3a22', ix + 6 + i * 17, iy, 7, ih); fr(g, '#3e6a3a', ix + i * 17, iy + (i % 2) * 6, 19, 14); } fr(g, '#5a7a3a', ix, iy + ih - 6, iw, 6); }
+    else if (snap === 'BADLANDS') { for (let i = 0; i < 26; i++) fr(g, '#ffffff', ix + (i * 37) % iw, iy + (i * 13) % 30, 1, 1); for (let i = 0; i < 5; i++) { fr(g, '#c8704a', ix + i * 26, iy + ih - 18 - (i % 2) * 8, 26, 18 + (i % 2) * 8); } }
+    else { fr(g, '#d8c070', ix, iy + ih - 16, iw, 16); for (let i = 0; i < 3; i++) fr(g, '#ffffff', ix + 10 + i * 36, iy + 10 + (i % 2) * 6, 22, 5); }
+    const vb = building('van'); g.drawImage(vb, ix + iw - 50, iy + ih - 22, 36, 20);
+    drawText(g, snap, w / 2, h - 13, '#3a2018', { align: 'center' }); g.restore();
+  }
   drawPostcard(g, VW, VH, title) {
     g.fillStyle = '#fff6e0'; g.fillRect(0, 0, VW, 6); g.fillRect(0, VH - 6, VW, 6); g.fillRect(0, 0, 6, VH); g.fillRect(VW - 6, 0, 6, VH);
     g.fillStyle = '#e8d8b8'; g.fillRect(6, 6, VW - 12, 1); g.fillRect(6, VH - 7, VW - 12, 1);
-    const sx = VW - 40, sy = 54; fr(g, '#fff6e0', sx - 2, sy - 2, 28, 32); fr(g, title.startsWith('V') ? '#3a7a4a' : '#7a3a8a', sx, sy, 24, 28); drawText(g, title.startsWith('V') ? 'VT' : 'LA', sx + 12, sy + 6, '#fff6e0', { align: 'center' }); drawText(g, '29c', sx + 12, sy + 17, '#ffd75e', { align: 'center' });
+    const sx = VW - 40, sy = 54; fr(g, '#fff6e0', sx - 2, sy - 2, 28, 32); const st = { 'NEW ORLEANS': ['LA', '#7a3a8a'], VERMONT: ['VT', '#3a7a4a'], 'THE ROAD': ['USA', '#c2453b'] }[title] || ['XO', '#c2453b']; fr(g, st[1], sx, sy, 24, 28); drawText(g, st[0], sx + 12, sy + 6, '#fff6e0', { align: 'center' }); drawText(g, '29c', sx + 12, sy + 17, '#ffd75e', { align: 'center' });
     drawText(g, 'GREETINGS FROM', VW / 2, 58, '#fff6e0', { align: 'center', outline: '#3a2018' });
     drawText(g, title, VW / 2, 68, '#ffd75e', { align: 'center', outline: '#3a2018', scale: 2 });
   }

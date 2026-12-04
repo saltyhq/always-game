@@ -1,0 +1,33 @@
+// Boss David (Brookstone Team Realty): real punch-reflect via keyboard, then every phase scripted to the win.
+import { webkit } from 'playwright';
+const url = process.argv[2] || 'http://localhost:8787/';
+const b = await webkit.launch(); const p = await (await b.newContext({ viewport: { width: 956, height: 440 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = [];
+p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); p.on('console', m => { if (m.type() === 'error' && !/audio device/i.test(m.text())) errs.push(m.text()); });
+await p.goto(url); await p.waitForTimeout(800);
+const step = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === 'boss' && s[1] === 'david'); if (si >= 0) return [ci, si]; } });
+console.log('david step', step);
+await p.evaluate(([ci, si]) => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.startStep(ci, si); }, step); await p.waitForTimeout(3000);
+await p.screenshot({ path: 'screenshots/story-boss-david-preach.png' });
+// real reflect: put a poster right in front of James and press the punch key
+const r = await p.evaluate(() => { const s = app.scene, pl = s.players[0]; pl.face = 1; s.proj.push({ x: pl.x + 12, y: pl.y - 8, vx: -5, vy: 0, life: 5, kind: 'poster1' }); return s.proj.length; });
+await p.keyboard.press('KeyX'); await p.waitForTimeout(120);
+const afterPunch = await p.evaluate(() => app.scene.proj.filter(q => q.kind.startsWith('rposter')).length);
+await p.waitForTimeout(1500);
+console.log('reflected posters after punch:', afterPunch, 'cracks now:', await p.evaluate(() => app.scene.boss.cracks));
+const run = async (fn, ms = 300) => { await p.evaluate(fn); await p.waitForTimeout(ms); return p.evaluate(() => { const B = app.scene.boss; return { st: B.st, hp: B.hp, cracks: B.cracks, toppled: B.toppled }; }); };
+const crackAndTopple = async () => { await run(() => { const B = app.scene.boss; for (let i = 0; i < 3; i++) { B.inv = 0; B.hit('punch', 'shelf'); } }); for (let k = 0; k < 2; k++) await run(() => { const B = app.scene.boss; B.hit('reflect', Math.round(B.x - 40) + ',' + Math.round(B.y - 30)); }, 500); return run(() => {}, 200); };
+console.log('topple + 2 reflects ->', JSON.stringify(await crackAndTopple()));
+await p.screenshot({ path: 'screenshots/story-boss-david-meltdown.png' });
+console.log('hit x2 ->', JSON.stringify(await run(() => { const B = app.scene.boss; B.inv = 0; B.hit('stomp', 'david'); B.inv = 0; B.hit('stomp', 'david'); }, 400)));
+await p.waitForTimeout(600); await p.screenshot({ path: 'screenshots/story-boss-david-huddle.png' });
+console.log('after huddle ->', JSON.stringify(await run(() => {}, 3600)));
+console.log('round 2 ->', JSON.stringify(await crackAndTopple()));
+console.log('hit x2 ->', JSON.stringify(await run(() => { const B = app.scene.boss; B.inv = 0; B.hit('stomp', 'david'); B.inv = 0; B.hit('stomp', 'david'); }, 400)));
+console.log('wait for ego ->', JSON.stringify(await run(() => {}, 4200)));
+await p.screenshot({ path: 'screenshots/story-boss-david-ego-balloon.png' });
+console.log('one side only ->', JSON.stringify(await run(() => { app.scene.boss.hit('punch', 'balL'); }, 3000)));
+console.log('both sides ->', JSON.stringify(await run(() => { const B = app.scene.boss; B.hit('punch', 'balL'); B.hit('punch', 'balR'); }, 400)));
+console.log('final hit ->', JSON.stringify(await run(() => { const B = app.scene.boss; B.inv = 0; B.hit('punch', 'david'); }, 600)));
+await p.waitForTimeout(4200);
+console.log('scene after win:', await p.evaluate(() => app.scene.constructor.name), 'k13:', await p.evaluate(() => app.progress.artifacts.includes('k13')));
+console.log('ERRORS:', errs.join('\n') || 'none'); await b.close();

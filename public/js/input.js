@@ -1,6 +1,6 @@
 // Keyboard + multi-touch input. Touch: floating stick on the left, big A/B buttons on the right.
 export const Input = {
-  keys: new Set(), pressedKeys: new Set(), pointers: new Map(), taps: [], padMode: false,
+  keys: new Set(), pressedKeys: new Set(), pointers: new Map(), taps: [], downs: [], padMode: false,
   layout: { buttons: [], stickZone: 0.45 }, stick: null, toGame: (x, y) => [x, y], btnDown: {}, btnPressed: {},
   anyTouch: false, lastTouchTime: 0, onFirstGesture: null, gestured: false,
   init(canvas) {
@@ -36,12 +36,12 @@ export const Input = {
   pdown(id, cx, cy) {
     const [x, y] = this.toGame(cx, cy);
     const p = { x, y, sx: x, sy: y, t0: performance.now(), role: 'ui', cx, cy };
-    if (this.padMode) {
+    if (this.padMode && !this.overlay) {
       const b = this.hitButton(x, y);
       if (b) { p.role = b; this.btnDown[b] = (this.btnDown[b] || 0) + 1; this.btnPressed[b] = true; }
       else if (x < this.layout.W * this.layout.stickZone) { p.role = 'stick'; this.stick = { id, ox: x, oy: y, x, y }; }
     }
-    this.pointers.set(id, p);
+    this.pointers.set(id, p); this.downs.push({ id, x, y }); if (this.downs.length > 8) this.downs.shift();
   },
   pmove(id, cx, cy) {
     const p = this.pointers.get(id); if (!p) return; const [x, y] = this.toGame(cx, cy); p.x = x; p.y = y; p.cx = cx; p.cy = cy;

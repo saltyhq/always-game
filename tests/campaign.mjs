@@ -1,0 +1,90 @@
+// FULL CAMPAIGN, TWO PHONES ONLINE: host (iPhone 16 Pro Max) + guest (iPhone XR) play every step in order through the real
+// step flow (cutscenes, minis, levels, secret rooms, bosses, results) to the credits, then every challenge.
+// Inputs: cutscenes = real key presses on both phones (guest advances over the network); minis = real taps/keys on both phones
+// (billiards/ping pong aim/track like a player); levels = each phone warps ITS OWN hero onto every artifact, keepsake, secret door
+// and the exit, so the game's own pickup/trigger/sync code runs (geometric reachability is proven separately by tests/reach.mjs);
+// bosses = host lands hits on whatever weak point is currently open. Anything stuck past its time limit is logged as a softlock and forced on.
+import { webkit } from 'playwright'; import { writeFileSync } from 'fs';
+const url = process.argv[2] || 'http://localhost:8787/';
+const b = await webkit.launch(); const errs = [];
+const mk = async (n, vp) => { const p = await (await b.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage();
+  p.on('pageerror', e => errs.push(n + ' PAGEERR ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); p.on('console', m => { if (m.type() === 'error' && !/audio device/i.test(m.text())) errs.push(n + ': ' + m.text()); }); return p; };
+const host = await mk('host', { width: 956, height: 440 }), guest = await mk('guest', { width: 896, height: 414 });
+await host.goto(url); await host.waitForTimeout(700);
+await host.evaluate(() => { localStorage.clear(); app.hostOnline(); }); await host.waitForFunction(() => app.Net.code, null, { timeout: 10000 });
+const code = await host.evaluate(() => app.Net.code); await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer, null, { timeout: 10000 });
+console.log('room', code, 'guest joined');
+const sleep = (ms) => host.waitForTimeout(ms);
+const st = (p) => p.evaluate(() => { const s = app.scene; const d = app.desc || {}; return { s: d.s, ci: d.ci, si: d.si, id: d.id, sc: s && s.constructor.name, ph: s && s.phase, doneT: s && s.doneT, fin: s && (s.finished || s.fin), cut: s && s.id, pend: !!(s && s.pendingChoice), i: s && s.i }; });
+const tapBtn = async (p, id) => { const r = await p.evaluate((id) => { const bt = app.scene && app.scene.btn && app.scene.btn.list.find(b => b.id === id); if (!bt) return null; const c = document.querySelector('canvas').getBoundingClientRect(); const k = c.width / app.VW; return { x: c.left + (bt.x + bt.w / 2) * k, y: c.top + (bt.y + bt.h / 2) * k }; }, id); if (r) await p.touchscreen.tap(r.x, r.y); return !!r; };
+const warp = (p, x, y) => p.evaluate(([x, y]) => { const s = app.scene; if (!s || !s.players) return; const me = app.mode === 'online' ? (app.Net.isHost ? 0 : 1) : 0; const pl = s.players[me]; if (!pl) return; if (pl.state === 'bubble') pl.state = 'ok'; pl.x = x; pl.y = y; pl.vx = 0; pl.vy = 0; pl.hp = pl.max; pl.inv = 3; }, [x, y]);
+const keepAlive = (p) => p.evaluate(() => { const s = app.scene; if (s && s.players) for (const pl of s.players) { pl.inv = Math.max(pl.inv || 0, 2); if (pl.hp < pl.max) pl.hp = pl.max; } });
+const steps = await host.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); return CHAPTERS.map(c => c.steps); });
+const records = []; const softlocks = []; const lunaSeen = new Set(); const dogsSeen = new Set(); const secretsEntered = new Set(); let cur = null; let t0 = Date.now(); let forced = false;
+const LIMIT = { cut: 90, mini: 170, level: 80, boss: 150, results: 25 };
+await host.evaluate(() => app.startStep(0, 0));
+let lastKey = '', since = Date.now(), lvState = {}, iter = 0, done = false;
+while (!done) {
+  iter++; const H = await st(host); const key = H.s === 'step' ? `${H.ci}-${H.si}` : H.s + ':' + (H.id || '') + ':' + (H.ci ?? '');
+  if (key !== lastKey) { if (cur) { cur.sec = Math.round((Date.now() - t0) / 100) / 10; records.push(cur); }
+    const stp = H.s === 'step' ? steps[H.ci][H.si] : null; cur = { key, type: stp ? stp[0] : H.s, id: stp ? stp[1] : H.id, forced: false }; t0 = Date.now(); lastKey = key; since = Date.now(); lvState = {};
+    if (stp) process.stdout.write(`[${records.length}] ${H.ci + 1}.${H.si} ${stp[0]} ${stp[1]}\n`); }
+  const age = (Date.now() - since) / 1000; const type = cur.type;
+  if (H.sc === 'CreditsScene') { done = true; break; }
+  if (H.sc === 'MapScene' || H.sc === 'TitleScene') { softlocks.push({ key, what: 'dead end on ' + H.sc }); const nx = await host.evaluate(() => { const P = app.progress; for (let ci = 0; ci < 10; ci++) { const n = (window.__steps || [])[ci]; } return P.cur; }); await host.evaluate(() => app.nextStep ? app.startStep(app.cur.ci, app.cur.si + 1) : 0); await sleep(500); continue; }
+  const lim = LIMIT[type] || 90;
+  if (age > lim && H.sc !== 'ResultsScene') { softlocks.push({ key, type, id: cur.id, what: `stuck ${Math.round(age)}s in ${H.sc} phase=${H.ph}` }); cur.forced = true;
+    await host.evaluate(() => { const s = app.scene; if (s.def && s.res === null && s.finish) s.finish({ title: 'bot', text: '' }); else if (s.def) app.miniDone(s.def.id, s.res || {}); else if (s.boss) { s.boss.hp = 1; s.boss.inv = 0; s.boss.die && s.boss.die(); } else if (s.players) { s.done = true; app.levelComplete(s.summary()); } else app.nextStep(); }); since = Date.now(); await sleep(600); continue; }
+  if (H.sc === 'CutScene') {
+    const who = iter % 3 === 0 ? guest : host;
+    if (H.pend) await who.keyboard.press(iter % 2 ? 'Digit1' : 'Digit2'); else await who.keyboard.press('Space');
+    const L = await host.evaluate(() => { const s = app.scene; return (s.props || []).some(p => p.type === 'luna' && (p.from === undefined || s.i >= p.from) && (p.until === undefined || s.i <= p.until)); }).catch(() => false);
+    if (L) lunaSeen.add('cut:' + H.cut);
+    await sleep(110);
+  } else if (H.sc === 'ResultsScene') { await sleep(700); await tapBtn(host, 'next'); await sleep(700); }
+  else if (H.sc === 'LevelScene') {
+    await keepAlive(host); await keepAlive(guest);
+    const info = await host.evaluate(() => { const s = app.scene, L = s.L; return { kind: s.kind, id: s.id, items: [...L.artifacts.map(a => ['a', a.x, a.y, a.id]), ...L.keeps.map(k => ['K' + k.id, k.x, k.y, k.id])], secrets: L.secrets.map(d => [d.room, d.x, d.y]), exit: L.exits[0] && [L.exits[0].x, L.exits[0].y], col: [...s.collected].filter(x => typeof x === 'string'), boss: !!s.boss, done: s.done, luna: !!(s.comp && s.comp.luna), dogs: s.comp ? s.comp.dogs.map(d => d.k) : [] }; });
+    if (info.luna) lunaSeen.add('level:' + info.id); if (info.dogs.length) dogsSeen.add(info.id + ':' + info.dogs.join('+'));
+    if (info.boss) { await host.evaluate(() => { const B = app.scene.boss; if (!B || B.dead || B.st === 'intro') return; const sc = app.scene; if (sc.plateOn) sc.plateOn = sc.plateOn.map(() => 1); if (B.toppled !== undefined && B.toppled && B.st === 'preach') B.cracks = 2; for (const wp of B.weakpoints()) for (const k of ['punch', 'stomp', 'reflect']) { B.inv = 0; B.hit(k, wp[4]); } }); await sleep(250); continue; }
+    if (!lvState.items) lvState.items = 0;
+    const todo = info.items.filter(it => !info.col.includes(it[0]));
+    if (todo.length && lvState.items < 40) { const it = todo[0]; const idx = info.items.indexOf(it); const p = idx % 2 ? guest : host; await warp(p, it[1], it[2] + 7); lvState.items++; await sleep(300); continue; }
+    const sec = H.s === 'step' && info.secrets.find(d => !secretsEntered.has(d[0]));
+    if (sec) { await warp(host, sec[1], sec[2]); await host.evaluate(() => app.Input.keys.add('ArrowUp')); await sleep(400); await host.evaluate(() => app.Input.keys.delete('ArrowUp')); const n = await st(host); if (n.s === 'secret') { secretsEntered.add(sec[0]); } else if (!lvState.secTry) lvState.secTry = 1; else if (++lvState.secTry > 6) { softlocks.push({ key, what: 'secret door ' + sec[0] + ' did not open' }); secretsEntered.add(sec[0]); } continue; }
+    if (info.exit) { await warp(host, info.exit[0], info.exit[1]); await warp(guest, info.exit[0] - 4, info.exit[1]); }
+    await sleep(350);
+  } else { // minis (Duo, billiards, ping pong)
+    if (H.sc === 'Billiards') { for (const p of [host, guest]) await p.evaluate(() => { const s = app.scene; if (s.phase === 'aim' && s.myTurn) { const c = s.balls[0]; const t = s.balls.find(b => b.n > 0 && !b.in); if (c && t) { const a = Math.atan2(t.y - c.y, t.x - c.x) + (Math.random() - 0.5) * 0.1; s.shoot(Math.cos(a) * 380, Math.sin(a) * 380); } } }); await sleep(400); }
+    else if (H.sc === 'PingPong') { for (const p of [host, guest]) await p.evaluate(() => { const s = app.scene; const side = s.mySide(); if (side < 0) return; const nw = performance.now(); if (!(nw < s._mt)) { s._miss = Math.random() < 0.3; s._mt = nw + 2500; } const tgt = s._miss ? s.by + 70 : s.by + (Math.random() - 0.5) * 30; s.pad[side] += (tgt - s.pad[side]) * 0.6; }); await sleep(60); }
+    else if (await host.evaluate(() => !!(app.scene.def && app.scene.SH))) { // Spartaints: host bot cooks prep; the guest taps the line station its own plan picks (real taps over the network)
+      await host.evaluate(() => { const s = app.scene; if (s.phase === 'play') s.botBoth = true; else app.Input.pressedKeys.add('Space'); });
+      const pt = await guest.evaluate(() => { const s = app.scene; if (s.phase !== 'play') { app.Input.pressedKeys.add('Space'); return null; } const C = s.C[1]; if (C.go >= 0 && !C.arr) return null; const j = s.plan(1); if (j < 0 || !s.S[j]) return null; const r = document.querySelector('canvas').getBoundingClientRect(), k = r.width / app.VW; return [r.left + s.S[j].x * k, r.top + s.S[j].y * k]; });
+      if (pt) { await guest.mouse.move(pt[0], pt[1]); await guest.mouse.down(); await sleep(110); await guest.mouse.up(); } await sleep(150); }
+    else {
+      for (const p of [host, guest]) { if (Math.random() < 0.6) await p.keyboard.press('Space'); else { const vp = p.viewportSize(); await p.touchscreen.tap(vp.width * (0.15 + Math.random() * 0.7), vp.height * (0.3 + Math.random() * 0.6)); } }
+      await sleep(120 + Math.random() * 150);
+    }
+  }
+}
+if (cur) { cur.sec = Math.round((Date.now() - t0) / 100) / 10; records.push(cur); }
+console.log('REACHED CREDITS after', records.length, 'screens');
+const G = await guest.evaluate(() => app.scene.constructor.name); console.log('guest on', G);
+// challenges (extras) on both phones
+const chal = {};
+for (const id of await host.evaluate(async () => Object.keys((await import('./js/campaign.js')).CHALLENGES))) {
+  await host.evaluate((id) => app.goto({ s: 'challenge', id }), id); await sleep(1200); let ok = false;
+  for (let k = 0; k < 60 && !ok; k++) { const n = await st(host); if (n.sc === 'ResultsScene') { ok = true; break; } await keepAlive(host); await keepAlive(guest);
+    const info = await host.evaluate(() => { const s = app.scene, L = s.L; return { items: L.artifacts.map(a => [a.x, a.y]), got: s.collected.has('a'), exit: [L.exits[0].x, L.exits[0].y] }; });
+    if (!info.got && info.items[0]) await warp(guest, info.items[0][0], info.items[0][1] + 7); else { await warp(host, info.exit[0], info.exit[1]); await warp(guest, info.exit[0] - 4, info.exit[1]); } await sleep(350); }
+  chal[id] = ok; if (ok) { await tapBtn(host, 'next'); await sleep(600); }
+}
+const P = await host.evaluate(() => app.progress); const GP = await guest.evaluate(() => app.progress);
+const { ALL } = await host.evaluate(async () => ({ ALL: (await import('./js/campaign.js')).ALL_ARTIFACT_IDS }));
+const missing = ALL.filter(a => !P.artifacts.includes(a));
+const out = { records, softlocks, credits: true, guestScene: G, secretsEntered: [...secretsEntered], secretsProgress: P.secrets, challenges: chal, extras: P.extras, lunaSeen: [...lunaSeen], dogsSeen: [...dogsSeen], dogsUnlocked: P.dogs, artifactsHost: P.artifacts.length, artifactsGuest: GP.artifacts.length, totalArtifacts: ALL.length, missing, stepsDone: Object.keys(P.done).length, errors: errs };
+writeFileSync('tests/campaign-results.json', JSON.stringify(out, null, 1));
+console.log('softlocks:', softlocks.length, JSON.stringify(softlocks)); console.log('secrets entered', secretsEntered.size, 'challenges', JSON.stringify(chal));
+console.log('artifacts host', P.artifacts.length, '/', ALL.length, 'guest', GP.artifacts.length, 'missing', missing.join(','));
+console.log('luna', [...lunaSeen].join(' ')); console.log('dogs', [...dogsSeen].slice(0, 6).join(' '), '...', dogsSeen.size);
+console.log('ERRORS:', errs.length ? errs.slice(0, 10).join('\n') : 'none'); await b.close();

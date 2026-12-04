@@ -1,6 +1,8 @@
 // Tilesets, parallax backgrounds and props, all drawn procedurally with hand-tuned palettes.
 import { mkCanvas, rng, mix, shade, hashStr } from './util.js';
 import { drawText, textWidth } from './font.js';
+import { MORE_PROPS, DECOR_BG } from './props_more.js';
+export { DECOR_BG };
 export const T = 16;
 
 export const TILESETS = {
@@ -12,6 +14,7 @@ export const TILESETS = {
   highland: { base: '#8a7a8a', dark: '#64586a', deep: '#443c4c', light: '#aa9aa8', stone: '#9a8a9a', stoneD: '#544a5a', grass: '#7aae6e', grassL: '#aed69a', grassD: '#4e7e52', flower: ['#ffffff', '#d0e0ff'] },
   ruin: { base: '#8c8a7e', dark: '#686660', deep: '#48463e', light: '#aeaa9a', stone: '#9c9a8c', stoneD: '#5a584e', grass: '#5fb04a', grassL: '#9ade68', grassD: '#3a7e36', vines: true, flower: ['#ff9ac0', '#fff1a8', '#ffffff', '#ffb050'] },
   snow: { base: '#8a6a58', dark: '#6a4e42', deep: '#4a3630', light: '#a88a74', stone: '#9a8478', stoneD: '#5e4a42', grass: '#eef4ff', grassL: '#ffffff', grassD: '#b8c8e0', flower: ['#ffffff', '#c8e0ff', '#e85a4a'] },
+  desert: { base: '#c8844a', dark: '#a8683a', deep: '#7a4a2a', light: '#e0a060', stone: '#d89a5a', stoneD: '#9a5a32', grass: '#e8c078', grassL: '#f8dca0', grassD: '#b88a4a', flower: ['#e85a7a', '#ffd75e', '#ffffff'] },
   autumn: { base: '#9a6440', dark: '#74482e', deep: '#523224', light: '#b88052', stone: '#ae8460', stoneD: '#7a5236', grass: '#d8843a', grassL: '#f0b050', grassD: '#a0542a', flower: ['#e8503a', '#ffc040', '#c8642a', '#ffffff'] },
   valley: { base: '#b07a48', dark: '#86583a', deep: '#5e3c2a', light: '#d09a64', stone: '#c49a6a', stoneD: '#8a603e', grass: '#72c64e', grassL: '#b2ea78', grassD: '#428e40', flower: ['#ff7a9a', '#fff1a8', '#9ad0ff', '#ffffff', '#ffb050'] },
 };
@@ -110,8 +113,10 @@ PROPS.rope = (g, x, y) => { px(g, '#c8a070', x, y - 3, 10, 3); px(g, '#a88050', 
 PROPS.lantern = (g, x, y) => { px(g, '#5a3a2a', x + 3, y - 14, 1, 14); px(g, '#3a2a2a', x + 1, y - 15, 5, 1); px(g, '#ffcf6a', x + 1, y - 13, 5, 4); px(g, '#fff0b0', x + 2, y - 12, 2, 2); };
 PROPS.bones = (g, x, y) => { px(g, '#e8e0d0', x, y - 2, 6, 1); px(g, '#e8e0d0', x + 2, y - 4, 1, 4); };
 PROPS.sunflower = (g, x, y) => { px(g, '#4a8a3a', x + 2, y - 14, 1, 14); px(g, '#6aaa4a', x, y - 8, 2, 2); px(g, '#ffcf3a', x, y - 18, 5, 5); px(g, '#8a5a2a', x + 1, y - 17, 3, 3); };
+PROPS.cactus = (g, x, y) => { px(g, '#3a7a3a', x + 3, y - 16, 4, 16); px(g, '#3a7a3a', x, y - 11, 3, 2); px(g, '#3a7a3a', x, y - 14, 2, 4); px(g, '#3a7a3a', x + 7, y - 9, 3, 2); px(g, '#3a7a3a', x + 8, y - 12, 2, 4); px(g, '#5aa04a', x + 4, y - 15, 1, 13); px(g, '#ff7a9a', x + 4, y - 17, 2, 1); };
 PROPS.ivysign = (g, x, y, r, ts) => { px(g, '#5a5a6a', x + 5, y - 20, 1, 20); px(g, '#3a7a5a', x, y - 26, 12, 7); px(g, '#fff', x + 2, y - 24, 8, 1); px(g, ts.grass, x + 4, y - 20, 3, 8); };
 export const DECOR = {
+  desert: ['cactus', 'rock', 'tuft', 'cactus', 'fence', 'rock', 'bones'],
   snow: ['pine', 'pine', 'rock', 'fence', 'tuft', 'pine', 'bush'],
   autumn: ['pine', 'bush', 'rock', 'mushroom', 'fence', 'tuft', 'flower', 'pine'],
   meadow: ['flower', 'flower', 'tuft', 'tuft', 'bush', 'rock', 'mushroom', 'fence', 'pine', 'sunflower'],
@@ -124,6 +129,7 @@ export const DECOR = {
   valley: ['flower', 'flower', 'sunflower', 'bush', 'pine', 'fence', 'deer', 'tuft'],
 };
 export function drawProp(g, name, x, y, seed, ts) { const f = PROPS[name]; if (f) f(g, x, y, rng(seed), ts); }
+Object.assign(PROPS, MORE_PROPS);
 export const PROP_NAMES = Object.keys(PROPS);
 
 // ---- big set pieces (buildings), drawn into a canvas ----
@@ -211,6 +217,54 @@ export function building(kind) {
     for (const wx of [14, 74]) { px(g, '#1a1a20', wx, 40, 10, 6); px(g, '#6a6a7a', wx + 3, 42, 4, 2); }
     return c;
   }
+  if (kind === 'deli') { // 3-story walk-up above the "Brooklyn Deli" (neither in Brooklyn nor a deli)
+    const [c, g] = mkCanvas(112, 132);
+    px(g, '#8a4a3a', 4, 6, 104, 126); for (let y = 8; y < 132; y += 4) for (let x = 4 + ((y / 4) % 2) * 4; x < 108; x += 8) px(g, '#7a3e32', x, y, 7, 1);
+    px(g, '#5a2e26', 2, 2, 108, 5);
+    for (let fl = 0; fl < 2; fl++) { const y = 14 + fl * 34; for (const wx of [14, 46, 78]) { const lit = fl === 0 && wx === 78; px(g, '#3a2420', wx - 1, y - 1, 22, 22); px(g, lit ? '#ffd27a' : '#2a2a40', wx, y, 20, 20); px(g, '#3a2420', wx + 9, y, 2, 20); if (lit) { px(g, '#ffefb0', wx + 2, y + 2, 5, 6); px(g, '#4a9a3a', wx + 13, y + 15, 5, 5); px(g, '#e85a4a', wx + 14, y + 13, 2, 2); } } }
+    for (let fl = 0; fl < 2; fl++) { const y = 36 + fl * 34; px(g, '#1e1a20', 40, y, 66, 2); for (let x = 40; x < 106; x += 4) px(g, '#1e1a20', x, y - 8, 1, 8); px(g, '#1e1a20', 40, y - 8, 66, 1); px(g, '#1e1a20', 98 - fl * 50, y, 2, 34); }
+    px(g, '#2a6a3a', 0, 84, 112, 14); px(g, '#e8e0c8', 0, 96, 112, 3); for (let x = 0; x < 112; x += 8) px(g, '#e8e0c8', x, 84, 4, 14);
+    px(g, '#14301c', 14, 86, 84, 10); drawText(g, 'BROOKLYN DELI', 56, 88, '#9ae86a', { align: 'center' });
+    px(g, '#3a3a40', 8, 100, 54, 32); px(g, '#ffe8a0', 10, 102, 50, 22); for (let i = 0; i < 5; i++) px(g, ['#e85a4a', '#5aa0ff', '#ffd75e', '#9ae86a', '#c07aff'][i], 13 + i * 9, 112, 6, 10);
+    drawText(g, 'LOTTO', 35, 103, '#c2453b', { align: 'center' }); px(g, '#2a1e1e', 72, 102, 18, 30); px(g, '#ffd27a', 75, 106, 12, 10); px(g, '#ffd75e', 87, 118, 1, 2);
+    px(g, '#3a3a44', 96, 110, 12, 22); drawText(g, '3', 102, 112, '#ffd75e', { align: 'center' });
+    return c;
+  }
+  if (kind === 'diner') {
+    const [c, g] = mkCanvas(120, 70);
+    px(g, '#c8d0d8', 0, 22, 120, 48); px(g, '#e8eef4', 0, 22, 120, 3); for (let y = 52; y < 70; y += 3) px(g, '#a8b0b8', 0, y, 120, 1);
+    px(g, '#e85a6a', 0, 46, 120, 4); for (let i = 0; i < 6; i++) { px(g, '#3a3a50', 6 + i * 18, 28, 14, 16); px(g, '#ffe8a0', 7 + i * 18, 29, 12, 14); }
+    px(g, '#2a2a3a', 34, 0, 52, 18); px(g, '#ff5a7a', 36, 2, 48, 14); drawText(g, 'EATS', 60, 5, '#fff6e0', { align: 'center' }); px(g, '#3a3a44', 58, 18, 4, 4);
+    px(g, '#3a3a50', 54, 50, 14, 20); px(g, '#ffe8a0', 56, 52, 10, 8);
+    return c;
+  }
+  if (kind === 'lighthouse') {
+    const [c, g] = mkCanvas(40, 120);
+    for (let y = 30; y < 120; y++) { const w = Math.round(8 + (y - 30) * 0.1); px(g, Math.floor((y - 30) / 16) % 2 ? '#c2453b' : '#fff6e0', 20 - w, y, w * 2, 1); }
+    px(g, '#2a2a3a', 10, 16, 20, 14); px(g, '#ffe88a', 12, 18, 16, 10); px(g, '#3a3a4a', 8, 28, 24, 3); px(g, '#2a2a3a', 14, 8, 12, 8); px(g, '#2a2a3a', 19, 2, 2, 6);
+    px(g, '#3a2a2a', 16, 100, 8, 20);
+    return c;
+  }
+  if (kind === 'van') { // the camper van they lived in
+    const [c, g] = mkCanvas(72, 40);
+    px(g, '#1a1220', 0, 6, 72, 28); px(g, '#e8d8b0', 1, 7, 70, 14); px(g, '#5ab0a0', 1, 21, 70, 12); px(g, '#fff6e0', 1, 20, 70, 1);
+    px(g, '#a8d8f0', 4, 9, 14, 9); px(g, '#a8d8f0', 22, 9, 12, 9); px(g, '#a8d8f0', 38, 9, 12, 9); px(g, '#a8d8f0', 56, 9, 12, 9); px(g, '#ffd75e', 66, 24, 4, 3);
+    px(g, '#c8a070', 12, 0, 40, 6); px(g, '#8a6a4a', 14, 1, 36, 1);
+    for (const wx of [10, 52]) { px(g, '#1a1220', wx, 30, 12, 10); px(g, '#8a8a9a', wx + 4, 33, 4, 4); }
+    return c;
+  }
+  if (kind === 'cottage') { // small, not spacious and wide; a home full of joy and laughter
+    const [c, g] = mkCanvas(100, 84);
+    for (let i = 0; i < 26; i++) px(g, i % 3 ? '#c89048' : '#b07a38', 50 - i * 2 - 4, 6 + i, i * 4 + 8, 1);
+    px(g, '#7a5a3a', 66, 0, 8, 16); px(g, '#5a4030', 66, 0, 8, 2);
+    px(g, '#f4e8d0', 12, 32, 76, 46); px(g, '#d8c8a8', 12, 32, 76, 2);
+    for (const wx of [18, 64]) { px(g, '#6a4a2a', wx - 1, 41, 18, 16); px(g, '#ffd27a', wx, 42, 16, 14); px(g, '#ffefb0', wx + 2, 44, 4, 5); px(g, '#6a4a2a', wx + 7, 42, 2, 14); px(g, '#6a4a2a', wx, 48, 16, 2); px(g, '#8a5a3a', wx - 2, 56, 20, 3); px(g, '#e85a7a', wx, 53, 3, 3); px(g, '#ffd75e', wx + 6, 53, 3, 3); px(g, '#e85a7a', wx + 12, 53, 3, 3); }
+    px(g, '#5a7a4a', 42, 50, 16, 28); px(g, '#4a6a3a', 42, 50, 16, 2); px(g, '#ffd75e', 55, 64, 2, 2); px(g, '#e85a7a', 48, 54, 4, 4);
+    px(g, '#8a6a4a', 2, 70, 3, 14); px(g, '#8a6a4a', 95, 70, 3, 14);
+    for (let i = 0; i < 4; i++) { const x = 0 + i * 3; px(g, '#4a8a3a', x, 72 + (i % 2), 2, 12); px(g, '#e8402a', x, 74 + (i % 2) * 3, 3, 3); }
+    for (let i = 0; i < 4; i++) { const x = 89 + i * 3; px(g, '#4a8a3a', x, 72 + (i % 2), 2, 12); px(g, '#e8402a', x, 75 - (i % 2) * 2, 3, 3); }
+    return c;
+  }
   if (kind === 'exit') { // wooden exit door with sign
     const [c, g] = mkCanvas(28, 40);
     px(g, '#6a4a3a', 2, 10, 24, 30); px(g, '#8a5a3a', 4, 12, 20, 28); px(g, '#2a1a1e', 6, 14, 16, 26); px(g, '#ffd27a', 7, 15, 14, 12);
@@ -243,10 +297,17 @@ export const BGS = {
   nola:     { sky: ['#6ab0e8', '#ffd0a0', '#fff0c8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['skyline', '#d0a088', 75, 0.08], ['rooftops', '#b07a64', 110, 0.2], ['trees', '#5a8a4a', 142, 0.45]], birds: true },
   stadium:  { sky: ['#0e1030', '#2a2a5a', '#5a4a7a'], stars: true, clouds: '#3a3a6a', layers: [['skylineLit', '#2e2a50', 75, 0.08], ['skylineLit', '#221e3c', 105, 0.2], ['trees', '#16182a', 142, 0.45]] },
   river:    { sky: ['#5a6ab0', '#f0a090', '#ffd8a0'], sun: '#ffe8b0', clouds: '#ffd0c0', layers: [['skyline', '#8a6a8a', 70, 0.06], ['sea', '#7a8ab0', 125, 0.14], ['trees', '#4a5a5a', 145, 0.4]], birds: true },
+  summit:   { sky: ['#4a4a98', '#e8889a', '#ffc87a'], sun: '#fff0b0', clouds: '#ffb8a8', layers: [['mountains', '#9a7ab0', 55, 0.05], ['mountains', '#7a6a9a', 85, 0.12], ['pines', '#4a4a6a', 120, 0.28], ['pines', '#2e3048', 145, 0.48]], birds: true },
+  preserve: { sky: ['#7ac0f0', '#c8ecf0', '#fff8d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['hills', '#9ac8a8', 85, 0.08], ['trees', '#6aa878', 110, 0.2], ['pines', '#4a8a5a', 132, 0.34], ['trees', '#3a7048', 148, 0.5]], birds: true },
   garden:   { sky: ['#8ac8f0', '#d8f0e0', '#fff8d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['hills', '#a8d0a0', 90, 0.1], ['trees', '#6aa060', 118, 0.24], ['trees', '#3e7a48', 145, 0.45]], birds: true },
   vtwoods:  { sky: ['#8ab0d8', '#e8d8c8', '#ffe8c8'], sun: '#fff4d8', clouds: '#ffffff', layers: [['mountains', '#a8a0b8', 70, 0.06], ['pines', '#c87a3a', 105, 0.18], ['pines', '#a8502a', 125, 0.32], ['pines', '#3e5a48', 145, 0.5]], birds: true },
   vtsnow:   { sky: ['#9ab8d8', '#d8e4f0', '#f4f8ff'], sun: '#ffffff', clouds: '#ffffff', layers: [['mountains', '#c8d0e0', 70, 0.06], ['pines', '#8aa0b8', 110, 0.2], ['pines', '#4a6070', 140, 0.45]] },
   vtnight:  { sky: ['#080a20', '#1a2050', '#3a4a7a'], moon: true, stars: true, clouds: '#2a3060', layers: [['mountains', '#1e2448', 80, 0.06], ['pines', '#141a36', 115, 0.22], ['pines', '#0c1026', 145, 0.45]] },
+  office:   { sky: ['#9ac0e8', '#c8dcf0', '#e8f0f8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['skyline', '#a0b0c8', 80, 0.06], ['skylineLit', '#8090a8', 110, 0.14], ['skyline', '#c8ccd8', 150, 0.3]] },
+  stairwell:{ sky: ['#2a1c1c', '#3a2622', '#4a302a'], clouds: '#3a2622', layers: [['fireescape', '#3a2420', 90, 0.1], ['skylineLit', '#2e1e1c', 110, 0.22], ['fireescape', '#221614', 135, 0.42]] },
+  delinight:{ sky: ['#0c0e1e', '#1e2036', '#2e3a3a'], stars: true, clouds: '#22283a', layers: [['skylineLit', '#262438', 70, 0.1], ['skylineLit', '#1c1a2c', 100, 0.24], ['fireescape', '#14121c', 132, 0.45]] },
+  desert:   { sky: ['#f08a5a', '#ffc88a', '#fff0c0'], sun: '#fff6d0', clouds: '#ffe8c8', layers: [['cliffs', '#d88a5a', 75, 0.06], ['cliffs', '#b8683e', 108, 0.18], ['rocks', '#8a4a2e', 145, 0.4]], birds: true },
+  coast:    { sky: ['#5aa8e8', '#a8dcf4', '#f0f8f0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['cliffs', '#9aa8a0', 80, 0.08], ['sea', '#3a88c8', 130, 0.16], ['hills', '#7ab070', 138, 0.3]], birds: true },
   valley:   { sky: ['#7ac0f0', '#bfe4f8', '#fff4d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['mountains', '#a8c0e0', 70, 0.06], ['sea', '#6ab0d8', 120, 0.12], ['hills', '#88c878', 120, 0.22], ['trees', '#5aa060', 145, 0.45]], birds: true },
 };
 const BW = 512;

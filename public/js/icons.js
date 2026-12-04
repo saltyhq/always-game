@@ -1,8 +1,28 @@
 // Pixel icons: artifacts (shape + palette) and UI glyphs, drawn at 12x12 and cached.
 import { mkCanvas, outline, shade } from './util.js';
+import { MORE_SHAPES } from './icons_more.js';
 const cache = new Map();
 function px(g, c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 const SHAPES = {
+  wish: (g, a, b) => { px(g, a, 7, 1, 2, 2); px(g, a, 6, 3, 4, 1); px(g, a, 7, 4, 2, 2); for (let i = 0; i < 6; i++) px(g, b, 5 - i, 4 + i, 1, 1); px(g, '#ffffff', 7, 2, 1, 1); },
+  recipe: (g, a, b) => { px(g, a, 1, 2, 10, 8); px(g, '#d8ccb0', 1, 9, 10, 1); px(g, b, 2, 3, 3, 3); px(g, '#c8a070', 6, 4, 4, 1); px(g, '#c8a070', 6, 6, 3, 1); px(g, '#fff6d8', 2, 7, 4, 2); },
+  bell: (g, a, b) => { px(g, b, 2, 1, 8, 2); px(g, a, 3, 3, 6, 5); px(g, a, 2, 6, 8, 2); px(g, shade(a, -0.3), 5, 8, 2, 2); px(g, '#fff6c0', 4, 4, 1, 2); },
+  frost: (g, a, b) => { px(g, '#5a4a3a', 0, 0, 12, 12); px(g, a, 1, 1, 10, 10); px(g, b, 3, 3, 1, 1); px(g, b, 5, 2, 1, 1); px(g, b, 7, 4, 1, 1); px(g, b, 6, 7, 1, 1); px(g, b, 3, 8, 1, 1); px(g, '#5a4a3a', 5, 1, 1, 10); },
+  napkin: (g, a, b) => { px(g, a, 1, 1, 10, 10); px(g, '#e8e0d0', 6, 6, 5, 5); px(g, b, 2, 3, 6, 1); px(g, b, 2, 5, 4, 1); px(g, '#e83a3a', 3, 7, 2, 2); },
+  bark: (g, a, b) => { px(g, '#fff6e0', 1, 1, 10, 10); for (let i = 0; i < 4; i++) px(g, i % 2 ? a : b, 2 + i * 2, 2, 2, 8); },
+  beignet: (g, a, b) => { px(g, '#e8c890', 1, 4, 10, 6); px(g, '#c8904a', 1, 9, 10, 1); px(g, '#ffffff', 2, 3, 8, 2); px(g, '#ffffff', 3, 5, 2, 1); px(g, '#ffffff', 7, 6, 2, 1); },
+  tintype: (g, a, b) => { px(g, '#5a3a22', 1, 0, 10, 12); px(g, '#c8a878', 2, 1, 8, 10); px(g, '#6a4a2a', 4, 3, 4, 4); px(g, '#6a4a2a', 3, 7, 6, 3); },
+  quilt: (g, a, b) => { for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) px(g, (x + y) % 2 ? a : b, 1 + x * 3 + (y === 2 ? 0 : 0), 2 + y * 3, 3, 3); px(g, '#ffd75e', 1, 11, 10, 1); },
+  pinecone: (g, a, b) => { px(g, '#7a4a2a', 4, 2, 4, 9); px(g, '#a8703a', 3, 4, 6, 5); px(g, '#5a3a1a', 4, 5, 1, 1); px(g, '#5a3a1a', 7, 6, 1, 1); px(g, '#5a3a1a', 5, 8, 1, 1); px(g, '#4a8a3a', 5, 0, 2, 2); },
+  doormat: (g, a, b) => { px(g, a, 0, 4, 12, 6); px(g, b, 2, 6, 8, 2); px(g, '#9ae86a', 9, 1, 1, 3); px(g, '#9ae86a', 7, 2, 1, 2); },
+  drumsticks: (g, a, b) => { for (let i = 0; i < 9; i++) { px(g, a, 1 + i, 10 - i, 1, 1); px(g, a, 3 + i, 10 - i, 1, 1); } px(g, b, 9, 1, 2, 2); px(g, b, 11, 1, 1, 2); },
+  dice: (g, a, b) => { px(g, a, 0, 3, 6, 6); px(g, a, 6, 2, 6, 6); px(g, b, 2, 5, 1, 1); px(g, b, 4, 7, 1, 1); px(g, b, 8, 4, 1, 1); px(g, b, 10, 6, 1, 1); px(g, '#c8c8d0', 5, 0, 1, 3); },
+  lighthouse: (g, a, b) => { px(g, '#f4efe6', 4, 3, 4, 9); px(g, a, 4, 5, 4, 2); px(g, a, 4, 9, 4, 2); px(g, '#ffd75e', 4, 1, 4, 2); px(g, b, 3, 0, 6, 1); },
+  delikey: (g, a, b) => { px(g, a, 1, 4, 4, 4); px(g, '#1a1220', 2, 5, 2, 2); px(g, a, 5, 5, 6, 2); px(g, a, 9, 7, 1, 2); px(g, a, 7, 7, 1, 2); px(g, b, 0, 2, 4, 2); },
+  shoebox: (g, a, b) => { px(g, a, 0, 4, 12, 7); px(g, shade(a, 0.2), 0, 3, 12, 2); px(g, b, 2, 6, 3, 3); px(g, '#fff6e0', 6, 6, 4, 3); },
+  pick: (g, a, b) => { px(g, a, 3, 2, 6, 5); px(g, a, 4, 7, 4, 2); px(g, a, 5, 9, 2, 1); px(g, b, 5, 4, 2, 2); },
+  hanky: (g, a, b) => { px(g, a, 1, 2, 10, 8); px(g, b, 1, 2, 10, 1); px(g, b, 1, 9, 10, 1); px(g, b, 5, 4, 2, 4); px(g, a, 0, 9, 3, 3); },
+  leash: (g, a, b) => { for (let i = 0; i < 8; i++) { px(g, a, 1 + i, 2 + Math.round(Math.sin(i / 1.3) * 2), 1, 1); px(g, b, 2 + i, 6 + Math.round(Math.cos(i / 1.3) * 2), 1, 1); } px(g, a, 0, 1, 3, 3); px(g, b, 9, 7, 3, 3); px(g, '#ffd75e', 10, 2, 2, 2); px(g, '#ffd75e', 1, 9, 2, 2); },
   paper: (g, a, b) => { px(g, a, 2, 1, 8, 10); px(g, b, 3, 3, 6, 1); px(g, shade(a, -0.3), 3, 5, 6, 1); px(g, shade(a, -0.3), 3, 7, 4, 1); px(g, b, 7, 8, 2, 2); },
   ticket: (g, a, b) => { px(g, a, 0, 3, 12, 6); px(g, b, 3, 3, 1, 6); px(g, shade(a, -0.3), 5, 5, 5, 1); px(g, shade(a, -0.3), 5, 7, 3, 1); },
   jar: (g, a, b) => { px(g, '#c8d8e8', 2, 3, 8, 8); px(g, b, 2, 1, 8, 2); px(g, a, 4, 5, 1, 1); px(g, a, 7, 7, 1, 1); px(g, a, 5, 8, 1, 1); px(g, '#ffffff', 3, 4, 1, 4); },
@@ -89,9 +109,22 @@ const SHAPES = {
   fire: (g, a) => { px(g, '#ff8a3a', 3, 3, 6, 8); px(g, '#ffd75e', 5, 1, 2, 9); px(g, '#ff5a3a', 2, 6, 8, 5); },
   chat: (g, a) => { px(g, a, 0, 1, 12, 8); px(g, a, 2, 9, 3, 2); px(g, '#1a1220', 2, 4, 2, 2); px(g, '#1a1220', 5, 4, 2, 2); px(g, '#1a1220', 8, 4, 2, 2); },
 };
+for (const k in MORE_SHAPES) if (!SHAPES[k]) SHAPES[k] = MORE_SHAPES[k];
 export const ICON_NAMES = Object.keys(SHAPES);
 export function icon(shape, c1 = '#ffd75e', c2 = '#ffffff', ol = true) {
   const key = shape + c1 + c2 + ol; let c = cache.get(key); if (c) return c;
   const [cv, g] = mkCanvas(12, 12); (SHAPES[shape] || SHAPES.star)(g, c1, c2);
   c = ol ? outline(cv) : cv; cache.set(key, c); return c;
+}
+
+// Health hearts only: James = orange, Sarah = green (their favorite colors). Pixel-shaded, with full / half / empty states.
+const HEART_PAL = { james: ['#ff8a2a', '#c85a12', '#ffd0a0', '#fff1dc'], sarah: ['#4ac05a', '#24863a', '#b8f0a8', '#eaffe0'] };
+const HEART_MASK = ['.##..##.', '########', '########', '########', '.######.', '..####..', '...##...'];
+export function healthHeart(who, state) {
+  const key = 'hp' + who + state; let c = cache.get(key); if (c) return c;
+  const [base, dark, light, shine] = HEART_PAL[who] || HEART_PAL.james; const [cv, g] = mkCanvas(12, 12); const ox = 2, oy = 2;
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 8; x++) { if (HEART_MASK[y][x] !== '#') continue; const filled = state === 'full' || (state === 'half' && x < 4);
+    let col = '#3a2a40'; if (filled) { col = base; if (y >= 4 || (y === 3 && (x === 0 || x === 7))) col = dark; if ((y === 1 && (x === 1 || x === 2)) || (y === 2 && x === 1)) col = light; if (y === 1 && x === 1) col = shine; } else if (y === 1 && (x === 1 || x === 5)) col = '#5a4a60';
+    px(g, col, ox + x, oy + y, 1, 1); }
+  c = outline(cv); cache.set(key, c); return c;
 }

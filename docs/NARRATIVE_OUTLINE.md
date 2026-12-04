@@ -1,67 +1,119 @@
-# ALWAYS — Narrative Outline
+# Always. - Narrative Outline
 
-**Logline:** Sarah and James meet at 27 in a parking lot by a walking path next to a police station. A nervous first night turns into a lifelong friendship. Through good nights, great trips, bad years and a world coming apart, they keep finding their way back to each other. "Friends?" "Always."
+> Two strangers meet in a parking lot, and spend a whole life learning that the best thing they will ever be to each other is friends.
+> The game's last exchange is **"Friends?" "Always."**
 
-**Tone:** warm, funny, honest. They become lifelong friends, not a couple. The first kiss under the stars is a one-time magical moment the game treats with care. Drinks and the weed bowl are shown in a stylized, tasteful way (a gentle "buzz" sway and a soft "haze"), never as a goal. Hard things like paranoia, falling apart and distance are bosses you beat together.
+## One-page story
+**Act I - Together (ages 27-32).** Sarah is already waiting in her car at the walking-path lot by the police station when James walks up, checking his flat cap twice. Nine-ball at Shooters (neither can sink a thing), two drinks of courage, a buzzed walk back past the station, and Sarah's trunk blanket spread under the stars. They make a wish on a shooting star and share one perfect kiss. Later that night James finds her on a front step and learns she can't hold still. She learns about Luna, the little black cat he lost last spring, whose bell he keeps sewn into his cap. They wander downtown and get chased by pigeons. A week later, at the Brewhaha basement open mic, their first official date bombs gloriously. "Same time next Thursday?" "**Always.** Every Thursday." They don't become a couple. They become something rarer.
 
-## Cast
-- **Sarah** (27): sharp, brave and impatient, the one who pulls people up. Long flowing brown hair and green eyes. A grey streak shows up in later life. She opens a little school by the meadow.
-- **James** (27): a dreamer and a joker who is secretly terrified of being ordinary. Brown hair, blue eyes and a newsboy flat cap he wears for life, with grey at the temples later on. He becomes a carpenter who builds things that last.
-- **Officer Ruiz:** the patient cop at the walking-path station. On the buzzed walk back he makes them walk the line ("That's... technically a line"). Later an unlikely ally.
-- **Dex:** the pool shark at Shooters. **Kit:** the Brewhaha open-mic host (and conspiracy-theory neighbour). **Lupe:** runs Puerta Vallarta, their restaurant "for every occasion".
-- **New Orleans:** **Earl** (trombone), **Mae** (French Market vendor), **Roxy Strings** (rock-star violin busker), **Mr. Ansel** (old-camera tintype photographer), **Corvin "The Raven"** (dark-circus acoustic busker).
-- **Vermont:** **Hank**, the cabin owner ("Gets a little nippy at night").
-- Also: Big Sal, Nana, the Conductor, the Ranger, Maya and Otto.
+Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe learns "the usual". **New Orleans** is the trip of their lives:
+- Big Earl's trombone.
+- A Saints game where Sarah won't leave James's ear alone until a fan in Row 40 yells "Flag on the play, too much tongue, 5 yard penalty!"
+- Popcorn so salty it becomes legend.
+- Leaving early, and on the walk back, Roxy Strings's rock violin (Sarah ecstatic).
+- Outside an old bar, Sarah's cute-aggression bite ("it still hurts to this day").
+- A tintype by the river that Sarah can't hold still for.
+- The streetcar and the best bacon, egg and cheese ever.
 
-The app they met on is never named. The opening just says they've "only ever texted".
+**Vermont** is the opposite: a freezing cabin, a fire that needs two, a blanket and the same stars as the parking lot.
 
-## Beats
+**Home** is three flights above "Brooklyn Deli" (not in Brooklyn, not a deli, smells of onions). Their first dinner there is instant mashed potatoes and one tomato from the fire escape. "Someday: a real garden. And a little house, not spacious and wide, just full of us laughing." Sarah quits her egotistical boss David at Brookstone Team Realty ("Want backup?" "Always."). Dog sitting brings Fredrick and Levi. The rough street makes them brave, and they become the neighborhood's accidental heroes against Big Sal.
 
-### ACT I: TOGETHER
-**Chapter I: First Night (age 27)**
-1. **The parking lot.** Evening at the walking-path lot, next to the police station. Both are nervous. James practises lines on the path sign; Sarah checks her face in her car window. Awkward hello.
-2. **Shooters.** James drives them to the pool hall. A couple of drinks, shown as a soft buzz. They get to know each other through dialogue choices (Sarah's secret; James's dream). Then **9-ball** (playable billiards). The winner is remembered for the rest of the game.
-3. **The Walk Back** (level 1-1). Buzzed, they leave James's car and walk back past the police station along the path. Gentle camera sway and "hic!" bubbles. Officer Ruiz runs a straight-line gag.
-4. **Stars.** Back at the lot, Sarah pulls a blanket out of her trunk. They lie on the asphalt and stargaze. A shooting star, then a tasteful first kiss: a pink glow and a few hearts. It happens once and stays special.
-5. **The front step.** Later the same night, Sarah sits on her front step with a weed bowl. James joins her. Quiet, hazy and funny. Then the haze turns into an adventure: **Hazy Downtown** (1-2, floaty), **Park After Dark** (1-3) and **Boss: The Pigeon King**, who claims their bench at 3 AM.
-6. **"A real date?"** Sarah asks for one. James: "I know a place. It's in a basement."
-7. **Brewhaha.** Their first official date, at a basement comedy club with brick walls, a neon mug sign and an open mic. Kit puts them on the list "as a duo". The **Brewhaha Open Mic** mini-game: one does stand-up while the other works the crowd and zings hecklers, then they swap the mic. They name their act. The chapter ends: "Every Thursday." They didn't become a couple. They became friends who stay.
+**Act II - Apart (ages 35-41).** Brookstone buys the Deli building, and the eviction is The Fall. They lose the apartment, then their footing, and climb out a hand at a time. At the top, Lupe serves her abuela's comfort plate: tomatoes and mashed potatoes, "it holds you together". They remember the dream. Life gets good, and that is exactly the problem. James is offered the workshop job back east and Sarah the school out west, each the thing they always wanted. At the station James gives Sarah his cap, with Luna's bell in the lining: "You'll be here when I bring it back?" "**Always.**" They walk separate lanes, phone every Thursday under the same stars, and push through the storm between them (The Storm) until the road brings them back to the same Puerta Vallarta. "Table for two?" "...The usual."
 
-**Chapter II: Cloud Nine (age 28).** Summer. Rooftops, lazy evenings, floaty low gravity, ping pong in the garage, and a munchies run that ends at Puerta Vallarta, where they fight over the last chip. Paranoia (the 3 AM feeling) swells up, and they learn it is mostly fog.
+**Act III - Home (ages 50-58).** Older and grey, they buy a van and drive everywhere (the gas-station popcorn is never salty enough). Then the old world falls apart and nature takes it back. With Luna's ghost lighting the way west, they cross the ruins together, bring down the vine-choked machine of the old world (The Collapse), and find the valley. They build the house from the Deli dream: small, full, with a garden. James builds things that last; Sarah teaches twelve kids by the meadow. Lupe brings dinner: tomatoes from their garden and mashed potatoes. Dessert is popcorn, far too salty, on purpose. Luna sleeps in the window; the bell rings once. "Hold still," says Lupe with a camera, and Sarah finally can. "Does it still hurt?" "To this day." "Friends?" "**Always.**"
 
-**Chapter III: The Big Easy, New Orleans (age 29).** "This was a great chapter."
-- **The French Market** (level NO-1): vendor stalls, beignet collectibles and trinkets. Mae sells pralines.
-- **Earl's trombone:** a street-corner song. They pick which tune he plays, and he gives them a souvenir reed.
-- **The Saints game:** tickets, a loud dome, and they barely watch it. They leave at halftime. **Stadium Escape** (level NO-2) through the crowd and confetti ("WHO DAT!").
-- **Roxy Strings:** a rock-star violin busker on the way back to the hotel. **Rock Star Busker** mini-game: James keeps the beat on the note lane while Sarah gets ecstatic, cheering hearts into the hype meter.
-- **The Old Camera:** on a walk by the Mississippi, Mr. Ansel takes their tintype. **Old Camera** mini-game: pick a pose, then both hold still for the long exposure. Prize: the **Old-Camera Tintype** key artifact, in sepia.
-- **The Raven:** a man dressed as a dark circus performer plays a soulful acoustic song on the steps by the river. A quiet scene that unlocks a Journal entry.
-- **Garden District Trolley** (level NO-3): riding the green streetcars. Then a bacon, egg and cheese sandwich at the hotel ("best sandwich of my life").
-- **Postcard:** "Wish you were here. Oh wait, you are."
+## The two arcs
+| | James | Sarah |
+|---|---|---|
+| **Want / wound** | Grieving Luna; holds on to what he has lost (the cap, the bell); jokes so he doesn't have to want things out loud | Chases the next bright moment; can't hold still; runs hot, quits fast |
+| **Act I** | Lets someone in on the front step (tells her about Luna); follows Sarah's lead everywhere | Pulls James into life; joy is her superpower (open mic, violin, the bite) |
+| **Act II** | Learns to let go: gives away the cap, the thing he has held on to longest, so he can chase his own dream (the workshop) | Learns to stay: chooses the school and the slow work of teaching; carries his cap and bell faithfully |
+| **Act III** | Builds things that last: the cottage, the pump, the bridge. Holding on becomes building | Holds still: a school by the meadow, roots, the final photo ("I got really good at holding still") |
+| **Gameplay echo** | Ch8: his levels are the lanes that open her doors | Ch3 Old Camera (can't hold still) pays off in the ending photo |
 
-**Chapter IV: Cold Cabin, Vermont (age 30).**
-- Hank's primitive cabin: no heat, a tiny wood stove, twenty-two degrees at night.
-- **Into the Woods** (level VT-1): an autumn forest, falling leaves and breath puffs.
-- **The cabin:** shivering, plus the two-person blanket-burrito gag.
-- **Keep the Fire Going** mini-game: one chops wood while the other feeds the stove and tucks the blanket, then they swap. Prize: the **Two-Person Blanket** key artifact.
-- **A starry quiet night,** too cold to sleep and too beautiful to care.
-- **Frosty Morning Trail** (level VT-2), in snow and frost. Then a postcard ("P.S. We stole a pinecone").
+## Cause and effect, chapter to chapter
+| Ch | Theme | Because... | ...which leads to |
+|---|---|---|---|
+| 1 First Night | Chance | They meet; the night keeps not ending (pool, stars, front step) | A Thursday promise: "Always" |
+| 2 Cloud Nine | Ritual | Thursdays become their thing (PV, ping pong) | They are close enough to take a trip |
+| 3 The Big Easy | Joy | Away from home they are the best version of themselves (Saints, the bite, Roxy) | Confidence to build a home together |
+| 4 Cold Cabin | Trust | Discomfort shows they work as a team (the fire needs two; the summit hammock needs one end each) | They move in together |
+| 5 Brooklyn Deli | Home | A tiny home, a dream of a garden; Sarah stands up to David and quits; a summer kayak day with Austin & Alex makes her part of James's crowd; between jobs, they rescue Gus's Saturday double at Spartaints | Their street needs them; the Brookstone grudge is planted |
+| 6 Night Watch | Courage | They protect the block | They believe they are invincible |
+| 7 The Fall | Loss | Brookstone buys the building; eviction | Climbing out; Lupe's comfort plate (the dream returns) |
+| 8 Separate Ways | Love as letting go | Getting back up gives them dreams that point in opposite directions | The cap and bell must be returned: reunion |
+| 9 Life on the Road | Freedom | Reunited and older, they choose to spend time not things | They are on the road when the old world ends |
+| 10 Overgrown | Renewal | The world collapses; Luna leads them west | The Deli dream comes true: the cottage, tomatoes and mashed potatoes, "Always" |
 
-**Chapter V: Night Watch (age 31).** Back home, a couple of years later. The game "freezes" on a loading screen and the heroes ask the players for help. A purse is snatched on the walking path, so they chase the thief across the rooftops, become the neighbourhood's unofficial night watch with Ruiz's grudging blessing, and take down Big Sal on the docks.
+## Setups and payoffs
+| Thread | Set up | Echoed | Paid off |
+|---|---|---|---|
+| **"Always."** | Ch1: "Same time next Thursday?" "Always. Every Thursday." | Ch5 "Want backup?" "Always." / Ch8 "You'll be here when I bring it back?" "Always." | Ch10: "Friends?" "Always." (the title, the app icon, the last line) |
+| **Stars + trunk blanket** | Ch1 trunk blanket, a shooting-star wish, the kiss | Ch4 Vermont blanket at 2 AM; Ch8 phone call "same stars as the parking lot"; Ch9 Badlands "every star"; Ch10 campfire shooting star | The patched blanket on the cottage bench; the unsaid wish is the cottage |
+| **Luna** | Ch1 front step: James's cat who passed; her bell in his cap; a faint jingle | Deli windowsill ghost; the bell travels west with Sarah in Ch8; Luna helps in levels | Ch10 she leads them west; sleeps in the cottage window; the bell rings once |
+| **The flat cap** | Ch1: he checks it twice | Worn for life | Ch8 goodbye: Sarah wears it every level; reunion: returned with the bell |
+| **The bite** | Ch3 CHOMP outside The Blacksmith's Rest; half an orange heart | Ch4 Hank: "What happened to your arm?"; Ch8 reunion "My arm still remembers" | Ch10: "Does it still hurt?" "To this day." "Good." |
+| **Salty popcorn** | Ch3 Saints game + Salty Popcorn mini | Ch3 "my mouth is a desert"; Ch9 gas-station popcorn "not Saints-game salty" | Ch10 dessert: popcorn far too salty, on purpose |
+| **Tomatoes + mashed potatoes** | Ch5 first Deli dinner: instant mash + one fire-escape tomato; "a little house, not spacious and wide" | Ch7 Lupe's comfort plate at rock bottom | Ch10 Harvest mini (pick and mash together) and Lupe's dinner at the cottage |
+| **Dogs** | Ch1 lost-dog flyer (Biscuit) | Ch5 dog sitting for Rosa; Fredrick and Levi join as companions | Their great-grandpups snore under the cottage table |
+| **Holding still** | Ch3 tintype: Sarah "never held still in my life" | Ch8: she chooses to stay and teach | Ch10 photo: "I got really good at holding still." "Took you thirty years." |
+| **Thursdays / Lupe** | Ch2 "the usual" | Ch8 Thursday calls; reunion "Table for two?" | Ch10: "You know what today is?" "Thursday." |
+| **Teamwork across a counter** | Ch3 Bacon, Egg & Cheese: one cooks, one plates | Ch5 Spartaints: prep and line, everything crosses the pass; Gus: "Any Saturday, the kitchen is yours" | Ch7 Kitchen Rush for Lupe at rock bottom; Spartaints stays open as the after-story mode |
+| **The orange hammock** | Ch4 summit: one end each, swing into the sunset | Ch5 bridge-jump photo by the door (the summer of friends) | Ch10: the orange hammock out back of the cottage |
+| **Pool** | Ch1 Shooters nine-ball | Ch2 ping pong rivalry | A battered pool table under the cottage tree; "Loser does the dishes" |
 
-### ACT II: APART
-**Chapter VI: The Fall.** Sarah slips. Hold on. Jobs, money and the floor itself crumble. At rock bottom, a dark cave, Lupe gives them both a shift. Getting back up means one plate at a time. They climb and break The Weight.
+## Why every boss exists
+| Boss | Ch | What it stands for | Why the fight plays that way |
+|---|---|---|---|
+| The Pigeon King | 1 | The first night's absurd chaos: they meet trouble laughing | Lure low and stomp: silly, cooperative, low stakes |
+| Paranoia | 2 | Haze-brain anxiety, the first time one of them spirals | A fog of eyes that lights up only when BOTH stand on the two lamp plates at once: you beat fear by facing it together |
+| David (Brookstone Team Realty) | 5 | Fake "teamwork" from a boss versus the real thing | Punch his own buzzword posters back; pop his ego balloon from both sides at once: real teamwork wins |
+| Big Sal, the Kingpin | 6 | The street that scared them; becoming protectors | He charges in his car; bait him into a wall, then both pile on while he's dizzy: using the street's rules against it |
+| The Weight | 7 | Eviction, grief, the load that crushes one person | A rock golem with its crystal out of reach: toss your friend up to it (or climb the high ledges): you lift each other |
+| The Storm | 8 | The distance between two cities | Telegraphed lightning columns and gusts; when it dips, stomp its eye from the high ledges: patience across the distance |
+| The Collapse | 10 | The old world ending | A giant machine overgrown with vines slams two hands; stomp each, and only when BOTH are down does the core open: the old world falls to two people |
 
-**Chapter VII: Separate Ways.** A job in another city and a goodbye at the station. They sing a duet over the phone, miles apart. The Storm is the distance itself. The way back ends in a reunion at the old bench.
+## Why every mini-game exists
+| Mini | Feeling |
+|---|---|
+| Billiards (versus) | Flirty first-night rivalry |
+| Stargazing | The shared, unspoken wish |
+| Brewhaha Open Mic | Bombing together is still a perfect first date |
+| Ping Pong (versus) | Thursday rivalry, comfortable competition |
+| The Last Chip (tug) | The smallest silly fight, always over food |
+| Second Line | New Orleans pulls them into its rhythm |
+| Salty Popcorn | Sharing something terrible and loving it |
+| Rock Star Busker | Sarah's pure joy; James hyping her up |
+| The Old Camera | "Hold still" (Sarah's arc plant) |
+| The Raven's Song | Something dark and beautiful on the river steps |
+| Bacon, Egg & Cheese | The best ordinary moment of the trip |
+| Keep the Fire Going | Survival needs two |
+| Too Cold to Sleep | Stars again: Ch1 grown up |
+| Moving Day | Their life, carried up three flights, together |
+| Dog Sitting | Sarah's love of dogs; the companions arrive |
+| Please Wait | Fourth wall: even the loading screen needs two people |
+| Thief on the Roofs | Courage on the block |
+| Hold On | Literally not letting go |
+| Kitchen Rush | Lupe's lesson: one plate at a time |
+| Long Distance Duet | Two cities, one song |
+| Road Trip | Freedom, older |
+| Night Drive | Trusting each other in the dark of a collapsing world |
+| Tomatoes & Mashed Potatoes | The dream from the Deli, harvested |
 
-### ACT III: HOME
-**Chapter VIII: Overgrown (age 58).** The old world is quietly failing, and nature takes the highways and towers. Older, with grey in their brown hair (and the cap still on), they trek toward a better life: a campfire, a night drive, a wild pass and the last mile into a green valley. The Collapse falls.
+## Gameplay mirrors emotion
+- **Close (Ch1-6, 9-10):** levels mix co-op chunks (boost walls, tosses, heavy crates, plates) with flow; minis are co-op or playful versus.
+- **Falling (Ch7):** crumbling ground and The Weight make every co-op move about holding each other up; revive under pressure.
+- **Apart (Ch8):** Two Roads and Long Distance have no co-op chunks, only split lanes where each player walks alone and the button in your lane opens your friend's door (apart, still helping). The Long Distance Duet is played across "two cities". The Way Back turns co-op again as they converge, ending at the reunion.
+- **Home (Ch10):** the most co-op-dense levels in the game, and the last mini is the gentlest: picking and mashing dinner together.
+- **Choices remembered:** the first words in the lot, Big Earl's song, the dog pick and the first thing on the Deli wall are asked once and echoed later.
 
-**Ending.** In the valley, James builds the house and Sarah opens the school. Callbacks: the blanket from the trunk, the stars, Thursdays. "Nine-ball?" "Friends?" "Always." The credits thank the two people holding the phones.
+## Tone guardrails
+Warm, funny, sometimes bittersweet. Hard times (the Deli street, The Fall) are humane, never graphic. The parody boss is a professional satire of a boss at a fictional firm. The bar (The Blacksmith's Rest) and teams are generic or fictional. The romance is PG: the kiss, an ear-smooching heckle, a love bite as a cute-aggression joke.
 
-## Story delivery
-- 35 cutscenes, about 300 lines: staged pixel actors, typewriter dialog, portraits with moods, emotes, title cards, postcards and new set pieces (parking lot, Shooters interior, star sky, front step, Brewhaha club, market stalls, cabin interior).
-- **Synced dialogue choices:** some panels offer 2–3 answers. Only the speaking character's phone picks, and the choice syncs to both phones. Answers are remembered.
-- NPC lines inside levels, plus instrument NPCs (talk to Earl, Roxy or the Raven to hear a melody).
-- 53 artifacts with lore (43 collectible plus 10 key story artifacts, including the Old-Camera Tintype and the Two-Person Blanket).
-- The billiards winner is referenced again later. Side-game result cards continue the story.
+## Companions
+- **Luna:** angel black cat with a halo, glow and wings. A rare helper (revive, pounce, artifact hint) in dark and chosen levels, with scene moments at the front step, the Deli window, the overgrown world and the ending.
+- **Fredrick and Levi:** Rosa's dogs, unlocked by Ch5 dog sitting. Fredrick digs gems; Levi barks to stun and fetches hearts.
+
+## Keepsakes
+Every scene and mini leaves a keepsake, every level hides two and every hub three: 215 items in total, each with a memory caption in the scrapbook (ARTIFACT_CATALOG.md). Beat-by-beat minutes are in BEAT_LIST.md.

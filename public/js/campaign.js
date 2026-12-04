@@ -1,52 +1,63 @@
 // Campaign data: acts, chapters, levels, bosses, secret rooms, challenges, artifacts and lore.
+import { CUT_KEEPS, MINI_KEEPS, LEVEL_KEEPS, HUBS, HUB_LINES, ALL_KEEPS } from './keepsakes.js';
 export const ACTS = ['ACT I: TOGETHER', 'ACT II: APART', 'ACT III: HOME'];
 
 export const CHAPTERS = [
   { id: 1, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
-    steps: [['cut', 'intro'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['level', '1-1'], ['cut', 'stars'], ['cut', 'frontstep'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
+    steps: [['cut', 'intro'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['level', '1-1'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'kiss'], ['cut', 'frontstep'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
   { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
     steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end']] },
   { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'ch2', color: '#ffb05a',
-    steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'trombone'], ['cut', 'saints'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'riverwalk'], ['mini', 'photo'], ['cut', 'circus'], ['level', 'NO-3'], ['cut', 'sandwich'], ['cut', 'nola_postcard']] },
+    steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints'], ['mini', 'popcorn'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'riverwalk'], ['mini', 'photo'], ['cut', 'circus'], ['mini', 'busker'], ['level', 'NO-3'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
   { id: 4, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'ch4', color: '#c8603a',
-    steps: [['cut', 'vt_arrive'], ['level', 'VT-1'], ['cut', 'vt_cabin'], ['mini', 'fire'], ['cut', 'vt_night'], ['level', 'VT-2'], ['cut', 'vt_postcard']] },
-  { id: 5, act: 0, title: 'Night Watch', age: 'Age 31', music: 'ch3', color: '#7ab0ff',
+    steps: [['cut', 'vt_arrive'], ['level', 'VT-1'], ['cut', 'vt_cabin'], ['mini', 'fire'], ['mini', 'vtstars'], ['cut', 'vt_night'], ['level', 'VT-2'], ['cut', 'vt_summit'], ['level', 'VT-3'], ['mini', 'hammock'], ['cut', 'vt_sunset'], ['cut', 'vt_postcard']] },
+  { id: 5, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'ch3', color: '#9ae86a',
+    steps: [['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'deli_night']] },
+  { id: 6, act: 0, title: 'Night Watch', age: 'Age 32', music: 'ch3', color: '#7ab0ff',
     steps: [['mini', 'loading'], ['cut', 'robbery'], ['mini', 'rooftops'], ['level', '3-1'], ['level', '3-2'], ['level', '3-3'], ['boss', 'kingpin'], ['cut', 'ch3end']] },
-  { id: 6, act: 1, title: 'The Fall', age: 'Age 35', music: 'ch4', color: '#c09070',
+  { id: 7, act: 1, title: 'The Fall', age: 'Age 35', music: 'ch4', color: '#c09070',
     steps: [['cut', 'thefall'], ['mini', 'hold'], ['level', '4-1'], ['level', '4-2'], ['cut', 'rockbottom'], ['mini', 'kitchen'], ['level', '4-3'], ['boss', 'weight'], ['cut', 'ch4end']] },
-  { id: 7, act: 1, title: 'Separate Ways', age: 'Age 41', music: 'ch5', color: '#90a8c8',
+  { id: 8, act: 1, capSwap: true, title: 'Separate Ways', age: 'Age 41', music: 'ch5', color: '#90a8c8',
     steps: [['cut', 'goodbye'], ['level', '5-1'], ['cut', 'phonecall'], ['mini', 'duet'], ['level', '5-2'], ['boss', 'storm'], ['level', '5-3'], ['cut', 'reunion']] },
-  { id: 8, act: 2, title: 'Overgrown', age: 'Age 58', music: 'ch6', color: '#8ad070',
-    steps: [['cut', 'overgrown'], ['level', '6-1'], ['level', '6-2'], ['cut', 'campfire'], ['mini', 'drive'], ['level', '6-3'], ['level', '6-4'], ['boss', 'collapse'], ['cut', 'ending']] },
+  { id: 9, act: 2, title: 'Life on the Road', age: 'Age 50', music: 'ch2', color: '#ffc06a', old: true,
+    steps: [['cut', 'road_start'], ['level', 'RD-1'], ['cut', 'road_diner'], ['mini', 'roadtrip'], ['cut', 'road_montage'], ['level', 'RD-3'], ['level', 'RD-2'], ['cut', 'road_postcard']] },
+  { id: 10, act: 2, title: 'Overgrown', age: 'Age 58', music: 'ch6', color: '#8ad070', old: true,
+    steps: [['cut', 'overgrown'], ['level', '6-1'], ['level', '6-2'], ['cut', 'campfire'], ['mini', 'drive'], ['level', '6-3'], ['level', '6-4'], ['boss', 'collapse'], ['cut', 'cottage'], ['mini', 'harvest'], ['cut', 'ending']] },
 ];
 
 // Enemy slots per level: [e, f, j, k]
 export const LEVELS = {
-  '1-1': { name: 'The Walk Back', ts: 'meadow', bg: 'dusk', buzz: 1, npcKey: 'ruiz_buzz', en: ['critter', 'bee', 'frog', 'pigeon'], len: 9, mix: { flow: 6, coop: 3 }, tutorial: true,
+  '1-1': { name: 'The Walk Back', ts: 'meadow', bg: 'dusk', buzz: 1, npcKey: 'ruiz_buzz', en: ['critter', 'bee', 'frog', 'pigeon'], len: 13, mix: { flow: 6, coop: 3 }, tutorial: true,
     sig: ['boostwall', 'plategate', 'tosstower'], police: true, npc: 'ruiz', artifact: 'a01', secret: 's01', music: 'ch1' },
-  '1-2': { name: 'Hazy Downtown', ts: 'city', bg: 'rooftop', haze: 1, grav: 0.88, en: ['pigeon', 'bee', 'frog', 'critter'], len: 11, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['heavycrate', 'split'], npc: 'dex', artifact: 'a02', secret: 's02', music: 'ch1', pv: true },
-  '1-3': { name: 'Park After Dark', ts: 'meadow', bg: 'parknight', en: ['critter', 'bee', 'frog', 'snail'], len: 12, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridgebutton', 'cratestep'], npc: 'nana', artifact: 'a03', music: 'ch1' },
-  '2-1': { name: 'Rooftop Haze', ts: 'night', bg: 'rooftop', en: ['puff', 'bee', 'frog', 'puff'], len: 11, grav: 0.8, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['tosstower', 'doubleplate'], npc: 'kit', artifact: 'a04', secret: 's03', music: 'ch2' },
-  '2-2': { name: 'Cloud Nine', ts: 'haze', bg: 'cloud9', en: ['puff', 'bee', 'frog', 'wisp'], len: 12, grav: 0.62, mix: { flow: 6, coop: 2, solo: 1, hard: 1 }, sig: ['spring', 'mover', 'split2'], artifact: 'a05', secret: 's04', music: 'ch2' },
-  '2-3': { name: 'Munchies Run', ts: 'city', bg: 'munchies', en: ['critter', 'pigeon', 'frog', 'snail'], len: 12, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['heavycrate', 'bridgebutton'], pvEnd: true, npc: 'lupe', artifact: 'a06', music: 'ch2' },
-  'NO-1': { name: 'The French Market', ts: 'city', bg: 'nola', en: ['pigeon', 'critter', 'frog', 'bee'], len: 11, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['heavycrate', 'bridgebutton'], npc: 'earl', landmark: 'market', gemSkin: 'beignet', artifact: 'a36', music: 'ch2' },
-  'NO-2': { name: 'Stadium Escape', ts: 'city', bg: 'stadium', en: ['pigeon', 'critter', 'frog', 'snail'], len: 12, mix: { flow: 6, coop: 3, hard: 1 }, sig: ['plategate', 'tosstower', 'split'], landmark: 'stadium', crowd: true, artifact: 'a37', music: 'ch3' },
-  'NO-3': { name: 'Garden District Trolley', ts: 'meadow', bg: 'garden', en: ['critter', 'bee', 'frog', 'snail'], len: 12, mix: { flow: 6, coop: 3 }, sig: ['mover', 'moverchain', 'cratestep'], landmark: 'streetcar', trolley: true, artifact: 'a38', music: 'ch1' },
-  'VT-1': { name: 'Into the Woods', ts: 'autumn', bg: 'vtwoods', en: ['critter', 'crow', 'frog', 'beetle'], len: 12, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['boostwall', 'cratestep', 'tosstower'], npc: 'hank', landmark: 'cabin', cold: true, leaves: true, artifact: 'a41', music: 'ch4' },
-  'VT-2': { name: 'Frosty Morning Trail', ts: 'snow', bg: 'vtsnow', en: ['critter', 'crow', 'frog', 'beetle'], len: 12, mix: { flow: 5, coop: 3, hard: 1 }, sig: ['bridge', 'doubleplate', 'crumble'], cold: true, snow: true, artifact: 'a42', music: 'ch4' },
-  '3-1': { name: 'Back Alleys', ts: 'night', bg: 'alley', en: ['thug', 'drone', 'critter', 'thug'], len: 12, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['plategate', 'cratestep'], npc: 'ruiz', artifact: 'a07', secret: 's05', music: 'ch3' },
-  '3-2': { name: 'Rooftop Chase', ts: 'night', bg: 'rooftop', en: ['thug', 'drone', 'pigeon', 'thug'], len: 13, mix: { flow: 6, coop: 2, solo: 1, hard: 2 }, sig: ['moverchain', 'tosstower', 'split'], artifact: 'a08', music: 'ch3', pv: true },
-  '3-3': { name: 'The Docks', ts: 'city', bg: 'docks', en: ['thug', 'drone', 'frog', 'snail'], len: 13, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridge', 'heavycrate', 'doubleplate'], npc: 'otto', artifact: 'a09', secret: 's06', music: 'ch3' },
-  '4-1': { name: 'Crumbling Ground', ts: 'meadow', bg: 'quarry', en: ['beetle', 'bat', 'frog', 'snail'], len: 12, mix: { flow: 5, coop: 3, hard: 2 }, sig: ['crumble', 'crumblestairs', 'boostwall'], artifact: 'a10', music: 'ch4' },
-  '4-2': { name: 'Rock Bottom', ts: 'cave', bg: 'cave', en: ['beetle', 'bat', 'frog', 'snail'], len: 12, dark: true, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['plategate', 'split2', 'vmover'], npc: 'maya', artifact: 'a11', secret: 's07', music: 'ch4' },
-  '4-3': { name: 'The Climb', ts: 'highland', bg: 'climb', en: ['beetle', 'bat', 'crow', 'snail'], len: 13, mix: { flow: 5, coop: 4, hard: 1 }, sig: ['towerclimb', 'tosstower', 'cratestep', 'vmover'], artifact: 'a12', music: 'ch4', pv: true },
-  '5-1': { name: 'Two Roads', ts: 'highland', bg: 'station', en: ['crow', 'bee', 'frog', 'snail'], len: 12, mix: { flow: 3, solo: 5, coop: 1 }, sig: ['split', 'split2', 'split'], npc: 'conductor', artifact: 'a13', secret: 's08', music: 'ch5' },
-  '5-2': { name: 'Long Distance', ts: 'highland', bg: 'storm', en: ['crow', 'bat', 'frog', 'beetle'], len: 13, wind: 18, mix: { flow: 5, solo: 3, coop: 1, hard: 2 }, sig: ['split2', 'moverchain'], artifact: 'a14', music: 'ch5' },
-  '5-3': { name: 'The Way Back', ts: 'meadow', bg: 'dawnroad', en: ['critter', 'bee', 'frog', 'pigeon'], len: 13, mix: { flow: 6, coop: 4, solo: 1 }, sig: ['boostwall', 'doubleplate', 'heavycrate'], pvEnd: true, npc: 'lupe', artifact: 'a15', secret: 's09', music: 'ch5' },
-  '6-1': { name: 'Reclaimed City', ts: 'ruin', bg: 'ruins', en: ['rover', 'drone', 'frog', 'snapper'], len: 13, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['cratestep', 'tosstower', 'split'], npc: 'ranger', artifact: 'a16', music: 'ch6' },
-  '6-2': { name: 'Flooded Highway', ts: 'ruin', bg: 'flood', en: ['rover', 'crow', 'frog', 'snapper'], len: 13, mix: { flow: 6, coop: 3, hard: 2 }, sig: ['bridge', 'mover', 'moverchain', 'bridgebutton'], artifact: 'a17', secret: 's10', music: 'ch6', pv: true },
-  '6-3': { name: 'Wild Pass', ts: 'highland', bg: 'wild', en: ['beetle', 'crow', 'frog', 'snapper'], len: 14, mix: { flow: 5, coop: 3, solo: 1, hard: 2 }, sig: ['towerclimb', 'doubleplate', 'split2'], npc: 'ranger', artifact: 'a18', music: 'ch6' },
-  '6-4': { name: 'The Last Mile', ts: 'valley', bg: 'valley', en: ['rover', 'bee', 'frog', 'snapper'], len: 14, mix: { flow: 5, coop: 4, solo: 1, hard: 1 }, sig: ['boostwall', 'tosstower', 'heavycrate', 'split'], artifact: 'a19', music: 'ch6' },
+  '1-2': { name: 'Hazy Downtown', ts: 'city', bg: 'rooftop', haze: 1, grav: 0.88, en: ['pigeon', 'bee', 'frog', 'critter'], len: 16, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['heavycrate', 'split'], npc: 'dex', artifact: 'a02', secret: 's02', music: 'ch1', pv: true },
+  '1-3': { name: 'Park After Dark', ts: 'meadow', bg: 'parknight', en: ['critter', 'bee', 'frog', 'snail'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridgebutton', 'cratestep'], npc: 'nana', artifact: 'a03', music: 'ch1' },
+  '2-1': { name: 'Rooftop Haze', ts: 'night', bg: 'rooftop', en: ['puff', 'bee', 'frog', 'puff'], len: 16, grav: 0.8, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['tosstower', 'doubleplate'], npc: 'kit', artifact: 'a04', secret: 's03', music: 'ch2' },
+  '2-2': { name: 'Cloud Nine', ts: 'haze', bg: 'cloud9', en: ['puff', 'bee', 'frog', 'wisp'], len: 17, grav: 0.62, mix: { flow: 6, coop: 2, solo: 1, hard: 1 }, sig: ['spring', 'mover', 'split2'], artifact: 'a05', secret: 's04', music: 'ch2' },
+  '2-3': { name: 'Munchies Run', ts: 'city', bg: 'munchies', en: ['critter', 'pigeon', 'frog', 'snail'], len: 17, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['heavycrate', 'bridgebutton'], pvEnd: true, npc: 'lupe', artifact: 'a06', music: 'ch2' },
+  'NO-1': { name: 'The French Market', ts: 'city', bg: 'nola', en: ['pigeon', 'critter', 'frog', 'bee'], len: 16, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['heavycrate', 'bridgebutton'], npc: 'earl', landmark: 'market', gemSkin: 'beignet', artifact: 'a36', music: 'ch2' },
+  'NO-2': { name: 'Stadium Escape', ts: 'city', bg: 'stadium', en: ['pigeon', 'critter', 'frog', 'snail'], len: 17, mix: { flow: 6, coop: 3, hard: 1 }, sig: ['plategate', 'tosstower', 'split'], landmark: 'stadium', crowd: true, artifact: 'a37', music: 'ch3' },
+  'NO-3': { name: 'Garden District Trolley', ts: 'meadow', bg: 'garden', en: ['critter', 'bee', 'frog', 'snail'], len: 17, mix: { flow: 6, coop: 3 }, sig: ['mover', 'moverchain', 'cratestep'], landmark: 'streetcar', trolley: true, artifact: 'a38', music: 'ch1' },
+  'VT-1': { name: 'Into the Woods', ts: 'autumn', bg: 'vtwoods', en: ['critter', 'crow', 'frog', 'beetle'], len: 17, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['boostwall', 'cratestep', 'tosstower'], npc: 'hank', landmark: 'cabin', cold: true, leaves: true, artifact: 'a41', music: 'ch4' },
+  'VT-3': { name: 'The Summit Trail', ts: 'autumn', bg: 'summit', en: ['critter', 'crow', 'beetle', 'frog'], len: 16, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['towerclimb', 'tosstower', 'boostwall'], leaves: true, artifact: 'a51', music: 'ch4' },
+  'VT-2': { name: 'Frosty Morning Trail', ts: 'snow', bg: 'vtsnow', en: ['critter', 'crow', 'frog', 'beetle'], len: 17, mix: { flow: 5, coop: 3, hard: 1 }, sig: ['bridge', 'doubleplate', 'crumble'], cold: true, snow: true, artifact: 'a42', music: 'ch4' },
+  'BD-1': { name: 'Three Flights Up', ts: 'city', bg: 'stairwell', en: ['onion', 'critter', 'onion', 'pigeon'], len: 16, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['towerclimb', 'vmover', 'cratestep'], npc: 'vic', landmark: 'deli', stink: true, artifact: 'a44', music: 'ch3' },
+  'BD-2': { name: 'Fire Escape Nights', ts: 'night', bg: 'delinight', en: ['thug', 'onion', 'critter', 'thug'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['moverchain', 'tosstower', 'split'], npc: 'walt', stink: true, sirens: true, artifact: 'a45', music: 'ch3' },
+  'RD-1': { name: 'Desert Highway', ts: 'desert', bg: 'desert', en: ['critter', 'snail', 'crow', 'frog'], len: 17, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['boostwall', 'mover', 'heavycrate'], npc: 'nell', landmark: 'diner', gemSkin: 'postcard', artifact: 'a46', music: 'ch2' },
+  'RD-3': { name: 'Redwood Giants', ts: 'highland', bg: 'wild', en: ['crow', 'bat', 'critter', 'beetle'], len: 19, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['towerclimb', 'tosstower', 'vmover'], landmark: 'van', gemSkin: 'postcard', artifact: 'a50', music: 'ch2' },
+  'RD-2': { name: 'Coastal Highway', ts: 'meadow', bg: 'coast', en: ['crow', 'frog', 'critter', 'snapper'], len: 17, mix: { flow: 6, coop: 3, hard: 1 }, sig: ['bridge', 'moverchain', 'tosstower'], landmark: 'lighthouse', gemSkin: 'postcard', artifact: 'a47', music: 'ch5' },
+  '3-1': { name: 'Back Alleys', ts: 'night', bg: 'alley', en: ['thug', 'drone', 'critter', 'thug'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['plategate', 'cratestep'], npc: 'ruiz', artifact: 'a07', secret: 's05', music: 'ch3' },
+  '3-2': { name: 'Rooftop Chase', ts: 'night', bg: 'rooftop', en: ['thug', 'drone', 'pigeon', 'thug'], len: 19, mix: { flow: 6, coop: 2, solo: 1, hard: 2 }, sig: ['moverchain', 'tosstower', 'split'], artifact: 'a08', music: 'ch3', pv: true },
+  '3-3': { name: 'The Docks', ts: 'city', bg: 'docks', en: ['thug', 'drone', 'frog', 'snail'], len: 19, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridge', 'heavycrate', 'doubleplate'], npc: 'otto', artifact: 'a09', secret: 's06', music: 'ch3' },
+  '4-1': { name: 'Crumbling Ground', ts: 'meadow', bg: 'quarry', en: ['beetle', 'bat', 'frog', 'snail'], len: 17, mix: { flow: 5, coop: 3, hard: 2 }, sig: ['crumble', 'crumblestairs', 'boostwall'], artifact: 'a10', music: 'ch4' },
+  '4-2': { name: 'Rock Bottom', ts: 'cave', bg: 'cave', en: ['beetle', 'bat', 'frog', 'snail'], len: 17, dark: true, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['plategate', 'split2', 'vmover'], npc: 'maya', artifact: 'a11', secret: 's07', music: 'ch4' },
+  '4-3': { name: 'The Climb', ts: 'highland', bg: 'climb', en: ['beetle', 'bat', 'crow', 'snail'], len: 19, mix: { flow: 5, coop: 4, hard: 1 }, sig: ['towerclimb', 'tosstower', 'cratestep', 'vmover'], artifact: 'a12', music: 'ch4', pv: true },
+  '5-1': { name: 'Two Roads', ts: 'highland', bg: 'station', en: ['crow', 'bee', 'frog', 'snail'], len: 17, mix: { flow: 3, solo: 6 }, sig: ['split', 'split2', 'split'], npc: 'conductor', artifact: 'a13', secret: 's08', music: 'ch5' },
+  '5-2': { luna: true, name: 'Long Distance', ts: 'highland', bg: 'storm', en: ['crow', 'bat', 'frog', 'beetle'], len: 19, wind: 18, mix: { flow: 5, solo: 4, hard: 2 }, sig: ['split2', 'moverchain'], artifact: 'a14', music: 'ch5' },
+  '5-3': { name: 'The Way Back', ts: 'meadow', bg: 'dawnroad', en: ['critter', 'bee', 'frog', 'pigeon'], len: 19, mix: { flow: 6, coop: 4, solo: 1 }, sig: ['boostwall', 'doubleplate', 'heavycrate'], pvEnd: true, npc: 'lupe', artifact: 'a15', secret: 's09', music: 'ch5' },
+  '6-1': { name: 'Reclaimed City', ts: 'ruin', bg: 'ruins', en: ['rover', 'drone', 'frog', 'snapper'], len: 19, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['cratestep', 'tosstower', 'split'], npc: 'ranger', artifact: 'a16', music: 'ch6' },
+  '6-2': { name: 'Flooded Highway', ts: 'ruin', bg: 'flood', en: ['rover', 'crow', 'frog', 'snapper'], len: 19, mix: { flow: 6, coop: 3, hard: 2 }, sig: ['bridge', 'mover', 'moverchain', 'bridgebutton'], artifact: 'a17', secret: 's10', music: 'ch6', pv: true },
+  '6-3': { name: 'Wild Pass', ts: 'highland', bg: 'wild', en: ['beetle', 'crow', 'frog', 'snapper'], len: 20, mix: { flow: 5, coop: 3, solo: 1, hard: 2 }, sig: ['towerclimb', 'doubleplate', 'split2'], npc: 'ranger', artifact: 'a18', music: 'ch6' },
+  '6-4': { luna: true, name: 'The Last Mile', ts: 'valley', bg: 'valley', en: ['rover', 'bee', 'frog', 'snapper'], len: 20, mix: { flow: 5, coop: 4, solo: 1, hard: 1 }, sig: ['boostwall', 'tosstower', 'heavycrate', 'split'], artifact: 'a19', music: 'ch6' },
 };
 
 export const BOSSES = {
@@ -55,6 +66,7 @@ export const BOSSES = {
   kingpin: { name: 'Big Sal, the Kingpin', sub: 'Owns Half the Docks', ts: 'night', bg: 'docks', hp: 10, music: 'boss', key: 'k5' },
   weight: { name: 'The Weight', sub: 'Everything That Holds You Down', ts: 'cave', bg: 'cave', hp: 9, music: 'boss', key: 'k6', dark: true },
   storm: { name: 'The Storm', sub: 'The Distance Between Us', ts: 'highland', bg: 'storm', hp: 9, music: 'boss', key: 'k7' },
+  david: { name: 'David', sub: 'Brookstone Team Realty - "Team" Leader', ts: 'city', bg: 'office', hp: 7, music: 'boss', key: 'k13' },
   collapse: { name: 'The Collapse', sub: 'Last Guardian of the Old World', ts: 'ruin', bg: 'ruins', hp: 12, music: 'boss', key: 'k8' },
 };
 
@@ -75,10 +87,10 @@ export const SECRETS = {
 export const CHALLENGES = {
   c1: { chapter: 1, name: 'Trick Shot Alley', ts: 'city', bg: 'dusk', en: ['pigeon', 'bee', 'frog', 'snail'], len: 12, mix: { hard: 5, flow: 3, coop: 2 }, artifact: 'a30', music: 'ch1' },
   c2: { chapter: 2, name: 'Zero-G Zigzag', ts: 'haze', bg: 'cloud9', en: ['puff', 'bee', 'frog', 'wisp'], len: 12, grav: 0.5, mix: { hard: 5, flow: 4, coop: 1 }, artifact: 'a31', music: 'ch2' },
-  c3: { chapter: 5, name: 'Lights Out', ts: 'night', bg: 'alley', en: ['thug', 'drone', 'critter', 'thug'], len: 13, dark: true, mix: { hard: 4, flow: 4, coop: 2 }, artifact: 'a32', music: 'ch3' },
-  c4: { chapter: 6, name: 'Freefall Gauntlet', ts: 'cave', bg: 'quarry', en: ['beetle', 'bat', 'frog', 'snail'], len: 13, mix: { hard: 6, flow: 3, coop: 1 }, artifact: 'a33', music: 'ch4' },
-  c5: { chapter: 7, name: 'Two Lanes, One Heart', ts: 'highland', bg: 'storm', en: ['crow', 'bat', 'frog', 'beetle'], len: 13, wind: 24, mix: { solo: 5, hard: 3, flow: 2 }, artifact: 'a34', music: 'ch5' },
-  c6: { chapter: 8, name: 'Root & Rust', ts: 'ruin', bg: 'ruins', en: ['rover', 'drone', 'frog', 'snapper'], len: 14, mix: { hard: 5, coop: 3, flow: 3 }, artifact: 'a35', music: 'ch6' },
+  c3: { chapter: 6, name: 'Lights Out', ts: 'night', bg: 'alley', en: ['thug', 'drone', 'critter', 'thug'], len: 13, dark: true, mix: { hard: 4, flow: 4, coop: 2 }, artifact: 'a32', music: 'ch3' },
+  c4: { chapter: 7, name: 'Freefall Gauntlet', ts: 'cave', bg: 'quarry', en: ['beetle', 'bat', 'frog', 'snail'], len: 13, mix: { hard: 6, flow: 3, coop: 1 }, artifact: 'a33', music: 'ch4' },
+  c5: { chapter: 8, name: 'Two Lanes, One Heart', ts: 'highland', bg: 'storm', en: ['crow', 'bat', 'frog', 'beetle'], len: 13, wind: 24, mix: { solo: 5, hard: 3, flow: 2 }, artifact: 'a34', music: 'ch5' },
+  c6: { chapter: 10, name: 'Root & Rust', ts: 'ruin', bg: 'ruins', en: ['rover', 'drone', 'frog', 'snapper'], len: 14, mix: { hard: 5, coop: 3, flow: 3 }, artifact: 'a35', music: 'ch6' },
 };
 
 // Artifacts: [name, icon shape, main color, accent, lore]
@@ -118,15 +130,25 @@ export const ARTIFACTS = {
   a33: ['Bottomless Pit Pebble', 'pebble', '#8a8a9a', '#c8c8d8', 'They fell for a full minute before landing. It was very calm, actually.'],
   a34: ['Two-Way Radio', 'radio', '#4a4a5a', '#ff4a4a', 'Channel 27. Static, then: "...you there?" "Always."'],
   a35: ['Rusted Robot Heart', 'gear', '#a86a3a', '#6aaa4a', 'Still ticking under the moss. Even machines want to belong somewhere.'],
-  a36: ['Powdered Sugar Beignet', 'cube', '#fff6e0', '#e8c88a', 'From Miss Mae\'s stall in the French Market. Sarah wore the powdered sugar like a badge of honor for the rest of the day.'],
+  a36: ['Powdered Sugar Beignet', 'beignet', '#fff6e0', '#e8c88a', 'From Miss Mae\'s stall in the French Market. Sarah wore the powdered sugar like a badge of honor for the rest of the day.'],
   a37: ['Foam Finger', 'glove', '#e8c040', '#1a1a1a', 'Bought at a Saints game they never actually watched. Final score: unknown. Nachos: 10/10.'],
-  a38: ['Bacon Egg & Cheese Wrapper', 'paper', '#f4efe6', '#e8a040', 'From the hotel cafe in the Garden District, after the green streetcar. Folded and kept. Still smells like the best sandwich ever.'],
-  a39: ['The Raven\'s Guitar Pick', 'tip', '#1a1220', '#c84a5a', 'Given by a busker dressed as a dark circus performer on the steps by the Mississippi. He sang about a river that took a circus. They still hum it.'],
-  a40: ['Second Line Handkerchief', 'card', '#ffd75e', '#7a3a8a', 'Big Earl\'s handkerchief, waved high while dancing down Decatur Street to a trombone that laughed.'],
-  a41: ['Perfect Pinecone', 'seed', '#a86a3a', '#6a3a1a', 'Stolen from Vermont. Hank knows. Hank is okay with it.'],
-  a42: ['Frost-Fern Window Sketch', 'card', '#e8f0ff', '#7a9ac8', 'Traced from the frost on the cabin window at sunrise. It looked like ferns. It looked like magic.'],
+  a38: ['Bacon Egg & Cheese Wrapper', 'napkin', '#f4efe6', '#e8a040', 'From the hotel cafe in the Garden District, after the green streetcar. Folded and kept. Still smells like the best sandwich ever.'],
+  a39: ['The Raven\'s Guitar Pick', 'pick', '#1a1220', '#c84a5a', 'Given by a busker dressed as a dark circus performer on the steps by the Mississippi. He sang about a river that took a circus. They still hum it.'],
+  a40: ['Second Line Handkerchief', 'hanky', '#ffd75e', '#7a3a8a', 'Big Earl\'s handkerchief, waved high while dancing down Decatur Street to a trombone that laughed.'],
+  a41: ['Perfect Pinecone', 'pinecone', '#a86a3a', '#6a3a1a', 'Stolen from Vermont. Hank knows. Hank is okay with it.'],
+  a42: ['Frost-Fern Window Sketch', 'frost', '#e8f0ff', '#7a9ac8', 'Traced from the frost on the cabin window at sunrise. It looked like ferns. It looked like magic.'],
   a43: ['Cabin Guestbook Page', 'book', '#e8d8b8', '#5a3a22', '"No heat. Froze. Saw every star in the sky. Best trip ever. 5 stars. - S & J"'],
 };
+Object.assign(ARTIFACTS, {
+  a44: ['The Onion Doormat', 'doormat', '#c8a070', '#9ae86a', 'WELCOME HOME, it says. It smells like onions. Everything above the Brooklyn Deli smells like onions. You stop noticing after a year. Guests do not.'],
+  a45: ['Walt\'s Drumsticks', 'drumsticks', '#c8905a', '#ffe8c8', 'Walt played jazz in clubs for thirty years before life knocked him down. He tapped a bucket on the corner every night. He gave Sarah and James a pair of sticks "for the next time you two need a beat."'],
+  a46: ['Fuzzy Dice', 'dice', '#ff8ab0', '#ffffff', 'Hung from the van mirror for twelve states. Lost one in a car wash in Ohio. Kept the other.'],
+  a48: ['Frost Constellation Sketch', 'frost', '#c8e8ff', '#ffffff', 'Drawn in the frost on the cabin window with a fingertip at 2 AM: The Moose and The Stolen Pinecone. Gone by sunrise. Kept here.'],
+  a49: ['Hotel Cafe Napkin', 'napkin', '#fff6e0', '#e8a040', 'The cook let them behind the counter. On the napkin, in grease pencil: "B.E.C. - roll, bacon, egg, cheese, a LOT of hot sauce (Sarah)."'],
+  a51: ['Summit Logbook Page', 'book', '#e8dcc4', '#8a5a3a', 'They signed the register at the top: "S + J were here. Always." Someone below them had written "me too."'],
+  a50: ['Redwood Bark Rubbing', 'bark', '#a8603a', '#5a3a2a', 'Crayon on paper, pressed against a tree older than every city they ever lived in. They hugged it. It did not hug back.'],
+  a47: ['The Lighthouse Postcard', 'lighthouse', '#5aa8e8', '#c2453b', 'Written, stamped, never mailed. Who would they send it to? Everyone they love was in the van.'],
+});
 export const KEY_ARTIFACTS = {
   k1: ['The First Cue Chalk', 'cube', '#3aa06a', '#d0ffe0', 'Key story artifact. The chalk from their first game at Shooters, on a nervous first night. Half used by Sarah, a quarter used by James, the rest on James\'s jeans.'],
   k2: ['The Garage Ping Pong Ball', 'ball', '#ffffff', '#ff8a3a', 'Key story artifact. Dented, signed by both. Longest rally: unforgettable.'],
@@ -136,11 +158,20 @@ export const KEY_ARTIFACTS = {
   k6: ['The Lantern', 'lantern', '#ffcf6a', '#5a3a2a', 'Key story artifact. What got them through rock bottom. They still light it on bad nights.'],
   k7: ['The Train Ticket Stub', 'ticket', '#ffe8c8', '#c2453b', 'Key story artifact. One way. They taped it to the fridge after the reunion, as a joke. Mostly.'],
   k8: ['The Seed Packet', 'seed', '#8ad070', '#c08a5a', 'Key story artifact. Planted in the valley. Became a whole garden. Became a home.'],
-  k9: ['The Old-Camera Tintype', 'card', '#c8a878', '#5a3a22', 'Key story artifact. A sepia portrait from a very old camera by the Mississippi. Sarah is laughing. James is trying very hard to hold still.'],
-  k10: ['The Two-Person Blanket', 'card', '#c84a5a', '#ffd75e', 'Key story artifact. One blanket, one freezing Vermont cabin, one friend burrito. Science.'],
+  k9: ['The Old-Camera Tintype', 'tintype', '#c8a878', '#5a3a22', 'Key story artifact. A sepia portrait from a very old camera by the Mississippi. Sarah is laughing. James is trying very hard to hold still.'],
+  k11: ['The Brooklyn Deli Key', 'delikey', '#c8a040', '#9ae86a', 'Key story artifact. Apartment 3, third floor, above a store that is neither in Brooklyn nor a deli. Their first home together: small, loud, onion-scented, and theirs.'],
+  k12: ['The Postcard Box', 'shoebox', '#ffc06a', '#5ab0a0', 'Key story artifact. A shoebox of postcards from the road, one for every place they parked the van. They never mailed them. They kept them for each other.'],
+  k14: ['Fredrick & Levi\'s Leashes', 'leash', '#d83a3a', '#3a8ae8', 'Key story artifact. One red leash (Fredrick, digs), one blue leash (Levi, barks). Sarah\'s first day of dog sitting. They chose her, really.'],
+  k15: ['The Unspoken Wish', 'wish', '#fff6c0', '#8ac8ff', 'Key story artifact. A shooting star over a parking lot. Two people on one blanket wished at the exact same moment. Neither has ever said what for.'],
+  k16: ['Lupe\'s Recipe Card', 'recipe', '#fff6e0', '#e8402a', 'Key story artifact. "Tomatoes from your own garden. Mashed potatoes, extra butter. Serve to the people you love. Don\'t argue." In Lupe\'s handwriting, splattered from thirty years of use.'],
+  k17: ['Luna\'s Little Bell', 'bell', '#ffd75e', '#1a1622', 'Key story artifact. A tiny brass bell from a black cat\'s collar. Sewn into a flat cap, carried west, carried home. Sometimes it rings when nobody touches it.'],
+  k13: ['The Resignation Letter', 'paper', '#fff6e0', '#c2453b', 'Key story artifact. Four words long: "I quit, David. -S". Written on the back of a TEAMWORK poster. Framed in the Brooklyn Deli apartment, right next to the tintype.'],
+  k10: ['The Two-Person Blanket', 'quilt', '#c84a5a', '#ffd75e', 'Key story artifact. One blanket, one freezing Vermont cabin, one friend burrito. Science.'],
 };
-export function artifactInfo(id) { const a = ARTIFACTS[id] || KEY_ARTIFACTS[id]; return a ? { id, name: a[0], shape: a[1], c1: a[2], c2: a[3], lore: a[4], key: !!KEY_ARTIFACTS[id] } : null; }
-export const ALL_ARTIFACT_IDS = [...Object.keys(ARTIFACTS), ...Object.keys(KEY_ARTIFACTS)];
+const KEEP_BY_ID = Object.fromEntries(ALL_KEEPS.map(k => [k.id, k]));
+export function artifactInfo(id) { const k = KEEP_BY_ID[id]; if (k) return { id, name: k.name, shape: k.shape, c1: k.c1, c2: k.c2, lore: k.lore, key: false, keep: true }; const a = ARTIFACTS[id] || KEY_ARTIFACTS[id]; return a ? { id, name: a[0], shape: a[1], c1: a[2], c2: a[3], lore: a[4], key: !!KEY_ARTIFACTS[id] } : null; }
+export const ALL_ARTIFACT_IDS = [...Object.keys(ARTIFACTS), ...ALL_KEEPS.map(k => k.id), ...Object.keys(KEY_ARTIFACTS)];
+export { CUT_KEEPS, MINI_KEEPS };
 
 // NPC lines spoken in levels (tap ACT near them)
 export const NPC_LINES = {
@@ -156,6 +187,11 @@ export const NPC_LINES = {
   ranger: [['ranger', 'Not many folks trek this far anymore. Cities gave up. Nature didn\'t.'], ['ranger', 'Head for the valley by the sea. Folks are starting over there.'], ['james', 'Starting over. We\'re good at that.']],
 };
 Object.assign(NPC_LINES, {
+  vic: [['vic', 'Welcome to Brooklyn Deli! We got lotto, we got milk, we got onions.'], ['james', 'Do you have... deli meats?'], ['vic', 'No. Never. Is not that kind of deli.'], ['sarah', 'Is this Brooklyn?'], ['vic', 'Also no. My cousin named it. Upstairs is yours, third floor. Stairs are good exercise!']],
+  walt: [['walt', 'Evening, neighbors. Cold one tonight. Thanks for the coffee yesterday.'], ['sarah', 'Any time, Walt. You want the other half of this sandwich?'], ['walt', 'Only if James stops pretending he\'s not hungry.'], ['walt', 'Watch yourselves on the corner after midnight. Not everybody out here is having a good year.'], ['james', 'Neither were you. You still look out for us.'], ['walt', 'That\'s what a block is for.']],
+  rosa: [['rosa', 'You two are the new kids on three? Welcome. I\'m Rosa. I sleep by the laundromat, it\'s warm.'], ['sarah', 'We made too much soup. Like, way too much.'], ['rosa', 'Then I\'ll help. Neighbors help.']],
+  nell: [['nell', 'Welcome to the last diner for ninety miles, hon. Pie\'s cherry. Coffee\'s eternal.'], ['james', 'We live in that van now.'], ['nell', 'Honey, half my regulars live in a van. Sit anywhere.']],
+
   earl: [['earl', 'Big Earl, best trombone on Decatur Street! Listen to this!'], ['earl', 'Wah-WAAAH! That one\'s for the beignet lady.'], ['sarah', 'Do another one!'], ['earl', 'Tip jar\'s hungry, baby!']],
   hank: [['hank', 'Woods are pretty this time of year. Watch for moose. And mud. Mostly mud.'], ['james', 'Is there really no heat in the cabin?'], ['hank', 'There\'s a stove! And character!']],
 });
@@ -165,3 +201,13 @@ export const PV_LINES = [
   [['lupe', 'You two look tired. Sit. Eat. The world can wait.'], ['james', 'This salsa fixes everything.'], ['lupe', 'Hearts refilled!']],
   [['lupe', 'Same booth as always. I never let anyone else sit there.'], ['sarah', 'Lupe, you\'re the best.'], ['lupe', 'I know. Hearts refilled!']],
 ];
+
+// ---- keepsakes wiring: 2 per level (explore pockets), one walkable explore hub per chapter (3 keepsakes, no enemies)
+for (const [id, ks] of Object.entries(LEVEL_KEEPS)) if (LEVELS[id]) LEVELS[id].keeps = ks.map(k => k.id);
+for (const [id, h] of Object.entries(HUBS)) {
+  LEVELS[id] = { name: h.name, landmark: h.landmark, ts: h.ts, bg: h.bg, npc: h.npc, npcKey: h.npcKey, music: h.music, police: h.police, hub: true, en: [], keeps: h.keeps.map(k => k.id),
+    chunks: ['plaza', 'loft', 'meadow', 'capperch', 'hollow', 'steps', 'tienook', 'overlook', 'plaza2'] };
+  const steps = CHAPTERS[h.ch].steps; const at = steps.findIndex(st => st[0] === 'cut' && st[1] === h.after);
+  if (!steps.some(st => st[1] === id)) steps.splice(at + 1, 0, ['level', id]);
+}
+Object.assign(NPC_LINES, HUB_LINES);

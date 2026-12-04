@@ -12,23 +12,27 @@ import { CutScene } from './cutscene.js';
 import { Billiards } from './billiards.js';
 import { PingPong } from './pingpong.js';
 import { MiniGames } from './minis.js';
-import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, PauseOverlay } from './ui.js';
+import { CUT_KEEPS, MINI_KEEPS } from './campaign.js';
+import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, SpartScene, PauseOverlay, SettingsScene, Settings, ease } from './ui.js';
 
 const canvas = document.getElementById('screen'); const ctx = canvas.getContext('2d');
-const DEFAULT_PROGRESS = () => ({ v: 2, done: {}, cur: { ci: 0, si: 0 }, gems: 0, lgems: {}, artifacts: [], secrets: {}, extras: {}, pvCount: 0, stats: {} });
+const STEP_KEY = (ci, si) => { const st = CHAPTERS[ci] && CHAPTERS[ci].steps[si]; return st ? ci + ':' + st[0] + ':' + st[1] : null; };
+const LAYOUT = CHAPTERS.map(c => c.steps.map(s => s[1]).join(',')).join('|');
+const DEFAULT_PROGRESS = () => ({ v: 2, layout: LAYOUT, doneIds: {}, done: {}, cur: { ci: 0, si: 0 }, gems: 0, lgems: {}, artifacts: [], secrets: {}, extras: {}, pvCount: 0, stats: {} });
 
 const app = window.app = {
   VW: 400, VH: 184, s: 4, dpr: 1, safe: { l: 0, r: 0, t: 0, b: 0 }, mode: null, chars: ['james', 'sarah'], scene: null, paused: null,
   progress: DEFAULT_PROGRESS(), toasts: [], shakeT: 0, shakeX: 0, shakeY: 0, portraits: {}, isIOS: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   standalone: window.navigator.standalone || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches,
   init() {
-    this.heroSprites = { james: buildHero(HEROES.james), sarah: buildHero(HEROES.sarah), james_old: buildHero(HEROES.james, 2), sarah_old: buildHero(HEROES.sarah, 2) };
+    this.heroSprites = { james: buildHero(HEROES.james), sarah: buildHero(HEROES.sarah), james_old: buildHero(HEROES.james, 2), sarah_old: buildHero(HEROES.sarah, 2),
+      james_nocap: buildHero({ ...HEROES.james, nocap: true }), sarah_cap: buildHero({ ...HEROES.sarah, capOn: true }), james_old_nocap: buildHero({ ...HEROES.james, nocap: true }, 2), sarah_old_cap: buildHero({ ...HEROES.sarah, capOn: true }, 2) };
     this.oldDefs = { james: { ...HEROES.james, age: 2 }, sarah: { ...HEROES.sarah, age: 2 } };
     this.npcSprites = {}; for (const k in NPCS) this.npcSprites[k] = buildNPC(NPCS[k]);
     this.enemySprites = buildEnemies();
     this.faces = {}; for (const k of ['james', 'sarah']) { const [c, g] = mkCanvas(12, 12); g.drawImage(this.heroSprites[k].idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this.faces[k] = c; }
     this.flipCache = new Map();
-    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (st.music === false) Audio.setMusic(false); if (st.sfx === false) Audio.setSfx(false); } catch (e) {}
+    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (st.music === false) Audio.setMusic(false); if (st.sfx === false) Audio.setSfx(false); if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
     Input.init(canvas); Input.onFirstGesture = () => Audio.unlock();
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.resize());
@@ -59,9 +63,25 @@ const app = window.app = {
     if (this.mode === 'online' && Net.isHost && !localOnly) Net.send({ t: 'scene', d, chars: this.chars, prog: this.progress });
     this.desc = d; this.build(d);
   },
+  startTransition(d) {
+    // scrapbook page turn: snapshot the old screen and peel it away over the new one
+    if (!this.buf || !this.scene || this.portrait) return; const w = this.buf.width, h = this.buf.height;
+    if (!this.transCv || this.transCv.width !== w || this.transCv.height !== h) { this.transCv = document.createElement('canvas'); this.transCv.width = w; this.transCv.height = h; }
+    const tg = this.transCv.getContext('2d'); tg.clearRect(0, 0, w, h); tg.drawImage(this.buf, 0, 0); this.transT = 0; this.transDur = Settings.motion ? 0.38 : 0.22;
+    this.transDir = (d.s === 'title' || d.s === 'map' && this.desc && this.desc.s === 'journal') ? -1 : 1;
+  },
+  drawTransition(g) {
+    if (this.transT === undefined || this.transT >= this.transDur || !this.transCv) return; const k = this.transT / this.transDur, VW = this.VW, VH = this.VH;
+    if (!Settings.motion) { g.globalAlpha = 1 - ease.out(k); g.drawImage(this.transCv, 0, 0, VW, VH); g.globalAlpha = 1; return; }
+    const e = ease.inOut(k), dx = Math.round(e * VW * this.transDir);
+    g.drawImage(this.transCv, 0, 0, VW, VH, -dx, 0, VW, VH);
+    const edge = this.transDir > 0 ? VW - dx : -dx; g.fillStyle = 'rgba(20,12,28,0.45)'; for (let i = 0; i < 6; i++) { g.globalAlpha = (1 - i / 6) * (1 - e); g.fillRect(this.transDir > 0 ? edge + i * 2 : edge - i * 2 - 2, 0, 2, VH); }
+    g.globalAlpha = 1; g.fillStyle = '#f2e4c4'; g.fillRect(this.transDir > 0 ? edge - 1 : edge, 0, 1, VH);
+  },
   back() { this.goto(this.prevDesc && this.prevDesc.s !== 'journal' ? this.prevDesc : { s: 'map' }, true); },
   build(d) {
-    if (d.s !== 'journal') this.prevDesc = d;
+    this.startTransition(d);
+    if (d.s !== 'journal' && d.s !== 'settings') this.prevDesc = d;
     Input.padMode = false; this.toasts = []; const mus = (n) => Audio.play(n);
     switch (d.s) {
       case 'title': this.scene = new TitleScene(this); if (Audio.ctx) mus('title'); break;
@@ -69,8 +89,11 @@ const app = window.app = {
       case 'join': this.scene = new JoinScene(this); break;
       case 'map': this.scene = new MapScene(this, d); mus('title'); break;
       case 'journal': this.scene = new JournalScene(this); break;
+      case 'settings': this.scene = new SettingsScene(this); break;
       case 'results': this.scene = new ResultsScene(this, d); Audio.play('mini'); break;
       case 'credits': this.scene = new CreditsScene(this); break;
+      case 'spartshift': this.scene = new SpartScene(this); break;
+      case 'spart': this.scene = MiniGames.make('spartaints', this); Audio.play('kitchen'); break;
       case 'step': this.buildStep(d); break;
       case 'secret': { const cfg = SECRETS[d.id]; this.progress.secrets[d.id] = true; this.scene = new LevelScene(this, { kind: 'secret', id: 'secret-' + d.id, cfg: { ...cfg, artifact: cfg.artifact }, sub: 'Secret co-op room' }); Input.padMode = true; mus('mini'); break; }
       case 'challenge': { const cfg = CHALLENGES[d.id]; this.scene = new LevelScene(this, { kind: 'challenge', id: 'chal-' + d.id, cfg, sub: 'Challenge' }); Input.padMode = true; mus(cfg.music); break; }
@@ -79,16 +102,19 @@ const app = window.app = {
   buildStep(d) {
     const C = CHAPTERS[d.ci]; const [type, id] = C.steps[d.si]; this.cur = { ci: d.ci, si: d.si };
     if (this.mode !== 'online' || Net.isHost) { this.progress.cur = { ci: d.ci, si: d.si }; this.save(); }
-    if (type === 'cut') { this.scene = new CutScene(this, id, { age: d.ci >= 7 || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : C.music); }
-    else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; Audio.play(cfg.music || C.music); if (d.ci >= 5) this.useOld(true); else this.useOld(false); }
-    else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play('boss'); this.useOld(d.ci >= 5); }
-    else if (type === 'mini') { this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); Audio.play('mini'); }
+    if (type === 'cut') { this.useOld(false, true); this.scene = new CutScene(this, id, { age: this.oldAt(d.ci) || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : C.music); }
+    else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; Audio.play(cfg.music || C.music); this.useOld(this.oldAt(d.ci)); }
+    else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play('boss'); this.useOld(this.oldAt(d.ci)); }
+    else if (type === 'mini') { this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); Audio.play((this.scene.def && this.scene.def.music) || 'mini'); }
   },
-  useOld(on) { /* heroes age in the last chapter */ const a = this.heroSprites; if (!this._young) this._young = { james: a.james, sarah: a.sarah }; a.james = on ? a.james_old : this._young.james; a.sarah = on ? a.sarah_old : this._young.sarah; },
+  oldAt(ci) { return !!(CHAPTERS[ci] && CHAPTERS[ci].old); },
+  capAt(ci) { return !!(CHAPTERS[ci] && CHAPTERS[ci].capSwap); },
+  useOld(on, noCap) { /* grey in chapters marked old; in Separate Ways Sarah wears James's cap */ const a = this.heroSprites; if (!this._young) this._young = { james: a.james, sarah: a.sarah }; const cap = !noCap && this.cur && this.capAt(this.cur.ci); const o = on ? '_old' : ''; a.james = cap ? a['james' + o + '_nocap'] : on ? a.james_old : this._young.james; a.sarah = cap ? a['sarah' + o + '_cap'] : on ? a.sarah_old : this._young.sarah; },
   startStep(ci, si) { this.goto({ s: 'step', ci, si }); },
   restartStep() { if (this.desc) this.goto({ ...this.desc, spawn: undefined }); },
   nextStep() {
-    const { ci, si } = this.cur; this.progress.done[ci + '-' + si] = true; this.save();
+    const { ci, si } = this.cur; this.awardStepKeep(ci, si); this.markDone(ci, si); this.save();
+    if (this.desc && this.desc.replay) { this.goto({ s: 'map', ci, tab: 'extras' }); return; }
     if (si + 1 < CHAPTERS[ci].steps.length) this.startStep(ci, si + 1);
     else if (ci + 1 < CHAPTERS.length) { this.progress.cur = { ci: ci + 1, si: 0 }; this.save(); this.startStep(ci + 1, 0); }
     else this.goto({ s: 'credits' });
@@ -99,7 +125,7 @@ const app = window.app = {
     const d = this.desc; this.progress.stats.revives = (this.progress.stats.revives || 0) + (sum.revives || 0);
     if (sum.key) this.gotArtifact(sum.key, true);
     if (d.s === 'secret' || d.s === 'challenge') { this.progress.extras[d.id] = true; this.save(); const ret = d.ret; this.goto({ s: 'results', sum, title: d.s === 'secret' ? SECRETS[d.id].name : CHALLENGES[d.id].name, ret, kind: d.s }); return; }
-    this.progress.done[this.cur.ci + '-' + this.cur.si] = true; this.save();
+    this.markDone(this.cur.ci, this.cur.si); this.save();
     const C = CHAPTERS[this.cur.ci]; const [type, id] = C.steps[this.cur.si];
     this.goto({ s: 'results', sum, title: type === 'boss' ? BOSSES[id].name : id + ' ' + LEVELS[id].name, ci: this.cur.ci, si: this.cur.si });
   },
@@ -113,25 +139,45 @@ const app = window.app = {
     if (name === 'billiards') { this.progress.stats.billiardsWinner = this.progress.stats.billiardsWinner || res.winner; this.gotArtifact('k1', true); }
     if (name === 'pingpong') { this.progress.stats.bestRally = Math.max(this.progress.stats.bestRally || 0, res.best || 0); this.gotArtifact('k2', true); }
     if (name === 'comedy') this.progress.stats.bestLaugh = Math.max(this.progress.stats.bestLaugh || 0, res.score || 0);
+    if (name === 'dogs') { this.progress.dogs = true; const ans = (this.progress.stats.answers || {}).dog_pick; if (this.progress.dogPick == null) this.progress.dogPick = [3, 1, 2][ans] ?? 3; this.save(); }
+    if (name === 'spartaints') { this.progress.spartUnlocked = true; const SP = this.progress.spart = this.progress.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; SP.shifts = (SP.shifts || 0) + 1; if (res && res.shift) { SP.best[res.shift] = Math.max(SP.best[res.shift] || 0, res.score || 0); SP.stars[res.shift] = Math.max(SP.stars[res.shift] || 0, res.stars || 0); if (res.shift === 'daily') { SP.daily = SP.daily || {}; const dk = 'daily:' + new Date().toDateString(); SP.daily[dk] = Math.max(SP.daily[dk] || 0, res.score || 0); } } this.save(); if (this.desc && this.desc.s === 'spart') { this.goto({ s: 'spartshift' }); return; } }
     if (res && res.key) this.gotArtifact(res.key, true);
     if (this.desc && this.desc.s === 'step') this.nextStep(); else this.goto({ s: 'map' });
   },
   gemCollected(levelId, gemId) { const L = this.progress.lgems[levelId] = this.progress.lgems[levelId] || []; if (!L.includes(gemId)) { L.push(gemId); this.progress.gems++; } },
   gotArtifact(id, silent) {
     if (!this.progress.artifacts.includes(id)) { this.progress.artifacts.push(id); this.save(); }
-    const info = artifactInfo(id); if (!silent && info) this.toast([{ who: 'narr', text: 'Artifact found: ' + info.name + '! Read its story in the BOOK.' }], true);
+    const info = artifactInfo(id); if (!silent && info) this.toast([{ who: 'narr', text: 'Artifact found: ' + info.name + '! Its story is in the ALBUM.' }], true);
   },
   chapterUnlocked(i) { return i === 0 || this.chapterDone(i - 1) || Object.keys(this.progress.done).some(k => k.startsWith(i + '-')); },
   chapterDone(i) { return CHAPTERS[i].steps.every((_, si) => this.progress.done[i + '-' + si]); },
   stepUnlocked(ci, si) { return this.chapterUnlocked(ci) && (si === 0 || this.progress.done[ci + '-' + (si - 1)] || this.progress.done[ci + '-' + si]); },
   // ---------------- saves ----------------
-  loadProgress() { try { const p = JSON.parse(localStorage.getItem('always_progress') || 'null'); if (p && p.v === 2) this.progress = { ...DEFAULT_PROGRESS(), ...p }; } catch (e) {} },
+  loadProgress() { try { const p = JSON.parse(localStorage.getItem('always_progress') || 'null'); if (p && p.v === 2) { this.progress = { ...DEFAULT_PROGRESS(), ...p }; this.migrateProgress(); } } catch (e) {} },
+  // step lists change between versions (new scenes, minis, explore hubs). Done steps are also stored by id, so saves survive.
+  migrateProgress() {
+    const P = this.progress; if (P.layout === LAYOUT) return; P.doneIds = P.doneIds || {}; const had = Object.keys(P.doneIds).length; const old = P.done || {}; P.done = {};
+    CHAPTERS.forEach((ch, ci) => { if (had) ch.steps.forEach((st, si) => { if (P.doneIds[STEP_KEY(ci, si)]) P.done[ci + '-' + si] = true; });
+      else { let mx = -1; for (const k in old) { const [c, s2] = k.split('-').map(Number); if (c === ci) mx = Math.max(mx, s2); } for (let si = 0; si <= Math.min(mx, ch.steps.length - 1); si++) { P.done[ci + '-' + si] = true; P.doneIds[STEP_KEY(ci, si)] = true; } } });
+    P.layout = LAYOUT; if (P.cur) P.cur.si = Math.min(P.cur.si, CHAPTERS[P.cur.ci] ? CHAPTERS[P.cur.ci].steps.length - 1 : 0); this.save();
+  },
+  markDone(ci, si) { this.progress.done[ci + '-' + si] = true; (this.progress.doneIds = this.progress.doneIds || {})[STEP_KEY(ci, si)] = true; },
+  // unobtrusive keepsake banner (top-right, slides in, 2.4 s); full memory caption lives in the album
+  keepToast(id) { const info = artifactInfo(id); if (!info) return; (this.keepQ = this.keepQ || []).push({ id, t: 0 }); },
+  drawKeepBanner(g) {
+    const q = this.keepQ; if (!q || !q.length) return; const b = q[0]; b.t += 1 / 60; if (b.t > 2.6) { q.shift(); return; }
+    const info = artifactInfo(b.id); const VW = this.VW, s = this.safe; const label = 'Keepsake: ' + info.name; const w = Math.min(textWidth(label) + 26, VW * 0.6);
+    const k = Settings.motion ? Math.min(1, b.t / 0.25, (2.6 - b.t) / 0.3) : (b.t < 2.3 ? 1 : 0); const x = Math.round(VW - s.r - 4 - w * (Settings.motion ? k : 1)), y = s.t + 26;
+    g.globalAlpha = Settings.motion ? 1 : k; g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, 16); g.fillStyle = '#f2e4c4'; g.fillRect(x, y, w, 14); g.fillStyle = '#ffd75e'; g.fillRect(x, y, 2, 14);
+    g.drawImage(icon(info.shape, info.c1, info.c2), x + 4, y + 1); drawText(g, label, x + 19, y + 4, '#3a2018'); g.globalAlpha = 1;
+  },
+  awardStepKeep(ci, si) { const st = CHAPTERS[ci] && CHAPTERS[ci].steps[si]; if (!st) return; const k = st[0] === 'cut' ? CUT_KEEPS[st[1]] : st[0] === 'mini' ? MINI_KEEPS[st[1]] : null; if (k && !this.progress.artifacts.includes(k.id)) { this.gotArtifact(k.id, true); this.keepToast(k.id); if (this.mode === 'online') Net.send({ t: 'keep', id: k.id }); } },
   save() {
     if (this.mode === 'online' && !Net.isHost) return;
     try { localStorage.setItem('always_progress', JSON.stringify(this.progress)); } catch (e) {}
     if (this.mode === 'online') Net.sendCtl({ c: 'save', data: this.progress });
   },
-  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn })); } catch (e) {} },
+  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed })); } catch (e) {} },
   // ---------------- online ----------------
   hostOnline() {
     this.mode = 'online'; this.loadProgress(); this.chars = ['james', 'sarah'];
@@ -155,6 +201,7 @@ const app = window.app = {
     Net.on('joined', () => { Audio.sfx('join'); });
     Net.on('error', (m) => { Audio.sfx('error'); if (this.desc && this.desc.s !== 'join') this.goto({ s: 'join' }, true); });
     Net.on('scene', (m) => { if (Net.isHost) return; this.chars = m.chars; if (m.prog) this.progress = m.prog; if (m.d.s === 'step') this.cur = { ci: m.d.ci, si: m.d.si }; this.desc = m.d; this.build(m.d); });
+    Net.on('keep', (m) => { if (!Net.isHost) { if (!this.progress.artifacts.includes(m.id)) this.progress.artifacts.push(m.id); this.keepToast(m.id); } });
     Net.on('chars', (m) => { if (!Net.isHost) { this.chars = m.chars; if (m.prog) this.progress = m.prog; } });
     Net.on('toast', (m) => { if (!Net.isHost) this.toast(m.lines, false); });
     Net.on('mapsel', (m) => { if (this.scene instanceof MapScene) this.scene.sel = m.ci; });
@@ -169,7 +216,7 @@ const app = window.app = {
   cutSkip() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'skip' }); return; } this.nextStep(); },
   // ---------------- toasts ----------------
   toast(lines, broadcast) { if (!lines || !lines.length) return; lines = lines.map(l => Array.isArray(l) ? { who: l[0], text: String(l[1] || ''), mood: l[2] } : { ...l, text: String(l.text || '') }); if (broadcast && this.mode === 'online' && Net.isHost) Net.send({ t: 'toast', lines }); this.toasts.push(...lines.map(l => ({ ...l, t: 0, dur: 1.6 + l.text.length * 0.045 }))); },
-  shake(n) { this.shakeT = Math.max(this.shakeT, n * 0.04); this.shakeMag = n; },
+  shake(n) { if (!Settings.motion) n = Math.min(n, 1); this.shakeT = Math.max(this.shakeT, n * 0.04); this.shakeMag = n; },
   // ---------------- loop ----------------
   frame(now) {
     requestAnimationFrame((t) => this.frame(t));
@@ -177,14 +224,16 @@ const app = window.app = {
     const step = 1 / 60; let n = 0;
     while (this.acc >= step && n < 5) { this.tick(step); this.acc -= step; n++; }
     if (n === 5) this.acc = 0;
+    if (this.transT !== undefined) this.transT += dt;
     this.render();
   },
   tick(dt) {
     const sc = this.scene; if (!sc) return;
     // pause button / key
     const inGame = !!sc.players;
+    Input.overlay = !!this.paused;
     if (inGame && !this.paused && (Input.keyPressed('Escape', 'KeyP') || Input.btnPressed.PAUSE)) { this.paused = new PauseOverlay(this); Audio.sfx('pause'); Input.btnPressed = {}; }
-    if (this.paused) { this.paused.update(dt); if (this.mode === 'online') sc.update(dt); Input.endFrame(); this.updateToasts(dt); return; }
+    if (this.paused) { this.paused.update(dt); Input.overlay = !!this.paused; if (this.mode === 'online') sc.update(dt); Input.endFrame(); this.updateToasts(dt); return; }
     // cutscene advance
     if (sc instanceof CutScene) {
       const taps = Input.consumeTaps(); const skipHit = taps.some(t => t.x > this.VW - this.safe.r - 56 && t.y > this.VH - this.safe.b - 30);
@@ -243,6 +292,8 @@ const app = window.app = {
     if (sc.drawHUD) sc.drawHUD(g, this.VW, this.VH, this.safe);
     if (sc.players) this.drawControls(g);
     this.drawToast(g);
+    this.drawKeepBanner(g);
+    this.drawTransition(g);
     if (this.paused) this.paused.draw(g);
     if (this.portrait && (Input.anyTouch || navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) this.drawRotate(g);
     ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);

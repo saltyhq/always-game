@@ -1,7 +1,7 @@
 // Deterministic level builder: stitches authored chunks into a level (identical on both phones).
 import { CHUNKS } from './chunks.js';
 import { rng, hashStr } from './util.js';
-import { DECOR } from './art.js';
+import { DECOR, DECOR_BG } from './art.js';
 export const LH = 15; // level height in tiles
 export const TILE = { EMPTY: 0, SOLID: 1, PLANK: 2, LADDER: 3, SPIKE: 4, WATER: 5 };
 
@@ -28,6 +28,8 @@ export function planLevel(id, cfg) {
   if (cfg.npc) mid.splice(2, 0, 'npc');
   if (cfg.artifact) mid.splice(Math.floor(mid.length * 0.55), 0, cfg.secret ? 'secretalcove' : 'artifactledge');
   if (cfg.secret && cfg.artifact) mid.splice(Math.floor(mid.length * 0.8), 0, 'artifactledge');
+  // explore pockets for the level's two keepsakes: one early, one late (alternating shapes so levels feel different)
+  if (cfg.keeps && cfg.keeps.length) { const h = hashStr(id); mid.splice(Math.floor(mid.length * 0.3), 0, h % 2 ? 'loft' : 'overlook'); if (cfg.keeps.length > 1) mid.splice(Math.floor(mid.length * 0.78), 0, h % 3 ? 'hollow' : (h % 2 ? 'overlook' : 'loft')); }
   // checkpoints every ~4 chunks; one becomes a Puerta Vallarta stop
   const out = []; let since = 0; let cpCount = 0;
   const totalCps = Math.floor(mid.length / 4);
@@ -43,11 +45,11 @@ export function buildLevel(id, cfg, seqOverride) {
   W += 2;
   const H = LH;
   const tiles = new Uint8Array(W * H);
-  const L = { id, W, H, tiles, seq, doors: [], plates: [], buttons: [], crates: [], springs: [], crumbles: [], movers: [], enemies: [], gems: [], hearts: [], artifacts: [], checkpoints: [], pvs: [], npcs: [], secrets: [], signs: [], exits: [], spawn: [], decor: [], appear: [] };
+  const L = { id, W, H, tiles, seq, doors: [], plates: [], buttons: [], crates: [], springs: [], crumbles: [], movers: [], enemies: [], gems: [], hearts: [], artifacts: [], keeps: [], checkpoints: [], pvs: [], npcs: [], secrets: [], signs: [], exits: [], spawn: [], decor: [], appear: [] };
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) tiles[y * W + x] = v; };
   // left wall
   for (let y = 0; y < H; y++) set(0, y, 1);
-  let ox = 1; let gemId = 0, entId = 0; let artPlaced = false;
+  let ox = 1; let gemId = 0, entId = 0; let artPlaced = false; let keepI = 0;
   seq.forEach((key, ci) => {
     const ch = CHUNKS[key]; const rows = ch.rows; const cw = rows[0].length; const oy = H - rows.length;
     for (let x = 0; x < cw; x++) if (rows[0][x] === '#') for (let y = 0; y < oy; y++) set(ox + x, y, 1);
@@ -63,7 +65,8 @@ export function buildLevel(id, cfg, seqOverride) {
         case 'g': L.gems.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
         case 'h': L.hearts.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
         case 'a': if (!artPlaced && cfg.artifact) { L.artifacts.push({ id: cfg.artifact, x: px + 8, y: py + 8 }); artPlaced = true; } else L.gems.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
-        case 'e': case 'f': case 'j': case 'k': { const slot = 'efjk'.indexOf(c); L.enemies.push({ id: entId++, type: (cfg.en || ['critter', 'bee', 'frog', 'critter'])[slot], x: px + 8, y: py + 16 }); break; }
+        case 'o': if (cfg.keeps && keepI < cfg.keeps.length) L.keeps.push({ id: cfg.keeps[keepI++], x: px + 8, y: py + 8 }); else L.gems.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
+        case 'e': case 'f': case 'j': case 'k': if (cfg.hub || (cfg.en && !cfg.en.length)) break; { const slot = 'efjk'.indexOf(c); L.enemies.push({ id: entId++, type: (cfg.en || ['critter', 'bee', 'frog', 'critter'])[slot], x: px + 8, y: py + 16 }); break; }
         case 'P': L.plates.push({ x: px, y: py + 12, g: gp }); break;
         case 'D': L.doors.push({ x: X, y: Y, g: gp }); break;
         case 'Q': L.buttons.push({ x: px, y: py + 10, g: gq, ci }); break;
@@ -81,14 +84,14 @@ export function buildLevel(id, cfg, seqOverride) {
         case 'V': L.pvs.push({ id: L.pvs.length, x: px + 8, y: py + 16 }); L.checkpoints.push({ id: L.checkpoints.length + 1, x: px + 8, y: py + 16, pv: true }); break;
         case 'N': if (cfg.npc) L.npcs.push({ who: cfg.npc, x: px + 8, y: py + 16 }); break;
         case 'X': if (cfg.secret) L.secrets.push({ room: cfg.secret, x: px + 8, y: py + 16 }); break;
-        case 'S': L.signs.push({ x: px + 8, y: py + 16, text: cfg.tutorial ? (cfg.buzz ? 'Walking path: 2 mi. Walk it off. Together.' : 'Two friends. One path. Stick together!') : (ch.sign || '') }); break;
+        case 'S': L.signs.push({ x: px + 8, y: py + 16, text: cfg.hub && ch.tag === 'hub' && key === 'plaza' ? 'Explore! ' + (cfg.keeps || []).length + ' keepsakes hide around here.' : cfg.tutorial ? (cfg.buzz ? 'Walking path: 2 mi. Walk it off. Together.' : 'Two friends. One path. Stick together!') : (ch.sign || '') }); break;
         case 'E': L.exits.push({ x: px + 8, y: py + 16 }); break;
         case '1': L.spawn[0] = { x: px + 8, y: py + 16 }; break;
         case '2': L.spawn[1] = { x: px + 8, y: py + 16 }; break;
       }
     }
     // extra seeded enemies on open floors of flow / hard chunks (both phones build the same list)
-    if ((ch.tag === 'flow' || ch.tag === 'hard') && !rows.some(rw => /[efjk]/.test(rw)) && r.int(0, 3) > 0) {
+    if (!cfg.hub && !(cfg.en && !cfg.en.length) && (ch.tag === 'flow' || ch.tag === 'hard') && !rows.some(rw => /[efjk]/.test(rw)) && r.int(0, 3) > 0) {
       const tries = [3, 5, 7, 9, 4, 8].map(v => Math.min(cw - 2, v)); const pick = r.int(0, tries.length - 1);
       for (let n = 0; n < tries.length; n++) { const i = tries[(pick + n) % tries.length]; let placed = false;
         for (let j = 1; j < rows.length; j++) { if (rows[j][i] === '#' && rows[j - 1][i] === '.' && (j < 2 || rows[j - 2][i] === '.') && rows[j - 1][i - 1] !== '#' && rows[j - 1][i + 1] !== '#') { const ens = cfg.en || ['critter', 'bee', 'frog', 'critter']; L.enemies.push({ id: entId++, type: ens[r.int(0, ens.length - 1)], x: (ox + i) * 16 + 8, y: (oy + j) * 16 }); placed = true; break; } }
@@ -100,7 +103,7 @@ export function buildLevel(id, cfg, seqOverride) {
   for (let y = 0; y < H; y++) set(W - 1, y, 1);
   if (!L.spawn[0]) L.spawn[0] = { x: 40, y: (H - 2) * 16 }; if (!L.spawn[1]) L.spawn[1] = { x: 56, y: (H - 2) * 16 };
   // decor on surfaces (seeded)
-  const pool = DECOR[cfg.ts] || DECOR.meadow;
+  const pool = [...(DECOR[cfg.ts] || DECOR.meadow), ...(DECOR_BG[cfg.bg] || [])];
   const busy = new Set();
   const mark = (x) => { for (let k = -1; k <= 1; k++) busy.add(Math.floor(x / 16) + k); };
   [...L.signs, ...L.npcs, ...L.exits, ...L.checkpoints, ...L.pvs, ...L.secrets].forEach(o => mark(o.x));
@@ -126,6 +129,7 @@ export function buildArena(id, cfg) {
     kingpin: ['#............................#', '#............................#', '#............................#', '#............................#', '#............................#', '#....====............====....#', '#............................#', '#............................#', '#............................#', '#............................#', '#............................#', '#............................#', '#............................#', '##############################', '##############################'],
     weight: ['..............................', '..............................', '..............................', '..............................', '..............................', '...====..............====.....', '..............................', '..............................', '.........====....====.........', '..............................', '..............................', '..............................', '..............................', '##############################', '##############################'],
     storm: ['..............................', '..............................', '..............................', '.....====..........====.......', '..............................', '..............................', '...........======.............', '..............................', '..............................', '..====..................====..', '..............................', '..............................', '..............................', '##############################', '##############################'],
+    david: ['#............................#', '#............................#', '#............................#', '#............................#', '#............................#', '#............................#', '#............................#', '#.........======.............#', '#............................#', '#............................#', '#.=====......................#', '#............................#', '#............................#', '##############################', '##############################'],
     collapse: ['..............................', '..............................', '..............................', '..............................', '..............................', '..............................', '..====...............====.....', '..............................', '..............................', '..............................', '..............................', '..............................', '..............................', '##############################', '##############################'],
   }[id];
   const fake = { tag: 'arena', rows };

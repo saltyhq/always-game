@@ -1,7 +1,7 @@
 // Practice-mode run of every two-phone side game: ready up, play with scripted taps, screenshot, check for errors.
 import { webkit } from 'playwright';
 const url = process.argv[2] || 'http://localhost:8787/';
-const ids = (process.argv[3] || 'tug,hold,duet,kitchen,rooftops,drive,loading,comedy,violin,photo,fire').split(',');
+const ids = (process.argv[3] || 'tug,hold,duet,kitchen,rooftops,drive,loading,comedy,violin,photo,fire,couch,roadtrip,dogs').split(',');
 const b = await webkit.launch(); const ctx = await b.newContext({ viewport: { width: 956, height: 440 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const p = await ctx.newPage(); const errs = [];
 p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')));
@@ -20,6 +20,10 @@ for (const id of ids) {
     else if (id === 'drive') { await p.evaluate(() => { const s = app.scene; if (s.driver() === 0) { const fk = s.forks.find(f => s.d < f.d + 120); const want = fk && fk.d - s.d < 150 ? (fk.side === 'L' ? -50 : 50) : 0; app.Input.keys.delete('ArrowLeft'); app.Input.keys.delete('ArrowRight'); if (s.carX < want - 4) app.Input.keys.add('ArrowRight'); else if (s.carX > want + 4) app.Input.keys.add('ArrowLeft'); } else { const fk = s.forks.find(f => s.d < f.d); if (fk && fk.d - s.d < 140 && s.called !== fk.d) { s.called = fk.d; app.Input.pressedKeys.add(fk.side === 'L' ? 'ArrowLeft' : 'ArrowRight'); } } }); await p.waitForTimeout(60); }
     else if (id === 'rooftops') { await p.evaluate(() => { const s = app.scene; const R = s.run[0]; const n = s.obs[0].find(o => o.x + o.w > R.x - 2); if (n && n.x - R.x < 24 && n.x - R.x > 4) app.Input.pressedKeys.add('Space'); }); await p.waitForTimeout(30); }
     else if (id === 'duet') { await p.evaluate(() => { const s = app.scene; for (const n of s.myNotes(0)) if (!s.hits[0][n.i] && Math.abs(n.t * 60 / 104 - s.pt) < 0.03) { app.Input.pressedKeys.add('Space'); break; } }); await p.waitForTimeout(16); }
+    else if (id === 'hammock') { const st = await p.evaluate(() => { const s = app.scene; if (s.stage === 'tie' && Math.abs(s.mark(0) - 0.5) < 0.07) app.Input.pressedKeys.add('Space'); if (s.stage === 'swing' && s.last !== 0) app.Input.pressedKeys.add('Space'); return s.stage; }); if (st === 'pull') { await p.keyboard.down('Space'); await p.waitForTimeout(400); } else { await p.keyboard.up('Space'); await p.waitForTimeout(30); } }
+    else if (id === 'bridgejump') { await p.evaluate(() => { const s = app.scene; if (s.who !== 0) return; if (s.st === 'ready' && s.bounce() > 0.9) app.Input.pressedKeys.add('Space'); if (s.st === 'air' && s.airY() > 0.82 && !s.tucked) app.Input.pressedKeys.add('Space'); }); await p.waitForTimeout(30); }
+    else if (id === 'fishing') { const h = await p.evaluate(() => { const s = app.scene, R = s.R[0]; if (R.st === 'idle' || (R.st === 'bite' && R.t > 0.15)) app.Input.pressedKeys.add('Space'); return R.st === 'reel' && R.ten < 0.7; }); if (h) await p.keyboard.down('Space'); else await p.keyboard.up('Space'); await p.waitForTimeout(60); }
+    else if (id === 'kayak') { await p.keyboard.press('Space'); await p.waitForTimeout(420); }
     else { await p.keyboard.press('Space'); await p.waitForTimeout(id === 'tug' ? 90 : 250); }
     if (!shot && Date.now() - t0 > (id === 'loading' ? 15000 : 6000)) { shot = true; await p.screenshot({ path: `screenshots/mini-${id}-play.png` }); }
   }

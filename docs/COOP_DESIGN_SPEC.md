@@ -1,4 +1,4 @@
-# ALWAYS — Co-op Design Spec (two phones, online)
+# Always. - Co-op Design Spec (two phones, online)
 
 ## Scope
 - **In:** two players on two separate devices over the internet.
@@ -64,7 +64,36 @@
 - **Kitchen Rush:** "Your friend has the other ingredients. On THEIR phone."
 - **Credits** thank the two people holding the phones.
 
+## Keepsakes and artifacts (shared collection)
+- Either phone can pick up a keepsake. The picker plays the sparkle and HUD pop immediately (no wait), then sends `ev: keep`. The host records it (`K<id>` in the level's collected set and in progress), shows the banner, and sends `keep` so the guest's banner matches. The guest also pops any new `K` entries it sees in the host's `gc` snapshot, so a dropped packet can't desync the HUD.
+- Scene and mini keepsakes are awarded by the host when the step completes; the banner is mirrored on the guest.
+- Collection is shared: both players see the same album, chapter pips and results.
+
+## Companions online
+- Luna, Fredrick and Levi are simulated by the host and appear in the snapshot (`cm`). The DOGS button (none / Fredrick / Levi / both) is on the host's chapter map once the Ch5 dog-sitting mini is done; the guest sees the chosen dogs in levels.
+- Luna revives either hero after 4 s in a bubble, pounces enemies and hints at artifacts. Fredrick digs up gems; Levi barks to stun enemies and fetches a nearby heart to a hurt hero.
+
+## More two-phone minis
+- **Stargazing:** each phone draws its own constellation; both must tap the shooting star within 0.7 s of each other.
+- **Salty Popcorn:** each phone moves its own hero (hold + drag) locally with zero lag and sends its x; the host runs the shared popcorn schedule and judges catches.
+- **Second Line:** Big Earl's phrases, notes alternate between the phones.
+- **The Raven's Song:** one phone tosses coins into the case, the other holds a lighter through the chorus; swap halfway.
+- **Dog Sitting:** one phone walks (hop obstacles), the other answers TREAT / FETCH / BATH; swap halfway.
+- **Tomatoes & Mashed Potatoes:** one picks ripe tomatoes, the other mashes with steady taps.
+- **Billiards / Ping Pong:** versus; only the player whose turn it is (or whose paddle) acts on their phone.
+
+## Spartaints kitchen (online)
+- Host-authoritative like every mini: each phone sends only `g<station>` taps; the host walks the chefs, cooks, scores and spawns tickets, then mirrors chefs (packed relative to screen center and height, so phones of different widths agree), stations, tickets, score and the current quip.
+- PREP is player 1 (left half), LINE is player 2 (right half); only the pass counter is shared. Each phone highlights YOU and its own instructions for the first seconds.
+- Replay mode: the host picks the shift on the Spartaints board and the guest's phone follows (`goto {s:'spart', shift}`); best scores and stars save on the host and sync to the guest with the progress.
+- tests/online-spartaints.mjs: the guest follows to the board; guest taps on its own screen reach the host; held items and tickets match on both phones.
+
+## Full-campaign test (two clients)
+`tests/campaign.mjs` opens two WebKit phones (host 956x440 and guest 896x414), joins by room link, and plays the whole story: every scene (taps alternate between phones; choices from the speaking phone), every mini (both phones input), every level (each phone moves its own hero to the items, enters the secret door, then the exit), every boss (weak spots hit), the ending and credits, then every challenge. Each step has a time limit; a step that does not finish in time is recorded as a softlock. Results: tests/campaign-results.json, summarized in QA_REPORT.md.
+
 ## Test coverage (Playwright WebKit, two browser contexts sized like an iPhone 16 Pro Max and an iPhone XR)
 - `tests/online.mjs`: room create and join via link, identical level build, guest↔host movement sync, enemy sync, both reach the exit and the results screen syncs, billiards ball state mirrors, guest disconnect and auto-reconnect.
 - `tests/online-minis.mjs`: tug (25/25 guest taps counted), kitchen (3 plates, 0 misses, mirrored), hold (progress mirrors; a grip drops when the guest lets go), night drive (the navigator's call reaches the host; distance synced).
 - `tests/online-story.mjs`: a cutscene choice is blocked on the wrong phone and syncs from the right one; Brewhaha heckler zings from the guest mirror on the host; violin hearts from the guest reach the host; old camera exposure needs both holds (drops when the guest lets go) and finishes with the tintype; fire feeds from the guest change host warmth.
+- `tests/campaign.mjs`: the full two-client campaign above.
+- `tests/keepsakes.mjs`: hub and level keepsake pickups, scene/mini keepsake awards, album and map pips.

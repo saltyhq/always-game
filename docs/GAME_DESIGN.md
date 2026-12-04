@@ -1,75 +1,129 @@
-# ALWAYS — Game Design Document
+# Always. - Game Design Document
 
-*A two-player online co-op campaign platformer about two friends and a whole life.*
-Two phones, two people, one long road. Warm 8-bit pixel art, phone-first, landscape.
+**Genre:** two-player online co-op story platformer with versus/co-op mini-games. **Platform:** phone browsers in landscape (iPhone first), each player on their own phone; installable to the home screen as "Always.". **Session:** chapters of 20-40 min; full game ~5 h main path, ~6 h with extras.
 
-## 1. Pitch
-Sarah and James are 27 when they meet in a parking lot by a walking path next to a police station. Their first night: 9-ball and a couple of drinks at Shooters, a buzzed walk back past the cops, a blanket and stars (one magical first kiss), and a hazy front step. Their first real date is the Brewhaha basement comedy club. From there the campaign follows the phases of a lifelong friendship: a great trip to New Orleans, a freezing Vermont cabin, easy summer nights, ping pong in the garage, "cloud nine" evenings and the munchies, a burst of neighborhood crime-fighting, falling down hard, getting back up, going separate ways, and finding each other again in a world that is quietly being reclaimed by nature. They trek to a better life, become who they wanted to be, and stay friends. Always.
+## Pillars
+1. **Two people, one life.** Every chapter needs both players: boosts, tosses, pressure plates, holds, duets, shared choices.
+2. **Every beat is played.** No story beat is just narrated: each is a level, explore space, mini-game, boss or interactive scene (see BEAT_LIST.md).
+3. **Chunky, warm pixel art.** Brown rock, grassy ledges, pastel skies, blue gems; cute chibi heroes.
+4. **Kind, funny, honest.** Hard times shown humanely; satire aimed at a fictional boss, not real people.
 
-## 2. Pillars
-1. **Two phones, one adventure.** Every mode is designed for two separate devices online. Nothing assumes a shared screen. Each phone runs its own hero with zero input lag; the host phone runs the world.
-2. **Teamwork you can feel.** Stand on your friend's head, toss them, hold plates for each other, split up into solo lanes where your buttons open their doors, carry heavy crates together, revive each other with a bubble.
-3. **A story told through play.** Every chapter's mechanics mirror the life phase (gravity goes floaty on Cloud Nine, levels crumble in The Fall, you play apart in Separate Ways, the world is overgrown in the finale).
-4. **Cozy, not punishing.** Generous checkpoints, Puerta Vallarta stops refill hearts, a bubble revive instead of game over.
-5. **Side games that break the mold.** Ten-to-ninety-second co-op side games with completely different mechanics, plus fourth-wall moments built for two phones.
-
-## 3. Structure (as built)
-| Act | Chapter | Content |
+## Structure
+| | Count | Notes |
 |---|---|---|
-| I: Together | 1 First Night | Parking-lot meet, Shooters (dialogue choices, drinks as buzz), **Billiards**, 1-1 The Walk Back (buzzed, police station, tutorial), stars + first kiss, front step haze, 1-2 Hazy Downtown, 1-3 Park After Dark, **Boss: The Pigeon King**, Brewhaha cutscene, **Brewhaha Open Mic**, act-name choice |
-| I | 2 Cloud Nine | 2-1 Rooftop Haze, 2-2 Cloud Nine (low gravity), **Ping Pong**, 2-3 Munchies Run (ends at Puerta Vallarta), **The Last Chip** tug-of-war, **Boss: Paranoia** |
-| I | 3 The Big Easy | French Market arrival, NO-1 The French Market (beignets), Earl's trombone (song choice), the Saints game, NO-2 Stadium Escape, Roxy Strings, **Rock Star Busker**, river walk, **The Old Camera** (tintype), the Raven on the river steps, NO-3 Garden District Trolley, bacon-egg-and-cheese, postcard |
-| I | 4 Cold Cabin | Vermont arrival, VT-1 Into the Woods (autumn), the cabin (shivering, blanket burrito), **Keep the Fire Going**, starry night, VT-2 Frosty Morning Trail (snow), postcard |
-| I | 5 Night Watch | **Please Wait** (fourth-wall loading screen), robbery cutscene, **Thief on the Roofs** chase, 3-1 Back Alleys, 3-2 Rooftop Chase, 3-3 The Docks, **Boss: Big Sal the Kingpin** |
-| II: Apart | 6 The Fall | **Hold On** (both thumbs on the glass), 4-1 Crumbling Ground, 4-2 Rock Bottom (dark cave), **Kitchen Rush** at Puerta Vallarta (getting back up), 4-3 The Climb, **Boss: The Weight** |
-| II | 7 Separate Ways | 5-1 Two Roads, **Long Distance Duet** (rhythm over the phone), 5-2 Long Distance (wind), **Boss: The Storm**, 5-3 The Way Back, reunion |
-| III: Home | 8 Overgrown | 6-1 Reclaimed City, 6-2 Flooded Highway, campfire, **Night Drive**, 6-3 Wild Pass, 6-4 The Last Mile, **Boss: The Collapse**, ending + credits |
+| Acts / chapters | 3 / 10 | Together (1-6), Apart (7-8), Home (9-10) |
+| Steps (playable beats) | 119 | every one listed in BEAT_LIST.md with minutes |
+| Main levels | 29 | 3-4 per chapter, 12-20 sections each, checkpoints every ~4 sections |
+| Explore hubs | 10 | one walkable space per chapter, no enemies, NPC + 3 keepsakes + landmark |
+| Bosses | 7 | Pigeon King, Paranoia, Big Sal, David, The Weight, The Storm, The Collapse |
+| Mini-games | 23 | 2 versus (billiards, ping pong), 21 co-op/versus/fourth-wall (below) |
+| Interactive scenes | 50 | tap to advance on either phone, shared choices remembered |
+| Secret rooms / challenges | 10 / 6 | secret doors in levels; challenges unlock per chapter |
+| Artifacts | 215 | 16 key artifacts, 51 artifacts, 148 keepsakes |
 
-Totals: 24 main levels (1-1 doubles as the tutorial), 6 bosses, 13 side games, 35 story cutscenes (with synced choices), 10 secret co-op rooms, 6 challenge stages, 1 hub map with 8 chapters, a Journal of 53 artifacts.
+## Core platforming (both phones)
+Run, jump, punch/act, swap (solo practice). **Co-op verbs:** stand on head, boost wall (lift the friend up a ledge), toss (throw the friend ~8 tiles), heavy plates/crates that need two, latched buttons, timed doors, crumbling bridges, springs, movers, ladders. **Down, not out:** a hero at 0 hearts floats in a bubble; the partner touches it to revive (Luna may assist). Hearts: 3 per hero (James orange, Sarah green, with full/half/empty states). Gems are shared.
 
-## 4. Core mechanics
-- **Run / jump** with coyote time, jump buffer and variable jump height. A solo jump clears 3 tiles; a 4-tile wall needs a friend.
-- **Stand on head (boost):** clears 4 tiles. **Toss (ACT while friend is on your head):** clears 6+ tiles.
-- **Plates (P→D):** doors stay open while someone stands on the plate. **Buttons (Q/R→d/r):** latch permanently; in solo lanes your button opens your friend's door.
-- **Appear-bridges, heavy crates (need two pushers), light crates, springs, crumble blocks, horizontal/vertical movers, ladders, one-way planks.**
-- **Hearts:** 3 each. At 0 you float in a bubble; your friend touches it to revive you. Both down: back to the checkpoint ("Falling down is part of it").
-- **Gems** (score, unlock secrets), **artifacts** (lore, Journal), **NPCs** (talk with B), **Puerta Vallarta** stops (heal + checkpoint + a short scene with Lupe).
+## Exploration and keepsakes (low cognitive load)
+- **Levels:** one artifact + two keepsakes in side pockets off the main path (**loft**: ladder or 3-step plank route up; **overlook**: tower with ladder; **hollow**: a little room inside a hill). Each keepsake has a soft glow + an orbiting twinkle; the HUD shows 3 slots (filled when found); a small banner slides in on pickup; nothing interrupts play.
+- **Explore hubs:** plaza with the chapter NPC and landmark, a sign "Explore! 3 keepsakes hide around here", and the three pocket shapes. No enemies, no timer.
+- **Scenes and minis:** one keepsake each, awarded on completion.
+- **Chapter select:** every step row shows a dot per collectible (gold = found, hollow = missing); the chapter header shows found/total.
+- **Scrapbook album:** one page per chapter, polaroids with tape; tap one for its memory caption and where it was found.
 
-## 5. Bosses
-| Boss | Life beat | Teamwork rule |
-|---|---|---|
-| The Pigeon King | Carefree summer | Stomp him while he lands; dodge eggs |
-| Paranoia | The 3 AM feeling after a big night | Stand on BOTH lamp plates at once to make it vulnerable |
-| Big Sal, the Kingpin | Fighting crime | Bait his charge into a wall, then punch |
-| The Weight | Falling down | Toss your friend up to the crystal on its back |
-| The Storm | Distance | Ride the platforms, stomp the eye when it dips |
-| The Collapse | The old world ending | Stomp both stuck hands, then the core |
-
-## 6. Side games (all two-phone)
-| Side game | Where | Mechanic | Why it is two-phone |
+## Mini-games (28)
+| Mini | Chapter | Type | Two-phone hook |
 |---|---|---|---|
-| Billiards | Ch1, Shooters | Turn-based 9-ball, slingshot aim; the table sways a little after a few shots | You each shoot on your own phone; turns sync |
-| Brewhaha Open Mic | Ch1, first date | Comic taps punchline timing; crowd-worker zings hecklers; swap mic at halftime; shared laugh meter. Replayable from the hub | Two roles on two screens, one audience |
-| Ping Pong | Ch2 | Real-time paddles, rally counter | Each phone controls one paddle |
-| The Last Chip | Ch2, Puerta Vallarta | Tap tug-of-war, 16 s | Pure tap race between two screens |
-| Rock Star Busker | Ch3, New Orleans | James plays the violin note lane; Sarah taps hearts as she gets ecstatic | Each phone has a different job feeding one hype meter |
-| The Old Camera | Ch3, Mississippi | Pick a pose, then both hold still for the exposure; sepia tintype key artifact | Only works if BOTH hold |
-| Keep the Fire Going | Ch4, Vermont | Chop wood / feed stove / tuck blanket, swap halfway; Two-Person Blanket key artifact | Fire and blanket split across phones |
-| Please Wait | Ch5 opener | Fourth wall: the loading bar sticks at 99%. The heroes notice the A button, get poked "through the glass", and ask you to tap at the EXACT same time three times | Needs two people pressing in sync on two devices |
-| Thief on the Roofs | Ch5 | Auto-runner, one rooftop each, catch-up sprint | The thief is caught only when you BOTH reach him |
-| Hold On | Ch6 | Keep your thumb inside a drifting circle; progress climbs only while both hold | "Put your thumb on the glass. Somewhere, so is your friend." |
-| Kitchen Rush | Ch6, Puerta Vallarta | Order tickets; each phone has 4 of the 8 ingredients | You literally cannot finish a plate alone |
-| Long Distance Duet | Ch7 | Call-and-response rhythm, then unison notes | Each phone judges its own taps; harmony is shared |
-| Night Drive | Ch8 | Asymmetric: driver sees fog, navigator sees the safe fork; swap seats halfway | Information split across two screens |
+| Billiards | 1 | versus | alternate shots, synced physics |
+| Stargazing | 1 | co-op | each draws own constellation; both tap the shooting star within 0.7 s |
+| Brewhaha Open Mic | 1 | co-op | one delivers punchlines, one zings hecklers |
+| Ping Pong | 2 | versus | each drags own paddle |
+| The Last Chip | 2 | versus tug | tap race for the last chip |
+| Salty Popcorn | 3 | co-op catch | each phone moves its own hero under Bubba's tosses; salt clumps make you pucker |
+| Second Line | 3 | co-op rhythm | Earl's phrases, notes alternate between phones |
+| Rock Star Busker | 3 | co-op hype | Sarah ecstatic: hype meter |
+| The Old Camera | 3 | co-op | hold still together for the tintype exposure |
+| The Raven's Song | 3 | co-op swap | tosser times coins into the case, lighter-holder holds through the chorus |
+| Bacon, Egg & Cheese | 3 | co-op cooking | kitchen orders, split ingredients |
+| Keep the Fire Going | 4 | co-op | wood and warmth |
+| The Orange Hammock | 4 | co-op | each phone ties its own end (timed knots), rope-pull together, alternate taps to swing into the sunset |
+| Too Cold to Sleep | 4 | co-op | constellation variant |
+| Moving Day | 5 | co-op | carry the couch up three flights together |
+| Down the Preserve | 5 | co-op paddle | synced strokes on each phone steer the tandem kayak around rocks, logs, turtles; Austin & Alex alongside |
+| The Bridge Jump | 5 | score | timed cannonballs off the footbridge (undies, cartoon-cute), splash score vs Austin & Alex |
+| Gone Fishing | 5 | calm co-op | each phone casts, hooks and reels its own line |
+| Spartaints | 5 (+ replay mode) | co-op kitchen | prep phone vs line phone, everything crosses one pass counter; see below |
+| Dog Sitting | 5 | co-op swap | walker hops obstacles, caretaker answers TREAT/FETCH/BATH; unlocks dogs |
+| Please Wait | 6 | fourth wall | the loading screen that needs two people |
+| Thief on the Roofs | 6 | co-op chase | |
+| Hold On | 7 | co-op | grip together; let go and you slip |
+| Kitchen Rush | 7 | co-op | Lupe's orders, one plate at a time |
+| Long Distance Duet | 8 | co-op | two cities, one song, harmony meter |
+| Road Trip | 9 | co-op | driver and navigator |
+| Night Drive | 10 | co-op | |
+| Tomatoes & Mashed Potatoes | 10 | co-op swap | pick ripe tomatoes / mash with steady taps |
+Every mini: how-to card, ready check on both phones, 3-2-1, play, result card (auto-continues after 8 s), replayable from the hub's GAMES tab.
 
-Practice mode (one player) fills the empty seat with a gentle AI partner so everything stays testable and playable alone.
+## Spartaints (story shift + replayable kitchen mode)
+Gus's corner pizza bar, a loving parody of Spartan Restaurant & Bar in Waterbury, CT; the menu uses that restaurant's real dish names and categories. Story: Ch5, after the kayak day, Sarah is between jobs and Gus is short a cook. Two scenes (`spartaints_in`, `spartaints_out`), the shift itself, three keepsakes (Spartaints Apron, Order Ticket #86, Gus's Pizza Peel).
 
-## 7. Playtime budget (estimate)
-- Main levels: 24 × 3–5 min ≈ 75–110 min (about 9,200 tiles of level; ~23 min of pure running, plus puzzles, deaths, exploration).
-- Bosses: 6 × 2–4 min ≈ 15–20 min.
-- Side games: 13 × 1–2 min ≈ 15–25 min.
-- Cutscenes: 35 × 0.5–1.5 min ≈ 25–40 min.
-- Main path total ≈ **2 h 15 m – 3 h**; secrets, challenges and artifact hunting add 30–60 min.
+**Loop (one tap per action, readable on a phone).** Each phone owns half the kitchen. Tap a station: your chef walks there and uses it. Tap again to keep chopping, rolling or pouring.
+- **PREP (left phone):** pantry crates (labelled), two boards (CHOP onions/peppers/eggplant, ROLL dough), build pizzas on the board (up to 3 toppings), pass across the 4-slot counter.
+- **LINE (right phone):** oven(s) for pizzas, two stoves (meatballs, chicken cutlets, chopped eggplant), fryer (wings, mozz sticks), beer tap (tap to start, tap again in the gold band; overpour = FOAM PARTY), plate stack and a plate shelf to build grinders, the UP window, trash, extinguisher.
+- **Heat:** cooking bar (blue to DONE, gold), then flashing red "!!", then burnt, then FIRE. Grab the extinguisher.
+- **Tickets:** up to 4 on the rail (5 in Endless). Each shows the dish, a named customer, the parts it needs as icons and a patience bar that turns gold, then red, then flashes.
+- **Score:** dish price (real menu prices) + tip for speed + streak bonus. Walkout -$10, wrong dish -$5. 1-3 stars per shift. Serves and walkouts get customer quips.
 
-## 8. Save / resume
-Host progress saves to localStorage and to the server (keyed by the host's sticky room code). Hosting again with the same phone reopens the same room code and restores progress, so a guest can rejoin with the same link. The hub map lets you replay any unlocked step.
+**Menu (real dish names).** Mozzarella Pan Pizza, Hawaiian, Bada-Bing (sausage + pepperoni), My Big Fat Greek (feta + onion), Spartan Special (as "SPARTAINT SPECIAL": pepperoni, onion, peppers), Cheese & Peppers Grinder, Meatball Parm Grinder, Chicken Parm Grinder, Eggplant Parm Grinder, Fried Mozzarella, Buffalo Wings, Draft Beer.
+
+**Shifts (unlock in order; each needs 1 star on the previous one).**
+| Shift | New on the menu | New station | Time | Star goals |
+|---|---|---|---|---|
+| Lunch Rush | Mozz pie, Cheese & Peppers | oven, boards | 120 s | $60 / $120 / $185 |
+| Happy Hour | Draft, Fried Mozzarella | fryer, beer tap | 130 s | $80 / $160 / $240 |
+| Grinder Night | Meatball Parm, Chicken Parm | stoves, plate shelf | 135 s | $90 / $170 / $260 |
+| Pizza Friday | Hawaiian, Bada-Bing, Big Fat Greek | second oven | 140 s | $110 / $220 / $340 |
+| Big Game Night | Buffalo Wings | (rowdy, faster tickets) | 150 s | $120 / $240 / $370 |
+| The Saturday Double | Spartan Special, Eggplant Parm | everything | 170 s | $140 / $280 / $440 |
+| Daily Special | 4 dishes + Draft, chosen by the date | modifier of the day: Oven Runs Hot, Half-Price Wings, Bachelorette Party (tickets in pairs, big tips), Health Inspector (walkouts and fires cost double), Slow Tuesday | 140 s | $100 / $210 / $330 |
+| Endless Rush | every unlocked dish | two ovens | until 3 walkouts | $150 / $300 / $500 |
+Daily and Endless open after 1 star on Happy Hour. Best score and stars are saved per shift (plus today's best for the Daily); the shift board shows them, the station list and NEW dishes.
+
+**Access.** After the story shift: SPARTAINTS KITCHEN on the title menu (practice with a cook partner bot, or COOK TOGETHER ONLINE), and in the map's GAMES tab when playing online (the host picks the shift and the guest's phone follows).
+
+**Comedy.** Customers include Two Cops on Break, Sgt. Ruiz (off duty), Austin ("Austin style"), Alex (allergic to nothing), Guy Who Knows the Owner, Table 6 (Still Waiting), Lupe (Here to Judge), A Man Named Grinder, a Bachelorette Party, David from Brookstone, Big Sal, a Guy in a Saints Jersey and Table of 12, 1 Check. Quips: "BADA-BING, BADA-BOOM." / "Five stars. Six if you had napkins." / walkout: "I'll go to the other Spartaints." (There is no other.) Fire: "THIS! IS! SPARTAINTS!"
+
+**Practice partner.** The bot cook handles the other half (it also drives both halves in tests/spartaints.mjs). Star goals are set so 3 stars needs about 85% of the bot's perfect-coordination score.
+
+## Bosses (7)
+| Boss | Ch | Hook |
+|---|---|---|
+| The Pigeon King | 1 | lure low, stomp the crown |
+| Paranoia | 2 | both stand on the two lamp plates to light it up, then hit the big eye |
+| Big Sal, the Kingpin | 6 | bait his car charge into a wall, punch/stomp while he's dizzy |
+| David (Brookstone Team Realty) | 5 | punch his motivational posters back, topple the trophy shelf, pop both sides of the ego balloon together |
+| The Weight | 7 | rock golem; toss your friend up to the crystal on its head, or use the high ledges |
+| The Storm | 8 | dodge telegraphed lightning columns and gusts; stomp its eye from the high ledges when it dips |
+| The Collapse | 10 | overgrown machine: stomp each slamming hand; with both down the core opens |
+
+## Companions
+Luna (angel cat, rare helper: revive, pounce, artifact hint) and the dogs Fredrick (digs gems) and Levi (bark-stun, fetch hearts). Dogs unlock after the Ch5 dog-sitting mini; toggle with the DOGS button on the chapter map (none / Fredrick / Levi / both).
+
+## Progression and saves
+Progress is per phone (host's save drives online sessions). Steps unlock in order; chapters unlock when the previous one is done. Done steps are stored by step id, so saves survive new content being added. The album, games list, challenges and secrets are always replayable.
+
+## Spec table (Jim's targets vs build)
+| Spec | Target | Build |
+|---|---|---|
+| Main levels | 18-24 | 29 (+10 explore hubs) |
+| Bosses | 4-5+ | 7 |
+| Mini-games | varied | 28 (+ Spartaints replay mode: 6 shifts, Daily Special, Endless Rush) |
+| Artifacts | 30-40 | 215 (67 artifacts/keys + 148 keepsakes) |
+| Props | 150-250 | 170 |
+| Unique art assets | 400-700 | ~1,680 drawn frames/tiles/layers; ~850 counted per sprite sheet/object (tests/count-assets.mjs) |
+| Music tracks | 6-10 | 10 |
+| Sound effects | 150-250 | 183 |
+| UI screens | 10-15 | 15 |
+| Icons | 80-120 | 156 shapes |
+| Playtime | 2-6 h | ~5 h main path, ~6 h with extras (BEAT_LIST.md) |
+| Level first clear | 4-7 min | ~4-5 min per level by estimate (12-20 sections + 2 explore pockets) |

@@ -1,0 +1,1108 @@
+{
+ "1-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a01",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s01",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m101",
+    true
+   ],
+   [
+    "m102",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "49/56"
+ },
+ "1-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a02",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s02",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m103",
+    true
+   ],
+   [
+    "m104",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "57/62"
+ },
+ "1-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a03",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m105",
+    true
+   ],
+   [
+    "m106",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "52/60"
+ },
+ "2-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a04",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s03",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m107",
+    true
+   ],
+   [
+    "m108",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "57/61"
+ },
+ "2-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a05",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s04",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m109",
+    true
+   ],
+   [
+    "m110",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "65/66"
+ },
+ "2-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a06",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m111",
+    true
+   ],
+   [
+    "m112",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "57/62"
+ },
+ "NO-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a36",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m113",
+    true
+   ],
+   [
+    "m114",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "51/58"
+ },
+ "NO-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a37",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m115",
+    true
+   ],
+   [
+    "m116",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "61/63"
+ },
+ "NO-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a38",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m117",
+    true
+   ],
+   [
+    "m118",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "52/57"
+ },
+ "VT-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a41",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m119",
+    true
+   ],
+   [
+    "m120",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "56/62"
+ },
+ "VT-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a42",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m121",
+    true
+   ],
+   [
+    "m122",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "56/60"
+ },
+ "BD-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a44",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m123",
+    true
+   ],
+   [
+    "m124",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "57/63"
+ },
+ "BD-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a45",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m125",
+    true
+   ],
+   [
+    "m126",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "61/66"
+ },
+ "RD-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a46",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m127",
+    true
+   ],
+   [
+    "m128",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "57/62"
+ },
+ "RD-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a50",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m129",
+    true
+   ],
+   [
+    "m130",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "58/67"
+ },
+ "RD-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a47",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m131",
+    true
+   ],
+   [
+    "m132",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "52/58"
+ },
+ "3-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a07",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s05",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m133",
+    true
+   ],
+   [
+    "m134",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "57/62"
+ },
+ "3-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a08",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m135",
+    true
+   ],
+   [
+    "m136",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "63/67"
+ },
+ "3-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a09",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s06",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m137",
+    true
+   ],
+   [
+    "m138",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "62/71"
+ },
+ "4-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a10",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m139",
+    true
+   ],
+   [
+    "m140",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "60/66"
+ },
+ "4-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a11",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s07",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m141",
+    true
+   ],
+   [
+    "m142",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "60/65"
+ },
+ "4-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a12",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m143",
+    true
+   ],
+   [
+    "m144",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "66/72"
+ },
+ "5-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a13",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s08",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m145",
+    true
+   ],
+   [
+    "m146",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "77/77"
+ },
+ "5-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a14",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m147",
+    true
+   ],
+   [
+    "m148",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "72/73"
+ },
+ "5-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a15",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s09",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m149",
+    true
+   ],
+   [
+    "m150",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "62/71"
+ },
+ "6-1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a16",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m151",
+    true
+   ],
+   [
+    "m152",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "68/74"
+ },
+ "6-2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a17",
+    true
+   ]
+  ],
+  "secrets": [
+   [
+    "s10",
+    true
+   ]
+  ],
+  "keeps": [
+   [
+    "m153",
+    true
+   ],
+   [
+    "m154",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "67/72"
+ },
+ "6-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a18",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m155",
+    true
+   ],
+   [
+    "m156",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "67/76"
+ },
+ "6-4": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a19",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m157",
+    true
+   ],
+   [
+    "m158",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "65/71"
+ },
+ "HUB-1": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m201",
+    true
+   ],
+   [
+    "m202",
+    true
+   ],
+   [
+    "m203",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-2": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m204",
+    true
+   ],
+   [
+    "m205",
+    true
+   ],
+   [
+    "m206",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-3": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m207",
+    true
+   ],
+   [
+    "m208",
+    true
+   ],
+   [
+    "m209",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-4": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m210",
+    true
+   ],
+   [
+    "m211",
+    true
+   ],
+   [
+    "m212",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-5": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m213",
+    true
+   ],
+   [
+    "m214",
+    true
+   ],
+   [
+    "m215",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-6": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m216",
+    true
+   ],
+   [
+    "m217",
+    true
+   ],
+   [
+    "m218",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-7": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m219",
+    true
+   ],
+   [
+    "m220",
+    true
+   ],
+   [
+    "m221",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-8": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m222",
+    true
+   ],
+   [
+    "m223",
+    true
+   ],
+   [
+    "m224",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-9": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m225",
+    true
+   ],
+   [
+    "m226",
+    true
+   ],
+   [
+    "m227",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "HUB-10": {
+  "exit": true,
+  "artifacts": [],
+  "secrets": [],
+  "keeps": [
+   [
+    "m228",
+    true
+   ],
+   [
+    "m229",
+    true
+   ],
+   [
+    "m230",
+    true
+   ]
+  ],
+  "keepsWanted": 3,
+  "gems": "25/25"
+ },
+ "secret-s01": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a20",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "6/6"
+ },
+ "secret-s02": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a21",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "7/7"
+ },
+ "secret-s03": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a22",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "5/7"
+ },
+ "secret-s04": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a23",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "8/11"
+ },
+ "secret-s05": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a24",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "6/6"
+ },
+ "secret-s06": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a25",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "11/11"
+ },
+ "secret-s07": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a26",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "5/8"
+ },
+ "secret-s08": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a27",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "8/8"
+ },
+ "secret-s09": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a28",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "5/7"
+ },
+ "secret-s10": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a29",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "9/12"
+ },
+ "chal-c1": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a30",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "33/36"
+ },
+ "chal-c2": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a31",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "33/33"
+ },
+ "chal-c3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a32",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "34/38"
+ },
+ "chal-c4": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a33",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "37/37"
+ },
+ "chal-c5": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a34",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "44/44"
+ },
+ "chal-c6": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a35",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [],
+  "keepsWanted": 0,
+  "gems": "40/42"
+ }
+}

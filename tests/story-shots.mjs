@@ -1,4 +1,4 @@
-// Story screenshots: rewritten Act I, Brewhaha, New Orleans, Vermont (iPhone 16 Pro Max landscape).
+// Story screenshots: Act I, Brewhaha, New Orleans, Vermont, Brooklyn Deli, Life on the Road, Ending (iPhone 16 Pro Max landscape).
 import { webkit } from 'playwright';
 const url = process.argv[2] || 'http://localhost:8787/';
 const only = process.argv[3] || '';
@@ -27,7 +27,9 @@ async function mini(ci, si, name, playMs, taps = 0) {
 }
 if (want('act1')) {
   await p.evaluate(() => app.goto({ s: 'title' })); await p.waitForTimeout(1200); await shot('story-00-title');
-  await cut(0, 0, 5, 'story-01-parking-lot-meet');
+  await cut(0, 0, 2, 'story-01a-sarah-waits-in-car', 2600);
+  await cut(0, 0, 4, 'story-01b-james-walks-up', 2600);
+  await cut(0, 0, 9, 'story-01-parking-lot-meet', 6000);
   await cut(0, 1, 5, 'story-02-shooters-choice', 1200);
   await cut(0, 1, 12, 'story-03-shooters-drinks');
   await p.evaluate(() => app.startStep(0, 2)); await p.waitForTimeout(900); await shot('story-04-shooters-billiards');
@@ -68,5 +70,43 @@ if (want('vt')) {
   await cut(3, 4, 3, 'story-44-vt-starry-night', 3000);
   await level(3, 5, 'story-45-vt-frosty-trail', 300);
   await cut(3, 6, 1, 'story-46-vt-postcard', 2500);
+}
+if (want('deli')) {
+  await cut(4, 0, 8, 'story-50-deli-arrival-onions', 2600);
+  await cut(4, 0, 10, 'story-51-deli-walt', 2000);
+  await level(4, 1, 'story-52-deli-stairwell-level', 'npc');
+  await p.evaluate(() => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.startStep(4, 2); }); await p.waitForTimeout(1200); await shot('story-53-deli-moving-day-howto');
+  await p.keyboard.press('Space'); await p.waitForTimeout(3700); await p.keyboard.down('Space'); await p.waitForTimeout(5000); await shot('story-53-deli-moving-day-play');
+  await p.waitForFunction(() => app.scene.seg && app.scene.seg().pivot, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(600); await shot('story-53-deli-moving-day-pivot'); await p.keyboard.up('Space');
+  console.log('couch', JSON.stringify(await p.evaluate(() => ({ p: app.scene.p, bumps: app.scene.bumps, ph: app.scene.phase }))));
+  await cut(4, 3, 2, 'story-54-deli-first-home-choice', 2200);
+  await cut(4, 3, 9, 'story-55-deli-first-home', 2600);
+  await cut(4, 3, 11, 'story-55b-deli-luna-window', 2600);
+  await cut(4, 4, 4, 'story-55c-office-david', 2400);
+  await cut(4, 6, 3, 'story-55d-i-quit-david', 2400);
+  await cut(4, 7, 4, 'story-55e-dogsit-fredrick-levi', 2400);
+  await level(4, 9, 'story-56-deli-fire-escape-level', 'npc', 2600);
+  await cut(4, 10, 8, 'story-57-deli-night-sirens', 2400);
+  await cut(4, 10, 14, 'story-58-deli-night-watch-begins', 2000);
+  await cut(5, 1, 1, 'story-59-night-watch-robbery', 2000);
+}
+if (want('road')) {
+  await cut(8, 0, 5, 'story-60-road-van', 2400);
+  await level(8, 1, 'story-61-road-desert-highway', 'npc');
+  await cut(8, 2, 1, 'story-62-road-diner', 2200);
+  await mini(8, 3, 'story-63-road-trip', 4000, 0);
+  await cut(8, 4, 1, 'story-64-road-montage-canyon', 2000);
+  await cut(8, 4, 2, 'story-65-road-montage-twine', 2000);
+  await cut(8, 4, 3, 'story-66-road-montage-springs', 2000);
+  await level(8, 5, 'story-67-road-coastal-highway', 300);
+  await cut(8, 6, 1, 'story-68-road-postcard', 2500);
+}
+if (want('end')) {
+  await cut(9, 8, 4, 'story-70-ending-cottage', 3000);
+  await cut(9, 8, 6, 'story-71-ending-full-of-joy', 2500);
+  await cut(9, 8, 7, 'story-72-ending-tomatoes-mashed-potatoes', 2500);
+  await cut(9, 8, 20, 'story-73-ending-friends-always', 2500);
+  await p.evaluate(() => { app.goto({ s: 'credits' }); app.scene.t = 13.5; }); await p.waitForTimeout(400); await shot('story-74-credits-poem');
+  await p.evaluate(() => { app.goto({ s: 'map' }); }); await p.waitForTimeout(800); await shot('story-75-hub-map-10-chapters');
 }
 console.log('ERRORS:', errs.join('\n') || 'none'); await b.close();

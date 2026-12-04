@@ -12,6 +12,9 @@ export const SONGS = {
   boss:   { bpm: 150, root: 52, scale: 'minor', prog: [0, 0, 5, 6], seed: 91, drums: 'drive', lead: 0.125 },
   mini:   { bpm: 124, root: 65, scale: 'major', prog: [0, 4, 5, 3], seed: 103, drums: 'pop', lead: 0.5, swing: 0.15 },
   ending: { bpm: 80, root: 60, scale: 'major', prog: [0, 4, 5, 3, 0, 4, 3, 4], seed: 127, drums: 'soft', lead: 0.25 },
+  sunset: { bpm: 70, root: 57, scale: 'major', prog: [0, 5, 3, 4, 0, 5, 1, 4], seed: 141, drums: 'soft', lead: 0.25 },
+  kitchen: { bpm: 148, root: 60, scale: 'mixo', prog: [0, 3, 4, 0, 5, 3, 4, 4], seed: 167, drums: 'drive', lead: 0.5 },
+  river:  { bpm: 112, root: 62, scale: 'mixo', prog: [0, 4, 6, 3, 0, 4, 3, 4], seed: 153, drums: 'lazy', lead: 0.5 },
 };
 function buildSong(def) {
   const r = rng(def.seed * 7919);
@@ -79,7 +82,7 @@ export const Audio = {
   stop() { this.cur = null; this.song = null; },
   tone(dest, type, freq, t, dur, vol, slide = 0, duty) {
     const c = this.ctx, o = c.createOscillator(), g = c.createGain();
-    if (type === 'pulse') o.setPeriodicWave(this.waves[duty || 0.5]); else o.type = type;
+    if (type === 'pulse') o.setPeriodicWave(this.waves[duty] || this.waves[0.5]); else o.type = type;
     o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.setValueAtTime(vol, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
@@ -149,6 +152,24 @@ const SFX = {
   thunder: [{ n: 1, d: 0.9, v: 0.3, hp: 40, lp: 600 }],
   zap: [{ f: 1200, d: 0.15, s: 0.2, w: 'sawtooth', v: 0.1 }],
   shoot: [{ f: 900, d: 0.08, s: 0.5, duty: 0.125, v: 0.08 }],
+  whistle: [{ f: 2350, d: 0.09, duty: 0.25, v: 0.1 }, { f: 2100, d: 0.05, duty: 0.25, v: 0.08, at: 0.09 }, { f: 2350, d: 0.22, duty: 0.25, v: 0.1, at: 0.14 }],
+  capbonk: [{ f: 523, d: 0.05, duty: 0.5, v: 0.12 }, { f: 392, d: 0.08, duty: 0.5, v: 0.1, at: 0.05 }, { f: 1568, d: 0.05, w: 'triangle', v: 0.08, at: 0.13 }],
+  capwink: [{ f: 1760, d: 0.04, w: 'triangle', v: 0.08 }, { f: 2637, d: 0.08, w: 'triangle', v: 0.07, at: 0.04 }],
+  capback: [{ f: 784, d: 0.05, duty: 0.25, v: 0.1 }, { f: 1175, d: 0.05, duty: 0.25, v: 0.1, at: 0.05 }, { f: 1568, d: 0.09, duty: 0.25, v: 0.1, at: 0.10 }],
+  chop: [{ f: 1200, d: 0.03, duty: 0.125, v: 0.08 }, { d: 0.04, n: 1, hp: 2000, v: 0.08, at: 0.02 }],
+  sizzle: [{ d: 0.35, n: 1, hp: 3000, lp: 9000, v: 0.06 }],
+  fire: [{ d: 0.3, n: 1, hp: 300, lp: 2000, v: 0.14 }, { f: 110, d: 0.3, duty: 0.5, v: 0.08, s: -40 }, { d: 0.4, n: 1, hp: 500, lp: 3000, v: 0.1, at: 0.25 }],
+  bell: [{ f: 1568, d: 0.12, w: 'triangle', v: 0.1 }, { f: 1568, d: 0.25, w: 'triangle', v: 0.07, at: 0.14 }],
+  twinkle: [{ f: 2093, d: 0.06, w: 'triangle', v: 0.06 }, { f: 2637, d: 0.06, w: 'triangle', v: 0.05, at: 0.08 }, { f: 3136, d: 0.12, w: 'triangle', v: 0.04, at: 0.16 }],
+  tie: [{ f: 1319, d: 0.04, w: 'triangle', v: 0.09 }, { f: 1976, d: 0.06, w: 'triangle', v: 0.09, at: 0.04 }, { f: 2637, d: 0.1, w: 'triangle', v: 0.07, at: 0.10 }],
+  knot: [{ f: 220, d: 0.05, duty: 0.5, v: 0.1 }, { f: 330, d: 0.05, duty: 0.5, v: 0.1, at: 0.05 }],
+  creak: [{ f: 140, d: 0.12, duty: 0.125, v: 0.06 }, { f: 120, d: 0.1, duty: 0.125, v: 0.05, at: 0.12 }],
+  swoosh: [{ d: 0.06, n: 1, hp: 300, v: 0.06 }, { d: 0.08, n: 1, hp: 200, v: 0.04, at: 0.06 }],
+  paddle: [{ d: 0.05, n: 1, hp: 150, v: 0.08 }, { d: 0.07, n: 1, hp: 90, v: 0.06, at: 0.05 }],
+  bigsplash: [{ d: 0.08, n: 1, hp: 450, v: 0.14 }, { d: 0.12, n: 1, hp: 250, v: 0.12, at: 0.08 }, { d: 0.2, n: 1, hp: 125, v: 0.08, at: 0.20 }],
+  reel: [{ f: 880, d: 0.03, duty: 0.125, v: 0.06 }, { f: 988, d: 0.03, duty: 0.125, v: 0.06, at: 0.03 }],
+  bite2: [{ f: 660, d: 0.04, duty: 0.5, v: 0.1 }, { f: 880, d: 0.06, duty: 0.5, v: 0.1, at: 0.04 }],
+  chomp: [{ f: 1046, d: 0.04, duty: 0.25, v: 0.12 }, { f: 1397, d: 0.05, duty: 0.25, v: 0.12, at: 0.04 }, { f: 1760, d: 0.07, w: 'triangle', v: 0.1, at: 0.09 }],
   egg: [{ f: 600, d: 0.15, s: 0.5, w: 'triangle', v: 0.1 }],
   splat: [{ n: 1, d: 0.12, v: 0.15, hp: 300, lp: 1500 }],
   slam: [{ f: 70, d: 0.4, s: 0.5, w: 'square', v: 0.2 }, { n: 1, d: 0.35, v: 0.25, hp: 60, lp: 700 }],
@@ -179,7 +200,7 @@ const SFX = {
 // generated families
 const NOTE_NAMES = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
 for (let o = 4; o <= 6; o++) NOTE_NAMES.forEach((n, i) => { SFX['note' + n + o] = [{ f: 261.63 * Math.pow(2, (o - 4) + i / 12), d: 0.15, duty: 0.25, v: 0.08 }]; });
-['critter', 'bee', 'frog', 'pigeon', 'puff', 'snail', 'thug', 'drone', 'bat', 'beetle', 'crow', 'snapper', 'rover', 'wisp'].forEach((e) => {
+['critter', 'bee', 'frog', 'pigeon', 'puff', 'snail', 'thug', 'drone', 'bat', 'beetle', 'crow', 'snapper', 'rover', 'wisp', 'onion'].forEach((e) => {
   const r = rng(hashStr(e)); const f = 200 + r() * 900;
   SFX['cry_' + e] = [{ f, d: 0.12, s: 0.5 + r(), w: r() < 0.5 ? 'square' : 'triangle', v: 0.1 }];
   SFX['die_' + e] = [{ f: f * 1.2, d: 0.2, s: 0.3, w: 'square', v: 0.12 }, { n: 1, d: 0.12, v: 0.1, hp: 400, lp: 3000 }];
