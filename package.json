@@ -1,9 +1,10 @@
 {
-  "name": "twofriends-game",
+  "name": "always-game",
   "version": "1.0.0",
-  "description": "",
+  "description": "Always: a two-player online co-op campaign platformer",
   "main": "index.js",
   "scripts": {
+    "start": "node server/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -11,7 +12,12 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "playwright": "^1.65.2",
     "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }

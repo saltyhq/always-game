@@ -2,3 +2,7 @@ node_modules/
 server/saves.json
 tools/cloudflared
 *.log
+screenshots/
+test-results.txt
+tunnel.log
+*.zip

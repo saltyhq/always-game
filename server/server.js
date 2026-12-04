@@ -17,7 +17,7 @@ function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.wr
 
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent(req.url.split('?')[0]);
-  if (u === '/health') { res.writeHead(200, {'content-type':'text/plain'}); return res.end('ok'); }
+  if (u === '/health' || u === '/healthz') { res.writeHead(200, {'content-type':'text/plain'}); return res.end('ok'); }
   if (u === '/' || u === '') u = '/index.html';
   const fp = path.normalize(path.join(PUB, u));
   if (!fp.startsWith(PUB)) { res.writeHead(403); return res.end(); }
@@ -86,4 +86,4 @@ function relay(ws, s) {
 }
 setInterval(() => { wss.clients.forEach((ws) => { if (!ws.isAlive) return ws.terminate(); ws.isAlive = false; try { ws.ping(); } catch (e) {} }); }, 15000);
 
-server.listen(PORT, () => console.log('Always server on http://localhost:' + PORT));
+server.listen(PORT, '0.0.0.0', () => console.log('Always server on http://0.0.0.0:' + PORT));

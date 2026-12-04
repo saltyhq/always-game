@@ -5,7 +5,8 @@ A two-player online co-op campaign platformer for two phones. Milo and Juno meet
 ## Run it
 ```bash
 npm install
-node server/server.js          # http://localhost:8787  (PORT env to change)
+npm start                      # or: node server/server.js
+# Listens on process.env.PORT, or 8787. http://localhost:8787
 ```
 - **Same Wi-Fi:** open `http://<computer-LAN-IP>:8787` on both phones. One taps PLAY ONLINE → INVITE; the other opens the link.
 - **Over the internet (no account):** in a second terminal run `cloudflared tunnel --url http://localhost:8787`. It prints a `https://….trycloudflare.com` link; share that link. This needs outbound port 7844, which the build box blocks.
