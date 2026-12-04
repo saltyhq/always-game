@@ -6,13 +6,14 @@ Two independent checks:
 
 ## Playthrough result
 
-- Reached the credits: **YES** after 193 screens; guest ended on CreditsScene.
-- Softlocks / forced steps: **6** - 1-5 (stuck 170s in PingPong phase=undefined); 1-9 (stuck 150s in LevelScene phase=undefined); 4-6 (stuck 150s in LevelScene phase=undefined); 6-1 (stuck 170s in Hold phase=play); 8-4 (stuck 170s in Drive phase=play); 9-4 (stuck 170s in Drive phase=play)
-- Page errors on either phone: **70**
-- Steps completed: 116
-- Artifacts + keepsakes collected: host 209/211, guest copy 209/211 (missing: k2, k12)
+- Reached the credits: **YES** after 211 screens; guest ended on CreditsScene.
+- Softlocks / forced steps: **4** - 0-15 (stuck 613s in Comedy phase=play); 4-8 (stuck 297s in CutScene phase=undefined); 5-3 (stuck 335s in Rooftops phase=play); 9-4 (stuck 354s in Drive phase=play)
+- Recheck (Dec 4, 02:15 ET): each of those 4 steps re-run alone online (host + guest) finishes normally (Comedy 48s, Rooftops 51s, Drive 73s, kayak_putin cutscene advances to Kayak in 6s). Run 1 had a different set of 4 stalls that also all passed alone, so these are harness/timer stalls under a 1h40m headless run, not game softlocks.
+- Page errors on either phone: **2**
+- Steps completed: 133
+- Artifacts + keepsakes collected: host 251/251, guest copy 251/251
 - Secret rooms entered: 10/10; challenges cleared: 6/6
-- Luna moments seen: level:HUB-1, level:1-1, level:secret-s03, level:2-3, level:paranoia, level:NO-1, level:HUB-4, level:3-2, level:secret-s06, level:4-1, level:4-2, level:secret-s07, level:HUB-7, level:weight, level:5-2, level:5-3, level:secret-s09, level:RD-2, level:6-2, level:6-4
+- Luna moments seen: level:HUB-1, level:1-1, level:secret-s03, level:2-3, level:paranoia, level:NO-1, level:HUB-4, level:VT-3, level:3-2, level:secret-s06, level:4-1, level:4-2, level:secret-s07, level:HUB-7, level:weight, level:5-2, level:5-3, level:secret-s09, level:RD-2, level:6-2, level:6-4
 - Dog companions: unlocked=true; seen helping in 32 levels
 
 ## Reachability checklist (every secret, artifact and keepsake)
@@ -67,7 +68,7 @@ Two independent checks:
 | Fuzzy Dice | Ch9 RD-1 Desert Highway | level | PASS | PASS |
 | Frost Constellation Sketch | Ch4 Too Cold to Sleep | mini | n/a (awarded on completion) | PASS |
 | Hotel Cafe Napkin | Ch3 Bacon, Egg & Cheese | mini | n/a (awarded on completion) | PASS |
-| Summit Logbook Page | Ch4 VT-3 The Summit Trail | level | ? | PASS |
+| Summit Logbook Page | Ch4 VT-3 The Summit Trail | level | PASS | PASS |
 | Redwood Bark Rubbing | Ch9 RD-3 Redwood Giants | level | PASS | PASS |
 | The Lighthouse Postcard | Ch9 RD-2 Coastal Highway | level | PASS | PASS |
 | Red Trail Blaze (keepsake) | Ch4 vt_summit | cut | n/a (awarded on completion) | PASS |
@@ -143,8 +144,8 @@ Two independent checks:
 | The Song They Both Hummed (keepsake) | Ch8 Long Distance Duet | mini | n/a (awarded on completion) | PASS |
 | Too-Salty Popcorn Bucket (keepsake) | Ch3 Salty Popcorn | mini | n/a (awarded on completion) | PASS |
 | Dashboard Compass (keepsake) | Ch10 Night Drive | mini | n/a (awarded on completion) | PASS |
-| Summit Pinecone (keepsake) | Ch4 VT-3 The Summit Trail | level | ? | PASS |
-| Wild Blueberries (keepsake) | Ch4 VT-3 The Summit Trail | level | ? | PASS |
+| Summit Pinecone (keepsake) | Ch4 VT-3 The Summit Trail | level | PASS | PASS |
+| Wild Blueberries (keepsake) | Ch4 VT-3 The Summit Trail | level | PASS | PASS |
 | Walking Path Mile Marker (keepsake) | Ch1 1-1 The Walk Back | level | PASS | PASS |
 | Police Station Parking Stub (keepsake) | Ch1 1-1 The Walk Back | level | PASS | PASS |
 | Shooters Cue Chalk Wrapper (keepsake) | Ch1 1-2 Hazy Downtown | level | PASS | PASS |
@@ -206,55 +207,55 @@ Two independent checks:
 | Sarah's Car Air Freshener (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
 | Path Map Brochure (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
 | Duck Pond Bread Bag (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
-| Pool-Hall Charcoal Cap (keepsake) | Ch1 Explore: The Walking Path | level | ? | PASS |
-| Black Elastic From the Gearshift (keepsake) | Ch1 Explore: The Walking Path | level | ? | PASS |
+| Pool-Hall Charcoal Cap (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
+| Black Elastic From the Gearshift (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
 | Brewhaha Drink Coaster (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
 | Laundromat Lost Sock (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
 | Neighborhood Cat Treat (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
-| Rooftop Plaid Cap (keepsake) | Ch2 Explore: The Old Neighborhood | level | ? | PASS |
-| Sunny Yellow Scrunchie (keepsake) | Ch2 Explore: The Old Neighborhood | level | ? | PASS |
+| Rooftop Plaid Cap (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
+| Sunny Yellow Scrunchie (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
 | Tarot Card: The Lovers (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
 | Street Painter's Brush (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
 | Beignet Sugar Packet (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
-| Black & Gold Trucker (keepsake) | Ch3 Explore: Jackson Square | level | ? | PASS |
-| Purple & Gold Bead Tie (keepsake) | Ch3 Explore: Jackson Square | level | ? | PASS |
+| Black & Gold Trucker (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
+| Purple & Gold Bead Tie (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
 | Woodpile Splinter (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
 | Outhouse Moon Cutout (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
 | Snowshoe Strap (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
-| Vermont Wool Cap (keepsake) | Ch4 Explore: The Cabin Clearing | level | ? | PASS |
-| Red Flannel Scrunchie (keepsake) | Ch4 Explore: The Cabin Clearing | level | ? | PASS |
+| Vermont Wool Cap (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
+| Red Flannel Scrunchie (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
 | Corner Bodega Bell (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
 | Neighbor's Spare Umbrella (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
 | Laundry Quarter Roll (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
-| Deli Delivery Trucker (keepsake) | Ch5 Explore: The Deli Block | level | ? | PASS |
-| Coiled Phone-Cord Tie (keepsake) | Ch5 Explore: The Deli Block | level | ? | PASS |
+| Deli Delivery Trucker (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
+| Coiled Phone-Cord Tie (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
 | Junior Detective Badge (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
 | Precinct Donut (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
 | Neighborhood Watch Whistle (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
-| Night Watch Navy Cap (keepsake) | Ch6 Explore: Precinct Plaza | level | ? | PASS |
-| Midnight Claw Clip (keepsake) | Ch6 Explore: Precinct Plaza | level | ? | PASS |
+| Night Watch Navy Cap (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
+| Midnight Claw Clip (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
 | Help Wanted Sign (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
 | Community Board Flyer (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
 | Bus Pass, Monthly (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
-| Lupe's Burgundy Cap (keepsake) | Ch7 Explore: Lupe's Street | level | ? | PASS |
-| Velvet Burgundy Scrunchie (keepsake) | Ch7 Explore: Lupe's Street | level | ? | PASS |
+| Lupe's Burgundy Cap (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
+| Velvet Burgundy Scrunchie (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
 | Platform Penny, Flattened (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
 | Station Clock Key (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
 | Window Fog Heart (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
-| Station Tweed Cap (keepsake) | Ch8 Explore: The Station Platform | level | ? | PASS |
-| The One She Mailed Him (keepsake) | Ch8 Explore: The Station Platform | level | ? | PASS |
+| Station Tweed Cap (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
+| The One She Mailed Him (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
 | Neon Diner Letter (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
 | Jukebox Song Card (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
 | Road Trip Sunglasses (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
-| Road-Trip Trucker (keepsake) | Ch9 Explore: The Diner Lot | level | ? | PASS |
-| Sky Bandana Tie (keepsake) | Ch9 Explore: The Diner Lot | level | ? | PASS |
+| Road-Trip Trucker (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
+| Sky Bandana Tie (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
 | Garden Trowel (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
 | Watering Can Rose (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
 | Luna's Garden Stone (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
-| Garden Straw Cap (keepsake) | Ch10 Explore: The Cottage Garden | level | ? | PASS |
-| Daisy Hair Tie (keepsake) | Ch10 Explore: The Cottage Garden | level | ? | PASS |
+| Garden Straw Cap (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
+| Daisy Hair Tie (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
 | The First Cue Chalk (key) | Ch1 Billiards | mini | n/a (awarded on completion) | PASS |
-| The Garage Ping Pong Ball (key) | Ch2 Ping Pong | mini | n/a (awarded on completion) | FAIL |
+| The Garage Ping Pong Ball (key) | Ch2 Ping Pong | mini | n/a (awarded on completion) | PASS |
 | The Pigeon King's Crown (key) | Ch1 The Pigeon King | boss | n/a (awarded on completion) | PASS |
 | The Lucky Lighter (key) | Ch2 Paranoia | boss | n/a (awarded on completion) | PASS |
 | Sgt. Ruiz's Spare Badge (key) | Ch6 Big Sal, the Kingpin | boss | n/a (awarded on completion) | PASS |
@@ -263,7 +264,7 @@ Two independent checks:
 | The Seed Packet (key) | Ch10 The Collapse | boss | n/a (awarded on completion) | PASS |
 | The Old-Camera Tintype (key) | Ch3 The Old Camera | mini | n/a (awarded on completion) | PASS |
 | The Brooklyn Deli Key (key) | Ch5 Moving Day | mini | n/a (awarded on completion) | PASS |
-| The Postcard Box (key) | Ch9 Road Trip | mini | n/a (awarded on completion) | FAIL |
+| The Postcard Box (key) | Ch9 Road Trip | mini | n/a (awarded on completion) | PASS |
 | Fredrick & Levi's Leashes (key) | Ch5 Dog Sitting | mini | n/a (awarded on completion) | PASS |
 | The Unspoken Wish (key) | Ch1 Stargazing | mini | n/a (awarded on completion) | PASS |
 | Lupe's Recipe Card (key) | Ch10 Tomatoes & Mashed Potatoes | mini | n/a (awarded on completion) | PASS |
@@ -271,7 +272,7 @@ Two independent checks:
 | The Resignation Letter (key) | Ch5 David | boss | n/a (awarded on completion) | PASS |
 | The Two-Person Blanket (key) | Ch4 Keep the Fire Going | mini | n/a (awarded on completion) | PASS |
 
-**249 pass, 2 fail of 251.**
+**251 pass, 0 fail of 251.**
 
 ## Secret doors and rooms
 
@@ -292,128 +293,146 @@ Two independent checks:
 
 | Screen | Type | Id | Seconds | Forced |
 |---|---|---|---|---|
-| 0-0 | cut | intro | 4.7 |  |
-| 0-1 | level | HUB-1 | 2 |  |
+| 0-0 | cut | intro | 4.6 |  |
+| 0-1 | level | HUB-1 | 2.6 |  |
 | results::0 | results |  | 1.4 |  |
-| 0-2 | cut | shooters | 4.2 |  |
-| 0-3 | mini | billiards | 47.5 |  |
+| 0-2 | cut | shooters | 4.3 |  |
+| 0-3 | mini | billiards | 54.7 |  |
 | 0-4 | cut | afterpool | 2.3 |  |
 | 0-5 | level | 1-1 | 1.3 |  |
 | secret:s01: | secret | s01 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
 | 0-5 | level | 1-1 | 1.1 |  |
 | results::0 | results |  | 1.4 |  |
-| 0-6 | cut | stars | 2.4 |  |
-| 0-7 | mini | stars | 11.1 |  |
+| 0-6 | cut | stars | 2.3 |  |
+| 0-7 | mini | stars | 10.8 |  |
 | 0-8 | cut | kiss | 2.1 |  |
-| 0-9 | cut | frontstep | 5 |  |
-| 0-10 | level | 1-2 | 1.3 |  |
+| 0-9 | cut | frontstep | 4.7 |  |
+| 0-10 | level | 1-2 | 1.4 |  |
 | secret:s02: | secret | s02 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
 | 0-10 | level | 1-2 | 1.1 |  |
 | results::0 | results |  | 1.4 |  |
 | 0-11 | level | 1-3 | 2 |  |
 | results::0 | results |  | 1.4 |  |
-| 0-12 | boss | pigeon | 20.4 |  |
+| 0-12 | boss | pigeon | 20.7 |  |
 | results::0 | results |  | 1.4 |  |
 | 0-13 | cut | ch1end | 2.1 |  |
-| 0-14 | cut | brewhaha | 2.6 |  |
-| 0-15 | mini | comedy | 51.7 |  |
-| 0-16 | cut | brewhaha_after | 2.2 |  |
-| 1-0 | cut | rooftop | 2.5 |  |
-| 1-1 | level | HUB-2 | 2 |  |
+| 0-14 | cut | brewhaha | 2.5 |  |
+| 0-15 | mini | comedy | 616.4 | YES |
+| 0-16 | cut | brewhaha_after | 2.4 |  |
+| 1-0 | cut | rooftop | 2.7 |  |
+| 1-1 | level | HUB-2 | 2.7 |  |
 | results::1 | results |  | 1.4 |  |
 | 1-2 | level | 2-1 | 1.4 |  |
 | secret:s03: | secret | s03 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
-| 1-2 | level | 2-1 | 1.1 |  |
+| 1-2 | level | 2-1 | 1.2 |  |
 | results::1 | results |  | 1.4 |  |
-| 1-3 | level | 2-2 | 1.3 |  |
+| 1-3 | level | 2-2 | 1.4 |  |
 | secret:s04: | secret | s04 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
 | 1-3 | level | 2-2 | 1.1 |  |
 | results::1 | results |  | 1.4 |  |
 | 1-4 | cut | garage | 1.4 |  |
-| 1-5 | mini | pingpong | 170.7 | YES |
-| 1-6 | level | 2-3 | 2 |  |
+| 1-5 | mini | pingpong | 98.9 |  |
+| 1-6 | level | 2-3 | 2.1 |  |
 | results::1 | results |  | 1.4 |  |
 | 1-7 | cut | pv_usual | 1.9 |  |
-| 1-8 | mini | tug | 23 |  |
-| 1-9 | boss | paranoia | 153.6 | YES |
+| 1-8 | mini | tug | 22.7 |  |
+| 1-9 | boss | paranoia | 6.2 |  |
 | results::1 | results |  | 1.4 |  |
 | 1-10 | cut | ch2end | 1.5 |  |
-| 2-0 | cut | nola_arrive | 1.6 |  |
-| 2-1 | level | HUB-3 | 2 |  |
+| 2-0 | cut | nola_arrive | 1.7 |  |
+| 2-1 | level | HUB-3 | 2.7 |  |
 | results::2 | results |  | 1.4 |  |
-| 2-2 | level | NO-1 | 2 |  |
+| 2-2 | level | NO-1 | 2.2 |  |
 | results::2 | results |  | 1.4 |  |
 | 2-3 | cut | trombone | 1.5 |  |
-| 2-4 | mini | secondline | 42.8 |  |
-| 2-5 | cut | saints | 2 |  |
-| 2-6 | level | NO-2 | 2 |  |
+| 2-4 | mini | secondline | 49.8 |  |
+| 2-5 | cut | saints | 2.7 |  |
+| 2-6 | mini | popcorn | 38.8 |  |
+| 2-7 | cut | saints_leave | 1.2 |  |
+| 2-8 | level | NO-2 | 2 |  |
 | results::2 | results |  | 1.4 |  |
-| 2-7 | cut | violin_spot | 1.4 |  |
-| 2-8 | mini | violin | 35.2 |  |
-| 2-9 | cut | riverwalk | 1.4 |  |
-| 2-10 | mini | photo | 23.4 |  |
-| 2-11 | cut | circus | 1.9 |  |
-| 2-12 | mini | busker | 48 |  |
-| 2-13 | level | NO-3 | 2 |  |
+| 2-9 | cut | violin_spot | 1.4 |  |
+| 2-10 | mini | violin | 34.3 |  |
+| 2-11 | cut | bite | 3.4 |  |
+| 2-12 | cut | riverwalk | 1.6 |  |
+| 2-13 | mini | photo | 23.4 |  |
+| 2-14 | cut | circus | 1.7 |  |
+| 2-15 | mini | busker | 46.7 |  |
+| 2-16 | level | NO-3 | 2 |  |
 | results::2 | results |  | 1.4 |  |
-| 2-14 | cut | sandwich | 0.9 |  |
-| 2-15 | mini | sandwich | 76.7 |  |
-| 2-16 | cut | sandwich_eat | 0.6 |  |
-| 2-17 | cut | nola_postcard | 0.7 |  |
+| 2-17 | cut | sandwich | 0.9 |  |
+| 2-18 | mini | sandwich | 76.8 |  |
+| 2-19 | cut | sandwich_eat | 0.6 |  |
+| 2-20 | cut | nola_postcard | 0.7 |  |
 | 3-0 | cut | vt_arrive | 1.6 |  |
 | 3-1 | level | VT-1 | 2 |  |
 | results::3 | results |  | 1.4 |  |
 | 3-2 | cut | vt_cabin | 1.6 |  |
-| 3-3 | level | HUB-4 | 2 |  |
+| 3-3 | level | HUB-4 | 2.6 |  |
 | results::3 | results |  | 1.4 |  |
-| 3-4 | mini | fire | 46.4 |  |
-| 3-5 | mini | vtstars | 11.1 |  |
+| 3-4 | mini | fire | 46.3 |  |
+| 3-5 | mini | vtstars | 11 |  |
 | 3-6 | cut | vt_night | 1.7 |  |
 | 3-7 | level | VT-2 | 2 |  |
 | results::3 | results |  | 1.4 |  |
-| 3-8 | cut | vt_postcard | 0.7 |  |
+| 3-8 | cut | vt_summit | 1.6 |  |
+| 3-9 | level | VT-3 | 2 |  |
+| results::3 | results |  | 1.4 |  |
+| 3-10 | mini | hammock | 37.9 |  |
+| 3-11 | cut | vt_sunset | 2 |  |
+| 3-12 | cut | vt_postcard | 0.7 |  |
 | 4-0 | cut | deli_arrive | 3.2 |  |
-| 4-1 | level | HUB-5 | 2 |  |
+| 4-1 | level | HUB-5 | 2.6 |  |
 | results::4 | results |  | 1.4 |  |
 | 4-2 | level | BD-1 | 2 |  |
 | results::4 | results |  | 1.4 |  |
-| 4-3 | mini | couch | 54.3 |  |
-| 4-4 | cut | deli_home | 3.2 |  |
+| 4-3 | mini | couch | 54.4 |  |
+| 4-4 | cut | deli_home | 4.2 |  |
 | 4-5 | cut | office | 3.9 |  |
-| 4-6 | boss | david | 153.6 | YES |
+| 4-6 | boss | david | 14.2 |  |
 | results::4 | results |  | 1.4 |  |
-| 4-7 | cut | quit | 2.2 |  |
-| 4-8 | cut | dogsit | 2.9 |  |
-| 4-9 | mini | dogs | 50.9 |  |
-| 4-10 | level | BD-2 | 2 |  |
+| 4-7 | cut | quit | 2.3 |  |
+| 4-8 | cut | kayak_putin | 297.9 | YES |
+| 4-9 | mini | kayak | 143 |  |
+| 4-10 | cut | bridge | 1.9 |  |
+| 4-11 | mini | bridgejump | 35.2 |  |
+| 4-12 | cut | fishing_spot | 1.4 |  |
+| 4-13 | mini | fishing | 76.7 |  |
+| 4-14 | cut | kayak_after | 1.8 |  |
+| 4-15 | cut | spartaints_in | 1.4 |  |
+| 4-16 | mini | spartaints | 126.6 |  |
+| 4-17 | cut | spartaints_out | 1.3 |  |
+| 4-18 | cut | dogsit | 3.1 |  |
+| 4-19 | mini | dogs | 50.6 |  |
+| 4-20 | level | BD-2 | 2 |  |
 | results::4 | results |  | 1.4 |  |
-| 4-11 | cut | deli_night | 3.5 |  |
-| 5-0 | mini | loading | 25.9 |  |
+| 4-21 | cut | deli_night | 3.5 |  |
+| 5-0 | mini | loading | 24.6 |  |
 | 5-1 | cut | robbery | 1.7 |  |
-| 5-2 | level | HUB-6 | 2 |  |
+| 5-2 | level | HUB-6 | 2.6 |  |
 | results::5 | results |  | 1.4 |  |
-| 5-3 | mini | rooftops | 54.8 |  |
+| 5-3 | mini | rooftops | 338 | YES |
 | 5-4 | level | 3-1 | 1.3 |  |
 | secret:s05: | secret | s05 | 1.4 |  |
-| results:: | results |  | 1.4 |  |
-| 5-4 | level | 3-1 | 1.1 |  |
+| results:: | results |  | 18.9 |  |
+| 5-4 | level | 3-1 | 1.7 |  |
 | results::5 | results |  | 1.4 |  |
-| 5-5 | level | 3-2 | 2 |  |
+| 5-5 | level | 3-2 | 2.1 |  |
 | results::5 | results |  | 1.4 |  |
 | 5-6 | level | 3-3 | 1.3 |  |
 | secret:s06: | secret | s06 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
 | 5-6 | level | 3-3 | 1.1 |  |
 | results::5 | results |  | 1.4 |  |
-| 5-7 | boss | kingpin | 17.3 |  |
+| 5-7 | boss | kingpin | 17.4 |  |
 | results::5 | results |  | 1.4 |  |
 | 5-8 | cut | ch3end | 1.4 |  |
 | 6-0 | cut | thefall | 2.3 |  |
-| 6-1 | mini | hold | 173.3 | YES |
+| 6-1 | mini | hold | 27 |  |
 | 6-2 | level | 4-1 | 2 |  |
 | results::6 | results |  | 1.4 |  |
 | 6-3 | level | 4-2 | 1.3 |  |
@@ -422,66 +441,66 @@ Two independent checks:
 | 6-3 | level | 4-2 | 1.1 |  |
 | results::6 | results |  | 1.4 |  |
 | 6-4 | cut | rockbottom | 1.8 |  |
-| 6-5 | level | HUB-7 | 2 |  |
+| 6-5 | level | HUB-7 | 2.6 |  |
 | results::6 | results |  | 1.4 |  |
-| 6-6 | mini | kitchen | 76.8 |  |
+| 6-6 | mini | kitchen | 76.3 |  |
 | 6-7 | level | 4-3 | 2 |  |
 | results::6 | results |  | 1.4 |  |
-| 6-8 | boss | weight | 5.3 |  |
+| 6-8 | boss | weight | 5.2 |  |
 | results::6 | results |  | 1.4 |  |
-| 6-9 | cut | ch4end | 1.6 |  |
-| 7-0 | cut | goodbye | 3.3 |  |
-| 7-1 | level | HUB-8 | 2 |  |
+| 6-9 | cut | ch4end | 2.3 |  |
+| 7-0 | cut | goodbye | 3.7 |  |
+| 7-1 | level | HUB-8 | 2.6 |  |
 | results::7 | results |  | 1.4 |  |
 | 7-2 | level | 5-1 | 1.3 |  |
 | secret:s08: | secret | s08 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
 | 7-2 | level | 5-1 | 1.1 |  |
 | results::7 | results |  | 1.4 |  |
-| 7-3 | cut | phonecall | 1.8 |  |
-| 7-4 | mini | duet | 38.2 |  |
+| 7-3 | cut | phonecall | 2.2 |  |
+| 7-4 | mini | duet | 37.8 |  |
 | 7-5 | level | 5-2 | 2 |  |
 | results::7 | results |  | 1.4 |  |
-| 7-6 | boss | storm | 23.4 |  |
+| 7-6 | boss | storm | 23.5 |  |
 | results::7 | results |  | 1.4 |  |
-| 7-7 | level | 5-3 | 1.4 |  |
+| 7-7 | level | 5-3 | 1.3 |  |
 | secret:s09: | secret | s09 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
 | 7-7 | level | 5-3 | 1.1 |  |
 | results::7 | results |  | 1.4 |  |
-| 7-8 | cut | reunion | 2.6 |  |
-| 8-0 | cut | road_start | 3.4 |  |
+| 7-8 | cut | reunion | 3 |  |
+| 8-0 | cut | road_start | 3.3 |  |
 | 8-1 | level | RD-1 | 2 |  |
 | results::8 | results |  | 1.4 |  |
 | 8-2 | cut | road_diner | 2.1 |  |
-| 8-3 | level | HUB-9 | 2 |  |
+| 8-3 | level | HUB-9 | 2.6 |  |
 | results::8 | results |  | 1.4 |  |
-| 8-4 | mini | roadtrip | 173.4 | YES |
-| 8-5 | cut | road_montage | 2.6 |  |
+| 8-4 | mini | roadtrip | 57.7 |  |
+| 8-5 | cut | road_montage | 3.1 |  |
 | 8-6 | level | RD-3 | 2 |  |
 | results::8 | results |  | 1.4 |  |
 | 8-7 | level | RD-2 | 2 |  |
 | results::8 | results |  | 1.4 |  |
 | 8-8 | cut | road_postcard | 0.7 |  |
-| 9-0 | cut | overgrown | 2.9 |  |
-| 9-1 | level | 6-1 | 2.1 |  |
+| 9-0 | cut | overgrown | 2.8 |  |
+| 9-1 | level | 6-1 | 2 |  |
 | results::9 | results |  | 1.4 |  |
 | 9-2 | level | 6-2 | 1.3 |  |
 | secret:s10: | secret | s10 | 1.4 |  |
 | results:: | results |  | 1.4 |  |
 | 9-2 | level | 6-2 | 1.1 |  |
 | results::9 | results |  | 1.4 |  |
-| 9-3 | cut | campfire | 1.9 |  |
-| 9-4 | mini | drive | 173.2 | YES |
-| 9-5 | level | 6-3 | 2.1 |  |
+| 9-3 | cut | campfire | 1.8 |  |
+| 9-4 | mini | drive | 357.8 | YES |
+| 9-5 | level | 6-3 | 18.2 |  |
 | results::9 | results |  | 1.4 |  |
 | 9-6 | level | 6-4 | 2.1 |  |
 | results::9 | results |  | 1.4 |  |
 | 9-7 | boss | collapse | 19.5 |  |
 | results::9 | results |  | 1.4 |  |
 | 9-8 | cut | cottage | 1.9 |  |
-| 9-9 | level | HUB-10 | 2.1 |  |
+| 9-9 | level | HUB-10 | 2.7 |  |
 | results::9 | results |  | 1.4 |  |
-| 9-10 | mini | harvest | 47 |  |
-| 9-11 | cut | ending | 5.5 |  |
+| 9-10 | mini | harvest | 46.4 |  |
+| 9-11 | cut | ending | 9.2 |  |
 | credits:: | credits |  | 0 |  |
