@@ -1,0 +1,76 @@
+=== mechanics
+{
+ "jumpHeight": 56.7,
+ "standsOnHead": true,
+ "boostReach": 76.3,
+ "tossReach": 133,
+ "plateOn": true,
+ "doorOpen": 1,
+ "heavyOne": 0,
+ "heavyTwo": 37.8,
+ "buttonLatched": true,
+ "bridgeSolid": true,
+ "stompKilled": true,
+ "hpAfterStomp": 3,
+ "exitCompletes": true,
+ "fallHp": [
+  3,
+  3,
+  304
+ ]
+}
+errors: 
+=== online
+room code HFFE
+guest connected
+level dims host/guest [ '342x15:37', '342x15:37' ]
+guest hero on host moved 56 -> 214 guest local 214
+host hero on guest moved 40 -> 166
+enemies host [ 234, 806, 1839 ] guest [ 235, 805, 1838 ]
+after exit host scene results guest results
+billiards guest scene step:undefined
+balls host 55,150,157,157,164,164,164,171,171,178 
+balls guest 55,150,157,157,164,164,164,171,171,178
+peer after guest reconnect true
+ERRORS: none
+=== online-minis
+tug guest taps seen by host: 25  guest view r: 0.75
+after tug, guest scene: LevelScene host: LevelScene
+kitchen plates host: 3 guest: 3 misses 0
+hold progress host 0.25 guest 0.25 grips 1,1
+guest let go -> grips 1,0
+drive: host sees call L driver slot 0 d host/guest 181 178
+ERRORS: none
+=== allstages
+boss:collapse W=32 gems=0 en=0 124ms
+cut:ending 124ms
+secret s01 W=78
+secret s02 W=75
+secret s03 W=82
+secret s04 W=104
+secret s05 W=84
+secret s06 W=97
+secret s07 W=90
+secret s08 W=94
+secret s09 W=82
+secret s10 W=117
+challenge c1 W=292
+challenge c2 W=269
+challenge c3 W=313
+challenge c4 W=312
+challenge c5 W=377
+challenge c6 W=331
+screen journal ok
+screen credits ok
+screen map ok
+screen title ok
+screen join ok
+TOTAL level width tiles 7499 in 19 levels; run-only seconds ~1143
+ERRORS: none
+=== touch
+stick moved hero 40 -> 132 | A jump dy 53
+no page scroll: [0,0,true]
+ERRORS: none
+=== reach
+all reachable with UP=7
+all reachable with UP=4

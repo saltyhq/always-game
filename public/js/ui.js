@@ -283,11 +283,11 @@ export class CreditsScene {
     const lines = ['', 'ALWAYS', '', 'A story about two friends', 'and a whole life, side by side.', '', 'MILO & JUNO', 'played by the two of you', '',
       'Gems found: ' + P.gems, 'Artifacts: ' + P.artifacts.length + ' / ' + ALL_ARTIFACT_IDS.length, 'Revives: ' + (P.stats.revives || 0), 'First billiards winner: ' + (P.stats.billiardsWinner ? (P.stats.billiardsWinner === 'tie' ? 'a tie' : P.stats.billiardsWinner === 'milo' ? 'Milo' : 'Juno') : '-'), 'Longest ping pong rally: ' + (P.stats.bestRally || 0), 'Puerta Vallarta visits: ' + (P.pvCount || 0), '',
       'WITH', 'Sgt. Ruiz  -  Lupe  -  Dex  -  Nana Bea', 'Kit  -  Otto  -  Maya  -  The Conductor', 'Ranger Oak  -  and Big Sal (sort of)', '',
-      'Art, music & code: made by hand in code', 'All pixels and chiptunes generated live', '', 'Thank you for playing together.', '', '"Friends?"', '"Always."', '', '', 'THE END'];
+      'Art, music & code: made by hand in code', 'All pixels and chiptunes generated live', '', 'Thank you for playing together.', 'Now go text your friend.', '', '"Friends?"', '"Always."', '', '', 'THE END'];
     const y0 = VH - this.t * 14;
     lines.forEach((ln, i) => { const y = y0 + i * 12; if (y < -10 || y > VH) return; if (ln === 'ALWAYS') drawLogo(g, VW / 2, y - 10, this.t, 3); else drawText(g, ln, VW / 2, y, ln === ln.toUpperCase() && ln.length > 2 ? '#ffd75e' : '#fff6e0', { align: 'center', outline: '#1a1220' }); });
     const m = a.heroSprites.milo_old || a.heroSprites.milo, j = a.heroSprites.juno_old || a.heroSprites.juno; const fi = Math.floor(this.t * 2) % 2;
-    g.drawImage(m.sit[0][0], VW / 2 - 20, VH - 30); g.drawImage(j.sit[0][1], VW / 2 + 2, VH - 30);
+    g.fillStyle = '#3d8a3c'; g.fillRect(s.l, VH - 10, 60, 10); g.fillStyle = '#69bf48'; g.fillRect(s.l, VH - 11, 60, 2); g.drawImage(m.sit[0][0], s.l + 8, VH - 33); g.drawImage(j.sit[0][1], s.l + 28, VH - 33);
     this.btn.begin(); if (this.t > 4) this.btn.add('map', VW - s.r - 70, VH - s.b - 22, 64, 16, 'MAP', { small: true, icon: 'map' }); this.btn.draw(g, this.t);
   }
 }

@@ -25,14 +25,14 @@ export class Billiards {
   onNet(m) {
     if (m.t !== 'mg') return;
     if (m.e === 'shot' && Net.isHost && this.turn === 1) { this.phase = 'aim'; this.shoot(m.vx, m.vy); }
-    if (m.e === 'st' && !Net.isHost) { m.b.forEach((b, i) => { const q = this.balls[i]; q.x = b[0]; q.y = b[1]; q.in = !!b[2]; }); this.turn = m.turn; this.scores = m.sc; if (m.ph !== this.phase && m.ph === 'aim') { this.angle = 0; } this.phase = m.ph; if (m.msg && m.msg !== this.msg) { this.msg = m.msg; this.msgT = 2; } if (m.snd) Audio.sfx(m.snd); }
+    if (m.e === 'st' && !Net.isHost) { m.b.forEach((b, i) => { const q = this.balls[i]; q.x = b[0]; q.y = b[1]; q.in = !!b[2]; }); this.turn = m.turn; this.scores = m.sc; this.shots = m.n; if (m.ph !== this.phase && m.ph === 'aim') { this.angle = 0; } this.phase = m.ph; if (m.msg && m.msg !== this.msg) { this.msg = m.msg; this.msgT = 2; } if (m.snd) Audio.sfx(m.snd); }
   }
   update(dt) {
     this.t += dt; this.msgT -= dt;
     const host = this.app.mode !== 'online' || Net.isHost;
     if (this.phase === 'aim' && this.myTurn) this.aimInput(dt);
     if (host && this.phase === 'roll') { for (let s = 0; s < 6; s++) this.physics(dt / 6); if (this.balls.every(b => b.in || (Math.abs(b.vx) < 0.5 && Math.abs(b.vy) < 0.5))) this.resolve(); }
-    if (host && this.app.mode === 'online') { this.netAcc += dt; if (this.netAcc > 0.05) { this.netAcc = 0; Net.send({ t: 'mg', e: 'st', b: this.balls.map(b => [+b.x.toFixed(1), +b.y.toFixed(1), b.in ? 1 : 0]), turn: this.turn, sc: this.scores, ph: this.phase === 'wait' ? 'aim' : this.phase, msg: this.msg, snd: this.snd }); this.snd = null; } }
+    if (host && this.app.mode === 'online') { this.netAcc += dt; if (this.netAcc > 0.05) { this.netAcc = 0; Net.send({ t: 'mg', e: 'st', b: this.balls.map(b => [+b.x.toFixed(1), +b.y.toFixed(1), b.in ? 1 : 0]), turn: this.turn, sc: this.scores, ph: this.phase === 'wait' ? 'aim' : this.phase, msg: this.msg, snd: this.snd, n: this.shots || 0 }); this.snd = null; } }
     if (this.phase === 'done') { this.doneT = (this.doneT || 0) + dt; if (this.doneT > 3 && host && !this.finished) { this.finished = true; this.app.miniDone('billiards', { winner: this.winner }); } }
   }
   aimInput(dt) {
@@ -74,7 +74,8 @@ export class Billiards {
     else if (pts > 0) this.msg = names[who] + ' sinks it! +' + pts;
     else { this.turn = 1 - who; this.msg = names[this.turn] + '\'s turn'; }
     this.msgT = 2;
-    if (this.balls.slice(1).every(b => b.in)) { this.phase = 'done'; const s = this.scores; this.winner = s[0] === s[1] ? 'tie' : this.app.chars[s[0] > s[1] ? 0 : 1]; this.msg = this.winner === 'tie' ? 'A tie! Rematch every Thursday.' : (this.winner === 'milo' ? 'Milo' : 'Juno') + ' wins!'; this.msgT = 99; Audio.sfx('clear'); }
+    this.shots = (this.shots || 0) + 1;
+    if (this.balls.slice(1).every(b => b.in) || this.shots >= 16) { this.phase = 'done'; const s = this.scores; this.winner = s[0] === s[1] ? 'tie' : this.app.chars[s[0] > s[1] ? 0 : 1]; this.msg = this.winner === 'tie' ? 'A tie! Rematch every Thursday.' : (this.winner === 'milo' ? 'Milo' : 'Juno') + ' wins!'; this.msgT = 99; Audio.sfx('clear'); }
     else this.phase = 'aim';
   }
   draw(g) {
@@ -110,7 +111,7 @@ export class Billiards {
     // HUD
     const safe = this.app.safe; const names = this.app.chars.map(ch => ch === 'milo' ? 'MILO' : 'JUNO');
     [0, 1].forEach(i => { const x = i === 0 ? safe.l + 6 : VW - safe.r - 6; const al = i === 0 ? 'left' : 'right'; const act = this.turn === i && this.phase !== 'done'; g.drawImage(this.app.faces[this.app.chars[i]], i === 0 ? x : x - 12, safe.t + 4); drawText(g, names[i] + ' ' + this.scores[i], i === 0 ? x + 15 : x - 15, safe.t + 7, act ? '#ffd75e' : '#c8b8d0', { align: al, outline: '#1a1220' }); if (act) drawText(g, 'YOUR SHOT', i === 0 ? x + 15 : x - 15, safe.t + 17, '#fff6e0', { align: al }); });
-    drawText(g, 'CORNER POCKET - 9 BALL', VW / 2, safe.t + 4, '#7affd0', { align: 'center', outline: '#1a1220' });
+    drawText(g, 'CORNER POCKET - 9 BALL', VW / 2, safe.t + 4, '#7affd0', { align: 'center', outline: '#1a1220' }); if (this.phase !== 'done') drawText(g, 'shots left ' + (16 - (this.shots || 0)), VW / 2, safe.t + 14, '#c8b8d0', { align: 'center', outline: '#1a1220' });
     if (this.msgT > 0) drawText(g, this.msg, VW / 2, ty + th + 13, '#fff6e0', { align: 'center', outline: '#1a1220' });
     else if (this.phase === 'aim') drawText(g, this.myTurn ? 'Drag back and release to shoot' : 'Friend is aiming...', VW / 2, ty + th + 13, '#c8b8d0', { align: 'center', outline: '#1a1220' });
   }
