@@ -239,6 +239,28 @@
   "keepsWanted": 2,
   "gems": "56/62"
  },
+ "VT-3": {
+  "exit": true,
+  "artifacts": [
+   [
+    "a51",
+    true
+   ]
+  ],
+  "secrets": [],
+  "keeps": [
+   [
+    "m411",
+    true
+   ],
+   [
+    "m412",
+    true
+   ]
+  ],
+  "keepsWanted": 2,
+  "gems": "57/57"
+ },
  "VT-2": {
   "exit": true,
   "artifacts": [
@@ -703,10 +725,18 @@
    [
     "m203",
     true
+   ],
+   [
+    "m301",
+    true
+   ],
+   [
+    "t301",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-2": {
   "exit": true,
@@ -724,10 +754,18 @@
    [
     "m206",
     true
+   ],
+   [
+    "m302",
+    true
+   ],
+   [
+    "t302",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-3": {
   "exit": true,
@@ -745,10 +783,18 @@
    [
     "m209",
     true
+   ],
+   [
+    "m303",
+    true
+   ],
+   [
+    "t303",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-4": {
   "exit": true,
@@ -766,10 +812,18 @@
    [
     "m212",
     true
+   ],
+   [
+    "m304",
+    true
+   ],
+   [
+    "t304",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-5": {
   "exit": true,
@@ -787,10 +841,18 @@
    [
     "m215",
     true
+   ],
+   [
+    "m305",
+    true
+   ],
+   [
+    "t305",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-6": {
   "exit": true,
@@ -808,10 +870,18 @@
    [
     "m218",
     true
+   ],
+   [
+    "m306",
+    true
+   ],
+   [
+    "t306",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-7": {
   "exit": true,
@@ -829,10 +899,18 @@
    [
     "m221",
     true
+   ],
+   [
+    "m307",
+    true
+   ],
+   [
+    "t307",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-8": {
   "exit": true,
@@ -850,10 +928,18 @@
    [
     "m224",
     true
+   ],
+   [
+    "m308",
+    true
+   ],
+   [
+    "t308",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-9": {
   "exit": true,
@@ -871,10 +957,18 @@
    [
     "m227",
     true
+   ],
+   [
+    "m309",
+    true
+   ],
+   [
+    "t309",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "HUB-10": {
   "exit": true,
@@ -892,10 +986,18 @@
    [
     "m230",
     true
+   ],
+   [
+    "m310",
+    true
+   ],
+   [
+    "t310",
+    true
    ]
   ],
-  "keepsWanted": 3,
-  "gems": "25/25"
+  "keepsWanted": 5,
+  "gems": "29/29"
  },
  "secret-s01": {
   "exit": true,

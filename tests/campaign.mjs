@@ -21,7 +21,7 @@ const warp = (p, x, y) => p.evaluate(([x, y]) => { const s = app.scene; if (!s |
 const keepAlive = (p) => p.evaluate(() => { const s = app.scene; if (s && s.players) for (const pl of s.players) { pl.inv = Math.max(pl.inv || 0, 2); if (pl.hp < pl.max) pl.hp = pl.max; } });
 const steps = await host.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); return CHAPTERS.map(c => c.steps); });
 const records = []; const softlocks = []; const lunaSeen = new Set(); const dogsSeen = new Set(); const secretsEntered = new Set(); let cur = null; let t0 = Date.now(); let forced = false;
-const LIMIT = { cut: 90, mini: 170, level: 80, boss: 150, results: 25 };
+const LIMIT = { cut: 150, mini: 270, level: 80, boss: 150, results: 25 };
 await host.evaluate(() => app.startStep(0, 0));
 let lastKey = '', since = Date.now(), lvState = {}, iter = 0, done = false;
 while (!done) {
@@ -57,6 +57,10 @@ while (!done) {
   } else { // minis (Duo, billiards, ping pong)
     if (H.sc === 'Billiards') { for (const p of [host, guest]) await p.evaluate(() => { const s = app.scene; if (s.phase === 'aim' && s.myTurn) { const c = s.balls[0]; const t = s.balls.find(b => b.n > 0 && !b.in); if (c && t) { const a = Math.atan2(t.y - c.y, t.x - c.x) + (Math.random() - 0.5) * 0.1; s.shoot(Math.cos(a) * 380, Math.sin(a) * 380); } } }); await sleep(400); }
     else if (H.sc === 'PingPong') { for (const p of [host, guest]) await p.evaluate(() => { const s = app.scene; const side = s.mySide(); if (side < 0) return; const nw = performance.now(); if (!(nw < s._mt)) { s._miss = Math.random() < 0.3; s._mt = nw + 2500; } const tgt = s._miss ? s.by + 70 : s.by + (Math.random() - 0.5) * 30; s.pad[side] += (tgt - s.pad[side]) * 0.6; }); await sleep(60); }
+    else if (await host.evaluate(() => !!(app.scene.def && app.scene.stage !== undefined && app.scene.knots))) { // Hammock: each phone ties on the mark, both pull, then alternate swings
+      for (const p of [host, guest]) { const stg = await p.evaluate(() => { const s = app.scene, me = s.me; if (s.phase !== 'play') { app.Input.pressedKeys.add('Space'); return 'x'; } if (s.stage === 'tie' && Math.abs(s.mark(me) - 0.5) < 0.08) app.Input.pressedKeys.add('Space'); if (s.stage === 'swing' && s.last !== me) app.Input.pressedKeys.add('Space'); if (s.stage === 'climb') app.Input.pressedKeys.add('Space'); return s.stage; }); if (stg === 'pull') await p.keyboard.down('Space'); else await p.keyboard.up('Space'); } await sleep(40); }
+    else if (await host.evaluate(() => !!(app.scene.def && app.scene.grip))) { // Hold On: both phones hold
+      for (const p of [host, guest]) { const ph = await p.evaluate(() => app.scene.phase); if (ph === 'play') await p.keyboard.down('Space'); else { await p.keyboard.up('Space'); await p.keyboard.press('Space'); } } await sleep(300); }
     else if (await host.evaluate(() => !!(app.scene.def && app.scene.SH))) { // Spartaints: host bot cooks prep; the guest taps the line station its own plan picks (real taps over the network)
       await host.evaluate(() => { const s = app.scene; if (s.phase === 'play') s.botBoth = true; else app.Input.pressedKeys.add('Space'); });
       const pt = await guest.evaluate(() => { const s = app.scene; if (s.phase !== 'play') { app.Input.pressedKeys.add('Space'); return null; } const C = s.C[1]; if (C.go >= 0 && !C.arr) return null; const j = s.plan(1); if (j < 0 || !s.S[j]) return null; const r = document.querySelector('canvas').getBoundingClientRect(), k = r.width / app.VW; return [r.left + s.S[j].x * k, r.top + s.S[j].y * k]; });
