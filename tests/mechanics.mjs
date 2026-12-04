@@ -8,7 +8,7 @@ await p.goto(url); await p.waitForTimeout(800);
 const res = await p.evaluate(async () => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const out = {};
-  const mk = (chunks, mode = 'solo') => { app.mode = mode; app.chars = ['milo', 'juno']; app.desc = { s: 'test' }; app.scene = new app.LevelScene(app, { kind: 'level', id: 'test-' + chunks.join(), cfg: { name: 'T', ts: 'meadow', bg: 'park', chunks, en: ['critter', 'bee', 'frog', 'critter'] } }); app.Input.padMode = true; return app.scene; };
+  const mk = (chunks, mode = 'solo') => { app.mode = mode; app.chars = ['james', 'sarah']; app.desc = { s: 'test' }; app.scene = new app.LevelScene(app, { kind: 'level', id: 'test-' + chunks.join(), cfg: { name: 'T', ts: 'meadow', bg: 'park', chunks, en: ['critter', 'bee', 'frog', 'critter'] } }); app.Input.padMode = true; return app.scene; };
   const K = app.Input.keys; const press = (c) => { if (!K.has(c)) app.Input.pressedKeys.add(c); K.add(c); }; const rel = (c) => K.delete(c);
   // 1) jump height
   let sc = mk(['meadow']); await sleep(300); let p0 = sc.players[0]; const y0 = p0.y; let minY = y0;

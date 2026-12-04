@@ -22,7 +22,7 @@
 Every side game uses whole-screen taps or big zones, never the thumbstick: tap anywhere (tug, duet, roof jump), hold a drifting circle (Hold On), four big ingredient buttons along the bottom (Kitchen), left/right halves to steer or two big LEFT/RIGHT buttons to navigate (Night Drive). Each side game opens with a card explaining the rules. Both players tap to READY, then a 3-2-1 countdown starts.
 
 ## Screens
-Title → Play Online (host) / Join with Code / Practice Alone → Lobby (room code, INVITE, SWAP HEROES, START) → Hub map (6 chapter nodes, a step list, extras) → step (cutscene / level / boss / side game) → Results → next. Also: Join keypad, Journal (artifacts and lore), Pause, Credits, rotate prompt, toasts, and the boss HUD.
+Title → Play Online (host) / Join with Code / Practice Alone → Lobby (room code, INVITE, SWAP HEROES, START) → Hub map (8 chapter nodes, a scrollable step list, extras) → step (cutscene / level / boss / side game) → Results → next. Also: Join keypad, Journal (artifacts and lore), Pause, Credits, rotate prompt, toasts, and the boss HUD.
 
 ## Online flow
 1. Phone A taps **PLAY ONLINE** and gets a sticky 4-letter room code.

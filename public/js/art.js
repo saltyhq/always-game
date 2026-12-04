@@ -11,6 +11,8 @@ export const TILESETS = {
   cave: { base: '#5a5068', dark: '#403850', deep: '#2a2438', light: '#7a7090', stone: '#6e6484', stoneD: '#342c44', grass: '#5aa070', grassL: '#8ad09a', grassD: '#3a7050', crystal: true, flower: ['#7ae0ff', '#c08aff'] },
   highland: { base: '#8a7a8a', dark: '#64586a', deep: '#443c4c', light: '#aa9aa8', stone: '#9a8a9a', stoneD: '#544a5a', grass: '#7aae6e', grassL: '#aed69a', grassD: '#4e7e52', flower: ['#ffffff', '#d0e0ff'] },
   ruin: { base: '#8c8a7e', dark: '#686660', deep: '#48463e', light: '#aeaa9a', stone: '#9c9a8c', stoneD: '#5a584e', grass: '#5fb04a', grassL: '#9ade68', grassD: '#3a7e36', vines: true, flower: ['#ff9ac0', '#fff1a8', '#ffffff', '#ffb050'] },
+  snow: { base: '#8a6a58', dark: '#6a4e42', deep: '#4a3630', light: '#a88a74', stone: '#9a8478', stoneD: '#5e4a42', grass: '#eef4ff', grassL: '#ffffff', grassD: '#b8c8e0', flower: ['#ffffff', '#c8e0ff', '#e85a4a'] },
+  autumn: { base: '#9a6440', dark: '#74482e', deep: '#523224', light: '#b88052', stone: '#ae8460', stoneD: '#7a5236', grass: '#d8843a', grassL: '#f0b050', grassD: '#a0542a', flower: ['#e8503a', '#ffc040', '#c8642a', '#ffffff'] },
   valley: { base: '#b07a48', dark: '#86583a', deep: '#5e3c2a', light: '#d09a64', stone: '#c49a6a', stoneD: '#8a603e', grass: '#72c64e', grassL: '#b2ea78', grassD: '#428e40', flower: ['#ff7a9a', '#fff1a8', '#9ad0ff', '#ffffff', '#ffb050'] },
 };
 
@@ -110,6 +112,8 @@ PROPS.bones = (g, x, y) => { px(g, '#e8e0d0', x, y - 2, 6, 1); px(g, '#e8e0d0', 
 PROPS.sunflower = (g, x, y) => { px(g, '#4a8a3a', x + 2, y - 14, 1, 14); px(g, '#6aaa4a', x, y - 8, 2, 2); px(g, '#ffcf3a', x, y - 18, 5, 5); px(g, '#8a5a2a', x + 1, y - 17, 3, 3); };
 PROPS.ivysign = (g, x, y, r, ts) => { px(g, '#5a5a6a', x + 5, y - 20, 1, 20); px(g, '#3a7a5a', x, y - 26, 12, 7); px(g, '#fff', x + 2, y - 24, 8, 1); px(g, ts.grass, x + 4, y - 20, 3, 8); };
 export const DECOR = {
+  snow: ['pine', 'pine', 'rock', 'fence', 'tuft', 'pine', 'bush'],
+  autumn: ['pine', 'bush', 'rock', 'mushroom', 'fence', 'tuft', 'flower', 'pine'],
   meadow: ['flower', 'flower', 'tuft', 'tuft', 'bush', 'rock', 'mushroom', 'fence', 'pine', 'sunflower'],
   city: ['tuft', 'lamp', 'bench', 'trash', 'hydrant', 'flower', 'mailbox', 'bush', 'cone'],
   haze: ['flower', 'tuft', 'mushroom', 'mushroom', 'bush'],
@@ -158,7 +162,7 @@ export function building(kind) {
   if (kind === 'poolhall') {
     const [c, g] = mkCanvas(104, 72);
     px(g, '#3a3050', 0, 12, 104, 60); for (let y = 14; y < 72; y += 6) px(g, '#2e2640', 0, y, 104, 1);
-    px(g, '#1e1a2a', 10, 0, 84, 12); drawText(g, 'CORNER POCKET', 52, 3, '#7affd0', { align: 'center' });
+    px(g, '#1e1a2a', 10, 0, 84, 12); drawText(g, 'SHOOTERS', 52, 3, '#ff7ac0', { align: 'center' });
     px(g, '#ffd75e', 12, 10, 80, 1);
     for (const wx of [8, 72]) { px(g, '#5a3a20', wx, 24, 24, 18); px(g, '#ffb85a', wx + 1, 25, 22, 16); px(g, '#2a6a3a', wx + 4, 33, 16, 6); px(g, '#fff', wx + 8, 34, 2, 2); px(g, '#e84a4a', wx + 13, 35, 2, 2); }
     px(g, '#1a1420', 42, 38, 20, 34); px(g, '#ffb85a', 44, 40, 16, 6);
@@ -180,6 +184,31 @@ export function building(kind) {
     px(g, '#a86a3a', 8, 28, 80, 44); for (let y = 30; y < 72; y += 5) px(g, '#7a4a2a', 8, y, 80, 1);
     px(g, '#ffd27a', 18, 40, 16, 14); px(g, '#7a4a2a', 25, 40, 2, 14); px(g, '#ffd27a', 62, 40, 16, 14); px(g, '#7a4a2a', 69, 40, 2, 14);
     px(g, '#5a2a1e', 42, 46, 14, 26); px(g, '#7a5a3a', 66, 0, 8, 14);
+    return c;
+  }
+  if (kind === 'market') { // French Market arcade: green columns, iron balcony
+    const [c, g] = mkCanvas(132, 80);
+    px(g, '#e8c8a0', 0, 18, 132, 62); px(g, '#c8a07a', 0, 18, 132, 2);
+    px(g, '#2a5a3a', 6, 0, 120, 14); px(g, '#3a7a4e', 7, 1, 118, 2); drawText(g, 'FRENCH MARKET', 66, 4, '#fff1c8', { align: 'center' });
+    px(g, '#2a2a30', 0, 14, 132, 4); for (let x = 2; x < 132; x += 6) px(g, '#2a2a30', x, 18, 1, 8); px(g, '#2a2a30', 0, 25, 132, 1);
+    for (let i = 0; i < 6; i++) { const x = 6 + i * 22; px(g, '#3a7a4e', x, 30, 4, 50); px(g, '#2a5a3a', x + 3, 30, 1, 50); px(g, '#ffd27a', x + 6, 40, 12, 24); }
+    for (let i = 0; i < 5; i++) { const x = 10 + i * 22; const cols = ['#e85a4a', '#ffd75e', '#5ad0a0', '#c07aff', '#ff8a3a']; for (let k = 0; k < 14; k += 4) px(g, cols[(i + k) % 5], x + k, 64, 3, 3); }
+    return c;
+  }
+  if (kind === 'stadium') { // big dome with lights and a fleur-de-lis
+    const [c, g] = mkCanvas(150, 86);
+    for (let y = 0; y < 50; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - Math.pow((50 - y) / 50, 2))) * 74); px(g, y % 6 < 1 ? '#a8a8b8' : '#d8d8e0', 75 - w, y + 10, w * 2, 1); }
+    px(g, '#7a7a8a', 2, 58, 146, 28); for (let x = 6; x < 146; x += 10) px(g, '#ffe8a0', x, 64, 5, 6); px(g, '#c8a040', 2, 58, 146, 2);
+    px(g, '#c8a040', 71, 30, 8, 12); px(g, '#c8a040', 66, 34, 18, 3); px(g, '#c8a040', 73, 26, 4, 4);
+    for (const lx of [8, 140]) { px(g, '#4a4a5a', lx, 0, 2, 60); px(g, '#fff6c8', lx - 4, 0, 10, 4); }
+    return c;
+  }
+  if (kind === 'streetcar') { // green Garden District streetcar
+    const [c, g] = mkCanvas(96, 46);
+    px(g, '#1e3a24', 0, 4, 96, 36); px(g, '#2f6a3a', 1, 5, 94, 34); px(g, '#c8a040', 1, 30, 94, 2); px(g, '#8a2a2a', 1, 34, 94, 4);
+    for (let i = 0; i < 8; i++) { px(g, '#fff1c8', 6 + i * 11, 10, 8, 12); px(g, '#c8b080', 6 + i * 11, 16, 8, 1); }
+    px(g, '#3a3a40', 10, 0, 76, 4); px(g, '#2a2a30', 46, -2, 2, 4); drawText(g, 'ST CHARLES', 48, 24, '#fff1c8', { align: 'center' });
+    for (const wx of [14, 74]) { px(g, '#1a1a20', wx, 40, 10, 6); px(g, '#6a6a7a', wx + 3, 42, 4, 2); }
     return c;
   }
   if (kind === 'exit') { // wooden exit door with sign
@@ -211,6 +240,13 @@ export const BGS = {
   ruins:    { sky: ['#a8d0e0', '#d8e8d0', '#f0f0d0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['ruinsky', '#a8b0a8', 70, 0.1], ['ruinsky', '#86947e', 105, 0.22], ['trees', '#5a8a4a', 140, 0.45]], birds: true },
   flood:    { sky: ['#90b8d8', '#c8dce0', '#e8f0e0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['ruinsky', '#9aaab0', 80, 0.1], ['overpass', '#7a8a84', 110, 0.22], ['sea', '#5a9ab0', 150, 0.35]], birds: true },
   wild:     { sky: ['#5a7ab8', '#b8a8d0', '#f8c8a8'], sun: '#fff1c8', clouds: '#fff6ee', layers: [['mountains', '#8a8ab8', 60, 0.06], ['mountains', '#6a7a9a', 90, 0.14], ['pines', '#3e6a5a', 125, 0.32], ['pines', '#2e5048', 145, 0.5]] },
+  nola:     { sky: ['#6ab0e8', '#ffd0a0', '#fff0c8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['skyline', '#d0a088', 75, 0.08], ['rooftops', '#b07a64', 110, 0.2], ['trees', '#5a8a4a', 142, 0.45]], birds: true },
+  stadium:  { sky: ['#0e1030', '#2a2a5a', '#5a4a7a'], stars: true, clouds: '#3a3a6a', layers: [['skylineLit', '#2e2a50', 75, 0.08], ['skylineLit', '#221e3c', 105, 0.2], ['trees', '#16182a', 142, 0.45]] },
+  river:    { sky: ['#5a6ab0', '#f0a090', '#ffd8a0'], sun: '#ffe8b0', clouds: '#ffd0c0', layers: [['skyline', '#8a6a8a', 70, 0.06], ['sea', '#7a8ab0', 125, 0.14], ['trees', '#4a5a5a', 145, 0.4]], birds: true },
+  garden:   { sky: ['#8ac8f0', '#d8f0e0', '#fff8d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['hills', '#a8d0a0', 90, 0.1], ['trees', '#6aa060', 118, 0.24], ['trees', '#3e7a48', 145, 0.45]], birds: true },
+  vtwoods:  { sky: ['#8ab0d8', '#e8d8c8', '#ffe8c8'], sun: '#fff4d8', clouds: '#ffffff', layers: [['mountains', '#a8a0b8', 70, 0.06], ['pines', '#c87a3a', 105, 0.18], ['pines', '#a8502a', 125, 0.32], ['pines', '#3e5a48', 145, 0.5]], birds: true },
+  vtsnow:   { sky: ['#9ab8d8', '#d8e4f0', '#f4f8ff'], sun: '#ffffff', clouds: '#ffffff', layers: [['mountains', '#c8d0e0', 70, 0.06], ['pines', '#8aa0b8', 110, 0.2], ['pines', '#4a6070', 140, 0.45]] },
+  vtnight:  { sky: ['#080a20', '#1a2050', '#3a4a7a'], moon: true, stars: true, clouds: '#2a3060', layers: [['mountains', '#1e2448', 80, 0.06], ['pines', '#141a36', 115, 0.22], ['pines', '#0c1026', 145, 0.45]] },
   valley:   { sky: ['#7ac0f0', '#bfe4f8', '#fff4d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['mountains', '#a8c0e0', 70, 0.06], ['sea', '#6ab0d8', 120, 0.12], ['hills', '#88c878', 120, 0.22], ['trees', '#5aa060', 145, 0.45]], birds: true },
 };
 const BW = 512;

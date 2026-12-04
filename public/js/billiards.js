@@ -69,18 +69,20 @@ export class Billiards {
   resolve() {
     const who = this.turn; const pts = this.potted.filter(n => n > 0).reduce((s, n) => s + (n === 9 ? 2 : 1), 0);
     this.scores[who] += pts;
-    const names = this.app.chars.map(c => c === 'milo' ? 'Milo' : 'Juno');
+    const names = this.app.chars.map(c => c === 'james' ? 'James' : 'Sarah');
     if (this.scratch) { const c = this.balls[0]; c.in = false; c.x = this.tw * 0.25; c.y = this.th / 2; this.turn = 1 - who; this.msg = 'Scratch! ' + names[this.turn] + '\'s turn'; }
     else if (pts > 0) this.msg = names[who] + ' sinks it! +' + pts;
     else { this.turn = 1 - who; this.msg = names[this.turn] + '\'s turn'; }
     this.msgT = 2;
     this.shots = (this.shots || 0) + 1;
-    if (this.balls.slice(1).every(b => b.in) || this.shots >= 16) { this.phase = 'done'; const s = this.scores; this.winner = s[0] === s[1] ? 'tie' : this.app.chars[s[0] > s[1] ? 0 : 1]; this.msg = this.winner === 'tie' ? 'A tie! Rematch every Thursday.' : (this.winner === 'milo' ? 'Milo' : 'Juno') + ' wins!'; this.msgT = 99; Audio.sfx('clear'); }
+    if (this.balls.slice(1).every(b => b.in) || this.shots >= 16) { this.phase = 'done'; const s = this.scores; this.winner = s[0] === s[1] ? 'tie' : this.app.chars[s[0] > s[1] ? 0 : 1]; this.msg = this.winner === 'tie' ? 'A tie! Next round is on both of you.' : (this.winner === 'james' ? 'James' : 'Sarah') + ' wins!'; this.msgT = 99; Audio.sfx('clear'); }
     else this.phase = 'aim';
   }
   draw(g) {
     const VW = this.app.VW, VH = this.app.VH; const tx = this.tx, ty = this.ty, tw = this.tw, th = this.th;
     g.fillStyle = '#2a1a2a'; g.fillRect(0, 0, VW, VH); for (let y = 0; y < VH; y += 4) { g.fillStyle = y % 8 ? '#2e1e30' : '#261826'; g.fillRect(0, y, VW, 2); }
+    const bz = Math.min(2, Math.max(0, ((this.shots || 0) - 4) / 4)), tt = performance.now() / 1000; // round two kicks in: the table sways a little
+    g.save(); if (bz) g.translate(Math.round(Math.sin(tt * 1.4) * bz), Math.round(Math.sin(tt * 1.9) * bz * 0.5));
     // hanging lamp glow
     g.globalAlpha = 0.12; g.fillStyle = '#ffe8a0'; g.fillRect(tx - 10, ty - 14, tw + 20, th + 28); g.globalAlpha = 1;
     g.fillStyle = '#5a3018'; g.fillRect(tx - 12, ty - 12, tw + 24, th + 24); g.fillStyle = '#7a4424'; g.fillRect(tx - 12, ty - 12, tw + 24, 3);
@@ -108,10 +110,12 @@ export class Billiards {
       if (b.n > 0) { g.fillStyle = '#fff6e0'; g.fillRect(x - 1, y - 1, 2, 2); }
       g.fillStyle = '#ffffff'; g.fillRect(x - 2, y - 3, 1, 1);
     }
+    g.restore();
+    if (bz) { g.globalAlpha = 0.05 * bz; g.fillStyle = '#ff9a7a'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
     // HUD
-    const safe = this.app.safe; const names = this.app.chars.map(ch => ch === 'milo' ? 'MILO' : 'JUNO');
+    const safe = this.app.safe; const names = this.app.chars.map(ch => ch === 'james' ? 'JAMES' : 'SARAH');
     [0, 1].forEach(i => { const x = i === 0 ? safe.l + 6 : VW - safe.r - 6; const al = i === 0 ? 'left' : 'right'; const act = this.turn === i && this.phase !== 'done'; g.drawImage(this.app.faces[this.app.chars[i]], i === 0 ? x : x - 12, safe.t + 4); drawText(g, names[i] + ' ' + this.scores[i], i === 0 ? x + 15 : x - 15, safe.t + 7, act ? '#ffd75e' : '#c8b8d0', { align: al, outline: '#1a1220' }); if (act) drawText(g, 'YOUR SHOT', i === 0 ? x + 15 : x - 15, safe.t + 17, '#fff6e0', { align: al }); });
-    drawText(g, 'CORNER POCKET - 9 BALL', VW / 2, safe.t + 4, '#7affd0', { align: 'center', outline: '#1a1220' }); if (this.phase !== 'done') drawText(g, 'shots left ' + (16 - (this.shots || 0)), VW / 2, safe.t + 14, '#c8b8d0', { align: 'center', outline: '#1a1220' });
+    drawText(g, 'SHOOTERS - 9 BALL', VW / 2, safe.t + 4, '#7affd0', { align: 'center', outline: '#1a1220' }); if (this.phase !== 'done') drawText(g, 'shots left ' + (16 - (this.shots || 0)), VW / 2, safe.t + 14, '#c8b8d0', { align: 'center', outline: '#1a1220' });
     if (this.msgT > 0) drawText(g, this.msg, VW / 2, ty + th + 13, '#fff6e0', { align: 'center', outline: '#1a1220' });
     else if (this.phase === 'aim') drawText(g, this.myTurn ? 'Drag back and release to shoot' : 'Friend is aiming...', VW / 2, ty + th + 13, '#c8b8d0', { align: 'center', outline: '#1a1220' });
   }

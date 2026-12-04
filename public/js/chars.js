@@ -2,10 +2,10 @@
 import { mkCanvas, outline, shade } from './util.js';
 
 export const HEROES = {
-  milo: { name: 'Milo', skin: '#f2c29b', skinD: '#d99a74', hair: '#6b3f24', hairL: '#8f5a33', shirt: '#2f9c95', shirtD: '#22716d', shirtL: '#5cc9b8',
-    pants: '#3d5a8c', pantsD: '#2b4068', shoe: '#d9463b', shoeL: '#ff8a6b', eye: '#2a1b2e', blush: '#f08a8a', style: 'milo' },
-  juno: { name: 'Juno', skin: '#f6cfae', skinD: '#dda383', hair: '#b8482e', hairL: '#e0703f', shirt: '#e8b33a', shirtD: '#b8862a', shirtL: '#ffd76a',
-    pants: '#3f7f4f', pantsD: '#2c5c3a', shoe: '#f4efe6', shoeL: '#ffffff', eye: '#2a1b2e', blush: '#f58ea0', style: 'juno' },
+  james: { name: 'James', skin: '#f2c29b', skinD: '#d99a74', hair: '#5e3a22', hairL: '#83552f', cap: '#6e5e50', capL: '#8e7e6c', capD: '#4a3e36', shirt: '#2f9c95', shirtD: '#22716d', shirtL: '#5cc9b8',
+    pants: '#3d5a8c', pantsD: '#2b4068', shoe: '#d9463b', shoeL: '#ff8a6b', eye: '#2a1b2e', iris: '#3a8aff', blush: '#f08a8a', style: 'james' },
+  sarah: { name: 'Sarah', skin: '#f6cfae', skinD: '#dda383', hair: '#8a5432', hairL: '#b0703f', shirt: '#e8b33a', shirtD: '#b8862a', shirtL: '#ffd76a',
+    pants: '#3f7f4f', pantsD: '#2c5c3a', shoe: '#f4efe6', shoeL: '#ffffff', eye: '#2a1b2e', iris: '#2fb85a', blush: '#f58ea0', style: 'sarah' },
 };
 // pose: {legL,legR (y offsets/x), armL, armR, bob, eyes, mouth, lean}
 function px(g, c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(x, y, w, h); }
@@ -15,9 +15,11 @@ export function drawChibi(def, pose) {
   const cx = 9, bob = pose.bob || 0, age = pose.age || 0;
   const hy = 2 + bob; // head top
   // ponytail / back hair
-  if (def.style === 'juno') {
-    const sw = pose.tail || 0;
-    px(g, def.hair, cx + 5, hy + 3 + sw, 3, 3); px(g, def.hair, cx + 7, hy + 5 + sw, 2, 3); px(g, def.hairL, cx + 6, hy + 3 + sw, 1, 1);
+  if (def.style === 'sarah') { // long flowing brown hair down her back; it swings when she runs and lifts when she jumps
+    const sw = pose.tail || 0, fx = sw > 0 ? -1 : sw < 0 ? -1 : 0, fy = sw < 0 ? sw : 0;
+    px(g, def.hair, cx - 8 + fx, hy + 2 + fy, 5, 9); px(g, def.hair, cx - 9 + fx * 2, hy + 6 + fy, 3, 6); px(g, def.hair, cx - 7 + fx, hy + 11 + fy, 3, 2 + (sw > 0 ? 0 : 1));
+    px(g, def.hairL, cx - 7 + fx, hy + 4 + fy, 1, 6); px(g, def.hair, cx + 4, hy + 3, 3, 8); px(g, def.hairL, cx + 5, hy + 4, 1, 5);
+    if (age > 1) px(g, '#d8d2ca', cx - 6 + fx, hy + 4 + fy, 1, 5);
   }
   if (def.style === 'npc' && def.longHair) px(g, def.hair, cx - 6, hy + 4, 12, 6);
   // legs
@@ -28,10 +30,10 @@ export function drawChibi(def, pose) {
   px(g, def.shoeL, cx - 4 + lL[0], ly + 3 + Math.min(0, lL[1]), 1, 1);
   // torso
   const ty = 12 + Math.round(bob * 0.5);
-  if (def.style === 'juno') { // jacket + striped tee + skirt
+  if (def.style === 'sarah') { // jacket + striped tee + skirt
     px(g, def.shirt, cx - 4, ty, 8, 5); px(g, '#f4efe6', cx - 1, ty, 2, 4); px(g, '#3a5fa0', cx - 1, ty + 1, 2, 1); px(g, '#3a5fa0', cx - 1, ty + 3, 2, 1);
     px(g, def.shirtD, cx - 4, ty + 4, 8, 1); px(g, def.pants, cx - 4, ty + 5, 8, 1);
-  } else if (def.style === 'milo') { // hoodie with pocket and strings
+  } else if (def.style === 'james') { // hoodie with pocket and strings
     px(g, def.shirt, cx - 4, ty, 8, 5); px(g, def.shirtL, cx - 4, ty, 8, 1); px(g, def.shirtD, cx - 2, ty + 3, 4, 1); px(g, '#f4efe6', cx - 1, ty + 1, 1, 2); px(g, '#f4efe6', cx + 1, ty + 1, 1, 1);
   } else {
     px(g, def.shirt, cx - 4, ty, 8, 5); px(g, def.shirtD, cx - 4, ty + 4, 8, 1); if (def.badge) px(g, '#ffd75e', cx + 1, ty + 1, 2, 2);
@@ -51,11 +53,14 @@ export function drawChibi(def, pose) {
   const hx = cx - 6;
   px(g, def.skin, hx + 1, hy, 10, 10); px(g, def.skin, hx, hy + 1, 12, 8); px(g, def.skinD, hx + 1, hy + 9, 10, 1);
   // hair
-  if (def.style === 'milo') {
-    px(g, def.hair, hx, hy - 1, 12, 4); px(g, def.hair, hx - 1, hy + 1, 2, 5); px(g, def.hair, hx + 11, hy + 1, 2, 4);
-    px(g, def.hair, hx + 3, hy - 2, 3, 1); px(g, def.hair, hx + 7, hy - 2, 2, 1); px(g, def.hairL, hx + 2, hy, 4, 1); px(g, def.hair, hx + 7, hy + 3, 3, 1);
-    if (age > 1) { px(g, '#b9b4ad', hx + 1, hy, 10, 1); px(g, '#b9b4ad', hx - 1, hy + 2, 1, 3); }
-  } else if (def.style === 'juno') {
+  if (def.style === 'james') {
+    // brown hair peeking out under a newsboy flat cap
+    px(g, def.hair, hx - 1, hy + 1, 2, 5); px(g, def.hair, hx + 11, hy + 1, 2, 4); px(g, def.hair, hx + 1, hy + 2, 3, 1); px(g, def.hairL, hx - 1, hy + 2, 1, 2);
+    if (age > 1) { px(g, '#b9b4ad', hx - 1, hy + 3, 1, 3); px(g, '#b9b4ad', hx + 12, hy + 2, 1, 2); }
+    const cap = def.cap || '#6e5e50', capL = def.capL || '#8e7e6c', capD = def.capD || '#4a3e36';
+    px(g, cap, hx, hy - 2, 12, 4); px(g, cap, hx - 1, hy - 1, 14, 3); px(g, capL, hx + 1, hy - 2, 8, 1); px(g, capD, hx - 1, hy + 1, 14, 1);
+    px(g, capD, hx + 8, hy + 2, 6, 1); px(g, cap, hx + 9, hy + 1, 5, 1); px(g, capD, hx + 5, hy - 2, 1, 3); px(g, capL, hx + 5, hy - 3, 2, 1);
+  } else if (def.style === 'sarah') {
     px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 3, 7); px(g, def.hair, hx + 10, hy, 3, 5); px(g, def.hair, hx + 2, hy + 2, 4, 1);
     px(g, def.hairL, hx + 3, hy - 1, 5, 1); px(g, '#ffd75e', hx + 9, hy + 1, 2, 1); // clip
     if (age > 1) { px(g, '#d8d2ca', hx + 2, hy - 1, 6, 1); }
@@ -68,12 +73,12 @@ export function drawChibi(def, pose) {
   // face
   const ex = hx + 3 + (pose.look || 0), ey = hy + 4;
   const eyes = pose.eyes || 'open';
-  if (eyes === 'open') { px(g, def.eye, ex, ey, 2, 3); px(g, def.eye, ex + 5, ey, 2, 3); px(g, '#ffffff', ex, ey, 1, 1); px(g, '#ffffff', ex + 5, ey, 1, 1); }
+  if (eyes === 'open') { px(g, def.eye, ex, ey, 2, 3); px(g, def.eye, ex + 5, ey, 2, 3); if (def.iris) { px(g, def.iris, ex, ey + 1, 2, 2); px(g, def.iris, ex + 5, ey + 1, 2, 2); px(g, def.eye, ex + 1, ey + 2, 1, 1); px(g, def.eye, ex + 6, ey + 2, 1, 1); } px(g, '#ffffff', ex, ey, 1, 1); px(g, '#ffffff', ex + 5, ey, 1, 1); }
   else if (eyes === 'blink') { px(g, def.eye, ex, ey + 2, 2, 1); px(g, def.eye, ex + 5, ey + 2, 2, 1); }
   else if (eyes === 'happy') { px(g, def.eye, ex, ey + 1, 1, 1); px(g, def.eye, ex + 1, ey, 1, 1); px(g, def.eye, ex + 5, ey + 1, 1, 1); px(g, def.eye, ex + 6, ey, 1, 1); }
   else if (eyes === 'hurt') { px(g, def.eye, ex, ey, 1, 1); px(g, def.eye, ex + 1, ey + 1, 1, 1); px(g, def.eye, ex, ey + 2, 1, 1); px(g, def.eye, ex + 6, ey, 1, 1); px(g, def.eye, ex + 5, ey + 1, 1, 1); px(g, def.eye, ex + 6, ey + 2, 1, 1); }
   else if (eyes === 'sleepy') { px(g, def.eye, ex, ey + 1, 2, 1); px(g, def.eye, ex + 5, ey + 1, 2, 1); px(g, '#e85b5b', ex, ey + 2, 2, 1); px(g, '#e85b5b', ex + 5, ey + 2, 2, 1); }
-  else if (eyes === 'determined') { px(g, def.eye, ex, ey + 1, 2, 2); px(g, def.eye, ex + 5, ey + 1, 2, 2); px(g, def.eye, ex - 1, ey - 1, 2, 1); px(g, def.eye, ex + 6, ey - 1, 2, 1); }
+  else if (eyes === 'determined') { px(g, def.eye, ex, ey + 1, 2, 2); px(g, def.eye, ex + 5, ey + 1, 2, 2); if (def.iris) { px(g, def.iris, ex, ey + 2, 2, 1); px(g, def.iris, ex + 5, ey + 2, 2, 1); } px(g, def.eye, ex - 1, ey - 1, 2, 1); px(g, def.eye, ex + 6, ey - 1, 2, 1); }
   if (def.glasses) { px(g, '#2a1b2e', ex - 1, ey - 1, 4, 1); px(g, '#2a1b2e', ex + 4, ey - 1, 4, 1); }
   px(g, def.blush, ex - 1, ey + 3, 2, 1); px(g, def.blush, ex + 6, ey + 3, 2, 1);
   const m = pose.mouth || 'smile';
@@ -125,6 +130,12 @@ export const NPCS = {
   conductor: { name: 'Conductor', skin: '#b07850', skinD: '#906040', hair: '#2a1a1a', shirt: '#7a2a2a', shirtD: '#5a1a1a', pants: '#2a2230', pantsD: '#1a1420', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c07060', style: 'npc', hat: '#5a1a1a', badge: true },
   ranger: { name: 'Ranger Oak', skin: '#d8a880', skinD: '#b88860', hair: '#6a5a4a', shirt: '#6a7a3a', shirtD: '#4a5a2a', pants: '#5a4a2a', pantsD: '#4a3a1a', shoe: '#3a2a1a', shoeL: '#5a4a3a', eye: '#1a1220', blush: '#d09080', style: 'npc', beard: true, hat: '#7a6a3a' },
   maya: { name: 'Maya', skin: '#a8704c', skinD: '#88583c', hair: '#1a1220', shirt: '#e07aa0', shirtD: '#c05a80', pants: '#3a4a7a', pantsD: '#2a3a5a', shoe: '#f4efe6', shoeL: '#ffffff', eye: '#1a1220', blush: '#d07070', style: 'npc', longHair: true },
+  earl: { name: 'Big Earl', skin: '#7a4a30', skinD: '#5e3824', hair: '#1a1220', shirt: '#e8b33a', shirtD: '#b8862a', pants: '#2a2a3a', pantsD: '#1c1c28', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#a8604a', style: 'npc', hat: '#3a2a5a', inst: 'trombone' },
+  mae: { name: 'Miss Mae', skin: '#9a6440', skinD: '#7a4c30', hair: '#2a1a1a', shirt: '#5ad0a0', shirtD: '#3aa07a', pants: '#3a2a4a', pantsD: '#2a1a3a', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c07060', style: 'npc', longHair: true, apron: true },
+  roxy: { name: 'Roxy Strings', skin: '#f0c8a8', skinD: '#d0a888', hair: '#c83a8a', shirt: '#1e1a22', shirtD: '#121016', pants: '#2a2a3a', pantsD: '#1a1a24', shoe: '#e85a4a', shoeL: '#ff8a7a', eye: '#1a1220', blush: '#f09090', style: 'npc', longHair: true, inst: 'violin' },
+  ansel: { name: 'Mr. Ansel', skin: '#e8c8a8', skinD: '#c8a888', hair: '#e8e4e0', shirt: '#6a5a4a', shirtD: '#4a3e32', pants: '#3a3228', pantsD: '#2a241c', shoe: '#2a1a1a', shoeL: '#4a3a3a', eye: '#1a1220', blush: '#e0a090', style: 'npc', beard: true, glasses: true },
+  corvin: { name: 'The Raven', skin: '#f4ece6', skinD: '#d8ccc4', hair: '#1a1220', shirt: '#2a1420', shirtD: '#1a0c14', pants: '#1a1218', pantsD: '#0e0a0e', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c84a5a', style: 'npc', hat: '#120c12', inst: 'guitar' },
+  hank: { name: 'Hank', skin: '#e0b090', skinD: '#c09070', hair: '#8a6a4a', shirt: '#c8403a', shirtD: '#982a26', pants: '#4a5a7a', pantsD: '#3a4a6a', shoe: '#4a3020', shoeL: '#6a4a30', eye: '#1a1220', blush: '#e09080', style: 'npc', beard: true, hat: '#3a3a3a' },
   otto: { name: 'Otto', skin: '#f0d0b0', skinD: '#d0b090', hair: '#a05a2a', shirt: '#e0e0d0', shirtD: '#b0b0a0', pants: '#4a4a5a', pantsD: '#3a3a4a', shoe: '#2a2a2a', shoeL: '#4a4a4a', eye: '#1a1220', blush: '#f0a0a0', style: 'npc', glasses: true },
 };
 export function buildNPC(def) {

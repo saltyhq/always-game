@@ -56,9 +56,15 @@
 - **Please Wait:** a stuck loading bar. The heroes notice "a giant A button", complain when poked through the glass, and ask both players to tap at the exact same time.
 - **Hold On:** "Put your thumb on the glass. Somewhere, so is your friend."
 - **Night Drive:** information is split across the two screens.
+- **Synced story choices:** in a choice panel only the speaking character's phone can answer (the other phone sees "SARAH IS DECIDING..."); the host broadcasts the pick so both phones show the same follow-up.
+- **Brewhaha Open Mic:** one phone is the comic (tap the gold punchline window), the other works the crowd (tap to zing hecklers before they kill the laugh). Mic swap at halftime; one shared laugh meter. The comic bits break the fourth wall ("We met in a parking lot next to a police station").
+- **Rock Star Busker:** James's phone plays Roxy's note lane; Sarah's phone taps floating hearts as she gets ecstatic. Both fill one hype meter.
+- **The Old Camera:** both pick a pose, then BOTH must hold a finger on the glass for a 4-second exposure. If either lets go, the photo blurs. The result is a sepia tintype.
+- **Keep the Fire Going:** one phone chops wood (tap when the axe is over the log); the other feeds the stove (left) or tucks the blanket (right). Swap halfway; warmth is shared.
 - **Kitchen Rush:** "Your friend has the other ingredients. On THEIR phone."
 - **Credits** thank the two people holding the phones.
 
 ## Test coverage (Playwright WebKit, two browser contexts sized like an iPhone 16 Pro Max and an iPhone XR)
 - `tests/online.mjs`: room create and join via link, identical level build, guest↔host movement sync, enemy sync, both reach the exit and the results screen syncs, billiards ball state mirrors, guest disconnect and auto-reconnect.
 - `tests/online-minis.mjs`: tug (25/25 guest taps counted), kitchen (3 plates, 0 misses, mirrored), hold (progress mirrors; a grip drops when the guest lets go), night drive (the navigator's call reaches the host; distance synced).
+- `tests/online-story.mjs`: a cutscene choice is blocked on the wrong phone and syncs from the right one; Brewhaha heckler zings from the guest mirror on the host; violin hearts from the guest reach the host; old camera exposure needs both holds (drops when the guest lets go) and finishes with the tintype; fire feeds from the guest change host warmth.

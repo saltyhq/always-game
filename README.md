@@ -1,6 +1,6 @@
 # ALWAYS
 
-A two-player online co-op campaign platformer for two phones. Milo and Juno meet at 27 on a walking path by a police station, play billiards, and live a whole life side by side.
+A two-player online co-op campaign platformer for two phones. Sarah and James meet at 27 in a parking lot by a walking path next to a police station: 9-ball at Shooters, a buzzed walk back, stars, a hazy front step, then a first real date at the Brewhaha comedy club, New Orleans, a freezing Vermont cabin, and a whole life as friends. 8 chapters, 24 levels, 6 bosses, 13 two-phone side games.
 
 ## Run it
 ```bash
@@ -23,6 +23,8 @@ Practice Alone gives you an AI partner.
 npx playwright install webkit   # once
 node tests/online.mjs           # two phones: rooms, sync, level complete, billiards, reconnect
 node tests/online-minis.mjs     # two phones: side games over the network
+node tests/online-story.mjs     # two phones: story choices, Brewhaha, violin, old camera, fire
+node tests/story-shots.mjs      # story screenshots (act1,brew,nola,vt) into screenshots/story-*.png
 node tests/minis.mjs            # every side game start to finish (practice mode)
 node tests/mechanics.mjs        # jump/boost/toss heights, plates, crates, buttons, stomp, exit, pits
 node tests/allstages.mjs        # builds every step, secret, challenge and screen

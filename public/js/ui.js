@@ -58,8 +58,8 @@ export class TitleScene {
     const id = this.btn.handle(taps);
     if (id === 'online') a.hostOnline();
     if (id === 'join') a.goto({ s: 'join' });
-    if (id === 'solo') { a.mode = 'solo'; a.chars = ['milo', 'juno']; a.loadProgress(); a.goto({ s: 'map' }); }
-    if (id === 'local') { a.mode = 'local'; a.chars = ['milo', 'juno']; a.loadProgress(); a.goto({ s: 'map' }); }
+    if (id === 'solo') { a.mode = 'solo'; a.chars = ['james', 'sarah']; a.loadProgress(); a.goto({ s: 'map' }); }
+    if (id === 'local') { a.mode = 'local'; a.chars = ['james', 'sarah']; a.loadProgress(); a.goto({ s: 'map' }); }
   }
   draw(g) {
     const a = this.app, VW = a.VW, VH = a.VH;
@@ -67,7 +67,7 @@ export class TitleScene {
     const gy = VH - 30; if (!this.ground || this.ground.width !== VW) { const [c, gg] = mkCanvas(VW, 32); for (let x = 0; x < VW / 16 + 1; x++) for (let y = 0; y < 2; y++) drawSolidTile(gg, this.ts, x * 16, y * 16, x, y, { u: y === 0 }, y); this.ground = c; }
     const off = Math.floor(this.t * 14) % 16; g.drawImage(this.ground, -off, gy); g.drawImage(this.ground, VW - off - 1, gy, 16, 32, VW - off - 1, gy, 16, 32);
     // the two friends walking side by side
-    const m = a.heroSprites.milo.run, j = a.heroSprites.juno.run; const fi = Math.floor(this.t * 10) % 4;
+    const m = a.heroSprites.james.run, j = a.heroSprites.sarah.run; const fi = Math.floor(this.t * 10) % 4;
     const hx = Math.round(VW * 0.5);
     g.drawImage(m[fi][0], hx - 22, gy - m[fi][0].height + 1); g.drawImage(j[(fi + 2) % 4][0], hx + 2, gy - j[0][0].height + 1);
     if (Math.floor(this.t * 2) % 6 === 0) { g.drawImage(icon('heart', '#ff5a7a'), hx - 6, gy - 34 + Math.round(Math.sin(this.t * 4) * 2)); }
@@ -114,7 +114,7 @@ export class LobbyScene {
       const x = cx + (i === 0 ? -70 : 30), y = s.t + 64; const ch = a.chars[i]; const set = a.heroSprites[ch]; const present = i === 0 ? true : Net.peer;
       panel(g, x, y, 40, 50, '#2a1e3a'); const fr = set[present ? 'idle' : 'sad'][Math.floor(this.t * 3) % set[present ? 'idle' : 'sad'].length][0];
       g.globalAlpha = present ? 1 : 0.35; g.drawImage(fr, x + 20 - fr.width / 2, y + 40 - fr.height); g.globalAlpha = 1;
-      drawText(g, ch === 'milo' ? 'MILO' : 'JUNO', x + 20, y + 42, ch === 'milo' ? '#5cc9b8' : '#ffd76a', { align: 'center' });
+      drawText(g, ch === 'james' ? 'JAMES' : 'SARAH', x + 20, y + 42, ch === 'james' ? '#5cc9b8' : '#ffd76a', { align: 'center' });
       const me = (host ? 0 : 1) === i; drawText(g, me ? 'YOU' : (present ? 'FRIEND' : 'EMPTY'), x + 20, y - 8, me ? '#ffd75e' : '#c8b8d0', { align: 'center' });
       if (me || host) this.charBoxes.push({ x, y, w: 40, h: 50 });
     });
@@ -157,18 +157,19 @@ export class JoinScene {
 }
 
 // ---- World map / hub ----
-const NODE_POS = [[0.12, 0.62], [0.27, 0.36], [0.42, 0.66], [0.58, 0.38], [0.73, 0.64], [0.88, 0.36]];
+const NODE_POS = [[0.08, 0.62], [0.2, 0.36], [0.33, 0.66], [0.46, 0.38], [0.59, 0.66], [0.71, 0.38], [0.83, 0.64], [0.94, 0.36]];
 export class MapScene {
   constructor(app, opts = {}) { this.app = app; this.t = 0; this.btn = new Buttons(); this.sel = opts.ci ?? app.progress.cur.ci ?? 0; this.tab = 'steps'; this.bg = buildBackground('dawnroad', app.VH); this.scroll = 0; }
   update(dt) {
     this.t += dt; const a = this.app; const taps = Input.consumeTaps(); const host = a.mode !== 'online' || Net.isHost;
-    for (const t of taps) { for (let i = 0; i < 6; i++) { const [nx, ny] = this.nodeXY(i); if (Math.hypot(t.x - nx, t.y - ny) < 14 && a.chapterUnlocked(i)) { this.sel = i; this.tab = 'steps'; Audio.sfx('select'); if (a.mode === 'online' && host) Net.send({ t: 'mapsel', ci: i }); } } }
+    for (const t of taps) { for (let i = 0; i < CHAPTERS.length; i++) { const [nx, ny] = this.nodeXY(i); if (Math.hypot(t.x - nx, t.y - ny) < 14 && a.chapterUnlocked(i)) { this.sel = i; this.tab = 'steps'; Audio.sfx('select'); if (a.mode === 'online' && host) Net.send({ t: 'mapsel', ci: i }); } } }
     const id = this.btn.handle(taps);
     if (!id) return;
     if (id === 'journal') a.goto({ s: 'journal' }, true);
     if (id === 'extras') this.tab = this.tab === 'extras' ? 'steps' : 'extras';
     if (id === 'title') { if (a.mode === 'online') Net.leave(); a.mode = null; a.goto({ s: 'title' }); }
     if (!host) return;
+    if (id === 'sup') this.scroll -= 3; if (id === 'sdn') this.scroll += 3;
     if (id.startsWith('step_')) { const si = +id.slice(5); a.startStep(this.sel, si); }
     if (id.startsWith('ch_')) a.goto({ s: 'challenge', id: id.slice(3) });
     if (id.startsWith('se_')) a.goto({ s: 'secret', id: id.slice(3) });
@@ -180,10 +181,10 @@ export class MapScene {
     const mw = VW * 0.55 + 20; panel(g, s.l + 4, 20, mw - 4, VH - 28, '#e8d8a8');
     g.fillStyle = '#d8c490'; for (let i = 0; i < 40; i++) g.fillRect(s.l + 8 + (i * 47) % (mw - 12), 24 + (i * 31) % (VH - 36), 2, 1);
     // path
-    for (let i = 0; i < 5; i++) { const [x1, y1] = this.nodeXY(i), [x2, y2] = this.nodeXY(i + 1); const n = 16; for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n + Math.sin(k / n * Math.PI) * 6; g.fillStyle = a.chapterUnlocked(i + 1) ? '#a8603a' : '#b8a888'; g.fillRect(Math.round(x), Math.round(y), 2, 2); } }
+    for (let i = 0; i < CHAPTERS.length - 1; i++) { const [x1, y1] = this.nodeXY(i), [x2, y2] = this.nodeXY(i + 1); const n = 16; for (let k = 0; k <= n; k++) { const x = x1 + (x2 - x1) * k / n, y = y1 + (y2 - y1) * k / n + Math.sin(k / n * Math.PI) * 6; g.fillStyle = a.chapterUnlocked(i + 1) ? '#a8603a' : '#b8a888'; g.fillRect(Math.round(x), Math.round(y), 2, 2); } }
     // landmarks
-    const marks = ['police', 'cloud', 'badge', 'mountain', 'train', 'tree'];
-    for (let i = 0; i < 6; i++) {
+    const marks = ['police', 'cloud', 'music', 'tree', 'badge', 'mountain', 'train', 'tree'];
+    for (let i = 0; i < CHAPTERS.length; i++) {
       const [x, y] = this.nodeXY(i); const un = a.chapterUnlocked(i), done = a.chapterDone(i); const C = CHAPTERS[i];
       g.fillStyle = '#1a1220'; g.fillRect(x - 9, y - 9, 18, 18); g.fillStyle = un ? C.color : '#8a8090'; g.fillRect(x - 8, y - 8, 16, 16); g.fillStyle = '#ffffff'; g.globalAlpha = 0.3; g.fillRect(x - 8, y - 8, 16, 3); g.globalAlpha = 1;
       drawText(g, String(i + 1), x, y - 3, '#1a1220', { align: 'center' });
@@ -198,7 +199,10 @@ export class MapScene {
     if (this.tab === 'steps') {
       drawText(g, ACTS[C.act], px + 4, 24, '#8a7ab8'); drawText(g, 'CH ' + C.id + ': ' + C.title.toUpperCase(), px + 4, 33, C.color); drawText(g, C.age, px + pw - 4, 24, '#c8b8d0', { align: 'right' });
       const steps = C.steps; const rows = Math.min(steps.length, Math.floor((VH - 76) / 15));
-      const startIdx = clamp(a.progress.cur.ci === this.sel ? a.progress.cur.si - 2 : 0, 0, Math.max(0, steps.length - rows));
+      if (this.scrollSel !== this.sel) { this.scrollSel = this.sel; this.scroll = 0; }
+      const base = a.progress.cur.ci === this.sel ? a.progress.cur.si - 2 : 0; const maxS = Math.max(0, steps.length - rows);
+      this.scroll = clamp(this.scroll, -clamp(base, 0, maxS), maxS - clamp(base, 0, maxS)); const startIdx = clamp(base, 0, maxS) + this.scroll;
+      if (maxS > 0) { this.btn.add('sup', px + pw - 50, 31, 22, 10, '^', { small: true, disabled: startIdx <= 0 }); this.btn.add('sdn', px + pw - 26, 31, 22, 10, 'v', { small: true, disabled: startIdx >= maxS }); }
       for (let k = 0; k < rows; k++) {
         const si = startIdx + k; const [type, id] = steps[si]; const un = a.stepUnlocked(this.sel, si), done = a.progress.done[this.sel + '-' + si];
         const label = type === 'cut' ? 'Story' : type === 'mini' ? (MINI_NAMES[id] || id) : type === 'boss' ? BOSSES[id].name : id + ' ' + LEVELS[id].name;
@@ -280,13 +284,13 @@ export class CreditsScene {
   draw(g) {
     const a = this.app, VW = a.VW, VH = a.VH, s = a.safe, P = a.progress;
     drawBackground(g, this.bg, this.t * 5, 0, VW, VH, this.t); g.globalAlpha = 0.45; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
-    const lines = ['', 'ALWAYS', '', 'A story about two friends', 'and a whole life, side by side.', '', 'MILO & JUNO', 'played by the two of you', '',
-      'Gems found: ' + P.gems, 'Artifacts: ' + P.artifacts.length + ' / ' + ALL_ARTIFACT_IDS.length, 'Revives: ' + (P.stats.revives || 0), 'First billiards winner: ' + (P.stats.billiardsWinner ? (P.stats.billiardsWinner === 'tie' ? 'a tie' : P.stats.billiardsWinner === 'milo' ? 'Milo' : 'Juno') : '-'), 'Longest ping pong rally: ' + (P.stats.bestRally || 0), 'Puerta Vallarta visits: ' + (P.pvCount || 0), '',
+    const lines = ['', 'ALWAYS', '', 'A story about two friends', 'and a whole life, side by side.', '', 'JAMES & SARAH', 'played by the two of you', '',
+      'Gems found: ' + P.gems, 'Artifacts: ' + P.artifacts.length + ' / ' + ALL_ARTIFACT_IDS.length, 'Revives: ' + (P.stats.revives || 0), 'First billiards winner: ' + (P.stats.billiardsWinner ? (P.stats.billiardsWinner === 'tie' ? 'a tie' : P.stats.billiardsWinner === 'james' ? 'James' : 'Sarah') : '-'), 'Longest ping pong rally: ' + (P.stats.bestRally || 0), 'Puerta Vallarta visits: ' + (P.pvCount || 0), '',
       'WITH', 'Sgt. Ruiz  -  Lupe  -  Dex  -  Nana Bea', 'Kit  -  Otto  -  Maya  -  The Conductor', 'Ranger Oak  -  and Big Sal (sort of)', '',
       'Art, music & code: made by hand in code', 'All pixels and chiptunes generated live', '', 'Thank you for playing together.', 'Now go text your friend.', '', '"Friends?"', '"Always."', '', '', 'THE END'];
     const y0 = VH - this.t * 14;
     lines.forEach((ln, i) => { const y = y0 + i * 12; if (y < -10 || y > VH) return; if (ln === 'ALWAYS') drawLogo(g, VW / 2, y - 10, this.t, 3); else drawText(g, ln, VW / 2, y, ln === ln.toUpperCase() && ln.length > 2 ? '#ffd75e' : '#fff6e0', { align: 'center', outline: '#1a1220' }); });
-    const m = a.heroSprites.milo_old || a.heroSprites.milo, j = a.heroSprites.juno_old || a.heroSprites.juno; const fi = Math.floor(this.t * 2) % 2;
+    const m = a.heroSprites.james_old || a.heroSprites.james, j = a.heroSprites.sarah_old || a.heroSprites.sarah; const fi = Math.floor(this.t * 2) % 2;
     g.fillStyle = '#3d8a3c'; g.fillRect(s.l, VH - 10, 60, 10); g.fillStyle = '#69bf48'; g.fillRect(s.l, VH - 11, 60, 2); g.drawImage(m.sit[0][0], s.l + 8, VH - 33); g.drawImage(j.sit[0][1], s.l + 28, VH - 33);
     this.btn.begin(); if (this.t > 4) this.btn.add('map', VW - s.r - 70, VH - s.b - 22, 64, 16, 'MAP', { small: true, icon: 'map' }); this.btn.draw(g, this.t);
   }

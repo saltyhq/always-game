@@ -4,7 +4,7 @@ const url = process.argv[2] || 'http://localhost:8787/';
 const b = await webkit.launch(); const errs = [];
 const ctx = await b.newContext({ ...devices['iPhone XR landscape'] }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
 await p.goto(url); await p.waitForTimeout(600);
-await p.evaluate(() => { app.mode = 'solo'; app.chars = ['milo', 'juno']; app.layoutControls(); app.startStep(0, 1); }); await p.waitForTimeout(800);
+await p.evaluate(() => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.layoutControls(); app.startStep(0, 4); }); await p.waitForTimeout(800);
 const vp = p.viewportSize();
 // press on left half (stick) and drag right, using CDP-less touch via dispatching TouchEvents
 const touch = async (type, pts) => p.evaluate(([type, pts]) => { const el = document.getElementById('screen'); const ev = new Event(type, { bubbles: true, cancelable: true }); const list = pts.map(pt => ({ identifier: pt.id, clientX: pt.x, clientY: pt.y })); Object.defineProperty(ev, 'changedTouches', { value: list }); Object.defineProperty(ev, 'touches', { value: type === 'touchend' ? [] : list }); el.dispatchEvent(ev); }, [type, pts]);

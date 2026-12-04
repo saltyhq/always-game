@@ -8,6 +8,7 @@ import { drawText, wrapText, textWidth } from './font.js';
 import { clamp, rng, hashStr } from './util.js';
 import { buildBackground, drawBackground } from './art.js';
 import { icon } from './icons.js';
+import { drawClub, drawFan, drawTable } from './brewhaha.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
 function box(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = edge; g.fillRect(x, y, w, 1); }
@@ -20,7 +21,7 @@ class Duo {
     this.prevPtr = new Set(); this.inbox = { n: 0, ev: [], h: false, x: null, y: null }; this.pend = { n: 0, ev: [] }; this.res = null; this.doneT = 0; this.parts = []; this.shakeT = 0;
     this.bg = def.bg ? buildBackground(def.bg, app.VH) : null;
     Input.padMode = false; Input.btnDown = {}; Input.stick = null;
-    if (app.useOld) app.useOld(!!(app.cur && app.cur.ci >= 5));
+    if (app.useOld) app.useOld(!!(app.cur && app.cur.ci >= 7));
     this.init();
   }
   init() {}
@@ -30,8 +31,8 @@ class Duo {
   get them() { return 1 - this.me; }
   get aiOn() { return !this.online || !Net.peer; }
   get VW() { return this.app.VW; } get VH() { return this.app.VH; } get safe() { return this.app.safe; }
-  name(i) { return this.app.chars[i] === 'milo' ? 'Milo' : 'Juno'; }
-  col(i) { return this.app.chars[i] === 'milo' ? '#5cc9b8' : '#ffd76a'; }
+  name(i) { return this.app.chars[i] === 'james' ? 'James' : 'Sarah'; }
+  col(i) { return this.app.chars[i] === 'james' ? '#5cc9b8' : '#ffd76a'; }
   hero(g, i, pose, x, y, flip = false, fps = 8) { const set = this.app.heroSprites[this.app.chars[i]]; const fr = set[pose] || set.idle; const f = fr[Math.floor(this.t * fps) % fr.length][flip ? 1 : 0]; g.drawImage(f, Math.round(x - f.width / 2), Math.round(y - f.height)); }
   face(g, i, x, y) { g.drawImage(this.app.faces[this.app.chars[i]], Math.round(x), Math.round(y)); }
   readInput() {
@@ -430,16 +431,309 @@ class Loading extends Duo {
   }
 }
 
+// ---------------------------------------------------------------- 8. Brewhaha open mic: stand-up duet (first official date)
+const JOKES = [
+  ['I asked the bartender for a pool joke.', 'He said "Shooters is down the street."'],
+  ['We met in a parking lot next to a police station.', 'Romantic AND legally supervised.'],
+  ['On our first date I said "normal human hands" out loud.', 'She stayed anyway. Brave woman.'],
+  ['This club is in a basement under a laundromat.', 'So if we bomb, at least we come out clean.'],
+  ['Why don\'t pigeons pay for tacos?', 'They put it on their bill!'],
+  ['I\'m reading a book about anti-gravity.', 'I literally cannot put it down.'],
+  ['We are characters in a video game right now.', 'Two people are tapping on us. Hi! Stop it!'],
+  ['Our first kiss was under the stars.', 'And a security light. Hi, Officer Ruiz!'],
+  ['What do you call a fake noodle?', 'An impasta.'],
+  ['I told my phone a joke.', 'It said "battery low." Tough crowd.'],
+  ['My friend says I\'m indecisive.', '...Well. Yes and no.'],
+  ['The mic stand is set for a giant.', 'Or for whoever is holding the phone. Hello, giant!'],
+];
+const HECKLES = ['BOO!', 'WHO ARE YOU?', 'LOUDER!', 'IS THIS A GAME?', 'PUT THE PHONE DOWN!', 'I CAN SEE YOUR THUMB!', 'MORE PUNS!', 'WHERE\'S THE DRINK MENU?', 'DO A BIT ABOUT PIGEONS!', 'SKIP THE CUTSCENE!'];
+const ZINGS = ['Sir, this is a basement.', 'Thanks, Mom!', 'Heckle me after the tutorial.', 'Wow. Bold.', 'Nobody asked, Greg.', 'Tip your bartender!', 'That\'s my line!', 'Save it for the boss fight.'];
+const CHALF = 22, CJ = 3.4, CTGT = 2.3;
+class Comedy extends Duo {
+  init() {
+    const r = rng(2727); this.jokes = []; this.heck = [];
+    const order = JOKES.map((_, i) => i).sort(() => r() - 0.5);
+    for (let h = 0; h < 2; h++) {
+      for (let k = 0; k < 6; k++) this.jokes.push({ i: this.jokes.length, j: order[h * 6 + k], t0: h * CHALF + 1.2 + k * CJ, s: h });
+      for (let k = 0; k < 6; k++) this.heck.push({ i: this.heck.length, t0: h * CHALF + 2 + k * 3.1 + r() * 1.2, seat: Math.floor(r() * 6), line: HECKLES[Math.floor(r() * HECKLES.length)], zing: ZINGS[Math.floor(r() * ZINGS.length)], s: h });
+    }
+    this.jr = this.jokes.map(() => '.'); this.hr = this.heck.map(() => '.'); this.prevJ = this.jr.join(''); this.prevH = this.hr.join('');
+    this.laughT = 0; this.cricket = 0; this.pop = []; this.judge = null; this.endT = CHALF * 2 + 0.6;
+  }
+  half() { return this.pt < CHALF ? 0 : 1; }
+  comic() { return this.half(); } // slot 0 has the mic first, then they swap
+  meter() { let m = 35; for (const c of this.jr) m += c === 'p' ? 12 : c === 'g' ? 7 : (c === 'm' || c === 'x') ? -6 : 0; for (const c of this.hr) m += c === 'z' ? 5 : c === 'i' ? -8 : 0; return clamp(m, 0, 100); }
+  curJoke() { return this.jokes.find(j => this.pt >= j.t0 - 0.1 && this.pt < j.t0 + CJ - 0.1); }
+  seats() { const s = this.safe, n = 6, x0 = s.l + 34, x1 = this.VW - s.r - 34; return Array.from({ length: n }, (_, i) => x0 + (x1 - x0) * i / (n - 1)); }
+  activeHeck() { return this.heck.filter(h => this.hr[h.i] === '.' && this.pt >= h.t0 && this.pt < h.t0 + 2); }
+  judgeTap(slot) { const j = this.curJoke(); if (!j || this.jr[j.i] !== '.' || j.s !== slot) return null; const d = Math.abs(this.pt - (j.t0 + CTGT)); if (this.pt < j.t0 + 0.6) return null; return { j, q: d < 0.1 ? 'p' : d < 0.22 ? 'g' : 'x' }; }
+  local(inp) {
+    const ev = []; const me = this.me;
+    if (this.comic() === me) { if (inp.n) { const r = this.judgeTap(me); if (r) { this.jr[r.j.i] = r.q; ev.push('j' + r.j.i + r.q); this.judge = { s: r.q === 'p' ? 'PERFECT TIMING!' : r.q === 'g' ? 'NICE!' : 'TOO EARLY...', t: 0.8 }; } } }
+    else for (const pr of inp.presses) { if (pr.y < this.VH * 0.55) continue; const seats = this.seats(); let best = -1, bd = 1e9; seats.forEach((x, i) => { const d = Math.abs(pr.x - x); if (d < bd) { bd = d; best = i; } }); const h = this.activeHeck().find(q => q.seat === best); if (h && bd < 40) { this.hr[h.i] = 'z'; ev.push('h' + h.i); Audio.sfx('point'); } else Audio.sfx('whiff'); }
+    if (inp.n && this.comic() !== me && !inp.presses.length) { const h = this.activeHeck()[0]; if (h) { this.hr[h.i] = 'z'; ev.push('h' + h.i); } } // keyboard: zing the oldest heckler
+    return { n: inp.n, ev };
+  }
+  ai() {
+    const ev = [], ai = this.them;
+    if (this.comic() === ai) { const j = this.curJoke(); if (j && this.jr[j.i] === '.' && j.s === ai) { const want = j.t0 + CTGT + ((j.i * 7) % 5 - 2) * 0.05; if (this.pt >= want) { const r = this.judgeTap(ai); if (r) { this.jr[r.j.i] = r.q; ev.push('j' + r.j.i + r.q); } } } }
+    else for (const h of this.activeHeck()) if (this.pt > h.t0 + 0.7 + (h.i % 3) * 0.25 && (h.i % 7) !== 3) { this.hr[h.i] = 'z'; ev.push('h' + h.i); }
+    return { ev };
+  }
+  sim(dt, ins) {
+    for (const s of [0, 1]) for (const e of ins[s].ev || []) {
+      if (e[0] === 'j') { const i = parseInt(e.slice(1), 10), q = e.slice(-1); if (this.jr[i] === '.' || s === this.me) this.jr[i] = q; }
+      else if (e[0] === 'h') { const i = parseInt(e.slice(1), 10); if (this.hr[i] === '.' || this.hr[i] === 'z') this.hr[i] = 'z'; }
+    }
+    for (const j of this.jokes) if (this.jr[j.i] === '.' && this.pt > j.t0 + CTGT + 0.3) this.jr[j.i] = 'm';
+    for (const h of this.heck) if (this.hr[h.i] === '.' && this.pt > h.t0 + 2) this.hr[h.i] = 'i';
+    if (this.pt > this.endT) {
+      const m = this.meter(), lands = this.jr.filter(c => c === 'p' || c === 'g').length, z = this.hr.filter(c => c === 'z').length;
+      this.finish({ title: m >= 80 ? 'Standing ovation!' : m >= 50 ? 'Big laughs!' : 'Tough crowd', text: 'Laugh meter ' + m + '%. Punchlines landed ' + lands + '/12. Hecklers zinged ' + z + '/12. Kit: "Same time next week? You two are a natural duo."', score: m });
+    }
+  }
+  after(dt) {
+    this.laughT = Math.max(0, this.laughT - dt); this.cricket = Math.max(0, this.cricket - dt); if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; }
+    const js = this.jr.join(''), hs = this.hr.join('');
+    if (js !== this.prevJ) { for (let i = 0; i < js.length; i++) if (js[i] !== this.prevJ[i]) { if (js[i] === 'p' || js[i] === 'g') { this.laughT = js[i] === 'p' ? 1.4 : 0.9; Audio.sfx('clear'); for (let k = 0; k < (js[i] === 'p' ? 6 : 3); k++) this.pop.push({ x: this.seats()[Math.floor(Math.random() * 6)], y: this.VH - 44, t: 1, s: Math.random() < 0.5 ? 'HA!' : 'HAHA' }); } else { this.cricket = 1.6; Audio.sfx('whiff'); } } this.prevJ = js; }
+    if (hs !== this.prevH) { for (let i = 0; i < hs.length; i++) if (hs[i] !== this.prevH[i] && hs[i] === 'z') { const h = this.heck[i]; this.pop.push({ x: this.seats()[h.seat], y: this.VH - 52, t: 1.4, s: h.zing, z: true }); this.laughT = Math.max(this.laughT, 0.6); } this.prevH = hs; }
+    for (const p of this.pop) { p.t -= dt; p.y -= 14 * dt; } this.pop = this.pop.filter(p => p.t > 0);
+  }
+  pack() { return [this.jr.join(''), this.hr.join('')]; }
+  unpack(d) { const [a = '', b = ''] = d; for (let i = 0; i < a.length; i++) if (a[i] !== '.') this.jr[i] = a[i]; for (let i = 0; i < b.length; i++) if (b[i] !== '.') this.hr[i] = b[i]; }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t; const floorY = Math.round(VH * 0.62), stageX = Math.round(VW * 0.5);
+    drawClub(g, VW, VH, t, { floorY, stageX, stageW: 130, neonX: VW - s.r - 60, boardX: s.l + 8 });
+    const play = this.phase === 'play', comic = play ? this.comic() : 0, crowd = 1 - comic;
+    // comic at the mic, partner working the room at stage left
+    const talking = play && this.curJoke(); const ok = this.laughT > 0;
+    this.hero(g, comic, ok ? 'cheer' : talking ? 'talk' : 'idle', stageX - 8, floorY - 9, false, 6);
+    this.hero(g, crowd, ok ? 'cheer' : 'wave', stageX - 92, floorY + 1, false, 5);
+    drawText(g, this.name(crowd) + (crowd === this.me ? ' (YOU)' : ''), stageX - 92, floorY - 34, this.col(crowd), { align: 'center', outline: INK });
+    // audience
+    const seats = this.seats(), act = play ? this.activeHeck() : [];
+    seats.forEach((x, i) => { const h = act.find(q => q.seat === i); drawFan(g, x, VH - 14, i, t, h ? 'heckle' : this.laughT > 0 ? 'laugh' : this.cricket > 0 && i % 2 ? 'sleep' : 'idle'); if (i < 5) drawTable(g, (x + seats[i + 1]) / 2, VH - 16); });
+    for (const h of act) { const x = seats[h.seat], mine = crowd === this.me; const w = textWidth(h.line) + 8, bx = clamp(x - w / 2, s.l + 2, VW - s.r - w - 2), by = VH - 50 - (h.i % 2) * 12;
+      box(g, bx, by, w, 11, '#e84a4a', '#ff8a7a'); drawText(g, h.line, bx + 4, by + 2, CREAM);
+      const pr = 1 - (this.pt - h.t0) / 2; g.fillStyle = mine ? GOLD : '#c8b8d0'; g.fillRect(bx, by + 12, Math.round(w * pr), 1);
+      if (mine && Math.floor(t * 4) % 2) ring(g, x, VH - 20, 13, GOLD); }
+    for (const p of this.pop) { g.globalAlpha = Math.min(1, p.t * 2); drawText(g, p.s, p.x, p.y, p.z ? '#7affd0' : GOLD, { align: 'center', outline: INK }); g.globalAlpha = 1; }
+    if (this.cricket > 0) drawText(g, '*cricket... cricket*', stageX + 60, floorY - 64, '#c8b8d0', { align: 'center', outline: INK });
+    // laugh meter
+    const m = this.meter(), mw = 150, mx = Math.round(VW / 2 - mw / 2), my = s.t + 15;
+    box(g, mx, my, mw, 7, INK); g.fillStyle = m >= 80 ? '#7affb0' : m >= 50 ? GOLD : '#ff8a7a'; g.fillRect(mx + 1, my + 1, Math.round((mw - 2) * m / 100), 5);
+    drawText(g, 'LAUGHS ' + m + '%', mx + mw + 6, my, CREAM, { outline: INK });
+    // joke bubble + timing bar
+    const j = play ? this.curJoke() : null;
+    if (j) {
+      const [setup, punch] = JOKES[j.j]; const res = this.jr[j.i]; const landed = res === 'p' || res === 'g';
+      const txt = res === '.' ? setup : landed ? punch : res === 'x' ? '...wait, I rushed it. ' + punch : '(forgets the punchline)';
+      const lines = wrapText(txt, 220); const bw = 232, bx = Math.round(stageX - 116), by = s.t + 26;
+      box(g, bx, by, bw, 6 + lines.length * 10, CREAM, '#ffffff'); lines.forEach((l, i) => drawText(g, l, bx + 6, by + 4 + i * 10, '#3a2a40'));
+      const mine = comic === this.me; const tw = 150, tx = Math.round(stageX - tw / 2), ty = s.t + 56;
+      const k = clamp((this.pt - j.t0) / (CTGT * 1.25), 0, 1); const zone0 = 0.8 - 0.22 / (CTGT * 1.25), zone1 = 0.8 + 0.22 / (CTGT * 1.25);
+      box(g, tx, ty, tw, 9, mine ? '#2a1e3a' : '#2a2430'); g.fillStyle = mine ? '#e8b33a' : '#7a6a50'; g.fillRect(tx + Math.round(tw * zone0), ty, Math.round(tw * (zone1 - zone0)), 9); g.fillStyle = mine ? GOLD : '#a89a70'; g.fillRect(tx + Math.round(tw * 0.8) - 1, ty, 3, 9);
+      if (res === '.') { g.fillStyle = CREAM; g.fillRect(tx + Math.round(tw * k) - 1, ty - 2, 3, 13); }
+      drawText(g, mine ? 'TAP ON THE GOLD: PUNCHLINE!' : this.name(comic).toUpperCase() + ' HAS THE MIC', tx + tw / 2, ty + 12, mine ? CREAM : '#c8b8d0', { align: 'center', outline: INK });
+    }
+    if (this.judge) drawText(g, this.judge.s, stageX, floorY - 58, this.judge.s.startsWith('TOO') ? '#ff8a7a' : '#7affb0', { align: 'center', outline: INK, scale: 1 });
+    if (play) {
+      const roleTxt = comic === this.me ? 'YOU (' + this.name(comic).toUpperCase() + ') HAVE THE MIC' : 'YOU WORK THE CROWD: TAP HECKLERS TO ZING THEM';
+      drawText(g, roleTxt, VW / 2, floorY + 4, comic === this.me ? GOLD : '#7affd0', { align: 'center', outline: INK });
+      if (this.pt > CHALF - 1.2 && this.pt < CHALF + 1.6) drawText(g, 'SWAP! ' + this.name(1).toUpperCase() + ' TAKES THE MIC', VW / 2, VH / 2 - 20, GOLD, { align: 'center', scale: 2, outline: INK });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 9. New Orleans: rock star violin busker (play along + hype Sarah)
+const VBEAT = 0.42, VLEN = 64;
+function violinChart() { const r = rng(1504), out = []; for (let b = 4; b < VLEN; b++) { if (b % 2 === 0 || r() < 0.3) out.push({ i: out.length, t: b * VBEAT }); } return out; }
+class Violin extends Duo {
+  init() {
+    this.chart = violinChart(); this.hits = this.chart.map(() => '.'); const r = rng(77); this.hearts = [];
+    for (let k = 0; k < 26; k++) this.hearts.push({ i: k, t0: 1.5 + k * 0.95 + r() * 0.4, x: 0.15 + r() * 0.7, y: 0.3 + r() * 0.35 });
+    this.hh = this.hearts.map(() => '.'); this.flash = 0; this.judgeTxt = null; this.endT = VLEN * VBEAT + 0.8; this.lastBeat = -1; this.prevE = 0;
+  }
+  start() { Audio.stop(); }
+  fiddler() { return this.app.chars[0] === 'james' ? 0 : 1; }
+  energy() { let e = 15; for (const c of this.hits) e += c === 'p' ? 3.2 : c === 'g' ? 2 : c === 'm' ? -1.5 : 0; for (const c of this.hh) e += c === 'y' ? 3.5 : c === 'n' ? -1.5 : 0; return clamp(Math.round(e), 0, 100); }
+  heartXY(h) { return [this.safe.l + h.x * (this.VW - this.safe.l - this.safe.r), h.y * this.VH]; }
+  local(inp) {
+    const ev = [], me = this.me, now = this.pt;
+    if (me === this.fiddler()) { for (let k = 0; k < inp.n; k++) { let best = null, bd = 1e9; for (const n of this.chart) { if (this.hits[n.i] !== '.') continue; const d = Math.abs(n.t - now); if (d < bd) { bd = d; best = n; } } if (best && bd < 0.17) { const q = bd < 0.075 ? 'p' : 'g'; this.hits[best.i] = q; ev.push('n' + best.i + q); this.flash = 0.2; Audio.sfx('note' + ['E5', 'G5', 'A5', 'B5', 'D6'][best.i % 5]); this.judgeTxt = { s: q === 'p' ? 'SHRED!' : 'NICE', t: 0.4 }; } else { Audio.sfx('whiff'); } } }
+    else for (const pr of inp.presses) { const h = this.hearts.find(q => this.hh[q.i] === '.' && now >= q.t0 && now < q.t0 + 1.5 && Math.hypot(pr.x - this.heartXY(q)[0], pr.y - this.heartXY(q)[1]) < 22); if (h) { this.hh[h.i] = 'y'; ev.push('h' + h.i); Audio.sfx('point', 1.2); } }
+    if (me !== this.fiddler() && inp.n && !inp.presses.length) { const h = this.hearts.find(q => this.hh[q.i] === '.' && now >= q.t0 && now < q.t0 + 1.5); if (h) { this.hh[h.i] = 'y'; ev.push('h' + h.i); } }
+    return { n: inp.n, ev };
+  }
+  ai() { const ev = []; if (this.them === this.fiddler()) { for (const n of this.chart) if (this.hits[n.i] === '.' && this.pt >= n.t + (n.i % 3 - 1) * 0.03) { const q = (n.i % 11) === 5 ? 'm' : (n.i % 3) ? 'p' : 'g'; this.hits[n.i] = q; ev.push('n' + n.i + q); } } else for (const h of this.hearts) if (this.hh[h.i] === '.' && this.pt > h.t0 + 0.5 + (h.i % 3) * 0.2 && h.i % 6 !== 4) { this.hh[h.i] = 'y'; ev.push('h' + h.i); } return { ev }; }
+  sim(dt, ins) {
+    for (const s of [0, 1]) for (const e of ins[s].ev || []) { const i = parseInt(e.slice(1), 10); if (e[0] === 'n') this.hits[i] = e.slice(-1); else if (e[0] === 'h') this.hh[i] = 'y'; }
+    for (const n of this.chart) if (this.hits[n.i] === '.' && this.pt - n.t > 0.22) this.hits[n.i] = 'm';
+    for (const h of this.hearts) if (this.hh[h.i] === '.' && this.pt > h.t0 + 1.5) this.hh[h.i] = 'n';
+    if (this.pt > this.endT) { const e = this.energy(); this.finish({ title: e >= 75 ? 'SARAH IS ECSTATIC!' : e >= 45 ? 'Encore! Encore!' : 'A sweet little jam', text: 'Hype ' + e + '%. Roxy Strings bows, hands Sarah her setlist, and says "You two are the best crowd I\'ve had all year." Sarah has not stopped smiling since.', score: e }); }
+  }
+  after(dt) {
+    this.flash = Math.max(0, this.flash - dt); if (this.judgeTxt) { this.judgeTxt.t -= dt; if (this.judgeTxt.t <= 0) this.judgeTxt = null; }
+    if (this.phase === 'play') { const b = Math.floor(this.pt / VBEAT); if (b !== this.lastBeat && b >= 0 && b < VLEN) { this.lastBeat = b; Audio.sfx(b % 4 === 0 ? 'note' + ['A4', 'F4', 'C5', 'G4'][Math.floor(b / 8) % 4] : 'tablebounce'); } const e = this.energy(); if (e >= 70 && Math.random() < 0.15) this.confetti(this.VW * 0.62, this.VH * 0.55, 2); if (Math.floor(e / 25) > Math.floor(this.prevE / 25)) this.confetti(this.VW * 0.62, this.VH * 0.5, 20); this.prevE = e; }
+  }
+  pack() { return [this.hits.join(''), this.hh.join('')]; }
+  unpack(d) { const [a = '', b = ''] = d; for (let i = 0; i < a.length; i++) if (a[i] !== '.' && i !== undefined) { if (this.hits[i] === '.' && a[i] !== 'm' && this.me !== this.fiddler()) Audio.sfx('note' + ['E5', 'G5', 'A5', 'B5', 'D6'][i % 5], 1); this.hits[i] = a[i]; } for (let i = 0; i < b.length; i++) if (b[i] !== '.') this.hh[i] = b[i]; }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t; if (!this.bgN) this.bgN = buildBackground('stadium', VH); drawBackground(g, this.bgN, t * 2, 0, VW, VH, t);
+    const gy = VH - 30; g.fillStyle = '#4a3a3a'; g.fillRect(0, gy, VW, VH - gy); g.fillStyle = '#6a5a5a'; g.fillRect(0, gy, VW, 1);
+    const e = this.energy(), fid = this.fiddler(), hyp = 1 - fid, beatK = (this.pt % VBEAT) / VBEAT;
+    // Roxy with her violin + a lamp glow
+    g.globalAlpha = 0.15; g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(VW * 0.38, gy - 20, 50, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    const rs = this.app.npcSprites.roxy; if (rs) { const f = (this.phase === 'play' ? rs.talk : rs.idle)[Math.floor(t * 6) % 2]; g.drawImage(f, Math.round(VW * 0.38 - f.width / 2), gy - f.height + 1 - (beatK < 0.2 ? 1 : 0)); g.fillStyle = '#a85a2a'; g.fillRect(Math.round(VW * 0.38) - 6, gy - 13, 7, 4); g.fillStyle = '#e8e0d0'; g.fillRect(Math.round(VW * 0.38) - 10 + Math.round(Math.sin(t * 12) * 3), gy - 16, 14, 1); }
+    drawText(g, 'ROXY STRINGS', VW * 0.38, gy - 34, '#ff7ac0', { align: 'center', outline: INK });
+    // Sarah (ecstatic) and James (air violin)
+    const sx = VW * 0.62, jump = e >= 45 ? Math.abs(Math.sin(t * (e >= 75 ? 10 : 6))) * (e >= 75 ? 8 : 4) : 0;
+    const sarahSlot = this.app.chars[0] === 'sarah' ? 0 : 1, jamesSlot = 1 - sarahSlot;
+    this.hero(g, sarahSlot, e >= 30 ? 'cheer' : 'idle', sx, gy + 1 - jump, true, 8); this.hero(g, jamesSlot, this.flash > 0 ? 'cheer' : 'talk', VW * 0.22, gy + 1, false, 6);
+    drawText(g, e >= 75 ? 'ECSTATIC!!' : e >= 45 ? 'SO EXCITED' : 'excited', sx, gy - 34 - jump, '#ffb0d0', { align: 'center', outline: INK });
+    if (e >= 45 && Math.random() < (e >= 75 ? 0.3 : 0.1)) this.parts.push({ x: sx + (Math.random() - 0.5) * 16, y: gy - 24, vx: (Math.random() - 0.5) * 20, vy: -40, g: 0, life: 1, c: '#ff6a8a' });
+    // crowd silhouettes
+    for (let i = 0; i < 14; i++) { const x = s.l + 8 + i * (VW - s.l - s.r - 16) / 13, b = e >= 45 ? Math.round(Math.abs(Math.sin(t * 8 + i)) * 3) : 0; g.fillStyle = '#1a1424'; g.fillRect(Math.round(x) - 5, VH - 12 - b, 10, 14); g.fillRect(Math.round(x) - 3, VH - 18 - b, 7, 7); }
+    // note lane for the fiddler
+    const lane = s.t + 42, hitX = s.l + 50, speed = 80, mineF = fid === this.me;
+    g.fillStyle = mineF ? '#3a2a5a' : '#2a2040'; g.fillRect(0, lane - 9, VW, 18); g.fillStyle = this.col(fid); g.fillRect(0, lane - 10, VW, 1); g.fillRect(0, lane + 9, VW, 1);
+    ring(g, hitX, lane, 8, this.flash > 0 ? GOLD : CREAM);
+    for (const n of this.chart) { const x = hitX + (n.t - this.pt) * speed; if (x < -10 || x > VW + 10 || this.hits[n.i] === 'p' || this.hits[n.i] === 'g') continue; disc(g, x, lane, 5, this.hits[n.i] === 'm' ? '#6a5a70' : mineF ? '#ff7ac0' : '#a87aa0'); g.fillStyle = INK; g.fillRect(Math.round(x) + 2, lane - 8, 1, 7); }
+    drawText(g, mineF ? 'YOU PLAY ALONG: TAP AS NOTES HIT THE RING' : this.name(fid) + ' PLAYS ALONG', VW / 2, lane + 12, mineF ? CREAM : '#c8b8d0', { align: 'center', outline: INK });
+    if (this.judgeTxt) drawText(g, this.judgeTxt.s, hitX, lane - 22, GOLD, { align: 'center', outline: INK });
+    // hype hearts
+    const mineH = hyp === this.me;
+    if (this.phase === 'play') for (const h of this.hearts) { if (this.hh[h.i] !== '.' || this.pt < h.t0 || this.pt > h.t0 + 1.5) continue; const [x, y] = this.heartXY(h); const k = 1 - (this.pt - h.t0) / 1.5; g.globalAlpha = 0.4 + k * 0.6; g.drawImage(icon('heart', mineH ? '#ff5a7a' : '#a86a7a', '#fff', false), Math.round(x - 8), Math.round(y - 7), 16, 14); g.globalAlpha = 1; if (mineH) ring(g, x, y, 11 + Math.round(k * 4), GOLD); }
+    drawText(g, mineH ? 'YOU HYPE SARAH: TAP THE HEARTS!' : this.name(hyp) + ' HYPES THE CROWD', VW / 2, VH - 40, mineH ? '#ffb0d0' : '#c8b8d0', { align: 'center', outline: INK });
+    // energy meter
+    const mw = 150, mx = Math.round(VW / 2 - mw / 2), my = s.t + 15; box(g, mx, my, mw, 7, INK); g.fillStyle = e >= 75 ? '#ff7ac0' : e >= 45 ? GOLD : '#9ad0ff'; g.fillRect(mx + 1, my + 1, Math.round((mw - 2) * e / 100), 5); drawText(g, 'HYPE ' + e + '%', mx + mw + 6, my, CREAM, { outline: INK });
+  }
+}
+
+// ---------------------------------------------------------------- 10. New Orleans: very old camera (pose together, hold still on both phones)
+const POSES = [['CHEER', 'cheer'], ['LEAN IN', 'idle'], ['SERIOUS', 'sad']];
+class Photo extends Duo {
+  init() { this.pose = [-1, -1]; this.expo = 0; this.blurT = 0; this.held = [false, false]; this.last = null; this.flashT = 0; this.dur = 16; this.shot = false; this.anchor = null; }
+  local(inp) {
+    const ev = [];
+    if (this.pt < 6) { for (const pr of inp.presses) { const k = this.poseHit(pr.x, pr.y); if (k >= 0 && this.pose[this.me] !== k) { this.pose[this.me] = k; ev.push('p' + k); Audio.sfx('select'); } } return { n: inp.n, ev, h: false }; }
+    // hold still: thumb down, not moving more than a few pixels from where it landed
+    const p = inp.ptrs[0]; let h = false;
+    if (p) { if (!this.anchor) this.anchor = { x: p.x, y: p.y }; h = Math.hypot(p.x - this.anchor.x, p.y - this.anchor.y) < 7; if (!h) this.anchor = { x: p.x, y: p.y }; } else { this.anchor = null; h = Input.keys.has('Space'); }
+    this.held[this.me] = h; return { n: inp.n, ev, h };
+  }
+  poseHit(x, y) { const VW = this.VW, VH = this.VH; for (let k = 0; k < 3; k++) { const bx = VW / 2 - 110 + k * 76, by = VH - 46; if (x >= bx && x <= bx + 68 && y >= by - 4 && y <= by + 22) return k; } return -1; }
+  ai() { if (this.pt < 6) return this.pt > 2 && this.pose[this.them] < 0 ? { ev: ['p' + (this.pose[this.me] >= 0 ? this.pose[this.me] : 0)] } : { ev: [] }; return { ev: [], h: this.pt > 6.8 && !(this.pt > 7.4 && this.pt < 7.7) }; }
+  sim(dt, ins) {
+    for (const s of [0, 1]) for (const e of ins[s].ev || []) if (e[0] === 'p') this.pose[s] = +e[1];
+    if (this.pt >= 6 && !this.shot) {
+      this.held = [!!ins[0].h, !!ins[1].h];
+      if (this.held[0] && this.held[1]) this.expo = Math.min(1, this.expo + dt / 4); else if (this.expo > 0 && this.last && this.last[0] && this.last[1]) { this.blurT = 0.8; this.expo = Math.max(0, this.expo - 0.12); } this.last = this.held;
+      if (this.expo >= 1 || this.pt > this.dur) { this.shot = true; this.flashT = 0.6; Audio.sfx('clear'); }
+    }
+    this.blurT = Math.max(0, this.blurT - dt);
+    if (this.shot && this.flashT <= 0.05 && !this.res) { const q = Math.round(this.expo * 100); const same = this.pose[0] === this.pose[1] && this.pose[0] >= 0; this.finish({ title: q >= 95 ? 'A perfect tintype!' : q >= 60 ? 'A lovely old photo' : 'Charmingly blurry', text: 'Exposure ' + q + '%. ' + (same ? 'Matching poses! Mr. Ansel calls it "timeless."' : this.pose[0] < 0 || this.pose[1] < 0 ? 'Somebody forgot to pose. Mr. Ansel calls it "candid."' : 'Two different poses. Mr. Ansel calls it "very modern."') + ' The tintype is yours: it goes in the book.', score: q, key: 'k9', poses: this.pose.slice() }); }
+  }
+  after(dt) { this.flashT = Math.max(0, this.flashT - dt); }
+  pack() { return [this.pose, +this.expo.toFixed(3), this.held, this.shot ? 1 : 0, +this.blurT.toFixed(2)]; }
+  unpack(d) { if (!d.length) return; this.pose = d[0]; this.expo = d[1]; this.held = d[2]; if (d[3] && !this.shot) { this.shot = true; this.flashT = 0.6; } this.blurT = d[4]; }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t; if (!this.bgR) this.bgR = buildBackground('river', VH); drawBackground(g, this.bgR, 0, 0, VW, VH, t);
+    const sepia = this.shot || (this.phase === 'done');
+    const gy = VH - 54; g.fillStyle = '#8a7a6a'; g.fillRect(0, gy, VW, VH - gy); g.fillStyle = '#a89a8a'; g.fillRect(0, gy, VW, 2);
+    const shake = this.blurT > 0 ? Math.round(Math.sin(t * 60) * 2) : 0;
+    [0, 1].forEach(i => { const k = this.pose[i]; const pose = k >= 0 ? POSES[k][1] : 'idle'; this.hero(g, i, pose, VW * 0.42 + i * 26 + shake, gy + 1, i === 1, 2); });
+    // camera on tripod in the foreground
+    const cx = s.l + 46; g.fillStyle = '#3a2a1a'; g.fillRect(cx - 8, gy - 14, 1, 40); g.fillRect(cx + 7, gy - 14, 1, 40); g.fillRect(cx, gy - 14, 1, 40); g.fillStyle = '#5a3a22'; g.fillRect(cx - 12, gy - 32, 24, 18); g.fillStyle = '#2a1a12'; g.fillRect(cx + 12, gy - 29, 8, 12); g.fillStyle = '#1a1a1a'; g.fillRect(cx + 19, gy - 27, 4, 8);
+    const an = this.app.npcSprites.ansel; if (an) { const f = an.idle[0]; g.drawImage(f, cx - 28 - f.width / 2, gy - f.height + 1); }
+    if (sepia) { const d = g.getImageData(0, 0, g.canvas.width, g.canvas.height); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const a = d.data; for (let i = 0; i < a.length; i += 4) { const l = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; a[i] = Math.min(255, l * 1.07 + 20); a[i + 1] = Math.min(255, l * 0.9 + 8); a[i + 2] = l * 0.7; } g.putImageData(d, 0, 0); g.restore(); g.strokeStyle = '#3a2418'; g.lineWidth = 6; g.strokeRect(VW * 0.3, 24, VW * 0.4, gy - 14); g.lineWidth = 1; }
+    if (this.flashT > 0) { g.globalAlpha = Math.min(1, this.flashT * 2); g.fillStyle = '#fffbe8'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    if (this.phase !== 'play') return;
+    if (this.pt < 6) {
+      drawText(g, 'PICK A POSE TOGETHER  (' + Math.ceil(6 - this.pt) + ')', VW / 2, s.t + 18, CREAM, { align: 'center', outline: INK });
+      for (let k = 0; k < 3; k++) { const bx = VW / 2 - 110 + k * 76, by = VH - 46; const mine = this.pose[this.me] === k, theirs = this.pose[this.them] === k; box(g, bx, by, 68, 18, mine ? '#6a4a2a' : '#2a1e3a', mine ? GOLD : '#4a3a66'); drawText(g, POSES[k][0], bx + 34, by + 6, mine ? GOLD : CREAM, { align: 'center' }); if (theirs) this.face(g, this.them, bx + 56, by - 14); if (mine) this.face(g, this.me, bx, by - 14); }
+    } else if (!this.shot) {
+      drawText(g, 'HOLD STILL! THUMB DOWN, DON\'T MOVE', VW / 2, s.t + 18, CREAM, { align: 'center', outline: INK });
+      const w = 160, x = Math.round(VW / 2 - w / 2), y = s.t + 30; box(g, x, y, w, 8, INK); g.fillStyle = '#e8c88a'; g.fillRect(x + 1, y + 1, Math.round((w - 2) * this.expo), 6); drawText(g, 'EXPOSURE', x + w + 6, y, CREAM, { outline: INK });
+      [0, 1].forEach(i => drawText(g, this.name(i) + (this.held[i] ? ': still' : ': hold!'), VW / 2 + (i ? 60 : -60), y + 14, this.held[i] ? '#7affb0' : '#ff8a7a', { align: 'center', outline: INK }));
+      if (this.blurT > 0) drawText(g, 'BLUR!', VW / 2, VH / 2 - 30, '#ff8a7a', { align: 'center', scale: 2, outline: INK });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 11. Vermont: keep the fire going (chop kindling + tend stove & blanket)
+class Fire extends Duo {
+  init() { this.kind = 2; this.fire = 60; this.blanket = 50; this.warmSum = 0; this.n = 0; this.chopT = 0; this.flameT = 0; this.dur = 40; this.judge = null; this.temp = 40; }
+  chopper() { return this.pt < this.dur / 2 ? 0 : 1; }
+  axeK() { return (Math.sin(this.pt * 3.2) + 1) / 2; } // 0..1 swing; chop near the middle (log)
+  local(inp) {
+    const ev = [], me = this.me;
+    if (this.chopper() === me) { if (inp.n) { const k = this.axeK(), d = Math.abs(k - 0.5); const q = d < 0.08 ? 'p' : d < 0.18 ? 'g' : 'x'; ev.push('c' + q); this.chopT = 0.25; this.judge = { s: q === 'p' ? 'CLEAN CHOP!' : q === 'g' ? 'CHOP' : 'MISSED THE LOG', t: 0.5 }; Audio.sfx(q === 'x' ? 'whiff' : 'hit_critter'); } }
+    else for (const pr of inp.presses) { if (pr.x < this.VW / 2) { ev.push('f'); this.flameT = 0.3; } else ev.push('b'); }
+    if (this.chopper() !== me && inp.n && !inp.presses.length) ev.push(this.fire < this.blanket ? 'f' : 'b');
+    return { n: inp.n, ev };
+  }
+  ai() { const ev = []; if (this.chopper() === this.them) { if (Math.abs(this.axeK() - 0.5) < 0.06 && Math.random() < 0.25) ev.push('c' + (Math.random() < 0.7 ? 'p' : 'g')); } else if (Math.random() < 0.05) ev.push(this.fire < 50 && this.kind > 0 ? 'f' : this.blanket < 60 ? 'b' : ''); return { ev: ev.filter(Boolean) }; }
+  sim(dt, ins) {
+    for (const s of [0, 1]) for (const e of ins[s].ev || []) {
+      if (e[0] === 'c') this.kind = Math.min(9, this.kind + (e[1] === 'p' ? 2 : e[1] === 'g' ? 1 : 0));
+      else if (e === 'f') { if (this.kind > 0) { this.kind--; this.fire = Math.min(100, this.fire + 16); this.flameT = 0.3; } }
+      else if (e === 'b') this.blanket = Math.min(100, this.blanket + 6);
+    }
+    this.temp = 40 - this.pt * 0.7; const cold = 1 + this.pt / 20;
+    this.fire = Math.max(0, this.fire - dt * 4.2 * cold); this.blanket = Math.max(0, this.blanket - dt * 6 * cold);
+    const w = this.warmth(); this.warmSum += w * dt; this.n += dt;
+    if (this.pt > this.dur) { const avg = Math.round(this.warmSum / Math.max(1, this.n)); this.finish({ title: avg >= 60 ? 'Toasty friend burrito!' : avg >= 40 ? 'Survived the night!' : 'Popsicle friends', text: 'Average warmth ' + avg + '%. Outside it hit ' + Math.round(this.temp) + ' degrees. Inside: two friends, one blanket, one stubborn little stove. Science.', score: avg, key: 'k10' }); }
+  }
+  warmth() { return Math.round(this.fire * 0.6 + this.blanket * 0.4); }
+  after(dt) { this.chopT = Math.max(0, this.chopT - dt); this.flameT = Math.max(0, this.flameT - dt); if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; } }
+  pack() { return [this.kind, Math.round(this.fire), Math.round(this.blanket), Math.round(this.temp)]; }
+  unpack(d) { if (d.length) { this.kind = d[0]; this.fire = d[1]; this.blanket = d[2]; this.temp = d[3]; } }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t, gy = VH - 30;
+    g.fillStyle = '#5a3a24'; g.fillRect(0, 0, VW, gy); for (let y = 0; y < gy; y += 9) { g.fillStyle = '#4a2e1c'; g.fillRect(0, y, VW, 2); }
+    g.fillStyle = '#4a2e1c'; g.fillRect(0, gy, VW, VH - gy);
+    // window with falling snow + thermometer
+    const wx = VW / 2 - 24; g.fillStyle = '#2a1a10'; g.fillRect(wx - 2, 26, 52, 36); g.fillStyle = '#0e1030'; g.fillRect(wx, 28, 48, 32); g.fillStyle = '#fff'; for (let i = 0; i < 12; i++) g.fillRect(wx + (i * 13) % 46, 28 + ((i * 7 + t * 14) % 30), 1, 1);
+    drawText(g, Math.round(this.temp) + ' F', wx + 24, 64, '#c8e0ff', { align: 'center', outline: INK });
+    // stove (left) with fire scaled by level
+    const sx = s.l + 60, f = this.fire / 100; g.fillStyle = '#2a2a30'; g.fillRect(sx - 16, gy - 34, 32, 34); g.fillRect(sx - 3, 18, 6, gy - 52); g.fillStyle = '#140c10'; g.fillRect(sx - 11, gy - 26, 22, 16);
+    if (f > 0.02) { g.fillStyle = '#ff6a2a'; g.fillRect(sx - 10, gy - 10 - Math.round(14 * f), 20, Math.round(14 * f)); g.fillStyle = '#ffd75e'; g.fillRect(sx - 5, gy - 10 - Math.round(9 * f), 10, Math.round(9 * f)); g.globalAlpha = 0.18 * f + (this.flameT > 0 ? 0.1 : 0); g.fillStyle = '#ffb05a'; g.beginPath(); g.arc(sx, gy - 18, 70, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; if (Math.random() < f * 0.4) this.parts.push({ x: sx + (Math.random() - 0.5) * 12, y: gy - 20, vx: 0, vy: -20, life: 0.5, c: '#ffb05a' }); }
+    // woodpile count
+    for (let i = 0; i < this.kind; i++) { g.fillStyle = '#8a5a36'; g.fillRect(sx + 22 + (i % 3) * 7, gy - 5 - Math.floor(i / 3) * 5, 6, 4); g.fillStyle = '#d8b088'; g.fillRect(sx + 23 + (i % 3) * 7, gy - 4 - Math.floor(i / 3) * 5, 2, 2); }
+    // chopping block (right) with swinging axe
+    const bx = VW - s.r - 70, chopSlot = this.phase === 'play' ? this.chopper() : 0, tendSlot = 1 - chopSlot;
+    g.fillStyle = '#6a4228'; g.fillRect(bx - 10, gy - 12, 20, 12); g.fillStyle = '#c8a070'; g.fillRect(bx - 4, gy - 22, 8, 10);
+    const ak = this.axeK(), ax = bx - 30 + ak * 60; g.fillStyle = '#6a4a2a'; g.fillRect(Math.round(ax), gy - 46, 2, 22); g.fillStyle = '#b8b8c8'; g.fillRect(Math.round(ax) - 3, gy - 48, 8, 5);
+    g.fillStyle = '#ffd75e'; g.fillRect(bx - 1, gy - 52, 2, 3);
+    this.hero(g, chopSlot, this.chopT > 0 ? 'punch' : 'idle', bx + 28, gy + 1, true, 6);
+    const cold = this.warmth() < 35; this.hero(g, tendSlot, cold ? 'hurt' : 'idle', sx + 44, gy + 1, true, cold ? 20 : 3);
+    // blanket meter and warmth
+    const mw = 140, mx = Math.round(VW / 2 - mw / 2), my = s.t + 15, w = this.warmth(); box(g, mx, my, mw, 7, INK); g.fillStyle = w >= 60 ? '#ffb05a' : w >= 35 ? GOLD : '#9ad0ff'; g.fillRect(mx + 1, my + 1, Math.round((mw - 2) * w / 100), 5); drawText(g, 'WARMTH ' + w + '%', mx + mw + 6, my, CREAM, { outline: INK });
+    drawText(g, 'FIRE ' + Math.round(this.fire) + '   BLANKET ' + Math.round(this.blanket) + '   KINDLING ' + this.kind, VW / 2, my + 10, '#e8d0a0', { align: 'center', outline: INK });
+    if (this.judge) drawText(g, this.judge.s, bx, gy - 64, this.judge.s.startsWith('MISS') ? '#ff8a7a' : '#7affb0', { align: 'center', outline: INK });
+    if (this.phase === 'play') {
+      if (chopSlot === this.me) drawText(g, 'YOU CHOP: TAP WHEN THE AXE IS OVER THE LOG', VW / 2, gy + 6, GOLD, { align: 'center', outline: INK });
+      else { drawText(g, 'YOU TEND: LEFT = FEED STOVE   RIGHT = TUCK BLANKET', VW / 2, gy + 6, '#ffb0a0', { align: 'center', outline: INK }); box(g, s.l + 6, VH - 18, 70, 14, '#6a3a1a'); drawText(g, 'FEED', s.l + 41, VH - 14, CREAM, { align: 'center' }); box(g, VW - s.r - 76, VH - 18, 70, 14, '#8a2a3a'); drawText(g, 'BLANKET', VW - s.r - 41, VH - 14, CREAM, { align: 'center' }); }
+      if (this.pt > this.dur / 2 - 1 && this.pt < this.dur / 2 + 1.5) drawText(g, 'SWAP! ' + this.name(1).toUpperCase() + ' CHOPS NOW', VW / 2, VH / 2 - 10, GOLD, { align: 'center', scale: 2, outline: INK });
+    }
+  }
+}
+
 const DEFS = {
   tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.'] },
-  hold: { cls: Hold, title: 'HOLD ON', sub: 'The Fall - both thumbs, two phones', bg: 'storm', how: ['Juno slipped over the edge. Milo has her hand.', 'Keep your thumb inside YOUR glowing circle. It drifts. If either of you lets go, you slide back.', 'Only when you BOTH hold on does the climb go up.'] },
+  hold: { cls: Hold, title: 'HOLD ON', sub: 'The Fall - both thumbs, two phones', bg: 'storm', how: ['Sarah slipped over the edge. James has her hand.', 'Keep your thumb inside YOUR glowing circle. It drifts. If either of you lets go, you slide back.', 'Only when you BOTH hold on does the climb go up.'] },
   duet: { cls: Duet, title: 'LONG DISTANCE DUET', sub: 'A phone call, two cities apart', bg: 'parknight', how: ['You each sing your own part. Your notes slide into YOUR ring: tap the screen right as they arrive.', 'First you take turns. At the end, the pink notes need both of you at once.'] },
   kitchen: { cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Lupe gave you both a shift at Puerta Vallarta. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
   rooftops: { cls: Rooftops, title: 'THIEF ON THE ROOFS', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
   drive: { cls: Drive, title: 'NIGHT DRIVE', sub: 'An old truck, an overgrown road', bg: null, how: ['One of you drives in the fog. The other has the map and sees which fork is safe.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
+  comedy: { cls: Comedy, title: 'BREWHAHA OPEN MIC', sub: 'First official date - a stand-up duet', bg: null, how: ['Sarah put both your names on the open mic list. As a duo. Surprise!', 'ON THE MIC: tap when the marker hits the GOLD zone to land the punchline.', 'WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them.', 'Halfway through you swap. Fill the laugh meter together!'] },
+  violin: { cls: Violin, title: 'ROCK STAR BUSKER', sub: 'New Orleans - a violinist on the walk home', bg: null, how: ['Roxy Strings is shredding a rock song on a violin, and Sarah is LOSING it.', 'James\'s phone plays along: tap as the notes hit the ring.', 'Sarah\'s phone hypes the crowd: tap the hearts before they fade. Make her ecstatic!'] },
+  photo: { cls: Photo, title: 'THE OLD CAMERA', sub: 'New Orleans - a tintype by the Mississippi', bg: null, how: ['Mr. Ansel\'s camera is older than the river (almost).', 'First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you.', 'If either of you moves or lets go, the photo blurs.'] },
+  fire: { cls: Fire, title: 'KEEP THE FIRE GOING', sub: 'Vermont - a primitive cabin, 22 degrees', bg: null, how: ['No heat. One stove. One blanket. The night keeps getting colder.', 'CHOPPER: tap when the swinging axe is over the log to split kindling.', 'TENDER: feed the stove (left) and tuck the blanket (right). Halfway, you swap jobs.'] },
   loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
-export const MINI_NAMES = { billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait' };
+export const MINI_NAMES = { billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Rock Star Busker', photo: 'The Old Camera', fire: 'Keep the Fire Going' };
 export const MiniGames = {
   ids: Object.keys(DEFS),
   make(id, app) { const d = DEFS[id]; if (!d) throw new Error('unknown mini ' + id); return new d.cls(app, { id, ...d }); },

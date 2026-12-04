@@ -57,15 +57,15 @@ export class PingPong {
     g.fillStyle = '#7a7a8a'; g.fillRect(ox + 10, oy + h + 4, 4, 20); g.fillRect(ox + w - 14, oy + h + 4, 4, 20);
     g.fillStyle = '#1a3a6a'; g.fillRect(ox - 4, oy - 4, w + 8, h + 8); g.fillStyle = '#2a5aa0'; g.fillRect(ox, oy, w, h); g.fillStyle = '#ffffff'; g.fillRect(ox, oy, w, 1); g.fillRect(ox, oy + h - 1, w, 1); g.fillRect(ox, oy + h / 2, w, 1);
     g.fillStyle = '#e8e8f0'; g.fillRect(ox + w / 2 - 1, oy - 6, 2, h + 12); for (let y = 0; y < h; y += 3) { g.fillStyle = '#b8b8c8'; g.fillRect(ox + w / 2 - 2, oy + y, 4, 1); }
-    const cols = this.app.chars.map(c => c === 'milo' ? '#5cc9b8' : '#ffd76a');
+    const cols = this.app.chars.map(c => c === 'james' ? '#5cc9b8' : '#ffd76a');
     [0, 1].forEach(i => { const x = i === 0 ? ox + 6 : ox + w - 10; const y = Math.round(oy + this.pad[i] - this.ph / 2); g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, 6, this.ph + 2); g.fillStyle = '#e84a4a'; g.fillRect(x, y, 4, this.ph); g.fillStyle = cols[i]; g.fillRect(x, y, 4, 3); });
     const bx = Math.round(ox + this.bx), by = Math.round(oy + this.by), lift = Math.round((this.z || 0) * 8);
     g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(bx - 2, by - 1, 4, 3); g.fillStyle = '#fff6e0'; g.fillRect(bx - 2, by - 2 - lift, 4, 4); g.fillStyle = '#ff8a3a'; g.fillRect(bx, by - 2 - lift, 1, 1);
-    const safe = this.app.safe; const names = this.app.chars.map(c => c === 'milo' ? 'MILO' : 'JUNO');
+    const safe = this.app.safe; const names = this.app.chars.map(c => c === 'james' ? 'JAMES' : 'SARAH');
     drawText(g, names[0] + ' ' + this.score[0], safe.l + 22, safe.t + 6, cols[0], { outline: '#1a1220' }); g.drawImage(this.app.faces[this.app.chars[0]], safe.l + 6, safe.t + 4);
     drawText(g, this.score[1] + ' ' + names[1], VW - safe.r - 22, safe.t + 6, cols[1], { align: 'right', outline: '#1a1220' }); g.drawImage(this.app.faces[this.app.chars[1]], VW - safe.r - 18, safe.t + 4);
     drawText(g, 'RALLY ' + this.rally + '   BEST ' + this.best, VW / 2, safe.t + 6, '#fff6e0', { align: 'center', outline: '#1a1220' });
-    if (this.state === 'done') drawText(g, (this.winner === 'milo' ? 'Milo' : 'Juno') + ' wins! Best rally: ' + this.best, VW / 2, oy + h + 12, '#ffd75e', { align: 'center', outline: '#1a1220' });
+    if (this.state === 'done') drawText(g, (this.winner === 'james' ? 'James' : 'Sarah') + ' wins! Best rally: ' + this.best, VW / 2, oy + h + 12, '#ffd75e', { align: 'center', outline: '#1a1220' });
     else drawText(g, 'Slide your finger to move your paddle. First to 7!', VW / 2, oy + h + 12, '#c8b8d0', { align: 'center', outline: '#1a1220' });
   }
 }

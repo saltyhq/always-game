@@ -45,7 +45,9 @@ export class LevelScene {
     this.title = cfg.name || (this.boss && this.boss.name) || ''; this.titleT = 3.5;
     this.netAcc = 0; this.snapVer = 0; this.gcVer = 0;
     this.stats = { gems: 0, revives: 0, falls: 0 };
-    if (this.boss && app.isHost) { const bl = BOSS_LINES[opts.id]; if (bl) app.toast(bl.intro, true); }
+    if (this.boss && (app.mode !== 'online' || Net.isHost)) { const bl = BOSS_LINES[opts.id]; if (bl) app.toast(bl.intro, true); }
+    if (cfg && cfg.buzz && (app.mode !== 'online' || Net.isHost)) app.toast([{ who: 'narr', text: 'Two drinks in. The path is a little wobblier than you remember. Walk it off, together.' }], true);
+    if (cfg && cfg.haze && (app.mode !== 'online' || Net.isHost)) app.toast([{ who: 'narr', text: 'Everything is hazy, floaty and very, very funny. Jump longer, land softer.' }], true);
   }
   makePlayer(slot, pos) {
     const ch = this.app.chars[slot];
@@ -62,7 +64,8 @@ export class LevelScene {
     const depthMap = new Uint8Array(L.W * L.H);
     for (let x = 0; x < L.W; x++) { let d = 0; for (let y = 0; y < L.H; y++) { if (L.tiles[y * L.W + x] === 1) { depthMap[y * L.W + x] = d; d++; } else d = 0; } }
     const bld = [];
-    if (this.cfg.police) bld.push(['police', 4 * T, (L.H - 2) * T]);
+    if (this.cfg.police) { const n = L.npcs[0]; if (n) bld.push(['police', n.x + 12, n.y]); else bld.push(['police', 4 * T, (L.H - 2) * T]); }
+    if (this.cfg.landmark) { const n = L.npcs[0]; bld.push([this.cfg.landmark, n ? n.x + 16 : 3 * T, n ? n.y : (L.H - 2) * T]); }
     for (const pv of L.pvs) bld.push(['pv', pv.x - 60, pv.y]);
     for (const e of L.exits) bld.push(['exit', e.x - 14, e.y]);
     const bcache = {};
@@ -276,7 +279,7 @@ export class LevelScene {
       case 'art': if (!this.artGot) { this.artGot = true; this.collected.add('a'); this.gcVer++; this.app.gotArtifact(m.id); } break;
       case 'cp': if (this.cp !== m.id) { this.cp = m.id; Audio.sfx('checkpoint'); const c = this.L.checkpoints.find(k => k.id === m.id); if (c) this.fx.burst('checkflag', c.x, c.y); } break;
       case 'crumble': { const c = this.crumbles[m.i]; if (c && c.s === 0) { c.s = 1; c.t = 0.45; } break; }
-      case 'npc': if (this.toastCool <= 0) { this.app.toast(NPC_LINES[m.who] || [], true); this.toastCool = 3; } break;
+      case 'npc': if (this.toastCool <= 0) { const inst = NPCS[m.who] && NPCS[m.who].inst; if (inst) { const mel = ['noteC5', 'noteE5', 'noteG5', 'noteA5', 'noteG5', 'noteE5']; mel.forEach((n, k) => setTimeout(() => Audio.sfx(n), k * 140)); const nn = this.L.npcs.find(q => q.who === m.who); if (nn) this.fx.burst('notes', nn.x, nn.y - 20); } this.app.toast(NPC_LINES[(this.cfg.npcKey && m.who === this.cfg.npc) ? this.cfg.npcKey : m.who] || [], true); this.toastCool = 3; } break;
       case 'secret': if (!this.done) { this.done = true; this.app.enterSecret(m.room, { level: this.id, x: m.x, y: m.y, collected: [...this.collected] }); } break;
       case 'bhit': if (this.boss) this.boss.hit(m.k, m.part); break;
       case 'pv': this.visitPV(m.id); break;
@@ -579,7 +582,8 @@ export class LevelScene {
   }
   // ---------- drawing ----------
   draw(g) {
-    const VW = this.app.VW, VH = this.app.VH; const cx = Math.round(this.cam.x + (this.app.shakeX || 0)), cy = Math.round(this.cam.y + (this.app.shakeY || 0));
+    const VW = this.app.VW, VH = this.app.VH; const bz = this.cfg && this.cfg.buzz ? this.cfg.buzz : 0;
+    const cx = Math.round(this.cam.x + (this.app.shakeX || 0) + (bz ? Math.sin(this.t * 1.3) * 3 * bz : 0)), cy = Math.round(this.cam.y + (this.app.shakeY || 0) + (bz ? Math.sin(this.t * 0.9) * 2 * bz : 0));
     drawBackground(g, this.bg, cx, cy, VW, VH, this.t);
     // static segments
     const segW = 256; const s0 = Math.floor(cx / segW), s1 = Math.floor((cx + VW) / segW);
@@ -601,7 +605,7 @@ export class LevelScene {
     L.plates.forEach((pl, i) => { const on = this.plateOn[i] > 0; const px = pl.x - cx, py = pl.y - cy; g.fillStyle = '#2a1e3a'; g.fillRect(px, py + 1, 16, 3); g.fillStyle = on ? '#ffd75e' : GROUP_COLORS.p; g.fillRect(px + 1, py + (on ? 2 : 0), 14, on ? 2 : 3); if (on) { g.globalAlpha = 0.3; g.fillRect(px - 2, py - 4, 20, 6); g.globalAlpha = 1; } });
     L.buttons.forEach(b => { const on = this.latched.has(b.g); const px = b.x - cx, py = b.y - cy; const col = GROUP_COLORS[b.g[0]]; g.fillStyle = '#5a5a6a'; g.fillRect(px + 3, py + 3, 10, 3); g.fillStyle = on ? '#ffffff' : col; g.fillRect(px + 5, py + (on ? 2 : 0), 6, on ? 1 : 3); });
     // movers
-    for (const m of L.movers) { const p = this.moverPos(m, this.lt); const px = Math.round(p.x - cx), py = Math.round(p.y - cy); g.fillStyle = '#5a3a22'; g.fillRect(px, py, m.w, 6); g.fillStyle = '#c08a52'; g.fillRect(px, py, m.w, 2); g.fillStyle = '#7a7a8a'; g.fillRect(px, py + 1, 3, 4); g.fillRect(px + m.w - 3, py + 1, 3, 4); g.fillStyle = '#ffd75e'; g.fillRect(px + m.w / 2 - 1, py + 6, 2, 2); }
+    for (const m of L.movers) { const p = this.moverPos(m, this.lt); const px = Math.round(p.x - cx), py = Math.round(p.y - cy); if (this.cfg.trolley) { g.fillStyle = '#1e3a24'; g.fillRect(px - 1, py - 15, m.w + 2, 15); g.fillStyle = '#2f6a3a'; g.fillRect(px, py - 14, m.w, 13); g.fillStyle = '#fff1c8'; for (let wx = px + 3; wx < px + m.w - 6; wx += 9) g.fillRect(wx, py - 12, 6, 6); g.fillStyle = '#8a2a2a'; g.fillRect(px, py - 3, m.w, 2); g.fillStyle = '#3a3a40'; g.fillRect(px + m.w / 2 - 1, py - 22, 2, 7); } g.fillStyle = '#5a3a22'; g.fillRect(px, py, m.w, 6); g.fillStyle = '#c08a52'; g.fillRect(px, py, m.w, 2); g.fillStyle = '#7a7a8a'; g.fillRect(px, py + 1, 3, 4); g.fillRect(px + m.w - 3, py + 1, 3, 4); g.fillStyle = '#ffd75e'; g.fillRect(px + m.w / 2 - 1, py + 6, 2, 2); }
     // crumbles
     for (const c of this.crumbles) { if (c.s === 2) continue; const px = c.x * T - cx + (c.s === 1 ? Math.round(Math.sin(t * 60)) : 0), py = c.y * T - cy; g.fillStyle = this.ts.dark; g.fillRect(px, py, T, 8); g.fillStyle = this.ts.light; g.fillRect(px, py, T, 2); g.fillStyle = this.ts.deep; g.fillRect(px + 5, py + 2, 1, 6); g.fillRect(px + 11, py + 3, 1, 5); }
     // springs
@@ -613,7 +617,7 @@ export class LevelScene {
     // secret door
     for (const s of L.secrets) { const px = s.x - cx, py = s.y - cy; g.fillStyle = '#2a1e3a'; g.fillRect(px - 6, py - 18, 12, 18); g.fillStyle = '#c07aff'; g.globalAlpha = 0.5 + Math.sin(t * 3) * 0.3; g.fillRect(px - 5, py - 17, 10, 1); g.fillRect(px - 5, py - 17, 1, 17); g.fillRect(px + 4, py - 17, 1, 17); g.globalAlpha = 1; drawText(g, '?', px, py - 13, '#e8d0ff', { align: 'center' }); }
     // gems, hearts, artifacts
-    for (const gm of L.gems) { if (this.collected.has(gm.id)) continue; const px = gm.x - cx, py = gm.y - cy + Math.round(Math.sin(t * 3 + gm.x * 0.1) * 2); if (px < -8 || px > VW + 8) continue; g.drawImage(icon('gem', '#5aa8ff', '#c8ecff'), px - 7, py - 7); if (Math.random() < 0.01) this.fx.burst('sparkle', gm.x, gm.y); }
+    for (const gm of L.gems) { if (this.collected.has(gm.id)) continue; const px = gm.x - cx, py = gm.y - cy + Math.round(Math.sin(t * 3 + gm.x * 0.1) * 2); if (px < -8 || px > VW + 8) continue; if (this.cfg.gemSkin === 'beignet') { g.fillStyle = '#1a1220'; g.fillRect(px - 6, py - 4, 12, 9); g.fillStyle = '#e8b878'; g.fillRect(px - 5, py - 3, 10, 7); g.fillStyle = '#fff6e0'; g.fillRect(px - 5, py - 3, 10, 2); g.fillRect(px - 3, py - 1, 2, 1); g.fillRect(px + 2, py, 2, 1); } else g.drawImage(icon('gem', '#5aa8ff', '#c8ecff'), px - 7, py - 7); if (Math.random() < 0.01) this.fx.burst('sparkle', gm.x, gm.y); }
     for (const h of L.hearts) { if (this.collected.has('h' + h.id)) continue; const px = h.x - cx, py = h.y - cy + Math.round(Math.sin(t * 4) * 2); g.drawImage(icon('heart', '#ff5a7a'), px - 7, py - 7); }
     for (const a of L.artifacts) { if (this.collected.has('a')) continue; const info = artifactInfo(a.id); const px = a.x - cx, py = a.y - cy + Math.round(Math.sin(t * 2) * 3); g.globalAlpha = 0.35 + Math.sin(t * 4) * 0.15; g.fillStyle = '#ffe8a0'; g.fillRect(px - 10, py - 10, 20, 20); g.globalAlpha = 1; g.drawImage(icon(info.shape, info.c1, info.c2), px - 7, py - 7); }
     // NPCs
@@ -626,6 +630,12 @@ export class LevelScene {
     // players
     for (const p of this.players) this.drawPlayer(g, p, cx, cy);
     this.fx.draw(g, cx, cy);
+    if (bz) { // tipsy: warm glow + the occasional hiccup bubble
+      g.globalAlpha = 0.07 * bz; g.fillStyle = '#ff9a7a'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+      const ph = this.t % 7; if (ph < 1.1) { const hp = this.players[Math.floor(this.t / 7) % 2]; if (hp && hp.state === 'ok') this.bubbleHint(g, hp.x - cx, hp.y - cy - 26 - ph * 4, 'hic!'); }
+    }
+    if (this.cfg && (this.cfg.cold || this.cfg.snow || this.cfg.leaves || this.cfg.crowd)) this.drawWeather(g, cx, cy, VW, VH);
+    if (this.cfg && this.cfg.haze) { g.globalAlpha = 0.1; g.fillStyle = '#b08aff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 0.07; g.fillStyle = '#efe0ff'; for (let i = 0; i < 4; i++) { const hx = ((i * 131 + this.t * (5 + i * 3)) % (VW + 160)) - 80; g.beginPath(); g.ellipse(hx, 40 + i * 30, 80, 16, 0, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
     // darkness with lantern light around heroes
     if (this.dark) this.drawDark(g, cx, cy, VW, VH);
     if (this.flash > 0) { this.flash -= 1 / 60; g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
@@ -633,6 +643,14 @@ export class LevelScene {
     if (this.signNear) { const s = this.signNear; this.bubbleHint(g, s.x - cx, s.y - cy - 24, s.text); }
     // waiting at exit
     for (const p of this.players) if (p.state === 'exit' && !this.done) { const e = L.exits[0]; if (e) this.bubbleHint(g, e.x - cx, e.y - cy - 46, 'Waiting for friend...'); }
+  }
+  drawWeather(g, cx, cy, VW, VH) {
+    const c = this.cfg, t = this.t; if (!this.wx) this.wx = Array.from({ length: 60 }, (_, i) => ({ x: (i * 97) % 600, y: (i * 61) % 300, s: 0.5 + ((i * 37) % 10) / 10 }));
+    if (c.snow) { g.fillStyle = '#ffffff'; for (const f of this.wx) { const x = ((f.x - cx * 0.6 + Math.sin(t + f.x) * 8) % VW + VW) % VW, y = ((f.y + t * 20 * f.s) % VH + VH) % VH; g.fillRect(Math.round(x), Math.round(y), f.s > 1 ? 2 : 1, f.s > 1 ? 2 : 1); } }
+    if (c.leaves) { const cols = ['#e8503a', '#ffc040', '#c8642a']; for (let i = 0; i < 18; i++) { const f = this.wx[i]; const x = ((f.x - cx * 0.7 + t * 12) % VW + VW) % VW, y = ((f.y + t * 14 * f.s) % VH + VH) % VH; g.fillStyle = cols[i % 3]; g.fillRect(Math.round(x + Math.sin(t * 2 + i) * 4), Math.round(y), 2, 1); } }
+    if (c.cold) { g.globalAlpha = 0.08; g.fillStyle = '#c8e0ff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; for (const p of this.players) if (p.state === 'ok' && Math.floor(t * 1.2 + p.slot * 0.5) % 2 === 0 && (t * 1.2 + p.slot * 0.5) % 1 < 0.04) this.fx.add(p.x + p.face * 6, p.y - 16, p.face * 10, -6, 0.9, '#eef4ff', 2); }
+    if (c.crowd && Math.random() < 0.08) { const cols = ['#e8c040', '#1a1a1a', '#ffffff']; this.fx.add(cx + Math.random() * VW, cy - 4, (Math.random() - 0.5) * 20, 30, 3, cols[Math.floor(Math.random() * 3)], 2, 10); }
+    if (c.crowd && Math.floor(t / 6) % 2 === 0 && t % 6 < 1.2) this.bubbleHint(g, VW / 2, 50, 'WHO DAT! (distant roaring)');
   }
   bubbleHint(g, x, y, text) {
     const w = textWidth(text) + 8; const bx = Math.round(clamp(x - w / 2, 2, this.app.VW - w - 2)), by = Math.round(y - 12);
@@ -657,7 +675,7 @@ export class LevelScene {
     g.drawImage(fr, Math.round(x - w / 2), Math.round(y - h + 1), Math.round(w), Math.round(h));
     // marker for which hero is mine (solo: controlled)
     const mine = this.app.mode === 'solo' ? p.slot === this.ctrl : this.app.mode === 'online' ? this.owns(p.slot) : false;
-    if (mine) { g.fillStyle = p.char === 'milo' ? '#5cc9b8' : '#ffd76a'; g.fillRect(x - 1, y - h - 4 + Math.round(Math.sin(this.t * 5)), 3, 2); g.fillRect(x, y - h - 2 + Math.round(Math.sin(this.t * 5)), 1, 1); }
+    if (mine) { g.fillStyle = p.char === 'james' ? '#5cc9b8' : '#ffd76a'; g.fillRect(x - 1, y - h - 4 + Math.round(Math.sin(this.t * 5)), 3, 2); g.fillRect(x, y - h - 2 + Math.round(Math.sin(this.t * 5)), 1, 1); }
     if (this.app.mode === 'solo' && p.slot !== this.ctrl && this.partnerMode === 'wait') this.bubbleHint(g, x, y - h - 2, 'waiting');
   }
   drawDark(g, cx, cy, VW, VH) {

@@ -20,7 +20,7 @@ await guest.waitForFunction(() => app.scene.phase === 'done'); await host.waitFo
 await guest.waitForFunction(() => app.scene && app.scene.constructor.name === 'LevelScene', null, { timeout: 8000 }).catch(() => {});
 console.log('after tug, guest scene:', await guest.evaluate(() => app.scene.constructor.name), 'host:', await host.evaluate(() => app.scene.constructor.name));
 // kitchen (ch4 step 5)
-await host.evaluate(() => app.startStep(3, 5)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'kitchen');
+await host.evaluate(() => app.startStep(5, 5)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'kitchen');
 await readyBoth();
 for (let i = 0; i < 40; i++) {
   const st = await host.evaluate(() => { const s = app.scene; return { need: s.orders[s.k].seq[s.j], plates: s.plates, ph: s.phase }; }); if (st.plates >= 3 || st.ph !== 'play') break;
@@ -29,13 +29,13 @@ for (let i = 0; i < 40; i++) {
 console.log('kitchen plates host:', await host.evaluate(() => app.scene.plates), 'guest:', await guest.evaluate(() => app.scene.plates), 'misses', await host.evaluate(() => app.scene.miss));
 await guest.screenshot({ path: 'screenshots/online-kitchen-guest.png' }); await host.screenshot({ path: 'screenshots/online-kitchen-host.png' });
 // hold (ch4 step 1): both hold space
-await host.evaluate(() => app.startStep(3, 1)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'hold');
+await host.evaluate(() => app.startStep(5, 1)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'hold');
 await readyBoth(); await host.keyboard.down('Space'); await guest.keyboard.down('Space'); await host.waitForTimeout(5000);
 console.log('hold progress host', await host.evaluate(() => app.scene.prog.toFixed(2)), 'guest', await guest.evaluate(() => app.scene.prog.toFixed(2)), 'grips', await host.evaluate(() => app.scene.grip.join(',')));
 await guest.keyboard.up('Space'); await host.waitForTimeout(2500); console.log('guest let go -> grips', await host.evaluate(() => app.scene.grip.join(',')));
 await host.keyboard.up('Space');
 // drive (ch6 step 4): guest navigates first half
-await host.evaluate(() => app.startStep(5, 4)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'drive');
+await host.evaluate(() => app.startStep(7, 4)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'drive');
 await readyBoth(); await guest.waitForTimeout(1500); await guest.keyboard.press('ArrowLeft'); await host.waitForTimeout(400);
 console.log('drive: host sees call', await host.evaluate(() => app.scene.call), 'driver slot', await host.evaluate(() => app.scene.driver()), 'd host/guest', await host.evaluate(() => Math.round(app.scene.d)), await guest.evaluate(() => Math.round(app.scene.d)));
 await host.screenshot({ path: 'screenshots/online-drive-host-driver.png' }); await guest.screenshot({ path: 'screenshots/online-drive-guest-nav.png' });

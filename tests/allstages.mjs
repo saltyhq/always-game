@@ -5,7 +5,7 @@ const b = await webkit.launch(); const p = await (await b.newContext({ viewport:
 p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 await p.goto(url); await p.waitForTimeout(600);
 const out = await p.evaluate(async () => {
-  const sleep = (ms) => new Promise(r => setTimeout(r, ms)); const res = []; app.mode = 'solo'; app.chars = ['milo', 'juno'];
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms)); const res = []; app.mode = 'solo'; app.chars = ['james', 'sarah'];
   const C = (await import('./js/campaign.js')); let totalW = 0, levels = 0;
   for (let ci = 0; ci < C.CHAPTERS.length; ci++) for (let si = 0; si < C.CHAPTERS[ci].steps.length; si++) {
     const [type, id] = C.CHAPTERS[ci].steps[si]; const t0 = performance.now();

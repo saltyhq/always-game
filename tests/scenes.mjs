@@ -7,7 +7,7 @@ const p = await ctx.newPage(); const errs = [];
 p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack||'').split('\n').slice(0,3).join(' | ')));
 await p.goto(url); await p.waitForTimeout(800);
 for (const [ci, si, wait, name] of steps) {
-  await p.evaluate(([ci, si]) => { app.mode = 'solo'; app.chars = ['milo', 'juno']; if (ci === 'map') app.goto({ s: 'map' }); else if (typeof ci === 'string') app.goto({ s: ci, id: si }); else app.startStep(ci, si); }, [ci, si]);
+  await p.evaluate(([ci, si]) => { app.mode = 'solo'; app.chars = ['james', 'sarah']; if (ci === 'map') app.goto({ s: 'map' }); else if (typeof ci === 'string') app.goto({ s: ci, id: si }); else app.startStep(ci, si); }, [ci, si]);
   await p.waitForTimeout(wait || 1500);
   await p.screenshot({ path: `screenshots/${name || ('s' + ci + '-' + si)}.png` });
 }

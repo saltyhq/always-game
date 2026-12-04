@@ -187,5 +187,5 @@ for (let o = 4; o <= 6; o++) NOTE_NAMES.forEach((n, i) => { SFX['note' + n + o] 
 });
 ['meadow', 'city', 'haze', 'night', 'cave', 'highland', 'ruin', 'valley'].forEach((w, i) => { SFX['step_' + w] = [{ n: 1, d: 0.03, v: 0.04, hp: 300 + i * 200, lp: 1500 + i * 500 }]; SFX['amb_' + w] = [{ f: 300 + i * 60, d: 0.4, w: 'sine', v: 0.03, s: 1.2 }]; });
 for (let i = 0; i < 12; i++) SFX['ui' + i] = [{ f: 500 + i * 60, d: 0.04, duty: 0.25, v: 0.06 }];
-['milo', 'juno', 'ruiz', 'lupe', 'dex', 'sal', 'nana', 'kit', 'conductor', 'ranger', 'maya', 'otto', 'narr'].forEach((n, i) => { SFX['voice_' + n] = [{ f: [300, 420, 220, 380, 180, 160, 460, 340, 240, 200, 400, 320, 260][i], d: 0.03, duty: 0.25, v: 0.035 }]; });
+['james', 'sarah', 'ruiz', 'lupe', 'dex', 'sal', 'nana', 'kit', 'conductor', 'ranger', 'maya', 'otto', 'narr'].forEach((n, i) => { SFX['voice_' + n] = [{ f: [300, 420, 220, 380, 180, 160, 460, 340, 240, 200, 400, 320, 260][i], d: 0.03, duty: 0.25, v: 0.035 }]; });
 export const SFX_COUNT = Object.keys(SFX).length;

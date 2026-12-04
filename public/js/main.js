@@ -15,18 +15,18 @@ import { MiniGames } from './minis.js';
 import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, PauseOverlay } from './ui.js';
 
 const canvas = document.getElementById('screen'); const ctx = canvas.getContext('2d');
-const DEFAULT_PROGRESS = () => ({ v: 1, done: {}, cur: { ci: 0, si: 0 }, gems: 0, lgems: {}, artifacts: [], secrets: {}, extras: {}, pvCount: 0, stats: {} });
+const DEFAULT_PROGRESS = () => ({ v: 2, done: {}, cur: { ci: 0, si: 0 }, gems: 0, lgems: {}, artifacts: [], secrets: {}, extras: {}, pvCount: 0, stats: {} });
 
 const app = window.app = {
-  VW: 400, VH: 184, s: 4, dpr: 1, safe: { l: 0, r: 0, t: 0, b: 0 }, mode: null, chars: ['milo', 'juno'], scene: null, paused: null,
+  VW: 400, VH: 184, s: 4, dpr: 1, safe: { l: 0, r: 0, t: 0, b: 0 }, mode: null, chars: ['james', 'sarah'], scene: null, paused: null,
   progress: DEFAULT_PROGRESS(), toasts: [], shakeT: 0, shakeX: 0, shakeY: 0, portraits: {}, isIOS: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   standalone: window.navigator.standalone || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches,
   init() {
-    this.heroSprites = { milo: buildHero(HEROES.milo), juno: buildHero(HEROES.juno), milo_old: buildHero(HEROES.milo, 2), juno_old: buildHero(HEROES.juno, 2) };
-    this.oldDefs = { milo: { ...HEROES.milo, age: 2 }, juno: { ...HEROES.juno, age: 2 } };
+    this.heroSprites = { james: buildHero(HEROES.james), sarah: buildHero(HEROES.sarah), james_old: buildHero(HEROES.james, 2), sarah_old: buildHero(HEROES.sarah, 2) };
+    this.oldDefs = { james: { ...HEROES.james, age: 2 }, sarah: { ...HEROES.sarah, age: 2 } };
     this.npcSprites = {}; for (const k in NPCS) this.npcSprites[k] = buildNPC(NPCS[k]);
     this.enemySprites = buildEnemies();
-    this.faces = {}; for (const k of ['milo', 'juno']) { const [c, g] = mkCanvas(12, 12); g.drawImage(this.heroSprites[k].idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this.faces[k] = c; }
+    this.faces = {}; for (const k of ['james', 'sarah']) { const [c, g] = mkCanvas(12, 12); g.drawImage(this.heroSprites[k].idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this.faces[k] = c; }
     this.flipCache = new Map();
     try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (st.music === false) Audio.setMusic(false); if (st.sfx === false) Audio.setSfx(false); } catch (e) {}
     Input.init(canvas); Input.onFirstGesture = () => Audio.unlock();
@@ -79,12 +79,12 @@ const app = window.app = {
   buildStep(d) {
     const C = CHAPTERS[d.ci]; const [type, id] = C.steps[d.si]; this.cur = { ci: d.ci, si: d.si };
     if (this.mode !== 'online' || Net.isHost) { this.progress.cur = { ci: d.ci, si: d.si }; this.save(); }
-    if (type === 'cut') { this.scene = new CutScene(this, id, { age: d.ci >= 5 || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : C.music); }
+    if (type === 'cut') { this.scene = new CutScene(this, id, { age: d.ci >= 7 || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : C.music); }
     else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; Audio.play(cfg.music || C.music); if (d.ci >= 5) this.useOld(true); else this.useOld(false); }
     else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play('boss'); this.useOld(d.ci >= 5); }
     else if (type === 'mini') { this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); Audio.play('mini'); }
   },
-  useOld(on) { /* heroes age in the last chapter */ const a = this.heroSprites; if (!this._young) this._young = { milo: a.milo, juno: a.juno }; a.milo = on ? a.milo_old : this._young.milo; a.juno = on ? a.juno_old : this._young.juno; },
+  useOld(on) { /* heroes age in the last chapter */ const a = this.heroSprites; if (!this._young) this._young = { james: a.james, sarah: a.sarah }; a.james = on ? a.james_old : this._young.james; a.sarah = on ? a.sarah_old : this._young.sarah; },
   startStep(ci, si) { this.goto({ s: 'step', ci, si }); },
   restartStep() { if (this.desc) this.goto({ ...this.desc, spawn: undefined }); },
   nextStep() {
@@ -112,6 +112,7 @@ const app = window.app = {
   miniDone(name, res) {
     if (name === 'billiards') { this.progress.stats.billiardsWinner = this.progress.stats.billiardsWinner || res.winner; this.gotArtifact('k1', true); }
     if (name === 'pingpong') { this.progress.stats.bestRally = Math.max(this.progress.stats.bestRally || 0, res.best || 0); this.gotArtifact('k2', true); }
+    if (name === 'comedy') this.progress.stats.bestLaugh = Math.max(this.progress.stats.bestLaugh || 0, res.score || 0);
     if (res && res.key) this.gotArtifact(res.key, true);
     if (this.desc && this.desc.s === 'step') this.nextStep(); else this.goto({ s: 'map' });
   },
@@ -124,7 +125,7 @@ const app = window.app = {
   chapterDone(i) { return CHAPTERS[i].steps.every((_, si) => this.progress.done[i + '-' + si]); },
   stepUnlocked(ci, si) { return this.chapterUnlocked(ci) && (si === 0 || this.progress.done[ci + '-' + (si - 1)] || this.progress.done[ci + '-' + si]); },
   // ---------------- saves ----------------
-  loadProgress() { try { const p = JSON.parse(localStorage.getItem('always_progress') || 'null'); if (p && p.v === 1) this.progress = { ...DEFAULT_PROGRESS(), ...p }; } catch (e) {} },
+  loadProgress() { try { const p = JSON.parse(localStorage.getItem('always_progress') || 'null'); if (p && p.v === 2) this.progress = { ...DEFAULT_PROGRESS(), ...p }; } catch (e) {} },
   save() {
     if (this.mode === 'online' && !Net.isHost) return;
     try { localStorage.setItem('always_progress', JSON.stringify(this.progress)); } catch (e) {}
@@ -133,7 +134,7 @@ const app = window.app = {
   saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn })); } catch (e) {} },
   // ---------------- online ----------------
   hostOnline() {
-    this.mode = 'online'; this.loadProgress(); this.chars = ['milo', 'juno'];
+    this.mode = 'online'; this.loadProgress(); this.chars = ['james', 'sarah'];
     let code = null; try { code = localStorage.getItem('sbs_room'); } catch (e) {}
     Net.connect('host', code); this.goto({ s: 'lobby' }, true);
   },
@@ -148,7 +149,7 @@ const app = window.app = {
   swapChars() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'swapchars' }); return; } this.chars = [this.chars[1], this.chars[0]]; if (this.mode === 'online') Net.send({ t: 'chars', chars: this.chars }); },
   wireNet() {
     Net.on('guest', () => { Audio.sfx('join'); this.toast([{ who: 'narr', text: 'Your friend joined! Together again.' }]); if (this.desc && this.desc.s !== 'lobby') Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true }); else Net.send({ t: 'chars', chars: this.chars, prog: this.progress }); });
-    Net.on('hosted', (m) => { if (m.save && m.save.v === 1) { const local = this.progress; const srv = m.save; if (Object.keys(srv.done || {}).length > Object.keys(local.done || {}).length) this.progress = { ...DEFAULT_PROGRESS(), ...srv }; } if (m.guest) Net.emit('guest', {}); });
+    Net.on('hosted', (m) => { if (m.save && m.save.v === 2) { const local = this.progress; const srv = m.save; if (Object.keys(srv.done || {}).length > Object.keys(local.done || {}).length) this.progress = { ...DEFAULT_PROGRESS(), ...srv }; } if (m.guest) Net.emit('guest', {}); });
     Net.on('guestleft', () => { Audio.sfx('leave'); this.toast([{ who: 'narr', text: 'Your friend dropped out. They can rejoin with the same link; the game keeps going.' }]); });
     Net.on('hostleft', () => { this.toast([{ who: 'narr', text: 'The host disconnected. Waiting for them to come back...' }]); });
     Net.on('joined', () => { Audio.sfx('join'); });
@@ -157,12 +158,14 @@ const app = window.app = {
     Net.on('chars', (m) => { if (!Net.isHost) { this.chars = m.chars; if (m.prog) this.progress = m.prog; } });
     Net.on('toast', (m) => { if (!Net.isHost) this.toast(m.lines, false); });
     Net.on('mapsel', (m) => { if (this.scene instanceof MapScene) this.scene.sel = m.ci; });
-    Net.on('cut', (m) => { if (!Net.isHost && this.scene instanceof CutScene) { while (this.scene.i < m.i) { this.scene.chars = 1e9; this.scene.advance(); } } });
-    Net.on('ev2', (m) => { if (!Net.isHost) return; if (m.e === 'swapchars') this.swapChars(); if (m.e === 'adv' && this.scene instanceof CutScene) this.cutAdvance(); if (m.e === 'skip' && this.scene instanceof CutScene) this.cutSkip(); });
+    Net.on('cut', (m) => { if (!Net.isHost && this.scene instanceof CutScene) { let n = 0; while (this.scene.i < m.i && !this.scene.finished && n++ < 200) { if (this.scene.pendingChoice) this.scene.choose(0); this.scene.chars = 1e9; this.scene.advance(); } } });
+    Net.on('cutchoice', (m) => { if (!Net.isHost && this.scene instanceof CutScene && this.scene.i === m.i) this.scene.choose(m.k); });
+    Net.on('ev2', (m) => { if (!Net.isHost) return; if (m.e === 'swapchars') this.swapChars(); if (m.e === 'adv' && this.scene instanceof CutScene) this.cutAdvance(); if (m.e === 'skip' && this.scene instanceof CutScene) this.cutSkip(); if (m.e === 'choice' && this.scene instanceof CutScene && this.scene.i === m.i) { this.scene.choose(m.k); Net.send({ t: 'cutchoice', i: m.i, k: m.k }); } });
     for (const t of ['s', 'g', 'ev']) Net.on(t, (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
     Net.on('mg', (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
   },
   cutAdvance() { const sc = this.scene; sc.advance(); if (this.mode === 'online') Net.send({ t: 'cut', i: sc.i }); if (sc.finished) this.nextStep(); },
+  cutChoose(k) { const sc = this.scene; if (!sc.pendingChoice || !sc.canPick()) return; if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'choice', i: sc.i, k }); return; } sc.choose(k); if (this.mode === 'online') Net.send({ t: 'cutchoice', i: sc.i, k }); },
   cutSkip() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'skip' }); return; } this.nextStep(); },
   // ---------------- toasts ----------------
   toast(lines, broadcast) { if (!lines || !lines.length) return; lines = lines.map(l => Array.isArray(l) ? { who: l[0], text: String(l[1] || ''), mood: l[2] } : { ...l, text: String(l.text || '') }); if (broadcast && this.mode === 'online' && Net.isHost) Net.send({ t: 'toast', lines }); this.toasts.push(...lines.map(l => ({ ...l, t: 0, dur: 1.6 + l.text.length * 0.045 }))); },
@@ -186,6 +189,7 @@ const app = window.app = {
     if (sc instanceof CutScene) {
       const taps = Input.consumeTaps(); const skipHit = taps.some(t => t.x > this.VW - this.safe.r - 56 && t.y > this.VH - this.safe.b - 30);
       if (skipHit) this.cutSkip();
+      else if (sc.pendingChoice) { for (const t of taps) { const k = sc.hitChoice(t.x, t.y); if (k >= 0) { this.cutChoose(k); break; } } ['Digit1', 'Digit2', 'Digit3'].forEach((d, k) => { if (Input.keyPressed(d)) this.cutChoose(k); }); }
       else if (taps.length || Input.keyPressed('Space', 'Enter', 'KeyZ', 'KeyX')) { if (this.mode === 'online' && !Net.isHost) Net.send({ t: 'ev2', e: 'adv' }); else this.cutAdvance(); }
     }
     if (this.toasts.length && sc.players) { const taps = Input.taps; for (let i = taps.length - 1; i >= 0; i--) if (taps[i].y > this.VH - 50 && taps[i].x > this.VW * 0.3 && taps[i].x < this.VW * 0.7) { this.toasts.shift(); taps.splice(i, 1); break; } }
@@ -247,7 +251,7 @@ const app = window.app = {
   drawRotate(g) {
     const VW = this.VW, VH = this.VH; g.fillStyle = '#1b1430'; g.fillRect(0, 0, VW, VH);
     const t = performance.now() / 1000; const fi = Math.floor(t * 4) % 4;
-    g.drawImage(this.heroSprites.milo.idle[fi][0], VW / 2 - 20, VH / 2 - 40); g.drawImage(this.heroSprites.juno.idle[fi][1], VW / 2 + 2, VH / 2 - 40);
+    g.drawImage(this.heroSprites.james.idle[fi][0], VW / 2 - 20, VH / 2 - 40); g.drawImage(this.heroSprites.sarah.idle[fi][1], VW / 2 + 2, VH / 2 - 40);
     const ang = Math.sin(t * 2) > 0; g.save(); g.translate(VW / 2, VH / 2 + 10); if (ang) g.rotate(Math.PI / 2); g.drawImage(icon('phone', '#fff6e0'), -6, -6); g.restore();
     ['Turn your', 'phone', 'sideways'].forEach((s, i) => drawText(g, s, VW / 2, VH / 2 + 28 + i * 10, '#ffd75e', { align: 'center' }));
   },
