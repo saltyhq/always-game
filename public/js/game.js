@@ -1,0 +1,693 @@
+// Platformer scene: levels, boss arenas and secret rooms. Host simulates the world; each phone simulates its own hero.
+import { buildLevel, buildArena, LH } from './levelgen.js';
+import { TILESETS, drawSolidTile, drawProp, building, buildBackground, drawBackground } from './art.js';
+import { ENEMY_TYPES, NPCS } from './chars.js';
+import { mkCanvas, clamp, rng } from './util.js';
+import { drawText, textWidth } from './font.js';
+import { icon } from './icons.js';
+import { FX } from './fx.js';
+import { Audio } from './audio.js';
+import { Input } from './input.js';
+import { Net } from './net.js';
+import { artifactInfo, NPC_LINES, PV_LINES } from './campaign.js';
+import { makeBoss } from './bosses.js';
+import { BOSS_LINES } from './story.js';
+
+const T = 16, G = 1500, JUMP = 400, TOSS = 610, SPRING = 690, RUN = 105, MAXFALL = 380, PW = 10, PH = 14;
+const GROUP_COLORS = { p: '#ff7a5a', q: '#5ad0a0', r: '#c07aff' };
+
+export class LevelScene {
+  constructor(app, opts) {
+    this.app = app; this.opts = opts; this.kind = opts.kind; this.id = opts.id; this.cfg = opts.cfg;
+    this.fx = new FX(); this.t = 0; this.lt = 0; this.time = 0;
+    const cfg = this.cfg;
+    this.L = this.kind === 'boss' ? buildArena(opts.id, cfg) : buildLevel(opts.id, cfg, cfg.chunks ? ['start', ...cfg.chunks, 'artifactledge', 'exit'] : null);
+    const L = this.L;
+    this.ts = TILESETS[cfg.ts] || TILESETS.meadow;
+    this.grav = cfg.grav || 1; this.wind = cfg.wind || 0; this.dark = !!cfg.dark;
+    this.bg = buildBackground(cfg.bg, app.VH);
+    this.renderStatic();
+    // world state
+    this.collected = new Set(opts.collected || []);
+    this.enemies = L.enemies.map(e => ({ ...e, vx: 0, vy: 0, face: -1, hp: ENEMY_TYPES[e.type].hp, alive: true, t: Math.random() * 3, hx: e.x, hy: e.y, inv: 0, state: 0, rx: e.x, ry: e.y }));
+    this.crates = L.crates.map(c => ({ ...c, vy: 0, rx: c.x, ry: c.y }));
+    this.crumbles = L.crumbles.map(c => ({ ...c, s: 0, t: 0 }));
+    this.plateOn = L.plates.map(() => 0); this.latched = new Set(); this.doorOpen = {}; this.doorAmt = L.doors.map(() => 0);
+    this.proj = []; this.cp = 0; this.pvVisited = new Set(); this.exitWait = [false, false];
+    this.toastCool = 0; this.signNear = null; this.done = false; this.endTimer = 0;
+    // players
+    const sp = opts.spawn;
+    this.players = [0, 1].map(i => this.makePlayer(i, sp ? { x: sp.x + i * 14, y: sp.y } : L.spawn[i]));
+    this.ctrl = 0; // solo: which hero is controlled
+    this.partnerMode = 'follow';
+    this.cam = { x: 0, y: 0 }; this.snapCam();
+    this.boss = this.kind === 'boss' ? makeBoss(opts.id, this) : null;
+    this.title = cfg.name || (this.boss && this.boss.name) || ''; this.titleT = 3.5;
+    this.netAcc = 0; this.snapVer = 0; this.gcVer = 0;
+    this.stats = { gems: 0, revives: 0, falls: 0 };
+    if (this.boss && app.isHost) { const bl = BOSS_LINES[opts.id]; if (bl) app.toast(bl.intro, true); }
+  }
+  makePlayer(slot, pos) {
+    const ch = this.app.chars[slot];
+    return { slot, char: ch, x: pos.x, y: pos.y, vx: 0, vy: 0, face: slot ? -1 : 1, onGround: false, coyote: 0, jbuf: 0, climb: false, drop: 0, hp: 3, max: 3, inv: 0, state: 'ok', punch: 0, pcool: 0, lift: 0, anim: 'idle', at: 0, safe: { x: pos.x, y: pos.y }, standOn: null, rx: pos.x, ry: pos.y, stuck: 0, prevX: pos.x, prevY: pos.y, jumpHeld: false, landed: 0, push: 0, inDir: 0 };
+  }
+  owns(slot) { return this.app.mode !== 'online' ? true : (Net.isHost ? slot === 0 : slot === 1); }
+  get host() { return this.app.mode !== 'online' || Net.isHost; }
+  partnerOf(p) { return this.players[1 - p.slot]; }
+
+  // ---------- static layer ----------
+  renderStatic() {
+    const L = this.L, ts = this.ts, segW = 256; this.segs = [];
+    const solid = (x, y) => x < 0 || x >= L.W || (y >= 0 && y < L.H && L.tiles[y * L.W + x] === 1);
+    const depthMap = new Uint8Array(L.W * L.H);
+    for (let x = 0; x < L.W; x++) { let d = 0; for (let y = 0; y < L.H; y++) { if (L.tiles[y * L.W + x] === 1) { depthMap[y * L.W + x] = d; d++; } else d = 0; } }
+    const bld = [];
+    if (this.cfg.police) bld.push(['police', 4 * T, (L.H - 2) * T]);
+    for (const pv of L.pvs) bld.push(['pv', pv.x - 60, pv.y]);
+    for (const e of L.exits) bld.push(['exit', e.x - 14, e.y]);
+    const bcache = {};
+    for (let sx = 0; sx < L.W * T; sx += segW) {
+      const [c, g] = mkCanvas(segW, L.H * T); g.translate(-sx, 0);
+      for (const [k, bx, by] of bld) { const b = bcache[k] || (bcache[k] = building(k)); if (bx + b.width >= sx && bx <= sx + segW) g.drawImage(b, bx, by - b.height); }
+      for (const d of L.decor) if (d.x > sx - 40 && d.x < sx + segW + 40) drawProp(g, d.name, d.x, d.y, d.seed, ts);
+      const x0 = Math.max(0, Math.floor(sx / T) - 1), x1 = Math.min(L.W, Math.ceil((sx + segW) / T) + 1);
+      for (let y = 0; y < L.H; y++) for (let x = x0; x < x1; x++) {
+        const v = L.tiles[y * L.W + x], px = x * T, py = y * T;
+        if (v === 1) drawSolidTile(g, ts, px, py, x, y, { u: !solid(x, y - 1) && y > 0, d: !solid(x, y + 1) && y < L.H - 1, l: !solid(x - 1, y), r: !solid(x + 1, y) }, depthMap[y * L.W + x]);
+        else if (v === 2) { // wooden bridge plank
+          g.fillStyle = '#8a5a32'; g.fillRect(px, py, T, 5); g.fillStyle = '#c08a52'; g.fillRect(px, py, T, 2); g.fillStyle = '#5a3a22'; g.fillRect(px + 7, py, 1, 5); g.fillRect(px, py + 5, T, 1);
+          g.fillStyle = '#c8a070'; if (L.tiles[y * L.W + x - 1] !== 2) g.fillRect(px, py - 6, 2, 11); if (L.tiles[y * L.W + x + 1] !== 2) g.fillRect(px + 14, py - 6, 2, 11);
+          g.fillStyle = '#a88050'; g.fillRect(px, py - 5, T, 1);
+        } else if (v === 3) { g.fillStyle = '#8a5a32'; g.fillRect(px + 2, py, 2, T); g.fillRect(px + 12, py, 2, T); g.fillStyle = '#c08a52'; for (let k = 2; k < T; k += 5) g.fillRect(px + 2, py + k, 12, 2); }
+        else if (v === 4) { for (let k = 0; k < 4; k++) { g.fillStyle = '#c8c8d8'; g.fillRect(px + k * 4 + 1, py + 10, 2, 6); g.fillRect(px + k * 4 + 1.5 | 0, py + 8, 1, 2); g.fillStyle = '#7a7a8a'; g.fillRect(px + k * 4 + 2, py + 11, 1, 5); } }
+      }
+      for (const s of L.signs) if (s.x > sx - 20 && s.x < sx + segW + 20) drawProp(g, 'sign', s.x - 6, s.y, 1, ts);
+      this.segs.push(c);
+    }
+  }
+  tileAt(x, y) { const L = this.L; if (x < 0 || x >= L.W) return 1; if (y < 0) return 0; if (y >= L.H) return 0; return L.tiles[y * L.W + x]; }
+  solidTile(tx, ty) {
+    const v = this.tileAt(tx, ty); if (v === 1) return true;
+    if (this.solidExtra.has(tx + ',' + ty)) return true;
+    return false;
+  }
+  computeSolidExtra() {
+    const s = new Set(), L = this.L;
+    L.doors.forEach((d, i) => { if (this.doorAmt[i] < 0.5) s.add(d.x + ',' + d.y); });
+    L.appear.forEach(a => { if (this.latched.has(a.g)) s.add(a.x + ',' + a.y); });
+    this.crumbles.forEach(c => { if (c.s < 2) s.add(c.x + ',' + c.y); });
+    this.solidExtra = s;
+  }
+  moverPos(m, t) { const len = Math.abs(m.dx) + Math.abs(m.dy); const per = len / 38; let k = ((t / per + m.ph * 2) % 2); k = k > 1 ? 2 - k : k; k = k * k * (3 - 2 * k); return { x: m.x + m.dx * k, y: m.y + m.dy * k }; }
+  boxes(except) { // solid boxes: crates
+    const b = []; for (const c of this.crates) if (c !== except) b.push({ x: c.rx, y: c.ry, w: 16, h: 16, crate: c }); return b;
+  }
+  // ---------- player physics ----------
+  collideX(p) {
+    const top = p.y - PH, bot = p.y - 0.01; const l = p.x - PW / 2, r = p.x + PW / 2;
+    const ty0 = Math.floor(top / T), ty1 = Math.floor(bot / T);
+    if (p.vx > 0 || p.pushDir > 0) { const tx = Math.floor(r / T); for (let ty = ty0; ty <= ty1; ty++) if (this.solidTile(tx, ty)) { p.x = tx * T - PW / 2 - 0.01; p.vx = Math.min(0, p.vx); p.wallHit = 1; } }
+    if (p.vx < 0 || p.pushDir < 0) { const tx = Math.floor(l / T); for (let ty = ty0; ty <= ty1; ty++) if (this.solidTile(tx, ty)) { p.x = (tx + 1) * T + PW / 2 + 0.01; p.vx = Math.max(0, p.vx); p.wallHit = -1; } }
+    for (const b of this.boxes()) {
+      if (p.y - PH < b.y + b.h && p.y > b.y + 0.5 && p.x + PW / 2 > b.x && p.x - PW / 2 < b.x + b.w) {
+        if (p.x < b.x + b.w / 2) { p.x = b.x - PW / 2; p.touchCrate = { c: b.crate, dir: 1 }; } else { p.x = b.x + b.w + PW / 2; p.touchCrate = { c: b.crate, dir: -1 }; }
+        p.vx = 0;
+      }
+    }
+  }
+  landOn(p, prevBot) {
+    // returns surface y if landing this frame
+    const L = this.L; const l = p.x - PW / 2 + 1, r = p.x + PW / 2 - 1; const bot = p.y;
+    let best = null; const consider = (y, what) => { if (y >= prevBot - 0.5 && y <= bot + 0.01 && (best === null || y < best.y)) best = { y, what }; };
+    for (let tx = Math.floor(l / T); tx <= Math.floor(r / T); tx++) {
+      for (let ty = Math.floor((prevBot - 1) / T); ty <= Math.floor(bot / T); ty++) {
+        const v = this.tileAt(tx, ty); const y = ty * T;
+        if (this.solidTile(tx, ty)) consider(y, 'solid');
+        else if (v === 2 && p.drop <= 0 && !p.climb) consider(y, 'plank');
+        else if (v === 3 && !p.climb && this.tileAt(tx, ty - 1) !== 3 && p.drop <= 0) consider(y, 'plank');
+      }
+    }
+    for (const m of L.movers) { const mp = this.moverPos(m, this.lt); if (r > mp.x && l < mp.x + m.w) consider(mp.y, { mover: m }); }
+    for (const b of this.boxes()) if (r > b.x && l < b.x + b.w) consider(b.y, 'crate');
+    const q = this.partnerOf(p);
+    if (q.state === 'ok' && Math.abs(q.rx - p.x) < PW && p.state === 'ok') consider(q.ry - PH, { partner: q });
+    return best;
+  }
+  stepPlayer(p, inp, dt) {
+    if (p.state === 'exit') { p.vx = 0; return; }
+    if (p.state === 'bubble') return this.stepBubble(p, inp, dt);
+    const ground = p.onGround; p.prevX = p.x; p.prevY = p.y;
+    const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0); p.inDir = dir;
+    if (dir) p.face = dir;
+    p.inv = Math.max(0, p.inv - dt); p.punch = Math.max(0, p.punch - dt); p.pcool = Math.max(0, p.pcool - dt); p.lift = Math.max(0, p.lift - dt); p.drop = Math.max(0, p.drop - dt);
+    // ladder
+    const ctx = Math.floor(p.x / T), cty = Math.floor((p.y - 6) / T), ctyF = Math.floor((p.y + 1) / T);
+    const onLadder = this.tileAt(ctx, cty) === 3 || (inp.d && this.tileAt(ctx, ctyF) === 3);
+    if (!p.climb && onLadder && (inp.u || (inp.d && this.tileAt(ctx, ctyF) === 3))) { p.climb = true; p.x += (ctx * T + 8 - p.x) * 0.5; }
+    if (p.climb) {
+      if (!onLadder && this.tileAt(ctx, ctyF) !== 3) p.climb = false;
+      p.vx = dir * 45; p.vy = ((inp.d ? 1 : 0) - (inp.u ? 1 : 0)) * 75;
+      if (inp.jp) { p.climb = false; p.vy = -JUMP * 0.75; inp.jp = false; Audio.sfx('jump'); }
+      if (p.vy && Math.floor(this.t * 6) !== Math.floor((this.t - dt) * 6)) Audio.sfx('ladder');
+    } else {
+      const acc = ground ? 1500 : 1000; const target = dir * RUN;
+      if (p.vx < target) p.vx = Math.min(target, p.vx + acc * dt); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * dt);
+      if (this.wind) p.vx += this.wind * dt * (ground ? 2 : 4) * Math.sin(this.lt * 0.4 + 1) ;
+      p.vy = Math.min(MAXFALL * (this.grav < 1 ? 0.7 : 1), p.vy + G * this.grav * dt);
+      // jump
+      if (ground) p.coyote = 0.1; else p.coyote -= dt;
+      if (inp.jp) p.jbuf = 0.12; else p.jbuf -= dt;
+      if (p.jbuf > 0 && inp.d && ground && p.groundWhat === 'plank') { p.drop = 0.25; p.jbuf = 0; p.onGround = false; }
+      else if (p.jbuf > 0 && p.coyote > 0) {
+        p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; Audio.sfx(p.slot ? 'jump2' : 'jump'); this.fx.burst('dust', p.x, p.y);
+        if (p.standOn && p.standOn.partner) p.vy -= 20;
+      }
+      if (p.jumpHeld && !inp.j && p.vy < -120) { p.vy *= 0.5; p.jumpHeld = false; }
+      if (p.vy >= 0) p.jumpHeld = false;
+    }
+    // carried by mover / partner
+    if (p.onGround && p.standOn) {
+      if (p.standOn.mover) { const m = p.standOn.mover; const a = this.moverPos(m, this.lt - dt), b = this.moverPos(m, this.lt); p.x += b.x - a.x; p.y += b.y - a.y; }
+      else if (p.standOn.partner) { const q = p.standOn.partner; p.x += (q.rx - (q.lastRx ?? q.rx)); }
+    }
+    // move X
+    p.touchCrate = null; p.wallHit = 0; p.pushDir = dir;
+    p.x += p.vx * dt; this.collideX(p);
+    // move Y
+    const prevBot = p.y; p.y += p.vy * dt;
+    p.onGround = false; p.standOn = null;
+    if (p.vy >= 0) {
+      const s = this.landOn(p, prevBot);
+      if (s) {
+        if (!ground && p.vy > 200) { this.fx.burst('land', p.x, s.y); Audio.sfx('land'); p.landed = 0.12; }
+        p.y = s.y; p.vy = 0; p.onGround = true; p.groundWhat = typeof s.what === 'string' ? s.what : 'obj'; p.standOn = typeof s.what === 'object' ? s.what : null;
+        if (s.what === 'solid' && !p.climb) { const tx = Math.floor(p.x / T); const ty = Math.floor(s.y / T); if (!this.crumbleAt(tx, ty) && this.solidTile(tx - 1, ty) && this.solidTile(tx + 1, ty)) p.safe = { x: p.x, y: p.y }; }
+        if (p.climb && !inp.d) p.climb = this.tileAt(Math.floor(p.x / T), Math.floor((p.y - 6) / T)) === 3 && inp.u;
+      }
+    } else {
+      const top = p.y - PH; const ty = Math.floor(top / T);
+      for (let tx = Math.floor((p.x - PW / 2 + 1) / T); tx <= Math.floor((p.x + PW / 2 - 1) / T); tx++) if (this.solidTile(tx, ty)) { p.y = (ty + 1) * T + PH; p.vy = 0; }
+      for (const b of this.boxes()) if (p.x + PW / 2 > b.x && p.x - PW / 2 < b.x + b.w && top < b.y + b.h && top > b.y) { p.y = b.y + b.h + PH; p.vy = 0; }
+    }
+    // springs
+    for (const s of this.L.springs) if (p.vy >= 0 && Math.abs(p.x - (s.x + 8)) < 9 && Math.abs(p.y - (s.y + 8)) < 6) { p.vy = -SPRING * (this.grav < 1 ? 0.85 : 1); p.onGround = false; s.anim = 0.3; Audio.sfx('spring'); this.fx.burst('springpuff', s.x + 8, s.y + 8); }
+    // hazards
+    const tx = Math.floor(p.x / T), tyF = Math.floor((p.y - 2) / T), tyM = Math.floor((p.y - 8) / T);
+    if (this.tileAt(tx, tyF) === 4 && (p.y % T) > 9) this.hurt(p, 1, 0);
+    if (this.tileAt(tx, tyF) === 5 || this.tileAt(tx, tyM) === 5) { this.fx.burst('splash', p.x, Math.floor(p.y / T) * T); Audio.sfx('splash'); this.fallOut(p); }
+    if (p.y > this.L.H * T + 24) { Audio.sfx('fall'); this.fallOut(p); }
+    // action: toss or punch
+    if (inp.ap && p.pcool <= 0) {
+      const q = this.partnerOf(p);
+      const qOnMe = q.state === 'ok' && Math.abs(q.rx - p.x) < PW + 2 && Math.abs(q.ry - (p.y - PH)) < 3;
+      const meOnQ = this.app.mode === 'solo' && p.standOn && p.standOn.partner;
+      if (qOnMe) { this.doToss(q, p); p.lift = 0.35; p.pcool = 0.4; }
+      else if (meOnQ) { p.vy = -TOSS; p.onGround = false; this.fx.burst('tossburst', p.x, p.y); Audio.sfx('toss'); p.pcool = 0.4; }
+      else { p.punch = 0.18; p.pcool = 0.3; Audio.sfx('whiff'); this.tryInteract(p); }
+    }
+    // animation state
+    p.at += dt;
+    const prev = p.anim;
+    if (p.climb) p.anim = 'climb';
+    else if (p.punch > 0) p.anim = 'punch';
+    else if (p.lift > 0) p.anim = 'lift';
+    else if (p.inv > 1.0) p.anim = 'hurt';
+    else if (!p.onGround) p.anim = p.vy < 0 ? 'jump' : 'fall';
+    else if (p.touchCrate && dir) p.anim = 'push';
+    else if (Math.abs(p.vx) > 10) p.anim = 'run';
+    else p.anim = 'idle';
+    if (prev !== p.anim) p.at = 0;
+    if (p.anim === 'run' && Math.random() < 0.08) this.fx.burst('dust', p.x, p.y, { dir: p.face });
+    p.rx = p.x; p.ry = p.y;
+  }
+  crumbleAt(tx, ty) { return this.crumbles.find(c => c.x === tx && c.y === ty); }
+  stepBubble(p, inp, dt) {
+    const q = this.partnerOf(p); p.inv = 0; p.at += dt; p.anim = 'hurt';
+    let tx = q.state === 'ok' ? q.rx : p.x, ty = q.state === 'ok' ? q.ry - 20 : p.y;
+    const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
+    const sp = d > 200 ? 140 : 45;
+    p.vx = dx / d * sp + ((inp.r ? 1 : 0) - (inp.l ? 1 : 0)) * 40; p.vy = dy / d * sp + Math.sin(this.t * 3) * 10 + ((inp.d ? 1 : 0) - (inp.u ? 1 : 0)) * 40;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.y = Math.min(p.y, this.L.H * T - 20);
+    p.rx = p.x; p.ry = p.y;
+  }
+  doToss(q, by) {
+    this.fx.burst('tossburst', q.rx, q.ry); Audio.sfx('toss');
+    if (this.owns(q.slot)) { q.vy = -TOSS; q.onGround = false; q.vx += by.face * 30; }
+    else Net.send({ t: 'ev', e: 'toss', vx: by.face * 30 });
+  }
+  hurt(p, dmg, kx) {
+    if (p.inv > 0 || p.state !== 'ok') return;
+    p.hp -= dmg; p.inv = 1.4; p.vy = -230; p.vx = (kx || -p.face) * 110; p.onGround = false; Audio.sfx('hurt'); this.fx.burst('hitspark', p.x, p.y - 8);
+    this.app.shake(4);
+    if (p.hp <= 0) this.toBubble(p);
+  }
+  toBubble(p) { p.state = 'bubble'; p.hp = 0; Audio.sfx('bubble'); p.climb = false; if (this.app.mode === 'solo' && this.ctrl === p.slot) { const q = this.partnerOf(p); if (q.state === 'ok') { this.ctrl = q.slot; this.partnerMode = 'follow'; } } }
+  fallOut(p) {
+    this.stats.falls++;
+    p.hp -= 1; p.inv = 1.4; p.vx = 0; p.vy = 0; p.x = p.safe.x; p.y = p.safe.y - 2; p.climb = false;
+    if (p.hp <= 0) this.toBubble(p); else Audio.sfx('hurt');
+  }
+  tryInteract(p) {
+    const L = this.L;
+    for (const n of L.npcs) if (Math.abs(n.x - p.x) < 24 && Math.abs(n.y - p.y) < 20) { this.request({ t: 'ev', e: 'npc', who: n.who }); return; }
+    for (const s of L.secrets) if (Math.abs(s.x - p.x) < 12 && Math.abs(s.y - p.y) < 12) { this.request({ t: 'ev', e: 'secret', room: s.room, x: s.x, y: s.y }); return; }
+  }
+  // client -> host request (or local apply)
+  request(m) { if (this.host) this.onEvent(m, true); else Net.send(m); }
+  reportHit(e, kind) {
+    e.lhit = 0.25;
+    if (this.host) this.applyHit(e.id, kind); else Net.send({ t: 'ev', e: 'hit', id: e.id, k: kind });
+  }
+  applyHit(id, kind) {
+    const e = this.enemies.find(x => x.id === id); if (!e || !e.alive || e.inv > 0) return;
+    const ty = ENEMY_TYPES[e.type];
+    if (kind === 'punch' && ty.armored) { Audio.sfx('clack'); return; }
+    e.hp -= 1; e.inv = 0.35; Audio.sfx('hit_' + e.type); this.fx.burst('hitspark', e.x, e.y - 6);
+    if (e.hp <= 0) { e.alive = false; Audio.sfx('die_' + e.type); this.fx.burst('poof', e.x, e.y - 6); this.hitstop = 0.05; }
+    else { e.vx = (kind === 'punch' ? 1 : 0) * 80 * -e.face; }
+  }
+  onEvent(m, local) {
+    // host side handling of requests (from guest or local)
+    if (!this.host) return;
+    switch (m.e) {
+      case 'hit': this.applyHit(m.id, m.k); break;
+      case 'gem': if (!this.gotGem) this.gotGem = new Set(); if (!this.gotGem.has(m.id)) { this.gotGem.add(m.id); this.collected.add(m.id); this.gcVer++; this.app.gemCollected(this.id, m.id); this.stats.gems++; } break;
+      case 'heart': this.collected.add('h' + m.id); this.gcVer++; break;
+      case 'art': if (!this.artGot) { this.artGot = true; this.collected.add('a'); this.gcVer++; this.app.gotArtifact(m.id); } break;
+      case 'cp': if (this.cp !== m.id) { this.cp = m.id; Audio.sfx('checkpoint'); const c = this.L.checkpoints.find(k => k.id === m.id); if (c) this.fx.burst('checkflag', c.x, c.y); } break;
+      case 'crumble': { const c = this.crumbles[m.i]; if (c && c.s === 0) { c.s = 1; c.t = 0.45; } break; }
+      case 'npc': if (this.toastCool <= 0) { this.app.toast(NPC_LINES[m.who] || [], true); this.toastCool = 3; } break;
+      case 'secret': if (!this.done) { this.done = true; this.app.enterSecret(m.room, { level: this.id, x: m.x, y: m.y, collected: [...this.collected] }); } break;
+      case 'bhit': if (this.boss) this.boss.hit(m.k, m.part); break;
+      case 'pv': this.visitPV(m.id); break;
+    }
+  }
+  visitPV(id) {
+    if (this.pvVisited.has(id)) return; this.pvVisited.add(id);
+    for (const p of this.players) { if (p.state === 'bubble') this.revive(p); p.hp = p.max; }
+    if (!Net.isHost || this.app.mode !== 'online') { } 
+    Net.send({ t: 'ev', e: 'heal' });
+    const n = this.app.progress.pvCount = (this.app.progress.pvCount || 0) + 1;
+    this.app.toast(PV_LINES[(n - 1) % PV_LINES.length], true); Audio.sfx('pv');
+    const pv = this.L.pvs[id]; if (pv) { this.fx.burst('hearts', pv.x, pv.y - 20); const c = this.L.checkpoints.find(k => k.pv && Math.abs(k.x - pv.x) < 2); if (c) this.cp = c.id; }
+  }
+  revive(p) {
+    p.state = 'ok'; p.hp = 2; p.inv = 1.5; p.vy = -200; p.reviveCool = 1.5; this.fx.burst('reviveburst', p.x, p.y - 8); Audio.sfx('revive'); this.stats.revives++;
+    if (!this.owns(p.slot)) Net.send({ t: 'ev', e: 'revive' });
+  }
+  respawnAll() {
+    const c = this.L.checkpoints.find(k => k.id === this.cp); const pos = c ? { x: c.x, y: c.y } : this.L.spawn[0];
+    this.players.forEach((p, i) => { p.state = 'ok'; p.hp = p.max; p.inv = 1.5; p.x = pos.x + i * 14; p.y = pos.y; p.vx = p.vy = 0; p.safe = { x: p.x, y: p.y }; p.rx = p.x; p.ry = p.y; });
+    Net.send({ t: 'ev', e: 'respawn', x: pos.x + 14, y: pos.y });
+    this.app.toast([{ who: 'narr', text: 'Back to the checkpoint. Falling down is part of it.' }], false);
+    if (this.boss) this.boss.onRespawn && this.boss.onRespawn();
+  }
+  // ---------- per-frame ----------
+  update(dt) {
+    this.t += dt; this.time += dt; this.titleT -= dt; this.toastCool -= dt;
+    if (this.hitstop > 0) { this.hitstop -= dt; return; }
+    this.lt += dt;
+    this.computeSolidExtra();
+    const mode = this.app.mode;
+    // inputs
+    const touch = Input.anyTouch;
+    let inputs = [null, null];
+    if (mode === 'local') { inputs[0] = Input.pad('p1', false); inputs[1] = Input.pad('p2', false); }
+    else if (mode === 'solo') {
+      const inp = Input.pad('any', touch);
+      if (inp.sw) this.swap();
+      inputs[this.ctrl] = inp; inputs[1 - this.ctrl] = this.aiInput(this.players[1 - this.ctrl], this.players[this.ctrl]);
+    } else { const mine = Net.isHost ? 0 : 1; inputs[mine] = Input.pad('any', touch); }
+    for (const p of this.players) p.lastRx = p.rx;
+    for (const p of this.players) if (this.owns(p.slot)) { this.stepPlayer(p, inputs[p.slot], dt); this.localInteractions(p, inputs[p.slot]); }
+    // remote player smoothing
+    for (const p of this.players) if (!this.owns(p.slot) && p.net) {
+      const n = p.net; const k = Math.min(1, dt * 18);
+      const px = n.x + n.vx * 0.05, py = n.y + n.vy * 0.05 * (n.og ? 0 : 1);
+      if (Math.abs(px - p.rx) > 64 || Math.abs(py - p.ry) > 64) { p.rx = px; p.ry = py; } else { p.rx += (px - p.rx) * k; p.ry += (py - p.ry) * k; }
+      p.x = p.rx; p.y = p.ry; p.at += dt;
+    }
+    if (this.host) this.hostUpdate(dt, inputs); else this.guestUpdate(dt);
+    if (this.boss) this.boss.update(dt, this.host);
+    this.fx.update(dt);
+    this.ambient(dt);
+    this.updateCamera(dt);
+    this.netTick(dt);
+  }
+  swap() {
+    const a = this.players[this.ctrl], b = this.players[1 - this.ctrl];
+    if (b.state !== 'ok') return;
+    this.ctrl = b.slot; this.partnerMode = 'wait'; Audio.sfx('swap'); this.fx.burst('sparkle', b.x, b.y - 16);
+  }
+  aiInput(p, leader) {
+    const inp = { l: false, r: false, u: false, d: false, j: false, jp: false, a: false, ap: false };
+    if (p.state === 'bubble' || p.state === 'exit') return inp;
+    const dx = leader.x - p.x, dy = leader.y - p.y, d = Math.hypot(dx, dy);
+    if (this.partnerMode === 'wait') { if (d > 320 && leader.onGround) { this.partnerMode = 'follow'; this.teleportNear(p, leader); } return inp; }
+    if (leader.state !== 'ok') return inp;
+    if (d > 260 || (p.stuck > 2.2 && d > 40)) { if (leader.onGround) this.teleportNear(p, leader); return inp; }
+    if (Math.abs(dx) > 28) { inp.r = dx > 0; inp.l = dx < 0; if (p.wallHit || (dy < -24 && p.onGround && Math.random() < 0.05)) { inp.jp = true; inp.j = true; } p.stuck = Math.abs(p.x - p.prevX) < 0.2 ? p.stuck + 1 / 60 : 0; }
+    else p.stuck = 0;
+    // don't walk off ledges into pits
+    const ahead = Math.floor((p.x + (inp.r ? 10 : -10)) / T); let groundAhead = false; for (let y = Math.floor(p.y / T); y < this.L.H; y++) if (this.solidTile(ahead, y) || this.tileAt(ahead, y) === 2) { groundAhead = true; break; }
+    if ((inp.l || inp.r) && !groundAhead && p.onGround) { inp.jp = true; inp.j = true; }
+    return inp;
+  }
+  teleportNear(p, leader) { p.x = leader.x - leader.face * 14; p.y = leader.y; p.vx = p.vy = 0; p.safe = { x: p.x, y: p.y }; p.stuck = 0; this.fx.burst('poof', p.x, p.y - 8); }
+  localInteractions(p, inp) {
+    if (p.state === 'bubble') return;
+    const L = this.L;
+    // enemies
+    for (const e of this.enemies) {
+      if (!e.alive || (e.lhit > 0)) continue; const ty = ENEMY_TYPES[e.type];
+      const ex = this.host ? e.x : e.rx, ey = this.host ? e.y : e.ry; const ew = 12, eh = e.type === 'thug' ? 18 : 12;
+      if (p.state !== 'ok') continue;
+      if (p.punch > 0.06) { const hx = p.x + p.face * 10; if (Math.abs(hx - ex) < 12 && Math.abs((p.y - 7) - (ey - eh / 2)) < 12) { this.reportHit(e, 'punch'); Audio.sfx('punch'); this.fx.burst('hitspark', ex, ey - 6); continue; } }
+      if (Math.abs(p.x - ex) < (PW + ew) / 2 && p.y > ey - eh && p.y - PH < ey) {
+        const spiky = ty.spiky || (e.type === 'snapper' && e.state === 1);
+        if (p.vy > 30 && p.prevY <= ey - eh + 6 && !spiky) { p.vy = inp.j ? -440 : -300; p.onGround = false; this.reportHit(e, 'stomp'); Audio.sfx('stomp'); this.fx.burst('stars', ex, ey - eh); }
+        else this.hurt(p, 1, p.x < ex ? -1 : 1);
+      }
+    }
+    // e.lhit cooldown decrement
+    for (const e of this.enemies) if (e.lhit > 0) e.lhit -= 1 / 60;
+    for (const pr of this.proj) { const px = pr.x, py = pr.y; if (Math.abs(p.x - px) < 7 && p.y - PH < py + 3 && p.y > py - 3) { this.hurt(p, 1, p.x < px ? -1 : 1); pr.life = 0; } }
+    // pickups
+    for (const g of L.gems) if (!this.collected.has(g.id) && Math.abs(g.x - p.x) < 10 && Math.abs(g.y - (p.y - 7)) < 12) { this.collected.add(g.id); Audio.sfx('gem'); this.fx.burst('gemburst', g.x, g.y); this.request({ t: 'ev', e: 'gem', id: g.id }); }
+    for (const h of L.hearts) if (!this.collected.has('h' + h.id) && Math.abs(h.x - p.x) < 10 && Math.abs(h.y - (p.y - 7)) < 12) { this.collected.add('h' + h.id); p.hp = Math.min(p.max, p.hp + 1); Audio.sfx('heart'); this.fx.burst('hearts', h.x, h.y); this.request({ t: 'ev', e: 'heart', id: h.id }); }
+    for (const a of L.artifacts) if (!this.collected.has('a') && Math.abs(a.x - p.x) < 12 && Math.abs(a.y - (p.y - 7)) < 14) { this.collected.add('a'); Audio.sfx('artifact'); this.fx.burst('confetti', a.x, a.y); this.request({ t: 'ev', e: 'art', id: a.id }); }
+    for (const c of L.checkpoints) if (this.cp !== c.id && Math.abs(c.x - p.x) < 12 && Math.abs(c.y - p.y) < 20) { if (this.host) this.onEvent({ e: 'cp', id: c.id }); else { this.cp = c.id; Net.send({ t: 'ev', e: 'cp', id: c.id }); Audio.sfx('checkpoint'); } }
+    L.pvs.forEach((pv) => { if (!this.pvVisited.has(pv.id) && Math.abs(pv.x - p.x) < 24 && Math.abs(pv.y - p.y) < 20) { if (this.host) this.visitPV(pv.id); else { this.pvVisited.add(pv.id); Net.send({ t: 'ev', e: 'pv', id: pv.id }); } } });
+    // crumble trigger
+    if (p.onGround) { const tx = Math.floor(p.x / T), ty = Math.floor((p.y + 1) / T); this.crumbles.forEach((c, i) => { if (c.y === ty && Math.abs(c.x - tx) <= 0 && c.s === 0) { if (this.host) { c.s = 1; c.t = 0.45; } else Net.send({ t: 'ev', e: 'crumble', i }); } }); }
+    // secret door: up
+    if (inp.u && !p.climb) for (const s of L.secrets) if (Math.abs(s.x - p.x) < 12 && Math.abs(s.y - p.y) < 14) this.request({ t: 'ev', e: 'secret', room: s.room, x: s.x, y: s.y });
+    // exit
+    for (const e of L.exits) if (Math.abs(e.x - p.x) < 10 && Math.abs(e.y - p.y) < 8 && p.state === 'ok' && (inp.u || Math.abs(p.vx) < 200)) { p.state = 'exit'; Audio.sfx('exit'); this.fx.burst('sparkle', e.x, e.y - 16); }
+    // signs
+    this.signNear = null; for (const s of L.signs) if (Math.abs(s.x - p.x) < 20 && Math.abs(s.y - p.y) < 20 && s.text) this.signNear = s;
+    // boss
+    if (this.boss) this.boss.playerContact(p, inp);
+  }
+  hostUpdate(dt, inputs) {
+    const L = this.L;
+    // revive: an ok player touching a bubble friend
+    const [a, b] = this.players;
+    for (const [p, q] of [[a, b], [b, a]]) { p.reviveCool = Math.max(0, (p.reviveCool || 0) - dt); if (p.state === 'bubble' && q.state === 'ok' && !(p.reviveCool > 0) && Math.hypot(p.rx - q.rx, (p.ry) - (q.ry - 8)) < 20) this.revive(p); }
+    const activeSlots = this.app.mode === 'online' && !Net.peer ? [0] : [0, 1];
+    if (activeSlots.every(i => this.players[i].state === 'bubble') && !this.done) { this.bothDownT = (this.bothDownT || 0) + dt; if (this.bothDownT > 1.2) { this.bothDownT = 0; this.respawnAll(); } } else this.bothDownT = 0;
+    // plates
+    const standers = this.players.filter(p => p.state === 'ok' && (this.owns(p.slot) ? p.onGround : true));
+    L.plates.forEach((pl, i) => {
+      let on = standers.some(p => p.rx > pl.x - 3 && p.rx < pl.x + 19 && Math.abs(p.ry - (pl.y + 4)) < 5) || this.crates.some(c => c.x + 8 > pl.x && c.x + 8 < pl.x + 16 && Math.abs(c.y + 16 - (pl.y + 4)) < 3);
+      if (on) { if (this.plateOn[i] <= 0) Audio.sfx('plate'); this.plateOn[i] = this.app.mode === 'solo' ? 1.2 : 0.6; } else this.plateOn[i] -= dt;
+    });
+    // buttons
+    L.buttons.forEach(bt => { if (this.latched.has(bt.g)) return; if (standers.some(p => Math.abs(p.rx - (bt.x + 8)) < 10 && Math.abs(p.ry - (bt.y + 6)) < 8)) { this.latched.add(bt.g); if (this.app.mode === 'solo' || !Net.peer) { this.latched.add('q' + bt.ci); this.latched.add('r' + bt.ci); } Audio.sfx('button'); this.fx.burst('stars', bt.x + 8, bt.y); } });
+    // doors
+    const open = {}; L.plates.forEach((pl, i) => { if (this.plateOn[i] > 0) open[pl.g] = true; }); for (const g of this.latched) open[g] = true;
+    L.doors.forEach((d, i) => {
+      const want = open[d.g] ? 1 : 0;
+      if (!want) { const occupied = this.players.some(p => p.rx + PW / 2 > d.x * T && p.rx - PW / 2 < d.x * T + T && p.ry > d.y * T && p.ry - PH < d.y * T + T); if (occupied) return; }
+      const prev = this.doorAmt[i]; this.doorAmt[i] = clamp(prev + (want ? 4 : -4) * dt, 0, 1);
+      if ((prev < 0.5) !== (this.doorAmt[i] < 0.5) && i % 2 === 0) Audio.sfx('door');
+    });
+    // crumbles
+    this.crumbles.forEach(c => { if (c.s === 1) { c.t -= dt; if (c.t <= 0) { c.s = 2; c.t = 2.6; Audio.sfx('crumble'); this.fx.burst('crumble', c.x * T, c.y * T, { col: this.ts.base }); } } else if (c.s === 2) { c.t -= dt; if (c.t <= 0 && !this.players.some(p => Math.abs(p.rx - (c.x * T + 8)) < 14 && Math.abs(p.ry - c.y * T) < 20)) c.s = 0; } });
+    // crates
+    for (const c of this.crates) {
+      let pushL = 0, pushR = 0;
+      for (const p of this.players) {
+        if (p.state !== 'ok') continue; const dir = this.owns(p.slot) ? p.inDir : (p.net ? p.net.dir : 0);
+        if (Math.abs(p.ry - (c.y + 16)) < 4 || (p.ry > c.y + 2 && p.ry - PH < c.y + 16)) {
+          if (dir > 0 && Math.abs((p.rx + PW / 2) - c.x) < 3) pushR++;
+          if (dir < 0 && Math.abs((p.rx - PW / 2) - (c.x + 16)) < 3) pushL++;
+        }
+      }
+      const need = c.heavy && this.app.mode !== 'solo' && (this.app.mode !== 'online' || Net.peer) ? 2 : 1;
+      let mv = 0; if (pushR >= need) mv = 1; else if (pushL >= need) mv = -1;
+      c.pushers = Math.max(pushL, pushR); c.need = need;
+      if (mv) {
+        const nx = c.x + mv * 42 * dt; const tx = Math.floor((mv > 0 ? nx + 15.9 : nx) / T); const ty0 = Math.floor(c.y / T), ty1 = Math.floor((c.y + 15.9) / T);
+        let blocked = false; for (let ty = ty0; ty <= ty1; ty++) if (this.solidTile(tx, ty)) blocked = true;
+        for (const o of this.crates) if (o !== c && Math.abs(o.y - c.y) < 16 && Math.abs(o.x - nx) < 16) blocked = true;
+        if (!blocked) { c.x = nx; if (Math.random() < 0.1) Audio.sfx('crate'); }
+      }
+      // gravity
+      c.vy = Math.min(300, c.vy + G * dt); let ny = c.y + c.vy * dt; const ty = Math.floor((ny + 16) / T);
+      let land = false; for (let tx = Math.floor((c.x + 1) / T); tx <= Math.floor((c.x + 15) / T); tx++) { const v = this.tileAt(tx, ty); if (this.solidTile(tx, ty) || v === 2) land = true; }
+      if (land) { ny = ty * T - 16; c.vy = 0; } c.y = ny; c.rx = c.x; c.ry = c.y;
+      if (c.y > L.H * T + 40) { const orig = L.crates.find(o => o.id === c.id); c.x = orig.x; c.y = orig.y; c.vy = 0; }
+    }
+    // enemies
+    for (const e of this.enemies) if (e.alive) this.enemyAI(e, dt);
+    // projectiles
+    for (const pr of this.proj) { pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.vy += (pr.g || 0) * dt; pr.life -= dt; if (this.solidTile(Math.floor(pr.x / T), Math.floor(pr.y / T))) { pr.life = 0; if (pr.kind === 'egg') { this.fx.burst('eggsplat', pr.x, pr.y); Audio.sfx('splat'); } } }
+    this.proj = this.proj.filter(p => p.life > 0);
+    // exit
+    const need = this.app.mode === 'solo' ? [this.ctrl] : activeSlots;
+    if (!this.done && need.every(i => this.players[i].state === 'exit')) { this.done = true; this.endTimer = 1.0; Audio.sfx('clear'); this.fx.burst('confetti', this.players[need[0]].x, this.players[need[0]].y - 20); }
+    if (this.done && this.endTimer > 0) { this.endTimer -= dt; if (this.endTimer <= 0) this.app.levelComplete(this.summary()); }
+    // waiting partner shows "waiting" when one is at exit
+  }
+  summary() { return { id: this.id, kind: this.kind, time: this.time, gems: this.stats.gems, gemsTotal: this.L.gems.length, gotGems: this.L.gems.filter(g => this.collected.has(g.id)).length, artifact: this.L.artifacts[0] && this.collected.has('a') ? this.L.artifacts[0].id : null, revives: this.stats.revives }; }
+  enemyAI(e, dt) {
+    const ty = ENEMY_TYPES[e.type]; e.t += dt; e.inv = Math.max(0, e.inv - dt);
+    const tgt = this.nearestPlayer(e.x, e.y);
+    const walkPhys = () => {
+      e.vy = Math.min(400, e.vy + G * dt); e.x += e.vx * dt; e.y += e.vy * dt;
+      const ty0 = Math.floor((e.y) / T);
+      if (this.solidTile(Math.floor(e.x / T), ty0) || this.tileAt(Math.floor(e.x / T), ty0) === 2) { if (e.vy >= 0) { e.y = ty0 * T; e.vy = 0; e.og = true; } } else e.og = false;
+      const ahead = Math.floor((e.x + Math.sign(e.vx) * 8) / T);
+      if (this.solidTile(ahead, Math.floor((e.y - 6) / T))) { e.vx = -e.vx; e.face = Math.sign(e.vx) || e.face; }
+      else if (e.og && !this.solidTile(ahead, Math.floor((e.y + 4) / T)) && this.tileAt(ahead, Math.floor((e.y + 4) / T)) !== 2 && e.beh !== 'charge') { e.vx = -e.vx; e.face = Math.sign(e.vx) || e.face; }
+      if (e.y > this.L.H * T + 30) e.alive = false;
+    };
+    switch (ty.beh) {
+      case 'walk': if (!e.vx) e.vx = -ty.speed; if (Math.abs(e.vx) < ty.speed) e.vx = Math.sign(e.vx || -1) * ty.speed; walkPhys(); e.face = Math.sign(e.vx); break;
+      case 'thug': {
+        const near = tgt && Math.abs(tgt.rx - e.x) < 90 && Math.abs(tgt.ry - e.y) < 30;
+        const sp = near ? ty.speed * 1.5 : ty.speed; if (near) e.vx = Math.sign(tgt.rx - e.x) * sp; else if (Math.abs(e.vx) < 1) e.vx = -sp;
+        e.state = near && Math.abs(tgt.rx - e.x) < 18 ? 2 : 1; walkPhys(); e.face = Math.sign(e.vx) || e.face; break;
+      }
+      case 'charge': {
+        if (e.state === 0) { if (!e.vx) e.vx = -ty.speed * 0.4; e.vx = Math.sign(e.vx) * ty.speed * 0.4; if (tgt && Math.abs(tgt.ry - e.y) < 20 && Math.abs(tgt.rx - e.x) < 110) { e.state = 1; e.t = 0; e.vx = Math.sign(tgt.rx - e.x) * ty.speed * 1.6; Audio.sfx('cry_rover'); } }
+        else if (e.t > 1.4) e.state = 0;
+        walkPhys(); e.face = Math.sign(e.vx) || e.face; break;
+      }
+      case 'fly': e.x = e.hx + Math.sin(e.t * 0.9) * 40; e.y = e.hy - 6 + Math.sin(e.t * 2.3) * 8; e.face = Math.cos(e.t * 0.9) > 0 ? 1 : -1; break;
+      case 'hop': walkPhys(); if (e.og) { e.vx *= 0.8; if (e.t > 1.6) { e.t = 0; e.vy = -360; e.vx = (tgt ? Math.sign(tgt.rx - e.x) : -1) * ty.speed; e.face = Math.sign(e.vx); } } e.state = e.og ? 0 : 1; break;
+      case 'drift': if (tgt && Math.hypot(tgt.rx - e.x, tgt.ry - e.y) < 140) { const dx = tgt.rx - e.x, dy = tgt.ry - 8 - e.y, d = Math.hypot(dx, dy) || 1; e.x += dx / d * ty.speed * dt; e.y += dy / d * ty.speed * dt; e.face = dx > 0 ? 1 : -1; } else { e.y = e.y + Math.sin(e.t * 2) * 0.3; } break;
+      case 'shoot': e.x = e.hx + Math.sin(e.t * 0.6) * 30; e.y = e.hy - 20 + Math.sin(e.t * 1.7) * 6; if (tgt) e.face = tgt.rx > e.x ? 1 : -1;
+        if (tgt && e.t % 2.6 < dt && Math.hypot(tgt.rx - e.x, tgt.ry - e.y) < 160) { const dx = tgt.rx - e.x, dy = tgt.ry - 8 - e.y, d = Math.hypot(dx, dy); this.proj.push({ x: e.x, y: e.y, vx: dx / d * 90, vy: dy / d * 90, life: 3, kind: 'pellet' }); Audio.sfx('shoot'); } break;
+      case 'swoop':
+        if (e.state === 0) { e.x = e.hx + Math.sin(e.t) * 20; e.y = e.hy - 30 + Math.sin(e.t * 2) * 5; if (tgt && Math.abs(tgt.rx - e.x) < 70 && tgt.ry > e.y && e.t > 2) { e.state = 1; e.t = 0; const dx = tgt.rx - e.x, dy = tgt.ry - 6 - e.y, d = Math.hypot(dx, dy); e.vx = dx / d * ty.speed * 2; e.vy = dy / d * ty.speed * 2; e.face = Math.sign(dx); Audio.sfx('cry_' + e.type); } }
+        else if (e.state === 1) { e.x += e.vx * dt; e.y += e.vy * dt; if (e.t > 0.9 || this.solidTile(Math.floor(e.x / T), Math.floor(e.y / T))) { e.state = 2; e.t = 0; } }
+        else { const dx = e.hx - e.x, dy = e.hy - 30 - e.y, d = Math.hypot(dx, dy); if (d < 4) { e.state = 0; e.t = 0; } else { e.x += dx / d * 40 * dt; e.y += dy / d * 40 * dt; } }
+        break;
+      case 'snap': e.state = (e.t % 2.4) > 1.4 ? 1 : 0; break;
+    }
+    e.rx = e.x; e.ry = e.y;
+  }
+  nearestPlayer(x, y) { let best = null, bd = 1e9; for (const p of this.players) { if (p.state !== 'ok') continue; const d = Math.abs(p.rx - x) + Math.abs(p.ry - y); if (d < bd) { bd = d; best = p; } } return best; }
+  guestUpdate(dt) {
+    for (const e of this.enemies) { const k = Math.min(1, dt * 14); if (Math.abs(e.x - e.rx) > 48) { e.rx = e.x; e.ry = e.y; } else { e.rx += (e.x - e.rx) * k; e.ry += (e.y - e.ry) * k; } }
+    for (const c of this.crates) { const k = Math.min(1, dt * 16); c.rx += (c.x - c.rx) * k; c.ry += (c.y - c.ry) * k; }
+    for (const pr of this.proj) { pr.x += pr.vx * dt; pr.y += pr.vy * dt; }
+    for (let i = 0; i < this.doorAmt.length; i++) { const tgt = this.doorTarget ? this.doorTarget[i] : 0; this.doorAmt[i] += clamp(tgt - this.doorAmt[i], -4 * dt, 4 * dt); }
+  }
+  // ---------- networking ----------
+  netTick(dt) {
+    if (this.app.mode !== 'online' || !Net.peer) return;
+    this.netAcc += dt;
+    if (Net.isHost) {
+      if (this.netAcc < 0.05) return; this.netAcc = 0;
+      const p = this.players[0];
+      const s = { t: 's', lt: +this.lt.toFixed(3), p: this.packP(p), g: this.players[1].state, ghp: this.players[1].hp,
+        en: this.enemies.filter(e => e.alive).map(e => [e.id, Math.round(e.x), Math.round(e.y), e.face, e.state]),
+        cr: this.crates.map(c => [Math.round(c.x), Math.round(c.y)]), da: this.doorAmt.map(a => a > 0.5 ? 1 : 0).join(''),
+        lat: [...this.latched], cb: this.crumbles.map(c => c.s).join(''), pr: this.proj.map(q => [Math.round(q.x), Math.round(q.y), Math.round(q.vx), Math.round(q.vy), q.kind]),
+        pl: this.plateOn.map(v => v > 0 ? 1 : 0).join(''), cp: this.cp, pvv: [...this.pvVisited], done: this.done ? 1 : 0 };
+      if (this.gcVer !== this.sentGc) { s.gc = [...this.collected]; this.sentGc = this.gcVer; }
+      if (this.boss) s.b = this.boss.pack();
+      Net.send(s);
+    } else {
+      if (this.netAcc < 0.033) return; this.netAcc = 0;
+      const p = this.players[1];
+      Net.send({ t: 'g', p: this.packP(p) });
+    }
+  }
+  packP(p) { return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.vx), Math.round(p.vy), p.face, p.anim, p.hp, p.state, p.onGround ? 1 : 0, p.inDir || 0, p.inv > 0 ? 1 : 0]; }
+  unpackP(p, a) { p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] }; p.face = a[4]; if (p.anim !== a[5]) p.at = 0; p.anim = a[5]; p.hp = a[6]; p.state = a[7]; p.onGround = !!a[8]; p.flash = a[10]; p.vx = a[2]; p.vy = a[3]; p.inDir = a[9]; }
+  onNet(m) {
+    if (m.t === 'g' && Net.isHost) { const p = this.players[1]; const wasState = p.state; this.unpackP(p, m.p); if (wasState === 'bubble' && p.state === 'ok' && !this.revivedAck) { } }
+    else if (m.t === 's' && !Net.isHost) {
+      this.unpackP(this.players[0], m.p);
+      if (Math.abs(this.lt - m.lt) > 0.25) this.lt = m.lt + Net.ping / 2000; else this.lt += (m.lt + Net.ping / 2000 - this.lt) * 0.1;
+      const alive = new Set(m.en.map(x => x[0]));
+      for (const e of this.enemies) { if (!alive.has(e.id)) { if (e.alive) { e.alive = false; this.fx.burst('poof', e.rx, e.ry - 6); } } }
+      for (const [id, x, y, f, st] of m.en) { const e = this.enemies.find(q => q.id === id); if (e) { e.x = x; e.y = y; e.face = f; e.state = st; e.alive = true; } }
+      m.cr.forEach((c, i) => { if (this.crates[i]) { this.crates[i].x = c[0]; this.crates[i].y = c[1]; } });
+      this.doorTarget = [...m.da].map(Number);
+      this.latched = new Set(m.lat); [...m.cb].forEach((s, i) => { if (this.crumbles[i]) { if (this.crumbles[i].s < 2 && +s === 2) this.fx.burst('crumble', this.crumbles[i].x * T, this.crumbles[i].y * T, { col: this.ts.base }); this.crumbles[i].s = +s; } });
+      this.proj = m.pr.map(q => ({ x: q[0], y: q[1], vx: q[2], vy: q[3], kind: q[4], life: 1 }));
+      this.plateOn = [...m.pl].map(Number); if (this.cp !== m.cp) this.cp = m.cp; this.pvVisited = new Set(m.pvv);
+      if (m.gc) { this.collected = new Set(m.gc); }
+      if (m.b && this.boss) this.boss.unpack(m.b);
+      const me = this.players[1];
+      if (m.g === 'ok' && me.state === 'bubble') { }
+    } else if (m.t === 'ev') {
+      if (Net.isHost) this.onEvent(m);
+      else this.onHostEvent(m);
+    }
+  }
+  onHostEvent(m) {
+    const me = this.players[1];
+    if (m.e === 'toss') { me.vy = -TOSS; me.onGround = false; me.vx += m.vx || 0; Audio.sfx('toss'); }
+    else if (m.e === 'revive') { if (me.state === 'bubble') { me.state = 'ok'; me.hp = 2; me.inv = 1.5; me.vy = -200; this.fx.burst('reviveburst', me.x, me.y - 8); Audio.sfx('revive'); } }
+    else if (m.e === 'respawn') { me.state = 'ok'; me.hp = me.max; me.x = m.x; me.y = m.y; me.vx = me.vy = 0; me.safe = { x: m.x, y: m.y }; me.inv = 1.5; }
+    else if (m.e === 'heal') { if (me.state === 'bubble') { me.state = 'ok'; } me.hp = me.max; Audio.sfx('heart'); }
+    else if (m.e === 'bhurt') { this.hurt(me, 1, m.kx || 0); }
+  }
+  // ---------- camera ----------
+  snapCam() { this.updateCamera(1, true); }
+  updateCamera(dt, snap) {
+    const VW = this.app.VW, VH = this.app.VH, L = this.L; let tx, ty;
+    const mode = this.app.mode;
+    let focus;
+    if (mode === 'online') focus = [this.players[Net.isHost ? 0 : 1]];
+    else if (mode === 'solo') focus = [this.players[this.ctrl]];
+    else focus = this.players.filter(p => p.state !== 'exit');
+    if (!focus.length) focus = this.players;
+    tx = focus.reduce((s, p) => s + p.rx, 0) / focus.length + (focus.length === 1 ? focus[0].face * 24 : 0);
+    ty = focus.reduce((s, p) => s + p.ry, 0) / focus.length - 30;
+    let cx = tx - VW / 2, cy = ty - VH / 2;
+    cx = clamp(cx, 0, L.W * T - VW); cy = clamp(cy, Math.min(0, L.H * T - VH), L.H * T - VH); if (this.boss) cy = L.H * T - VH;
+    if (snap) { this.cam.x = cx; this.cam.y = cy; return; }
+    this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (cy - this.cam.y) * Math.min(1, dt * 4);
+    if (mode === 'local') for (const p of this.players) if (p.state === 'ok') { p.x = clamp(p.x, this.cam.x + 6, this.cam.x + VW - 6); }
+  }
+  ambient(dt) {
+    const B = this.bg.def, cx = this.cam.x, cy = this.cam.y, VW = this.app.VW, VH = this.app.VH;
+    if (B.fireflies && Math.random() < 0.15) this.fx.add(cx + Math.random() * VW, cy + Math.random() * VH, (Math.random() - 0.5) * 6, -4, 2.5, '#e8ff8a', 1, 0, 1);
+    if (B.rain) for (let i = 0; i < 3; i++) this.fx.add(cx + Math.random() * (VW + 60), cy - 4, -60, 260, 0.9, '#a8b8d8', 1);
+    if (B.haze && Math.random() < 0.05) this.fx.add(cx + Math.random() * VW, cy + VH, 0, -10, 6, '#ffffff', 2, 0, 3);
+    if ((this.cfg.ts === 'meadow' || this.cfg.ts === 'ruin' || this.cfg.ts === 'valley') && Math.random() < 0.04) this.fx.add(cx + VW + 4, cy + Math.random() * VH * 0.7, -25 - Math.random() * 15, 6, 8, Math.random() < 0.5 ? '#ffb0c8' : '#a8e070', 1);
+    if (B.lightning && Math.random() < 0.002) { this.flash = 0.25; Audio.sfx('thunder'); }
+    for (const pv of this.L.pvs) if (Math.random() < 0.03) this.fx.burst('pvsteam', pv.x - 30, pv.y - 80);
+    for (const p of this.players) if (p.state === 'ok' && (this.cfg.bg === 'rooftop' && this.kind !== 'boss' && this.cfg.ts === 'night' && this.id === '2-1') && Math.random() < 0.01) this.fx.burst('smoke', p.rx, p.ry - 16);
+  }
+  // ---------- drawing ----------
+  draw(g) {
+    const VW = this.app.VW, VH = this.app.VH; const cx = Math.round(this.cam.x + (this.app.shakeX || 0)), cy = Math.round(this.cam.y + (this.app.shakeY || 0));
+    drawBackground(g, this.bg, cx, cy, VW, VH, this.t);
+    // static segments
+    const segW = 256; const s0 = Math.floor(cx / segW), s1 = Math.floor((cx + VW) / segW);
+    for (let s = s0; s <= s1; s++) if (this.segs[s]) g.drawImage(this.segs[s], s * segW - cx, -cy);
+    const L = this.L, t = this.t;
+    // water (animated)
+    for (let y = Math.max(0, Math.floor(cy / T)); y < Math.min(L.H, Math.ceil((cy + VH) / T) + 1); y++) for (let x = Math.max(0, Math.floor(cx / T)); x < Math.min(L.W, Math.ceil((cx + VW) / T) + 1); x++) {
+      if (L.tiles[y * L.W + x] !== 5) continue; const px = x * T - cx, py = y * T - cy;
+      g.fillStyle = '#4a8ad0'; g.fillRect(px, py + 3, T, T - 3); g.fillStyle = '#7ab8f0'; g.fillRect(px, py + 2 + Math.round(Math.sin(t * 3 + x) * 1), T, 2); g.fillStyle = '#c8f0ff'; g.fillRect(px + ((Math.floor(t * 6) + x * 5) % 14), py + 3, 3, 1);
+    }
+    // doors, plates, buttons, appear blocks
+    L.doors.forEach((d, i) => {
+      const a = this.doorAmt[i]; const col = GROUP_COLORS[d.g[0]]; const px = d.x * T - cx, py = d.y * T - cy;
+      if (px < -16 || px > VW) return;
+      if (a < 1) { const h = Math.round(T * (1 - a)); g.fillStyle = '#2a1e3a'; g.fillRect(px, py, T, h); g.fillStyle = col; g.fillRect(px + 2, py + 1, T - 4, Math.max(0, h - 2)); g.fillStyle = '#ffffff'; g.globalAlpha = 0.4; g.fillRect(px + 3, py + 2, 2, Math.max(0, h - 4)); g.globalAlpha = 1; g.fillStyle = '#2a1e3a'; g.fillRect(px + 6, py + 6, 4, Math.min(4, h)); }
+      else { g.globalAlpha = 0.35; g.strokeStyle = col; g.strokeRect(px + 1.5, py + 0.5, T - 3, T - 1); g.globalAlpha = 1; }
+    });
+    L.appear.forEach(a => { const px = a.x * T - cx, py = a.y * T - cy; if (this.latched.has(a.g)) { g.fillStyle = '#8a5a32'; g.fillRect(px, py, T, 5); g.fillStyle = GROUP_COLORS.q; g.fillRect(px, py, T, 2); } else { g.globalAlpha = 0.3 + Math.sin(t * 4) * 0.1; g.fillStyle = GROUP_COLORS.q; g.fillRect(px + 1, py + 1, T - 2, 1); g.fillRect(px + 1, py + 4, T - 2, 1); g.globalAlpha = 1; } });
+    L.plates.forEach((pl, i) => { const on = this.plateOn[i] > 0; const px = pl.x - cx, py = pl.y - cy; g.fillStyle = '#2a1e3a'; g.fillRect(px, py + 1, 16, 3); g.fillStyle = on ? '#ffd75e' : GROUP_COLORS.p; g.fillRect(px + 1, py + (on ? 2 : 0), 14, on ? 2 : 3); if (on) { g.globalAlpha = 0.3; g.fillRect(px - 2, py - 4, 20, 6); g.globalAlpha = 1; } });
+    L.buttons.forEach(b => { const on = this.latched.has(b.g); const px = b.x - cx, py = b.y - cy; const col = GROUP_COLORS[b.g[0]]; g.fillStyle = '#5a5a6a'; g.fillRect(px + 3, py + 3, 10, 3); g.fillStyle = on ? '#ffffff' : col; g.fillRect(px + 5, py + (on ? 2 : 0), 6, on ? 1 : 3); });
+    // movers
+    for (const m of L.movers) { const p = this.moverPos(m, this.lt); const px = Math.round(p.x - cx), py = Math.round(p.y - cy); g.fillStyle = '#5a3a22'; g.fillRect(px, py, m.w, 6); g.fillStyle = '#c08a52'; g.fillRect(px, py, m.w, 2); g.fillStyle = '#7a7a8a'; g.fillRect(px, py + 1, 3, 4); g.fillRect(px + m.w - 3, py + 1, 3, 4); g.fillStyle = '#ffd75e'; g.fillRect(px + m.w / 2 - 1, py + 6, 2, 2); }
+    // crumbles
+    for (const c of this.crumbles) { if (c.s === 2) continue; const px = c.x * T - cx + (c.s === 1 ? Math.round(Math.sin(t * 60)) : 0), py = c.y * T - cy; g.fillStyle = this.ts.dark; g.fillRect(px, py, T, 8); g.fillStyle = this.ts.light; g.fillRect(px, py, T, 2); g.fillStyle = this.ts.deep; g.fillRect(px + 5, py + 2, 1, 6); g.fillRect(px + 11, py + 3, 1, 5); }
+    // springs
+    for (const s of L.springs) { s.anim = Math.max(0, (s.anim || 0) - 1 / 60); const px = s.x - cx, py = s.y - cy; const h = s.anim > 0 ? 8 : 5; g.fillStyle = '#7a7a8a'; g.fillRect(px + 3, py + 8 - h + 3, 10, h - 2); g.fillStyle = '#e85a4a'; g.fillRect(px + 1, py + 8 - h, 14, 3); g.fillStyle = '#ff9a8a'; g.fillRect(px + 2, py + 8 - h, 12, 1); }
+    // crates
+    for (const c of this.crates) { const px = Math.round(c.rx - cx), py = Math.round(c.ry - cy); if (c.heavy) { g.fillStyle = '#4a4a5a'; g.fillRect(px, py, 16, 16); g.fillStyle = '#7a7a8a'; g.fillRect(px + 1, py + 1, 14, 14); g.fillStyle = '#a8763e'; g.fillRect(px + 3, py + 3, 10, 10); g.fillStyle = '#4a4a5a'; g.fillRect(px + 1, py + 7, 14, 2); g.fillStyle = '#ffd75e'; g.fillRect(px + 7, py + 4, 2, 2); if (c.pushers && c.pushers < c.need) drawText(g, c.pushers + '/' + c.need, px + 8, py - 9, '#fff6e0', { align: 'center', outline: '#1a1220' }); } else { g.fillStyle = '#7a5028'; g.fillRect(px, py, 16, 16); g.fillStyle = '#c8945e'; g.fillRect(px + 1, py + 1, 14, 14); g.fillStyle = '#7a5028'; g.fillRect(px + 2, py + 2, 12, 1); g.fillRect(px + 2, py + 13, 12, 1); for (let i = 0; i < 10; i++) g.fillRect(px + 3 + i, py + 12 - i, 1, 1); } }
+    // checkpoints
+    for (const c of L.checkpoints) { if (c.pv) continue; const px = c.x - cx, py = c.y - cy; const on = this.cp === c.id; g.fillStyle = '#6a4a3a'; g.fillRect(px - 1, py - 26, 2, 26); g.fillStyle = on ? '#5ad0a0' : '#8a8494'; const wv = on ? Math.round(Math.sin(t * 6)) : 0; g.fillRect(px + 1, py - 25 + wv, 10, 7); g.fillStyle = on ? '#b0ffe0' : '#b8b0c0'; g.fillRect(px + 1, py - 25 + wv, 10, 1); g.fillStyle = '#ffd75e'; g.fillRect(px - 2, py - 28, 4, 3); }
+    // secret door
+    for (const s of L.secrets) { const px = s.x - cx, py = s.y - cy; g.fillStyle = '#2a1e3a'; g.fillRect(px - 6, py - 18, 12, 18); g.fillStyle = '#c07aff'; g.globalAlpha = 0.5 + Math.sin(t * 3) * 0.3; g.fillRect(px - 5, py - 17, 10, 1); g.fillRect(px - 5, py - 17, 1, 17); g.fillRect(px + 4, py - 17, 1, 17); g.globalAlpha = 1; drawText(g, '?', px, py - 13, '#e8d0ff', { align: 'center' }); }
+    // gems, hearts, artifacts
+    for (const gm of L.gems) { if (this.collected.has(gm.id)) continue; const px = gm.x - cx, py = gm.y - cy + Math.round(Math.sin(t * 3 + gm.x * 0.1) * 2); if (px < -8 || px > VW + 8) continue; g.drawImage(icon('gem', '#5aa8ff', '#c8ecff'), px - 7, py - 7); if (Math.random() < 0.01) this.fx.burst('sparkle', gm.x, gm.y); }
+    for (const h of L.hearts) { if (this.collected.has('h' + h.id)) continue; const px = h.x - cx, py = h.y - cy + Math.round(Math.sin(t * 4) * 2); g.drawImage(icon('heart', '#ff5a7a'), px - 7, py - 7); }
+    for (const a of L.artifacts) { if (this.collected.has('a')) continue; const info = artifactInfo(a.id); const px = a.x - cx, py = a.y - cy + Math.round(Math.sin(t * 2) * 3); g.globalAlpha = 0.35 + Math.sin(t * 4) * 0.15; g.fillStyle = '#ffe8a0'; g.fillRect(px - 10, py - 10, 20, 20); g.globalAlpha = 1; g.drawImage(icon(info.shape, info.c1, info.c2), px - 7, py - 7); }
+    // NPCs
+    for (const n of L.npcs) { const spr = this.app.npcSprites[n.who]; if (!spr) continue; const fr = spr.idle[Math.floor(t * 2) % spr.idle.length]; const px = Math.round(n.x - cx - fr.width / 2), py = Math.round(n.y - cy - fr.height); g.drawImage(fr, px, py); const me = this.players.find(p => this.owns(p.slot) && p.state === 'ok'); if (me && Math.abs(me.x - n.x) < 24 && Math.abs(me.y - n.y) < 20) { this.bubbleHint(g, n.x - cx, py - 4, 'B: TALK'); } }
+    // enemies
+    for (const e of this.enemies) { if (!e.alive) continue; const fr = this.app.enemySprites[e.type]; const ex = this.host ? e.x : e.rx, ey = this.host ? e.y : e.ry; let fi = Math.floor((this.t * 6) + e.id) % fr.length; if (e.type === 'thug') fi = e.state === 2 ? 2 : Math.floor(this.t * 6) % 2; if (e.type === 'frog') fi = e.state; if (e.type === 'snapper') fi = e.state; const spr = fr[fi % fr.length][e.face > 0 ? 1 : 0]; if (e.inv > 0 && Math.floor(t * 30) % 2) continue; g.drawImage(spr, Math.round(ex - cx - spr.width / 2), Math.round(ey - cy - spr.height + 1)); }
+    // projectiles
+    for (const p of this.proj) { const px = Math.round(p.x - cx), py = Math.round(p.y - cy); if (p.kind === 'egg') { g.fillStyle = '#fff6e0'; g.fillRect(px - 2, py - 3, 4, 6); g.fillRect(px - 3, py - 2, 6, 4); } else if (p.kind === 'bolt') { g.fillStyle = '#ffffa0'; g.fillRect(px - 1, py - 4, 3, 8); } else if (p.kind === 'rock') { g.fillStyle = this.ts.dark; g.fillRect(px - 4, py - 4, 8, 8); g.fillStyle = this.ts.light; g.fillRect(px - 3, py - 4, 4, 2); } else if (p.kind === 'bag') { g.fillStyle = '#6a8a4a'; g.fillRect(px - 4, py - 3, 8, 7); g.fillStyle = '#ffd75e'; g.fillRect(px - 1, py - 1, 2, 2); } else { g.fillStyle = '#ff5a5a'; g.fillRect(px - 2, py - 2, 4, 4); g.fillStyle = '#ffd0d0'; g.fillRect(px - 1, py - 1, 1, 1); } }
+    if (this.boss) this.boss.draw(g, cx, cy);
+    // players
+    for (const p of this.players) this.drawPlayer(g, p, cx, cy);
+    this.fx.draw(g, cx, cy);
+    // darkness with lantern light around heroes
+    if (this.dark) this.drawDark(g, cx, cy, VW, VH);
+    if (this.flash > 0) { this.flash -= 1 / 60; g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    // sign text
+    if (this.signNear) { const s = this.signNear; this.bubbleHint(g, s.x - cx, s.y - cy - 24, s.text); }
+    // waiting at exit
+    for (const p of this.players) if (p.state === 'exit' && !this.done) { const e = L.exits[0]; if (e) this.bubbleHint(g, e.x - cx, e.y - cy - 46, 'Waiting for friend...'); }
+  }
+  bubbleHint(g, x, y, text) {
+    const w = textWidth(text) + 8; const bx = Math.round(clamp(x - w / 2, 2, this.app.VW - w - 2)), by = Math.round(y - 12);
+    g.fillStyle = '#1a1220'; g.fillRect(bx - 1, by - 1, w + 2, 13); g.fillStyle = '#fff6e0'; g.fillRect(bx, by, w, 11); g.fillStyle = '#1a1220'; g.fillRect(Math.round(x) - 1, by + 11, 3, 2);
+    drawText(g, text, bx + 4, by + 2, '#3a2a40');
+  }
+  drawPlayer(g, p, cx, cy) {
+    const set = this.app.heroSprites[p.char]; if (!set) return;
+    const x = Math.round(p.rx - cx), y = Math.round(p.ry - cy);
+    if (p.state === 'exit') return;
+    if (p.state === 'bubble') {
+      const fr = set.hurt[0][0]; const r = 13; g.globalAlpha = 0.85; g.fillStyle = '#c8f0ff'; g.fillRect(x - r + 3, y - r - 10, r * 2 - 6, r * 2); g.fillRect(x - r, y - r - 7, r * 2, r * 2 - 6); g.globalAlpha = 1; g.drawImage(fr, x - fr.width / 2, y - fr.height + 2 - 6);
+      g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 20, 3, 3); this.bubbleHint(g, x, y - 26, 'Touch to revive!'); return;
+    }
+    if ((p.inv > 0 || p.flash) && Math.floor(this.t * 20) % 2 === 0 && p.anim !== 'hurt') return;
+    const frames = set[p.anim] || set.idle; const speed = p.anim === 'run' ? 12 : p.anim === 'idle' ? 3 : p.anim === 'climb' ? (Math.abs(p.vy) > 1 ? 8 : 0) : 6;
+    const fr = frames[Math.floor(p.at * speed) % frames.length][p.face < 0 ? 1 : 0];
+    let sx = 1, sy = 1; if (p.landed > 0) { p.landed -= 1 / 60; sx = 1.15; sy = 0.85; }
+    const w = fr.width * sx, h = fr.height * sy;
+    // shadow
+    g.globalAlpha = 0.25; g.fillStyle = '#1a1220'; g.fillRect(x - 5, y, 10, 1); g.globalAlpha = 1;
+    g.drawImage(fr, Math.round(x - w / 2), Math.round(y - h + 1), Math.round(w), Math.round(h));
+    // marker for which hero is mine (solo: controlled)
+    const mine = this.app.mode === 'solo' ? p.slot === this.ctrl : this.app.mode === 'online' ? this.owns(p.slot) : false;
+    if (mine) { g.fillStyle = p.char === 'milo' ? '#5cc9b8' : '#ffd76a'; g.fillRect(x - 1, y - h - 4 + Math.round(Math.sin(this.t * 5)), 3, 2); g.fillRect(x, y - h - 2 + Math.round(Math.sin(this.t * 5)), 1, 1); }
+    if (this.app.mode === 'solo' && p.slot !== this.ctrl && this.partnerMode === 'wait') this.bubbleHint(g, x, y - h - 2, 'waiting');
+  }
+  drawDark(g, cx, cy, VW, VH) {
+    if (!this.darkC || this.darkC.width !== VW || this.darkC.height !== VH) { [this.darkC, this.darkG] = mkCanvas(VW, VH); }
+    const d = this.darkG; d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, VW, VH); d.fillStyle = 'rgba(8,6,16,0.9)'; d.fillRect(0, 0, VW, VH);
+    d.globalCompositeOperation = 'destination-out';
+    const lights = this.players.filter(p => p.state !== 'exit').map(p => [p.rx, p.ry - 8, 64 + Math.sin(this.t * 7 + p.slot) * 2]);
+    for (const c of this.L.checkpoints) lights.push([c.x, c.y - 20, 36]);
+    for (const gm of this.L.gems) if (!this.collected.has(gm.id)) lights.push([gm.x, gm.y, 10]);
+    if (this.boss) lights.push([this.boss.x, this.boss.y - 30, 70]);
+    for (const [lx, ly, r] of lights) { const x = Math.round(lx - cx), y = Math.round(ly - cy); if (x < -r || x > VW + r) continue; for (let k = 3; k >= 1; k--) { d.globalAlpha = 0.34; const rr = r * k / 3; d.beginPath(); d.arc(x, y, rr, 0, 6.283); d.fill(); } }
+    d.globalAlpha = 1; d.globalCompositeOperation = 'source-over';
+    g.drawImage(this.darkC, 0, 0);
+    g.globalAlpha = 0.12; g.fillStyle = '#ffb050'; for (const p of this.players) if (p.state === 'ok') g.fillRect(Math.round(p.rx - cx) - 20, Math.round(p.ry - cy) - 30, 40, 36); g.globalAlpha = 1;
+  }
+  drawHUD(g, VW, VH, safe) {
+    const x0 = safe.l + 4, y0 = safe.t + 4;
+    this.players.forEach((p, i) => {
+      const y = y0 + i * 13; const face = this.app.faces[p.char]; g.drawImage(face, x0, y);
+      for (let k = 0; k < p.max; k++) g.drawImage(icon(k < p.hp ? 'heart' : 'heartEmpty', '#ff5a7a'), x0 + 14 + k * 12, y);
+      if (p.state === 'bubble') drawText(g, 'DOWN', x0 + 52, y + 3, '#c8f0ff', { outline: '#1a1220' });
+    });
+    const gx = x0, gy = y0 + 28; g.drawImage(icon('gem', '#5aa8ff', '#c8ecff'), gx, gy); drawText(g, 'x' + this.app.progress.gems, gx + 15, gy + 3, '#fff6e0', { outline: '#1a1220' });
+    if (this.L.artifacts.length) { const got = this.collected.has('a'); const info = artifactInfo(this.L.artifacts[0].id); g.globalAlpha = got ? 1 : 0.35; g.drawImage(icon(info.shape, info.c1, info.c2), gx + 50, gy); g.globalAlpha = 1; }
+    if (this.titleT > 0) { g.globalAlpha = clamp(this.titleT, 0, 1); drawText(g, this.title, VW / 2, safe.t + 10, '#fff6e0', { align: 'center', outline: '#1a1220', scale: 1 }); const sub = this.opts.sub || ''; if (sub) drawText(g, sub, VW / 2, safe.t + 20, '#ffd75e', { align: 'center', outline: '#1a1220' }); g.globalAlpha = 1; }
+    // off-screen partner arrow (online)
+    if (this.app.mode === 'online') {
+      const q = this.players[Net.isHost ? 1 : 0]; if (Net.peer && q) { const sx = q.rx - this.cam.x, sy = q.ry - this.cam.y - 8; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const ax = clamp(sx, safe.l + 14, VW - safe.r - 14), ay = clamp(sy, 40, VH - 40); g.drawImage(this.app.faces[q.char], ax - 6, ay - 6); g.drawImage(icon(sx < 0 ? 'arrowL' : sx > VW ? 'arrowR' : sy < 0 ? 'arrowU' : 'arrowD', '#fff6e0'), ax + (sx < 0 ? -14 : sx > VW ? 6 : -6), ay + (sy < 0 ? -14 : sy > VH ? 6 : -6)); } }
+      if (!Net.peer) drawText(g, Net.isHost ? 'Friend disconnected - they can rejoin from the same link' : 'Reconnecting...', VW / 2, VH - safe.b - 50, '#ffd75e', { align: 'center', outline: '#1a1220' });
+    }
+    if (this.boss) this.boss.drawHUD(g, VW, VH, safe);
+  }
+}

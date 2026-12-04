@@ -1,0 +1,32 @@
+// Practice-mode run of every two-phone side game: ready up, play with scripted taps, screenshot, check for errors.
+import { webkit } from 'playwright';
+const url = process.argv[2] || 'http://localhost:8787/';
+const ids = (process.argv[3] || 'tug,hold,duet,kitchen,rooftops,drive,loading').split(',');
+const b = await webkit.launch(); const ctx = await b.newContext({ viewport: { width: 956, height: 440 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const p = await ctx.newPage(); const errs = [];
+p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')));
+await p.goto(url); await p.waitForTimeout(800);
+for (const id of ids) {
+  await p.evaluate((id) => { app.mode = 'solo'; app.chars = ['milo', 'juno']; app.miniDoneCalls = []; app.miniDone = (n, r) => app.miniDoneCalls.push([n, r]); app.desc = { s: 'test' }; app.scene = app.MiniGames.make(id, app); }, id);
+  await p.waitForTimeout(500); await p.screenshot({ path: `screenshots/mini-${id}-intro.png` });
+  await p.keyboard.press('Space'); await p.waitForTimeout(3600);
+  // scripted play for a while: mash space, hold space for hold game
+  const t0 = Date.now(); let shot = false;
+  while (Date.now() - t0 < 75000) {
+    const st = await p.evaluate(() => app.scene.phase);
+    if (st === 'done') break;
+    if (id === 'hold') { await p.keyboard.down('Space'); await p.waitForTimeout(500); }
+    else if (id === 'kitchen') { await p.evaluate(() => { const s = app.scene; const o = s.orders[s.k]; const need = o.seq[s.j]; if (need < 4) app.Input.pressedKeys.add('Digit' + (need + 1)); }); await p.waitForTimeout(300); }
+    else if (id === 'drive') { await p.evaluate(() => { const s = app.scene; if (s.driver() === 0) { const fk = s.forks.find(f => s.d < f.d + 120); const want = fk && fk.d - s.d < 150 ? (fk.side === 'L' ? -50 : 50) : 0; app.Input.keys.delete('ArrowLeft'); app.Input.keys.delete('ArrowRight'); if (s.carX < want - 4) app.Input.keys.add('ArrowRight'); else if (s.carX > want + 4) app.Input.keys.add('ArrowLeft'); } else { const fk = s.forks.find(f => s.d < f.d); if (fk && fk.d - s.d < 140 && s.called !== fk.d) { s.called = fk.d; app.Input.pressedKeys.add(fk.side === 'L' ? 'ArrowLeft' : 'ArrowRight'); } } }); await p.waitForTimeout(60); }
+    else if (id === 'rooftops') { await p.evaluate(() => { const s = app.scene; const R = s.run[0]; const n = s.obs[0].find(o => o.x + o.w > R.x - 2); if (n && n.x - R.x < 24 && n.x - R.x > 4) app.Input.pressedKeys.add('Space'); }); await p.waitForTimeout(30); }
+    else if (id === 'duet') { await p.evaluate(() => { const s = app.scene; for (const n of s.myNotes(0)) if (!s.hits[0][n.i] && Math.abs(n.t * 60 / 104 - s.pt) < 0.03) { app.Input.pressedKeys.add('Space'); break; } }); await p.waitForTimeout(16); }
+    else { await p.keyboard.press('Space'); await p.waitForTimeout(id === 'tug' ? 90 : 250); }
+    if (!shot && Date.now() - t0 > (id === 'loading' ? 15000 : 6000)) { shot = true; await p.screenshot({ path: `screenshots/mini-${id}-play.png` }); }
+  }
+  if (id === 'hold') await p.keyboard.up('Space');
+  await p.waitForTimeout(800); await p.screenshot({ path: `screenshots/mini-${id}-done.png` });
+  await p.waitForTimeout(3000); await p.keyboard.press('Space'); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => ({ ph: app.scene.phase, res: app.scene.res, calls: app.miniDoneCalls }));
+  console.log(id, JSON.stringify(r).slice(0, 300));
+}
+console.log('ERRORS:', errs.join('\n') || 'none'); await b.close();

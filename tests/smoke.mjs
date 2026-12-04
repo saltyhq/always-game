@@ -1,0 +1,10 @@
+import { webkit } from 'playwright';
+const url = process.argv[2] || 'http://localhost:8787/';
+const b = await webkit.launch();
+const ctx = await b.newContext({ viewport: { width: 956, height: 440 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const p = await ctx.newPage(); const errs = [];
+p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + e.stack));
+await p.goto(url); await p.waitForTimeout(1500);
+await p.screenshot({ path: 'screenshots/smoke-title.png' });
+console.log('errors:', errs.slice(0, 10).join('\n'));
+await b.close();

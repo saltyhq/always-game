@@ -1,0 +1,247 @@
+// Code-drawn chibi characters, NPCs and enemies. Every frame is built from parts, then outlined.
+import { mkCanvas, outline, shade } from './util.js';
+
+export const HEROES = {
+  milo: { name: 'Milo', skin: '#f2c29b', skinD: '#d99a74', hair: '#6b3f24', hairL: '#8f5a33', shirt: '#2f9c95', shirtD: '#22716d', shirtL: '#5cc9b8',
+    pants: '#3d5a8c', pantsD: '#2b4068', shoe: '#d9463b', shoeL: '#ff8a6b', eye: '#2a1b2e', blush: '#f08a8a', style: 'milo' },
+  juno: { name: 'Juno', skin: '#f6cfae', skinD: '#dda383', hair: '#b8482e', hairL: '#e0703f', shirt: '#e8b33a', shirtD: '#b8862a', shirtL: '#ffd76a',
+    pants: '#3f7f4f', pantsD: '#2c5c3a', shoe: '#f4efe6', shoeL: '#ffffff', eye: '#2a1b2e', blush: '#f58ea0', style: 'juno' },
+};
+// pose: {legL,legR (y offsets/x), armL, armR, bob, eyes, mouth, lean}
+function px(g, c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+
+export function drawChibi(def, pose) {
+  const W = 18, H = 22; const [c, g] = mkCanvas(W, H);
+  const cx = 9, bob = pose.bob || 0, age = pose.age || 0;
+  const hy = 2 + bob; // head top
+  // ponytail / back hair
+  if (def.style === 'juno') {
+    const sw = pose.tail || 0;
+    px(g, def.hair, cx + 5, hy + 3 + sw, 3, 3); px(g, def.hair, cx + 7, hy + 5 + sw, 2, 3); px(g, def.hairL, cx + 6, hy + 3 + sw, 1, 1);
+  }
+  if (def.style === 'npc' && def.longHair) px(g, def.hair, cx - 6, hy + 4, 12, 6);
+  // legs
+  const ly = 17;
+  const lL = pose.legL || [0, 0], lR = pose.legR || [0, 0];
+  px(g, def.pants, cx - 3 + lL[0], ly + lL[1], 2, 3 - Math.max(0, lL[1])); px(g, def.shoe, cx - 4 + lL[0], ly + 3 + Math.min(0, lL[1]) - 1 + 1, 3, 1);
+  px(g, def.pantsD, cx + 1 + lR[0], ly + lR[1], 2, 3 - Math.max(0, lR[1])); px(g, def.shoe, cx + 1 + lR[0], ly + 3 + Math.min(0, lR[1]) - 1 + 1, 3, 1);
+  px(g, def.shoeL, cx - 4 + lL[0], ly + 3 + Math.min(0, lL[1]), 1, 1);
+  // torso
+  const ty = 12 + Math.round(bob * 0.5);
+  if (def.style === 'juno') { // jacket + striped tee + skirt
+    px(g, def.shirt, cx - 4, ty, 8, 5); px(g, '#f4efe6', cx - 1, ty, 2, 4); px(g, '#3a5fa0', cx - 1, ty + 1, 2, 1); px(g, '#3a5fa0', cx - 1, ty + 3, 2, 1);
+    px(g, def.shirtD, cx - 4, ty + 4, 8, 1); px(g, def.pants, cx - 4, ty + 5, 8, 1);
+  } else if (def.style === 'milo') { // hoodie with pocket and strings
+    px(g, def.shirt, cx - 4, ty, 8, 5); px(g, def.shirtL, cx - 4, ty, 8, 1); px(g, def.shirtD, cx - 2, ty + 3, 4, 1); px(g, '#f4efe6', cx - 1, ty + 1, 1, 2); px(g, '#f4efe6', cx + 1, ty + 1, 1, 1);
+  } else {
+    px(g, def.shirt, cx - 4, ty, 8, 5); px(g, def.shirtD, cx - 4, ty + 4, 8, 1); if (def.badge) px(g, '#ffd75e', cx + 1, ty + 1, 2, 2);
+    if (def.apron) { px(g, '#f4efe6', cx - 3, ty + 1, 6, 4); }
+  }
+  // arms
+  const arm = (side, a) => {
+    const ax = side < 0 ? cx - 6 : cx + 4;
+    if (a === 'up') { px(g, def.shirt, ax, ty - 4, 2, 4); px(g, def.skin, ax, ty - 6, 2, 2); }
+    else if (a === 'fwd') { px(g, def.shirt, side < 0 ? ax - 1 : ax, ty + 1, 3, 2); px(g, def.skin, side < 0 ? ax - 3 : ax + 3, ty + 1, 2, 2); }
+    else if (a === 'punch') { px(g, def.shirt, ax, ty + 1, 4, 2); px(g, def.skin, ax + 4, ty, 3, 3); }
+    else if (a === 'back') { px(g, def.shirtD, ax, ty, 2, 3); px(g, def.skin, ax - side, ty + 3, 2, 2); }
+    else { px(g, def.shirtD, ax, ty + 1, 2, 3); px(g, def.skin, ax, ty + 4, 2, 1); }
+  };
+  arm(-1, pose.armL || 'down'); arm(1, pose.armR || 'down');
+  // head
+  const hx = cx - 6;
+  px(g, def.skin, hx + 1, hy, 10, 10); px(g, def.skin, hx, hy + 1, 12, 8); px(g, def.skinD, hx + 1, hy + 9, 10, 1);
+  // hair
+  if (def.style === 'milo') {
+    px(g, def.hair, hx, hy - 1, 12, 4); px(g, def.hair, hx - 1, hy + 1, 2, 5); px(g, def.hair, hx + 11, hy + 1, 2, 4);
+    px(g, def.hair, hx + 3, hy - 2, 3, 1); px(g, def.hair, hx + 7, hy - 2, 2, 1); px(g, def.hairL, hx + 2, hy, 4, 1); px(g, def.hair, hx + 7, hy + 3, 3, 1);
+    if (age > 1) { px(g, '#b9b4ad', hx + 1, hy, 10, 1); px(g, '#b9b4ad', hx - 1, hy + 2, 1, 3); }
+  } else if (def.style === 'juno') {
+    px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 3, 7); px(g, def.hair, hx + 10, hy, 3, 5); px(g, def.hair, hx + 2, hy + 2, 4, 1);
+    px(g, def.hairL, hx + 3, hy - 1, 5, 1); px(g, '#ffd75e', hx + 9, hy + 1, 2, 1); // clip
+    if (age > 1) { px(g, '#d8d2ca', hx + 2, hy - 1, 6, 1); }
+  } else {
+    if (def.hat) { px(g, def.hat, hx - 1, hy, 14, 2); px(g, def.hat, hx + 1, hy - 3, 10, 3); if (def.badge) px(g, '#ffd75e', hx + 5, hy - 2, 2, 2); }
+    else if (def.bald) { px(g, def.hair, hx - 1, hy + 2, 2, 4); px(g, def.hair, hx + 11, hy + 2, 2, 4); }
+    else { px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 2, def.longHair ? 9 : 5); px(g, def.hair, hx + 11, hy, 2, def.longHair ? 9 : 5); }
+    if (def.beard) px(g, def.hair, hx + 2, hy + 8, 8, 2);
+  }
+  // face
+  const ex = hx + 3 + (pose.look || 0), ey = hy + 4;
+  const eyes = pose.eyes || 'open';
+  if (eyes === 'open') { px(g, def.eye, ex, ey, 2, 3); px(g, def.eye, ex + 5, ey, 2, 3); px(g, '#ffffff', ex, ey, 1, 1); px(g, '#ffffff', ex + 5, ey, 1, 1); }
+  else if (eyes === 'blink') { px(g, def.eye, ex, ey + 2, 2, 1); px(g, def.eye, ex + 5, ey + 2, 2, 1); }
+  else if (eyes === 'happy') { px(g, def.eye, ex, ey + 1, 1, 1); px(g, def.eye, ex + 1, ey, 1, 1); px(g, def.eye, ex + 5, ey + 1, 1, 1); px(g, def.eye, ex + 6, ey, 1, 1); }
+  else if (eyes === 'hurt') { px(g, def.eye, ex, ey, 1, 1); px(g, def.eye, ex + 1, ey + 1, 1, 1); px(g, def.eye, ex, ey + 2, 1, 1); px(g, def.eye, ex + 6, ey, 1, 1); px(g, def.eye, ex + 5, ey + 1, 1, 1); px(g, def.eye, ex + 6, ey + 2, 1, 1); }
+  else if (eyes === 'sleepy') { px(g, def.eye, ex, ey + 1, 2, 1); px(g, def.eye, ex + 5, ey + 1, 2, 1); px(g, '#e85b5b', ex, ey + 2, 2, 1); px(g, '#e85b5b', ex + 5, ey + 2, 2, 1); }
+  else if (eyes === 'determined') { px(g, def.eye, ex, ey + 1, 2, 2); px(g, def.eye, ex + 5, ey + 1, 2, 2); px(g, def.eye, ex - 1, ey - 1, 2, 1); px(g, def.eye, ex + 6, ey - 1, 2, 1); }
+  if (def.glasses) { px(g, '#2a1b2e', ex - 1, ey - 1, 4, 1); px(g, '#2a1b2e', ex + 4, ey - 1, 4, 1); }
+  px(g, def.blush, ex - 1, ey + 3, 2, 1); px(g, def.blush, ex + 6, ey + 3, 2, 1);
+  const m = pose.mouth || 'smile';
+  if (m === 'smile') { px(g, def.eye, ex + 2, ey + 4, 3, 1); }
+  else if (m === 'open') { px(g, '#8a2c3a', ex + 2, ey + 3, 3, 2); }
+  else if (m === 'o') { px(g, '#8a2c3a', ex + 3, ey + 3, 1, 2); }
+  else if (m === 'flat') { px(g, def.eye, ex + 2, ey + 4, 3, 1); }
+  else if (m === 'grin') { px(g, '#ffffff', ex + 1, ey + 3, 5, 1); px(g, def.eye, ex + 1, ey + 4, 5, 1); }
+  return outline(c);
+}
+
+// animation set for a hero -> {name: [canvas frames]}
+const POSES = {
+  idle: [{ bob: 0, tail: 0 }, { bob: 0, tail: 0 }, { bob: 1, tail: 1 }, { bob: 1, tail: 1, eyes: 'blink' }],
+  run: [{ legL: [-1, 0], legR: [1, -1], armL: 'back', armR: 'fwd', bob: 1, tail: 0 }, { legL: [0, -1], legR: [0, 0], bob: 0, tail: 1 },
+        { legL: [1, -1], legR: [-1, 0], armL: 'fwd', armR: 'back', bob: 1, tail: 0 }, { legL: [0, 0], legR: [0, -1], bob: 0, tail: 1 }],
+  jump: [{ legL: [-1, -1], legR: [1, 0], armL: 'up', armR: 'up', mouth: 'open', tail: -1 }],
+  fall: [{ legL: [0, -1], legR: [0, -1], armL: 'up', armR: 'fwd', mouth: 'o', tail: -2 }],
+  punch: [{ armR: 'punch', armL: 'back', eyes: 'determined', mouth: 'grin', legL: [-1, 0], legR: [1, 0] }],
+  lift: [{ armL: 'up', armR: 'up', eyes: 'determined', mouth: 'flat', bob: 1 }],
+  hurt: [{ eyes: 'hurt', mouth: 'o', armL: 'up', armR: 'up', bob: -1 }],
+  climb: [{ armL: 'up', armR: 'down', legL: [0, -1], legR: [0, 0], look: 0 }, { armL: 'down', armR: 'up', legL: [0, 0], legR: [0, -1] }],
+  cheer: [{ armL: 'up', armR: 'up', eyes: 'happy', mouth: 'open', bob: -1 }, { armL: 'up', armR: 'up', eyes: 'happy', mouth: 'grin', bob: 0 }],
+  push: [{ armR: 'fwd', armL: 'fwd', eyes: 'determined', legL: [-1, 0], legR: [1, -1], bob: 1 }, { armR: 'fwd', armL: 'fwd', eyes: 'determined', legL: [1, -1], legR: [-1, 0], bob: 1 }],
+  sit: [{ legL: [1, -2], legR: [1, -2], bob: 2, eyes: 'happy' }],
+  sad: [{ eyes: 'blink', mouth: 'flat', bob: 1 }],
+  chill: [{ eyes: 'sleepy', mouth: 'smile', bob: 1, armR: 'fwd' }, { eyes: 'sleepy', mouth: 'smile', bob: 1, armR: 'fwd' }],
+  talk: [{ mouth: 'open' }, { mouth: 'smile' }],
+  wave: [{ armR: 'up', eyes: 'happy', mouth: 'open' }, { armR: 'fwd', eyes: 'happy', mouth: 'open' }],
+};
+export const ANIM_NAMES = Object.keys(POSES);
+export function buildHero(def, age = 0) {
+  const set = {};
+  for (const k in POSES) {
+    set[k] = POSES[k].map(p => { const r = drawChibi(def, { ...p, age }); return [r, flipCanvas(r)]; });
+  }
+  return set;
+}
+export function flipCanvas(src) { const [c, g] = mkCanvas(src.width, src.height); g.translate(src.width, 0); g.scale(-1, 1); g.drawImage(src, 0, 0); return c; }
+
+// NPCs (named + crowd), all chibi-styled
+export const NPCS = {
+  ruiz: { name: 'Sgt. Ruiz', skin: '#c98b62', skinD: '#a86d48', hair: '#2b2028', shirt: '#2f4a7a', shirtD: '#22365c', pants: '#22365c', pantsD: '#1a2948', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#d97a6a', style: 'npc', hat: '#22365c', badge: true },
+  lupe: { name: 'Lupe', skin: '#c88a5f', skinD: '#a56c45', hair: '#2a1a1a', shirt: '#c2453b', shirtD: '#93302a', pants: '#2a2230', pantsD: '#1a1420', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#e07a6a', style: 'npc', longHair: true, apron: true },
+  dex: { name: 'Dex', skin: '#8a5a3c', skinD: '#6c4430', hair: '#1a1220', shirt: '#5a3a7a', shirtD: '#42285c', pants: '#2a2a3a', pantsD: '#1c1c28', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#a8604a', style: 'npc', bald: true, beard: true },
+  sal: { name: 'Big Sal', skin: '#e0b090', skinD: '#c08a6a', hair: '#3a3a3a', shirt: '#3a3a44', shirtD: '#26262e', pants: '#26262e', pantsD: '#1a1a20', shoe: '#5a2a1a', shoeL: '#7a3a2a', eye: '#1a1220', blush: '#d08070', style: 'npc', hat: '#1e1e26', glasses: true },
+  nana: { name: 'Nana Bea', skin: '#e8c0a0', skinD: '#c89c7c', hair: '#e8e4e0', shirt: '#9a6ab0', shirtD: '#7a4a90', pants: '#4a3a5a', pantsD: '#3a2a4a', shoe: '#5a3a2a', shoeL: '#7a5a4a', eye: '#1a1220', blush: '#e89090', style: 'npc', glasses: true },
+  kit: { name: 'Kit', skin: '#f0c8a0', skinD: '#d0a080', hair: '#e8c040', shirt: '#4a9a5a', shirtD: '#3a7a4a', pants: '#5a4a3a', pantsD: '#4a3a2a', shoe: '#3a2a1a', shoeL: '#5a4a3a', eye: '#1a1220', blush: '#f09090', style: 'npc' },
+  conductor: { name: 'Conductor', skin: '#b07850', skinD: '#906040', hair: '#2a1a1a', shirt: '#7a2a2a', shirtD: '#5a1a1a', pants: '#2a2230', pantsD: '#1a1420', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c07060', style: 'npc', hat: '#5a1a1a', badge: true },
+  ranger: { name: 'Ranger Oak', skin: '#d8a880', skinD: '#b88860', hair: '#6a5a4a', shirt: '#6a7a3a', shirtD: '#4a5a2a', pants: '#5a4a2a', pantsD: '#4a3a1a', shoe: '#3a2a1a', shoeL: '#5a4a3a', eye: '#1a1220', blush: '#d09080', style: 'npc', beard: true, hat: '#7a6a3a' },
+  maya: { name: 'Maya', skin: '#a8704c', skinD: '#88583c', hair: '#1a1220', shirt: '#e07aa0', shirtD: '#c05a80', pants: '#3a4a7a', pantsD: '#2a3a5a', shoe: '#f4efe6', shoeL: '#ffffff', eye: '#1a1220', blush: '#d07070', style: 'npc', longHair: true },
+  otto: { name: 'Otto', skin: '#f0d0b0', skinD: '#d0b090', hair: '#a05a2a', shirt: '#e0e0d0', shirtD: '#b0b0a0', pants: '#4a4a5a', pantsD: '#3a3a4a', shoe: '#2a2a2a', shoeL: '#4a4a4a', eye: '#1a1220', blush: '#f0a0a0', style: 'npc', glasses: true },
+};
+export function buildNPC(def) {
+  return {
+    idle: [drawChibi(def, {}), drawChibi(def, { bob: 1 }), drawChibi(def, { bob: 1, eyes: 'blink' })],
+    talk: [drawChibi(def, { mouth: 'open' }), drawChibi(def, { mouth: 'smile' })],
+    wave: [drawChibi(def, { armR: 'up', eyes: 'happy', mouth: 'open' }), drawChibi(def, { armR: 'fwd', eyes: 'happy' })],
+    happy: [drawChibi(def, { eyes: 'happy', mouth: 'grin' })],
+    sad: [drawChibi(def, { eyes: 'blink', mouth: 'flat' })],
+    hurt: [drawChibi(def, { eyes: 'hurt', mouth: 'o', armL: 'up', armR: 'up' })],
+    point: [drawChibi(def, { armR: 'punch' })],
+    cheer: [drawChibi(def, { armL: 'up', armR: 'up', eyes: 'happy', mouth: 'open' })],
+  };
+}
+// Portrait: 2x upscale of a talking face crop with a soft frame
+export function portrait(def, mood = 'smile') {
+  const eyes = mood === 'sad' ? 'blink' : mood === 'happy' ? 'happy' : mood === 'hurt' ? 'hurt' : mood === 'chill' ? 'sleepy' : mood === 'mad' ? 'determined' : 'open';
+  const mouth = mood === 'sad' ? 'flat' : mood === 'happy' ? 'grin' : mood === 'shock' ? 'o' : mood === 'talk' ? 'open' : 'smile';
+  const ch = drawChibi(def, { eyes, mouth, age: def.age || 0 });
+  const [c, g] = mkCanvas(28, 28);
+  g.fillStyle = '#2a1e3a'; g.fillRect(0, 0, 28, 28); g.fillStyle = '#3b2c52'; g.fillRect(1, 1, 26, 26);
+  g.fillStyle = '#4a3a66'; g.fillRect(1, 18, 26, 9);
+  g.drawImage(ch, 0, 1, 20, 14, 0, 0, 40, 28);
+  return c;
+}
+
+// ---------- Enemies ----------
+// Each type: frames built at load. size ~ 14x12.
+function enemyCanvas(w, h, fn) { const [c, g] = mkCanvas(w, h); fn(g); return outline(c); }
+const EN = {};
+EN.critter = (pal, f) => enemyCanvas(14, 11, g => { // round squirrel-ish
+  px(g, pal.a, 2, 2, 9, 7); px(g, pal.a, 1, 3, 11, 5); px(g, pal.l, 3, 2, 4, 2); px(g, pal.d, 2, 8, 9, 1);
+  px(g, pal.a, 11, 0 + (f & 1), 3, 4); px(g, pal.l, 12, 0 + (f & 1), 1, 2); // tail
+  px(g, '#1a1220', 3, 4, 2, 2); px(g, '#fff', 3, 4, 1, 1); px(g, pal.e || '#f08a8a', 2, 6, 1, 1);
+  px(g, pal.d, 3 + (f % 2), 9, 2, 2); px(g, pal.d, 8 - (f % 2), 9, 2, 2); px(g, pal.a, 1, 0, 2, 2);
+});
+EN.bee = (pal, f) => enemyCanvas(14, 12, g => {
+  px(g, '#e8f4ff', 3, f % 2 ? 0 : 1, 4, 3); px(g, '#e8f4ff', 7, f % 2 ? 1 : 0, 4, 3);
+  px(g, pal.a, 2, 4, 10, 6); px(g, pal.d, 5, 4, 2, 6); px(g, pal.d, 9, 4, 1, 6); px(g, '#1a1220', 3, 6, 2, 2); px(g, '#fff', 3, 6, 1, 1); px(g, pal.d, 12, 7, 2, 1);
+});
+EN.frog = (pal, f) => enemyCanvas(14, 11, g => {
+  const s = f === 1 ? -2 : 0;
+  px(g, pal.a, 1, 4 + s, 12, 5); px(g, pal.a, 2, 2 + s, 4, 3); px(g, pal.a, 8, 2 + s, 4, 3); px(g, '#fff', 3, 2 + s, 2, 2); px(g, '#fff', 9, 2 + s, 2, 2);
+  px(g, '#1a1220', 4, 3 + s, 1, 1); px(g, '#1a1220', 10, 3 + s, 1, 1); px(g, pal.l, 3, 7 + s, 8, 2); px(g, pal.d, 1, 9, 3, 2); px(g, pal.d, 10, 9, 3, 2);
+});
+EN.pigeon = (pal, f) => enemyCanvas(14, 12, g => {
+  px(g, pal.a, 3, 4, 9, 6); px(g, pal.l, 4, 5, 5, 2); px(g, pal.a, 1, 1 + (f & 1), 5, 5); px(g, '#7ac0a0', 2, 5, 4, 2); px(g, '#ff9a3a', 0, 3 + (f & 1), 2, 1);
+  px(g, '#1a1220', 2, 2 + (f & 1), 1, 1); px(g, pal.d, 11, 5, 3, 3); px(g, '#ff9a3a', 5 + (f & 1), 10, 1, 2); px(g, '#ff9a3a', 8 - (f & 1), 10, 1, 2);
+});
+EN.puff = (pal, f) => enemyCanvas(14, 13, g => {
+  const o = f & 1; px(g, pal.a, 2, 3 + o, 10, 8); px(g, pal.a, 1, 5 + o, 12, 4); px(g, pal.l, 3, 3 + o, 5, 2); px(g, pal.a, 4, 1 + o, 6, 2);
+  px(g, '#1a1220', 4, 6 + o, 2, 2); px(g, '#1a1220', 8, 6 + o, 2, 2); px(g, '#fff', 4, 6 + o, 1, 1); px(g, '#fff', 8, 6 + o, 1, 1); px(g, '#c06090', 6, 9 + o, 2, 1);
+});
+EN.snail = (pal, f) => enemyCanvas(16, 12, g => {
+  px(g, pal.d, 2, 2, 9, 8); px(g, pal.a, 3, 3, 7, 6); px(g, pal.l, 5, 4, 3, 3);
+  for (let i = 0; i < 4; i++) { px(g, '#e8e0d0', 2 + i * 3, 0, 2, 2); px(g, '#e8e0d0', 3 + i * 3, 0 - 1, 0, 0); }
+  px(g, '#c8b070', 0, 9, 15, 3); px(g, '#c8b070', 11 + (f & 1), 5, 3, 5); px(g, '#1a1220', 13 + (f & 1), 5, 1, 2);
+});
+EN.thug = (pal, f) => {
+  const d = { skin: '#d8a880', skinD: '#b88860', hair: '#1a1220', shirt: pal.a, shirtD: pal.d, pants: '#2a2a3a', pantsD: '#1c1c28', shoe: '#1a1220', shoeL: '#333', eye: '#1a1220', blush: '#c08070', style: 'npc', hat: pal.d };
+  const p = f === 2 ? { armR: 'punch', eyes: 'determined', mouth: 'grin' } : f === 1 ? { legL: [-1, 0], legR: [1, -1], eyes: 'determined', mouth: 'flat' } : { eyes: 'determined', mouth: 'flat', legL: [1, -1], legR: [-1, 0] };
+  const c = drawChibi(d, p); const g = c.getContext('2d'); g.fillStyle = '#1a1220'; g.fillRect(4, 8, 12, 3); g.fillStyle = '#fff'; g.fillRect(6, 9, 2, 1); g.fillRect(11, 9, 2, 1); return c;
+};
+EN.drone = (pal, f) => enemyCanvas(16, 10, g => {
+  px(g, '#c8d0d8', f % 2 ? 0 : 2, 0, 5, 1); px(g, '#c8d0d8', f % 2 ? 11 : 9, 0, 5, 1); px(g, pal.d, 3, 1, 1, 2); px(g, pal.d, 12, 1, 1, 2);
+  px(g, pal.a, 2, 3, 12, 5); px(g, pal.l, 3, 3, 10, 1); px(g, '#1a1220', 6, 4, 4, 3); px(g, '#ff4a4a', 7 + (f % 2), 5, 2, 1); px(g, pal.d, 2, 8, 12, 1);
+});
+EN.bat = (pal, f) => enemyCanvas(16, 10, g => {
+  const up = f % 2; px(g, pal.a, 5, 2, 6, 6); px(g, pal.a, 5, 0, 1, 2); px(g, pal.a, 10, 0, 1, 2);
+  if (up) { px(g, pal.d, 0, 0, 5, 3); px(g, pal.d, 11, 0, 5, 3); } else { px(g, pal.d, 0, 4, 5, 3); px(g, pal.d, 11, 4, 5, 3); }
+  px(g, '#ffd75e', 6, 4, 1, 1); px(g, '#ffd75e', 9, 4, 1, 1); px(g, '#fff', 7, 7, 1, 1); px(g, '#fff', 8, 7, 1, 1);
+});
+EN.beetle = (pal, f) => enemyCanvas(16, 11, g => {
+  px(g, pal.d, 2, 2, 12, 7); px(g, pal.a, 3, 2, 10, 6); px(g, pal.l, 4, 3, 3, 2); px(g, pal.d, 8, 2, 1, 6);
+  px(g, '#3a2a2a', 0, 5, 3, 3); px(g, '#ffd75e', 0, 5, 1, 1);
+  for (let i = 0; i < 3; i++) px(g, '#3a2a2a', 4 + i * 3 + (f & 1), 9, 1, 2);
+});
+EN.crow = (pal, f) => enemyCanvas(16, 12, g => {
+  px(g, pal.a, 4, 4, 8, 5); px(g, pal.a, 1, 2, 5, 5); px(g, '#ffd75e', 0, 4, 2, 1); px(g, '#fff', 2, 3, 1, 1);
+  if (f % 2) { px(g, pal.d, 6, 0, 6, 4); } else { px(g, pal.d, 6, 7, 6, 4); } px(g, pal.d, 12, 5, 4, 2);
+});
+EN.snapper = (pal, f) => enemyCanvas(14, 16, g => {
+  px(g, '#4a8a3a', 6, 8, 2, 8); px(g, '#6aaa4a', 2, 12, 4, 2); px(g, '#6aaa4a', 8, 11, 4, 2);
+  const o = f % 2 ? 2 : 0; px(g, pal.a, 2, 1, 10, 4 - o / 2); px(g, pal.a, 2, 5 + o, 10, 3); px(g, '#fff', 3, 4, 1, 1 + o); px(g, '#fff', 6, 4, 1, 1 + o); px(g, '#fff', 9, 4, 1, 1 + o); px(g, pal.l, 4, 1, 4, 1);
+});
+EN.rover = (pal, f) => enemyCanvas(16, 12, g => {
+  px(g, pal.a, 2, 2, 12, 6); px(g, pal.l, 3, 2, 10, 1); px(g, '#6aaa4a', 2, 1, 4, 2); px(g, '#6aaa4a', 10, 0, 2, 3); // moss
+  px(g, '#1a1220', 4, 4, 3, 2); px(g, '#ff7a3a', 5, 4, 1, 1);
+  px(g, '#2a2a2a', 2, 8, 4, 4); px(g, '#2a2a2a', 10, 8, 4, 4); px(g, '#888', 3 + (f & 1), 9, 1, 1); px(g, '#888', 11 + (f & 1), 9, 1, 1);
+});
+EN.ghost = (pal, f) => enemyCanvas(14, 14, g => { // haze wisp (paranoia minions)
+  px(g, pal.a, 3, 1, 8, 10); px(g, pal.a, 2, 3, 10, 6); for (let i = 0; i < 4; i++) px(g, pal.a, 2 + i * 3, 11 + ((i + f) & 1), 2, 2);
+  px(g, '#fff', 4, 4, 2, 3); px(g, '#fff', 8, 4, 2, 3); px(g, '#1a1220', 5, 5, 1, 2); px(g, '#1a1220', 9, 5, 1, 2);
+});
+
+export const ENEMY_TYPES = {
+  critter: { art: 'critter', pal: { a: '#c8784a', l: '#e8a070', d: '#8a4a2a' }, hp: 1, beh: 'walk', speed: 30, name: 'Scamper' },
+  bee: { art: 'bee', pal: { a: '#ffcf3a', d: '#3a2a1a' }, hp: 1, beh: 'fly', speed: 26, name: 'Buzzle' },
+  frog: { art: 'frog', pal: { a: '#5ab04a', l: '#d8f0a0', d: '#3a7a2a' }, hp: 1, beh: 'hop', speed: 40, name: 'Hopkin' },
+  pigeon: { art: 'pigeon', pal: { a: '#8a8aa8', l: '#b8b8d0', d: '#5a5a78' }, hp: 1, beh: 'walk', speed: 34, name: 'Coo Crew' },
+  puff: { art: 'puff', pal: { a: '#b8e0a8', l: '#e8ffe0' }, hp: 1, beh: 'drift', speed: 14, name: 'Haze Puff' },
+  snail: { art: 'snail', pal: { a: '#9a6ab0', l: '#c89ae0', d: '#6a3a80' }, hp: 2, beh: 'walk', speed: 14, spiky: true, name: 'Spikeshell' },
+  thug: { art: 'thug', pal: { a: '#7a3a4a', d: '#4a1a2a' }, hp: 2, beh: 'thug', speed: 36, name: 'Goon' },
+  drone: { art: 'drone', pal: { a: '#5a6a8a', l: '#8a9aba', d: '#3a4a6a' }, hp: 1, beh: 'shoot', speed: 20, name: 'Snoop Drone' },
+  bat: { art: 'bat', pal: { a: '#5a3a6a', d: '#3a2a4a' }, hp: 1, beh: 'swoop', speed: 50, name: 'Flitter' },
+  beetle: { art: 'beetle', pal: { a: '#7a5a3a', l: '#aa8a5a', d: '#4a3a2a' }, hp: 1, beh: 'walk', speed: 22, armored: true, name: 'Boulderbug' },
+  crow: { art: 'crow', pal: { a: '#3a3a4a', d: '#2a2a3a' }, hp: 1, beh: 'swoop', speed: 60, name: 'Storm Crow' },
+  snapper: { art: 'snapper', pal: { a: '#d84a5a', l: '#ff8a8a' }, hp: 1, beh: 'snap', speed: 0, name: 'Snapjaw' },
+  rover: { art: 'rover', pal: { a: '#8a7a6a', l: '#b0a090' }, hp: 2, beh: 'charge', speed: 70, name: 'Rust Rover' },
+  wisp: { art: 'ghost', pal: { a: '#6a5aa0' }, hp: 1, beh: 'drift', speed: 22, name: 'Doubt Wisp' },
+};
+export function buildEnemies() {
+  const out = {};
+  for (const k in ENEMY_TYPES) {
+    const t = ENEMY_TYPES[k]; const n = t.art === 'thug' ? 3 : 2;
+    const fr = []; for (let i = 0; i < n; i++) { const c = EN[t.art](t.pal, i); fr.push([c, flipCanvas(c)]); }
+    out[k] = fr;
+  }
+  return out;
+}

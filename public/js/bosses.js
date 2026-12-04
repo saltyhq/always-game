@@ -1,0 +1,277 @@
+// Six bosses. Host simulates; guests render from packed state. Each boss has a co-op hook.
+import { Audio } from './audio.js';
+import { Net } from './net.js';
+import { drawText } from './font.js';
+import { BOSSES } from './campaign.js';
+import { BOSS_LINES } from './story.js';
+import { clamp } from './util.js';
+const T = 16;
+function px(g, c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+
+class Boss {
+  constructor(id, sc, hp) { this.id = id; this.sc = sc; this.def = BOSSES[id]; this.name = this.def.name; this.hp = hp; this.max = hp; this.st = 'intro'; this.t = 0; this.inv = 0; this.x = sc.L.W * T * 0.7; this.y = 120; this.dead = false; this.face = -1; this.flash = 0; this.endT = 0; }
+  get W() { return this.sc.L.W * T; } get floor() { return (this.sc.L.H - 2) * T; }
+  target() { return this.sc.nearestPlayer(this.x, this.y) || this.sc.players[0]; }
+  hit(kind, part) {
+    if (this.inv > 0 || this.dead || !this.vulnerable(part)) return;
+    this.hp--; this.inv = 0.6; this.flash = 0.3; Audio.sfx('bosshit'); this.sc.app.shake(6); this.sc.fx.burst('bossflash', this.x, this.y - 20); this.sc.hitstop = 0.08;
+    this.onHit && this.onHit(part);
+    if (this.hp <= 0) this.die();
+  }
+  die() {
+    this.dead = true; this.st = 'death'; this.t = 0; Audio.sfx('bossdie'); this.sc.fx.burst('confetti', this.x, this.y - 30);
+    const bl = BOSS_LINES[this.id]; if (bl) this.sc.app.toast(bl.outro, true);
+  }
+  update(dt, host) {
+    this.t += dt; this.inv = Math.max(0, this.inv - dt); this.flash = Math.max(0, this.flash - dt);
+    if (!host) return;
+    if (this.st === 'intro') { if (this.t > 2.2) { this.st = this.firstState || 'idle'; this.t = 0; Audio.sfx('roar'); } return; }
+    if (this.dead) { this.endT += dt; if (this.endT > 3.2 && !this.sc.done) { this.sc.done = true; this.sc.app.levelComplete({ ...this.sc.summary(), boss: this.id, key: this.def.key }); } return; }
+    this.think(dt);
+  }
+  phase() { return this.hp > this.max * 0.66 ? 0 : this.hp > this.max * 0.33 ? 1 : 2; }
+  // local player vs boss
+  playerContact(p, inp) {
+    if (p.state !== 'ok' || this.st === 'intro' || this.dead) return;
+    for (const hb of this.hurtboxes()) if (p.x + 5 > hb[0] && p.x - 5 < hb[0] + hb[2] && p.y > hb[1] && p.y - 14 < hb[1] + hb[3]) { this.sc.hurt(p, 1, p.x < hb[0] + hb[2] / 2 ? -1 : 1); return; }
+    for (const wp of this.weakpoints()) {
+      const [x, y, w, h, part, how] = wp; const over = p.x + 5 > x && p.x - 5 < x + w && p.y > y && p.y - 14 < y + h;
+      if (!over) continue;
+      if ((how === 'stomp' || how === 'any') && p.vy > 20 && p.prevY <= y + 8) { p.vy = -380; p.onGround = false; this.report('stomp', part); Audio.sfx('stomp'); return; }
+      if ((how === 'punch' || how === 'any') && p.punch > 0.05) { this.report('punch', part); Audio.sfx('punch'); p.punch = 0; return; }
+    }
+    if (p.punch > 0.06) for (const wp of this.weakpoints()) { const [x, y, w, h, part, how] = wp; if (how === 'stomp') continue; const hx = p.x + p.face * 10; if (hx > x - 4 && hx < x + w + 4 && p.y - 7 > y - 4 && p.y - 7 < y + h + 4) { this.report('punch', part); Audio.sfx('punch'); p.punch = 0; return; } }
+  }
+  report(kind, part) { if (this.sc.host) this.hit(kind, part); else Net.send({ t: 'ev', e: 'bhit', k: kind, part }); }
+  hurtboxes() { return []; } weakpoints() { return []; } vulnerable() { return true; }
+  pack() { return { hp: this.hp, st: this.st, x: Math.round(this.x), y: Math.round(this.y), t: +this.t.toFixed(2), f: this.face, inv: this.inv > 0 ? 1 : 0, d: this.dead ? 1 : 0, ...this.extra() }; }
+  extra() { return {}; }
+  unpack(b) { if (b.hp < this.hp) { this.flash = 0.3; this.sc.fx.burst('bossflash', this.x, this.y - 20); } this.hp = b.hp; if (b.st !== this.st) this.t = 0; this.st = b.st; this.tx = b.x; this.ty = b.y; this.face = b.f; this.inv = b.inv ? 0.1 : 0; this.dead = !!b.d; this.unextra && this.unextra(b); if (Math.abs(this.x - b.x) > 60) { this.x = b.x; this.y = b.y; } }
+  smooth(dt) { if (this.tx !== undefined && !this.sc.host) { this.x += (this.tx - this.x) * Math.min(1, dt * 12); this.y += (this.ty - this.y) * Math.min(1, dt * 12); } }
+  drawHUD(g, VW, VH, safe) {
+    const w = Math.min(160, VW - 120), x = Math.round(VW / 2 - w / 2), y = VH - safe.b - 14;
+    drawText(g, this.name, VW / 2, y - 10, '#fff6e0', { align: 'center', outline: '#1a1220' });
+    px(g, '#1a1220', x - 1, y - 1, w + 2, 7); px(g, '#4a2a3a', x, y, w, 5); px(g, '#ff5a6a', x, y, Math.round(w * this.hp / this.max), 5); px(g, '#ffa0a8', x, y, Math.round(w * this.hp / this.max), 1);
+    if (this.hint) drawText(g, this.hint, VW / 2, y - 20, '#ffd75e', { align: 'center', outline: '#1a1220' });
+  }
+}
+
+// 1) The Pigeon King: flies and drops eggs, swoops, then lands to peck. Stomp his head while he is grounded.
+class PigeonKing extends Boss {
+  constructor(sc) { super('pigeon', sc, 8); this.x = this.W / 2; this.y = 84; this.firstState = 'fly'; this.dir = 1; }
+  think(dt) {
+    const ph = this.phase();
+    if (this.st === 'fly') {
+      this.x += this.dir * (60 + ph * 20) * dt; this.y = 84 + Math.sin(this.t * 2) * 8; this.face = this.dir;
+      if (this.x < 50 || this.x > this.W - 50) this.dir *= -1;
+      if ((this.t * 10 | 0) % (14 - ph * 3) === 0 && this.t % 0.1 < dt) { this.sc.proj.push({ x: this.x, y: this.y + 10, vx: this.dir * 10, vy: 30, g: 400, life: 4, kind: 'egg' }); Audio.sfx('egg'); }
+      if (this.t > 4.5 - ph) { this.st = 'swoop'; this.t = 0; const tg = this.target(); this.sx = this.x; this.sy = this.y; this.ex = clamp(tg.rx, 40, this.W - 40); Audio.sfx('cry_pigeon'); }
+    } else if (this.st === 'swoop') {
+      const k = Math.min(1, this.t / 0.8); this.x = this.sx + (this.ex - this.sx) * k; this.y = this.sy + (this.floor - this.sy) * k * k; this.face = Math.sign(this.ex - this.sx) || this.face;
+      if (k >= 1) { this.st = 'land'; this.t = 0; this.sc.fx.burst('shockwave', this.x, this.floor); Audio.sfx('slam'); this.sc.app.shake(3); }
+    } else if (this.st === 'land') {
+      this.y = this.floor; if (this.t > 2.6 - ph * 0.4) { this.st = 'rise'; this.t = 0; }
+    } else if (this.st === 'rise' || this.st === 'hurt') {
+      this.y -= 120 * dt; if (this.y < 86) { this.st = 'fly'; this.t = 0; }
+    }
+  }
+  onHit() { this.sc.fx.burst('feathers', this.x, this.y - 20); if (this.st === 'land' && (this.max - this.hp) % 3 === 0) { this.st = 'hurt'; this.t = 0; } }
+  vulnerable() { return this.st === 'land'; }
+  hurtboxes() { return this.st === 'land' ? [[this.x - 18, this.y - 22, 36, 22]] : (this.st === 'intro' ? [] : [[this.x - 16, this.y - 30, 32, 28]]); }
+  weakpoints() { return this.st === 'land' ? [[this.x - 20, this.y - 40, 40, 16, 'head', 'any']] : []; }
+  draw(g, cx, cy) {
+    this.smooth(1 / 60); this.hint = this.st === 'land' ? 'He landed! Stomp him!' : '';
+    const x = this.x - cx, y = this.y - cy, f = this.face, wing = Math.sin(this.t * (this.st === 'fly' ? 14 : 4)) * 6, peck = this.st === 'land' ? Math.abs(Math.sin(this.t * 6)) * 6 : 0;
+    if (this.dead) { g.globalAlpha = Math.max(0, 1 - this.t / 2); }
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2;
+    const body = fl ? '#ffffff' : '#8a8aa8', dk = fl ? '#ffffff' : '#5a5a78', lt = '#c8c8e0';
+    px(g, dk, x - 18, y - 26, 36, 22); px(g, body, x - 16, y - 28, 32, 22); px(g, lt, x - 12, y - 24, 14, 8);
+    px(g, dk, x - 6 - f * 14, y - 22 + wing, 16, 6); px(g, dk, x - f * 22 - 6, y - 18, 12, 6);
+    const hx = x + f * 14, hy = y - 38 + peck;
+    px(g, body, hx - 8, hy, 16, 14); px(g, '#7ac0a0', hx - 7, hy + 10, 14, 5); px(g, '#ff9a3a', hx + f * 8 - (f < 0 ? 5 : 0), hy + 5, 6, 3);
+    px(g, '#ffffff', hx + f * 3 - 1, hy + 3, 4, 4); px(g, '#1a1220', hx + f * 4, hy + 4, 2, 2);
+    px(g, '#ffd75e', hx - 7, hy - 6, 14, 5); px(g, '#ffd75e', hx - 7, hy - 9, 2, 3); px(g, '#ffd75e', hx - 1, hy - 10, 2, 4); px(g, '#ffd75e', hx + 5, hy - 9, 2, 3); px(g, '#e84a4a', hx - 1, hy - 5, 2, 2);
+    px(g, '#ff9a3a', x - 6, y - 4, 2, 4); px(g, '#ff9a3a', x + 4, y - 4, 2, 4);
+    g.globalAlpha = 1;
+    if (this.st === 'land') { px(g, '#ffd75e', x - 1, y - 58, 3, 8); px(g, '#ffd75e', x - 1, y - 48, 3, 3); }
+  }
+}
+// 2) Paranoia: a fog of eyes. Stand on BOTH lamp plates at once to light it up; then hit the big eye.
+class Paranoia extends Boss {
+  constructor(sc) { super('paranoia', sc, 6); this.x = this.W / 2; this.y = 92; this.firstState = 'float'; }
+  think(dt) {
+    const ph = this.phase(); const both = this.sc.plateOn.length >= 2 && this.sc.plateOn[0] > 0 && this.sc.plateOn[1] > 0;
+    if (this.st === 'float') {
+      this.x = this.W / 2 + Math.sin(this.t * 0.5) * (this.W * 0.28); this.y = 92 + Math.sin(this.t * 1.3) * 10;
+      if (this.t % (1.6 - ph * 0.3) < dt) { const tg = this.target(); const dx = tg.rx - this.x, dy = tg.ry - 8 - this.y, d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x: this.x, y: this.y, vx: dx / d * (55 + ph * 15), vy: dy / d * (55 + ph * 15), life: 4, kind: 'pellet' }); Audio.sfx('shoot'); }
+      if (both) { this.st = 'lit'; this.t = 0; Audio.sfx('zap'); this.sc.flash = 0.3; }
+    } else if (this.st === 'lit') {
+      this.y = Math.min(this.floor - 18, this.y + 140 * dt);
+      if (this.t > 4) { this.st = 'float'; this.t = 0; }
+    }
+  }
+  onHit() { if ((this.max - this.hp) % 2 === 0) { this.st = 'float'; this.t = 0; } }
+  vulnerable() { return this.st === 'lit'; }
+  hurtboxes() { return this.st === 'lit' ? [] : [[this.x - 24, this.y - 18, 48, 30]]; }
+  weakpoints() { return this.st === 'lit' ? [[this.x - 16, this.y - 24, 32, 28, 'eye', 'any']] : []; }
+  draw(g, cx, cy) {
+    this.smooth(1 / 60); this.hint = this.st === 'lit' ? 'It\'s solid! Hit the eye!' : 'Both stand on the lamp plates!';
+    const x = this.x - cx, y = this.y - cy, lit = this.st === 'lit';
+    if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
+    const c1 = lit ? '#8a7ab8' : '#3a2a5a', c2 = lit ? '#b8a8e8' : '#4e3a78';
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + this.t * 0.6; const r = 22 + Math.sin(this.t * 2 + i) * 4; px(g, i % 2 ? c1 : c2, x + Math.cos(a) * r * 1.2 - 9, y + Math.sin(a) * r * 0.6 - 9, 18, 16); }
+    px(g, c1, x - 24, y - 14, 48, 26);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 - this.t * 0.4; const ex = x + Math.cos(a) * 26, ey = y + Math.sin(a) * 12; const bl = Math.sin(this.t * 3 + i * 2) > 0.9; px(g, '#ffffff', ex - 2, ey - 2, 5, bl ? 1 : 4); if (!bl) px(g, '#e84a6a', ex, ey - 1, 2, 2); }
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2;
+    px(g, fl ? '#ffffff' : '#fff6e0', x - 10, y - 8, 20, 14); px(g, '#c03a5a', x - 5, y - 6, 10, 10); px(g, '#1a1220', x - 2, y - 3, 4, 4); px(g, '#ffffff', x - 4, y - 5, 2, 2);
+    g.globalAlpha = 1;
+    // lamps over plates
+    const L = this.sc.L; L.plates.forEach((pl, i) => { const on = this.sc.plateOn[i] > 0; const lx = pl.x + 8 - cx, ly = pl.y - cy; px(g, '#3a3a4a', lx - 1, ly - 40, 2, 40); px(g, on ? '#fff0a0' : '#5a5a6a', lx - 5, ly - 46, 10, 6); if (on) { g.globalAlpha = 0.25; px(g, '#fff0a0', lx - 14, ly - 50, 28, 16); g.globalAlpha = 1; } });
+  }
+}
+// 3) Big Sal: charges in his car. Make him crash into a wall, then punch/stomp him while he is dizzy.
+class Kingpin extends Boss {
+  constructor(sc) { super('kingpin', sc, 6); this.x = this.W - 80; this.y = (sc.L.H - 2) * T; this.firstState = 'aim'; this.vx = 0; }
+  think(dt) {
+    const ph = this.phase(); this.y = this.floor;
+    if (this.st === 'aim') { const tg = this.target(); this.face = tg.rx > this.x ? 1 : -1; if (this.t > 1.2 - ph * 0.3) { this.st = 'charge'; this.t = 0; this.vx = this.face * (150 + ph * 40); Audio.sfx('car'); Audio.sfx('honk'); } if (ph > 0 && this.t % 1 < dt) { this.sc.proj.push({ x: this.x, y: this.y - 30, vx: this.face * 70, vy: -200, g: 500, life: 3, kind: 'bag' }); } }
+    else if (this.st === 'charge') { this.x += this.vx * dt; if (this.x < 16 + 34 || this.x > this.W - 16 - 34) { this.x = clamp(this.x, 50, this.W - 50); this.st = 'dizzy'; this.t = 0; Audio.sfx('slam'); this.sc.app.shake(6); this.sc.fx.burst('debris', this.x + this.face * 30, this.y - 10, { col: '#8a8a9a' }); } }
+    else if (this.st === 'dizzy') { if (this.t > 2.6 - ph * 0.3) { this.st = 'aim'; this.t = 0; } }
+  }
+  onHit() { if ((this.max - this.hp) % 2 === 0) { this.st = 'aim'; this.t = -0.5; } }
+  vulnerable() { return this.st === 'dizzy'; }
+  hurtboxes() { return this.st === 'charge' ? [[this.x - 32, this.y - 22, 64, 22]] : []; }
+  weakpoints() { return this.st === 'dizzy' ? [[this.x - 12, this.y - 44, 24, 24, 'sal', 'any']] : []; }
+  draw(g, cx, cy) {
+    this.smooth(1 / 60); this.hint = this.st === 'dizzy' ? 'He\'s dizzy! Get him!' : this.st === 'aim' ? 'Dodge the car! Jump up!' : '';
+    const x = this.x - cx, y = this.y - cy, f = this.face;
+    if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const body = fl ? '#ffffff' : '#2a2a34';
+    px(g, body, x - 32, y - 18, 64, 12); px(g, body, x - 18, y - 28, 36, 11); px(g, '#4a4a5a', x - 32, y - 18, 64, 2);
+    px(g, '#a8d0e8', x - 14, y - 26, 12, 7); px(g, '#a8d0e8', x + 2, y - 26, 12, 7);
+    px(g, '#ffd75e', x + f * 30 - 2, y - 15, 4, 3); px(g, '#c8c8d0', x - 32, y - 8, 64, 2);
+    const wr = this.st === 'charge' ? Math.floor(this.t * 20) % 2 : 0; px(g, '#1a1a1a', x - 24, y - 8, 12, 8); px(g, '#1a1a1a', x + 12, y - 8, 12, 8); px(g, '#888', x - 20 + wr, y - 5, 3, 2); px(g, '#888', x + 16 + wr, y - 5, 3, 2);
+    // Sal
+    const sy = this.st === 'dizzy' ? y - 40 : y - 30; const sx = x;
+    px(g, '#e0b090', sx - 7, sy, 14, 12); px(g, '#1e1e26', sx - 9, sy - 2, 18, 3); px(g, '#1e1e26', sx - 6, sy - 7, 12, 5); px(g, '#2a1b2e', sx - 5, sy + 4, 4, 2); px(g, '#2a1b2e', sx + 1, sy + 4, 4, 2); px(g, '#7a3a2a', sx - 2, sy + 9, 5, 1);
+    if (this.st === 'dizzy') { px(g, '#3a3a44', sx - 8, sy + 12, 16, 10); for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.1; px(g, '#ffd75e', sx + Math.cos(a) * 12 - 1, sy - 10 + Math.sin(a) * 3, 3, 3); } }
+    g.globalAlpha = 1;
+  }
+}
+// 4) The Weight: a rock golem. Its crystal is on top of its head: toss your friend up or use the high ledges.
+class Weight extends Boss {
+  constructor(sc) { super('weight', sc, 6); this.x = this.W - 100; this.y = (sc.L.H - 2) * T; this.firstState = 'walk'; this.dir = -1; }
+  think(dt) {
+    const ph = this.phase(); this.y = this.floor;
+    if (this.st === 'walk') { this.x += this.dir * (18 + ph * 8) * dt; this.face = this.dir; if (this.x < 70 || this.x > this.W - 70) this.dir *= -1; if (this.t > 3.2 - ph * 0.5) { this.st = 'stomp'; this.t = 0; } }
+    else if (this.st === 'stomp') { if (this.t > 0.6 && !this.didSlam) { this.didSlam = true; Audio.sfx('slam'); this.sc.app.shake(7); this.sc.fx.burst('shockwave', this.x, this.y); this.wave = { x: this.x, t: 0 }; for (let i = 0; i < 3 + ph * 2; i++) this.sc.proj.push({ x: 30 + Math.random() * (this.W - 60), y: -10 - i * 30, vx: 0, vy: 40, g: 300, life: 4, kind: 'rock' }); } if (this.t > 1.4) { this.st = 'walk'; this.t = 0; this.didSlam = false; } }
+    if (this.wave) { this.wave.t += dt; if (this.wave.t > 0.9) this.wave = null; }
+  }
+  vulnerable() { return true; }
+  hurtboxes() { const hb = [[this.x - 24, this.y - 56, 48, 56]]; if (this.wave) { const r = this.wave.t * 180; hb.push([this.wave.x - r - 6, this.y - 6, 12, 6], [this.wave.x + r - 6, this.y - 6, 12, 6]); } return hb; }
+  weakpoints() { return [[this.x - 14, this.y - 74, 28, 18, 'crystal', 'stomp']]; }
+  extra() { return { w: this.wave ? +this.wave.t.toFixed(2) : -1, wx: this.wave ? Math.round(this.wave.x) : 0 }; }
+  unextra(b) { this.wave = b.w >= 0 ? { t: b.w, x: b.wx } : null; }
+  draw(g, cx, cy) {
+    this.smooth(1 / 60); this.hint = 'Toss your friend onto its crystal!';
+    const x = this.x - cx, y = this.y - cy, st = this.st === 'stomp' ? Math.min(1, this.t / 0.6) : 0;
+    if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const r1 = fl ? '#ffffff' : '#6a6070', r2 = '#4a4258', r3 = '#8a8098';
+    const bob = this.st === 'walk' ? Math.abs(Math.sin(this.t * 3)) * 2 : 0;
+    px(g, r2, x - 22, y - 16, 14, 16); px(g, r2, x + 8, y - 16, 14, 16);
+    px(g, r1, x - 26, y - 56 + bob, 52, 42); px(g, r3, x - 24, y - 56 + bob, 48, 3); px(g, r2, x - 26, y - 20 + bob, 52, 4);
+    px(g, '#5aa070', x - 20, y - 57 + bob, 12, 3); px(g, '#5aa070', x + 6, y - 57 + bob, 8, 2);
+    const ay = this.st === 'stomp' ? -14 * st : 0; px(g, r1, x - 38, y - 48 + ay + bob, 12, 26); px(g, r1, x + 26, y - 48 + ay + bob, 12, 26);
+    px(g, '#ffb050', x - 12, y - 44 + bob, 6, 4); px(g, '#ffb050', x + 6, y - 44 + bob, 6, 4); px(g, '#1a1220', x - 8, y - 34 + bob, 16, 3);
+    // crystal
+    const cg = this.inv > 0 ? '#ffffff' : '#7ae0ff'; px(g, cg, x - 6, y - 70 + bob, 12, 14); px(g, '#d0f8ff', x - 4, y - 68 + bob, 3, 6); px(g, '#3a90c0', x + 3, y - 62 + bob, 3, 6); px(g, cg, x - 2, y - 74 + bob, 4, 4);
+    if (this.wave) { const r = this.wave.t * 180; const wx = this.wave.x - cx; px(g, '#c8b8a8', wx - r - 6, y - 6, 12, 6); px(g, '#c8b8a8', wx + r - 6, y - 6, 12, 6); }
+    g.globalAlpha = 1;
+  }
+}
+// 5) The Storm: telegraphed lightning columns and gusts. When it dips low, stomp its eye from the high ledges.
+class Storm extends Boss {
+  constructor(sc) { super('storm', sc, 8); this.x = this.W / 2; this.y = 74; this.firstState = 'drift'; this.strikes = []; }
+  think(dt) {
+    const ph = this.phase();
+    for (const s of this.strikes) s.t += dt; this.strikes = this.strikes.filter(s => s.t < 1.3);
+    if (this.st === 'drift') {
+      this.x = this.W / 2 + Math.sin(this.t * 0.7) * this.W * 0.35; this.y = 74 + Math.sin(this.t * 1.7) * 6;
+      if (this.t % (1.3 - ph * 0.25) < dt) { const tg = this.target(); this.strikes.push({ x: Math.round(tg.rx + (Math.random() - 0.5) * 40), t: 0 }); }
+      this.sc.wind = Math.sin(this.t * 0.8) * (30 + ph * 15);
+      if (this.t > 7 - ph) { this.st = 'dip'; this.t = 0; this.sc.wind = 0; }
+    } else if (this.st === 'dip') { this.y = Math.min(122, this.y + 80 * dt); if (this.t > 4.5) { this.st = 'drift'; this.t = 0; } }
+    for (const s of this.strikes) if (s.t > 0.9 && !s.boom) { s.boom = true; Audio.sfx('thunder'); this.sc.flash = 0.12; this.sc.fx.burst('lightning', s.x, this.floor); }
+  }
+  onHit() { if ((this.max - this.hp) % 3 === 0) { this.st = 'drift'; this.t = 0; } }
+  vulnerable() { return this.st === 'dip'; }
+  hurtboxes() { const hb = this.strikes.filter(s => s.t > 0.9 && s.t < 1.2).map(s => [s.x - 6, 0, 12, this.floor + 4]); if (this.st !== 'dip') hb.push([this.x - 28, this.y - 14, 56, 24]); return hb; }
+  weakpoints() { return this.st === 'dip' ? [[this.x - 30, this.y - 20, 60, 22, 'eye', 'any']] : []; }
+  extra() { return { s: this.strikes.map(s => [s.x, +s.t.toFixed(2)]), w: Math.round(this.sc.wind) }; }
+  unextra(b) { this.strikes = b.s.map(([x, t]) => ({ x, t, boom: t > 0.9 })); this.sc.wind = b.w; }
+  draw(g, cx, cy) {
+    this.smooth(1 / 60); this.hint = this.st === 'dip' ? 'It dipped low! Stomp the eye!' : 'Watch the lightning marks!';
+    if (!this.sc.host) for (const s of this.strikes) s.t += 1 / 60;
+    for (const s of this.strikes) { const sx = s.x - cx; if (s.t < 0.9) { if (Math.floor(s.t * 12) % 2) { px(g, '#ffff80', sx - 6, this.floor - cy - 2, 12, 2); px(g, '#ffff80', sx - 1, this.floor - cy - 8, 2, 4); } } else if (s.t < 1.2) { let yy = this.y - cy; let xx = sx; g.fillStyle = '#ffffe0'; while (yy < this.floor - cy) { const nx = xx + (Math.random() - 0.5) * 8; g.fillRect(Math.round(Math.min(xx, nx)), Math.round(yy), Math.max(2, Math.abs(nx - xx)), 6); xx = nx; yy += 6; } } }
+    const x = this.x - cx, y = this.y - cy; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const c = fl ? '#ffffff' : '#4a4e68', c2 = '#6a6e88';
+    for (let i = 0; i < 7; i++) { const ox = (i - 3) * 10, oy = Math.sin(this.t * 2 + i) * 3; px(g, i % 2 ? c : c2, x + ox - 9, y - 14 + oy, 18, 18); }
+    px(g, c, x - 34, y - 6, 68, 14); px(g, '#2a2e40', x - 30, y + 6, 60, 3);
+    px(g, '#fff6e0', x - 8, y - 6, 16, 8); px(g, '#4a7ad0', x - 3, y - 5, 6, 6); px(g, '#1a1220', x - 1, y - 3, 2, 2);
+    if (this.st !== 'dip' && Math.random() < 0.2) this.sc.fx.add(this.x + (Math.random() - 0.5) * 60, this.y + 8, 0, 120, 0.4, '#a8b8d8', 1);
+    g.globalAlpha = 1;
+  }
+}
+// 6) The Collapse: a giant overgrown machine. Two hands slam; stomp each hand while it is stuck. When BOTH hands are down, the core opens.
+class Collapse extends Boss {
+  constructor(sc) {
+    super('collapse', sc, 9); this.x = this.W - 70; this.y = (sc.L.H - 2) * T; this.firstState = 'fight';
+    this.hands = [0, 1].map(i => ({ x: this.W * (0.3 + i * 0.25), y: 86, st: 'hover', t: i * 1.5, off: 0 }));
+    this.core = 0;
+  }
+  think(dt) {
+    const ph = this.phase();
+    this.hands.forEach((h, i) => {
+      h.t += dt;
+      if (h.st === 'hover') { const tg = this.sc.players[i] && this.sc.players[i].state === 'ok' ? this.sc.players[i] : this.target(); h.x += (clamp(tg.rx, 30, this.W - 110) - h.x) * Math.min(1, dt * 1.5); h.y = 86 + Math.sin(h.t * 2) * 6; if (h.t > 3 - ph * 0.5) { h.st = 'warn'; h.t = 0; } }
+      else if (h.st === 'warn') { if (h.t > 0.7) { h.st = 'slam'; h.t = 0; } }
+      else if (h.st === 'slam') { h.y = Math.min(this.floor - 14, h.y + 420 * dt); if (h.y >= this.floor - 14) { h.st = 'stuck'; h.t = 0; Audio.sfx('slam'); this.sc.app.shake(5); this.sc.fx.burst('shockwave', h.x, this.floor); } }
+      else if (h.st === 'stuck') { if (h.t > 2.4) { h.st = 'rise'; h.t = 0; } }
+      else if (h.st === 'off') { if (h.t > 6 && this.core <= 0) { h.st = 'rise'; h.t = 0; } }
+      else if (h.st === 'rise') { h.y -= 100 * dt; if (h.y <= 86) { h.st = 'hover'; h.t = 0; } }
+    });
+    if (this.core > 0) { this.core -= dt; if (this.core <= 0) this.hands.forEach(h => { if (h.st === 'off') { h.st = 'rise'; h.t = 0; } }); }
+    else if (this.hands.every(h => h.st === 'off')) { this.core = 5; Audio.sfx('roar'); }
+    if (ph > 0 && this.t % (2.4 - ph * 0.5) < dt) { const tg = this.target(); const dx = tg.rx - (this.x - 20), dy = tg.ry - 8 - (this.y - 70), d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x: this.x - 20, y: this.y - 70, vx: dx / d * 80, vy: dy / d * 80, life: 4, kind: 'bolt' }); Audio.sfx('zap'); }
+  }
+  hit(kind, part) {
+    if (part === 'h0' || part === 'h1') { const h = this.hands[+part[1]]; if (h.st === 'stuck') { h.st = 'off'; h.t = 0; Audio.sfx('bosshit'); this.sc.fx.burst('debris', h.x, h.y, { col: '#8a8a7a' }); } return; }
+    super.hit(kind, part);
+  }
+  onHit() { if ((this.max - this.hp) % 3 === 0) { this.core = 0.01; } }
+  vulnerable(part) { return part === 'core' && this.core > 0; }
+  hurtboxes() { const hb = []; for (const h of this.hands) if (h.st === 'slam' || h.st === 'hover' || h.st === 'warn' || h.st === 'rise') hb.push([h.x - 14, h.y - 10, 28, 20]); return hb; }
+  weakpoints() { const w = []; this.hands.forEach((h, i) => { if (h.st === 'stuck') w.push([h.x - 14, h.y - 14, 28, 12, 'h' + i, 'stomp']); }); if (this.core > 0) w.push([this.x - 30, this.y - 40, 26, 30, 'core', 'any']); return w; }
+  extra() { return { h: this.hands.map(h => [Math.round(h.x), Math.round(h.y), h.st]), c: +this.core.toFixed(2) }; }
+  unextra(b) { b.h.forEach((a, i) => { const h = this.hands[i]; h.x += (a[0] - h.x) * 0.5; h.y += (a[1] - h.y) * 0.5; if (h.st !== a[2]) h.t = 0; h.st = a[2]; }); this.core = b.c; }
+  draw(g, cx, cy) {
+    this.smooth(1 / 60); this.hint = this.core > 0 ? 'The core is open! Hit it!' : 'Stomp the stuck hands - both at once!';
+    const x = this.x - cx, y = this.y - cy; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const m = fl ? '#ffffff' : '#7a786e', m2 = '#5a584e', moss = '#5fb04a';
+    px(g, m2, x - 40, y - 150, 90, 150); px(g, m, x - 36, y - 146, 82, 140);
+    for (let i = 0; i < 8; i++) { px(g, moss, x - 36 + i * 11, y - 150, 7, 4 + (i % 3) * 3); px(g, '#3a7e36', x - 34 + i * 11, y - 140, 1, 10 + (i * 7) % 30); }
+    px(g, '#2a2830', x - 26, y - 120, 16, 10); px(g, '#2a2830', x + 6, y - 120, 16, 10); const eyeC = this.core > 0 ? '#ff5a3a' : '#ff9a3a'; px(g, eyeC, x - 21, y - 117, 6, 4); px(g, eyeC, x + 11, y - 117, 6, 4);
+    px(g, '#2a2830', x - 34, y - 46, 30, 40); if (this.core > 0) { const pulse = Math.sin(this.t * 10) > 0; px(g, pulse ? '#ff8a5a' : '#ffd75e', x - 28, y - 38, 18, 24); px(g, '#fff6e0', x - 22, y - 32, 6, 8); } else { px(g, '#5a584e', x - 30, y - 42, 22, 32); px(g, '#3a3830', x - 20, y - 42, 2, 32); }
+    for (const h of this.hands) {
+      const hx = h.x - cx, hy = h.y - cy; const off = h.st === 'off'; const hc = off ? '#4a4a44' : (fl ? '#ffffff' : '#8a887e');
+      if (h.st === 'warn' || h.st === 'hover') { g.globalAlpha = h.st === 'warn' ? 0.6 : 0.25; px(g, '#1a1220', hx - 14, this.floor - cy - 2, 28, 2); g.globalAlpha = this.dead ? Math.max(0, 1 - this.t / 2) : 1; }
+      px(g, hc, hx - 14, hy - 10, 28, 18); for (let k = 0; k < 4; k++) px(g, hc, hx - 13 + k * 7, hy + 8, 5, 6); px(g, moss, hx - 12, hy - 12, 10, 3); px(g, off ? '#2a2a2a' : '#ffb050', hx - 3, hy - 4, 6, 4);
+      if (h.st === 'stuck' && Math.floor(this.t * 6) % 2) drawText(g, 'STOMP!', hx, hy - 26, '#ffd75e', { align: 'center', outline: '#1a1220' });
+    }
+    g.globalAlpha = 1;
+  }
+}
+export function makeBoss(id, sc) {
+  const C = { pigeon: PigeonKing, paranoia: Paranoia, kingpin: Kingpin, weight: Weight, storm: Storm, collapse: Collapse }[id];
+  return new C(sc);
+}
