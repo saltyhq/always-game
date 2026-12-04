@@ -14,7 +14,7 @@ await guest.goto(url + '?room=' + code);
 await host.waitForFunction(() => app.Net.peer, null, { timeout: 8000 }); console.log('guest connected');
 await guest.waitForTimeout(600); await guest.screenshot({ path: 'screenshots/lobby-guest.png' });
 // host starts the first level directly (1-1)
-await host.evaluate(() => app.startStep(0, 4));
+await host.evaluate(() => app.startStep(0, 5));
 await guest.waitForFunction(() => app.scene && app.scene.L && app.scene.players, null, { timeout: 8000 });
 await host.waitForTimeout(1500);
 const sameLevel = await Promise.all([host, guest].map(p => p.evaluate(() => app.scene.L.W + 'x' + app.scene.L.H + ':' + app.scene.L.gems.length)));
@@ -41,7 +41,7 @@ await host.waitForTimeout(3500);
 console.log('after exit host scene', await host.evaluate(() => app.desc && app.desc.s), 'guest', await guest.evaluate(() => app.desc && app.desc.s));
 await host.screenshot({ path: 'screenshots/online-results.png' });
 // billiards online
-await host.evaluate(() => app.startStep(0, 2)); await guest.waitForTimeout(1500);
+await host.evaluate(() => app.startStep(0, 3)); await guest.waitForTimeout(1500);
 console.log('billiards guest scene', await guest.evaluate(() => app.desc && app.desc.s + ':' + app.desc.id));
 await host.evaluate(() => { const g = app.scene; g.shoot ? g.shoot(0, 1) : null; });
 await host.waitForTimeout(2500);

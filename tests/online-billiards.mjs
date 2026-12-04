@@ -7,7 +7,7 @@ const host = await mk('host', { width: 956, height: 440 }), guest = await mk('gu
 await host.goto(url); await host.waitForTimeout(500); await host.evaluate(() => { localStorage.clear(); app.hostOnline(); });
 await host.waitForFunction(() => app.Net.code); const code = await host.evaluate(() => app.Net.code);
 await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
-await host.evaluate(() => app.startStep(0, 2)); await guest.waitForTimeout(1200);
+await host.evaluate(() => app.startStep(0, 3)); await guest.waitForTimeout(1200);
 for (let shot = 0; shot < 6; shot++) {
   await host.waitForFunction(() => app.scene.phase === 'aim', null, { timeout: 20000 }); await guest.waitForTimeout(400);
   const turn = await host.evaluate(() => app.scene.turn); const pg = turn === 0 ? host : guest;

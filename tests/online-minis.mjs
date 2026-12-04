@@ -9,7 +9,7 @@ await host.waitForFunction(() => app.Net.code); const code = await host.evaluate
 await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
 const readyBoth = async () => { await host.waitForTimeout(800); await host.keyboard.press('Space'); await guest.keyboard.press('Space'); await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); await guest.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); };
 // tug (ch2 step 7)
-await host.evaluate(() => app.startStep(1, 7)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'tug');
+await host.evaluate(() => app.startStep(1, 8)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'tug');
 await readyBoth();
 for (let i = 0; i < 25; i++) { await guest.keyboard.press('Space'); await guest.waitForTimeout(60); }
 await host.waitForTimeout(400);
@@ -20,7 +20,7 @@ await guest.waitForFunction(() => app.scene.phase === 'done'); await host.waitFo
 await guest.waitForFunction(() => app.scene && app.scene.constructor.name === 'LevelScene', null, { timeout: 8000 }).catch(() => {});
 console.log('after tug, guest scene:', await guest.evaluate(() => app.scene.constructor.name), 'host:', await host.evaluate(() => app.scene.constructor.name));
 // kitchen (ch4 step 5)
-await host.evaluate(() => app.startStep(6, 5)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'kitchen');
+await host.evaluate(() => app.startStep(6, 6)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'kitchen');
 await readyBoth();
 for (let i = 0; i < 40; i++) {
   const st = await host.evaluate(() => { const s = app.scene; return { need: s.orders[s.k].seq[s.j], plates: s.plates, ph: s.phase }; }); if (st.plates >= 3 || st.ph !== 'play') break;

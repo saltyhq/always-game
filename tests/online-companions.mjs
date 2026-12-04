@@ -7,7 +7,7 @@ const host = await mk('host', { width: 956, height: 440 }), guest = await mk('gu
 await host.goto(url); await host.waitForTimeout(500); await host.evaluate(() => { localStorage.clear(); app.hostOnline(); });
 await host.waitForFunction(() => app.Net.code); const code = await host.evaluate(() => app.Net.code);
 await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
-await host.evaluate(() => app.startStep(4, 8)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'dogs');
+await host.evaluate(() => app.startStep(4, 19)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'dogs');
 await host.waitForTimeout(800); await host.keyboard.press('Space'); await guest.keyboard.press('Space');
 await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
 let served = 0;
