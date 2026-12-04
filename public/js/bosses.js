@@ -191,12 +191,12 @@ class Weight extends Boss {
 }
 // 5) The Storm: telegraphed lightning columns and gusts. When it dips low, stomp its eye from the high ledges.
 class Storm extends Boss {
-  constructor(sc) { super('storm', sc, 8); this.x = this.W / 2; this.y = 74; this.firstState = 'drift'; this.strikes = []; }
+  constructor(sc) { super('storm', sc, 8); this.x = this.W / 2; this.y = 90; this.firstState = 'drift'; this.strikes = []; }
   think(dt) {
     const ph = this.phase();
     for (const s of this.strikes) s.t += dt; this.strikes = this.strikes.filter(s => s.t < 1.3);
     if (this.st === 'drift') {
-      this.x = this.W / 2 + Math.sin(this.t * 0.7) * this.W * 0.35; this.y = 74 + Math.sin(this.t * 1.7) * 6;
+      this.x = this.W / 2 + Math.sin(this.t * 0.7) * this.W * 0.35; this.y = 90 + Math.sin(this.t * 1.7) * 6;
       if (this.t % (1.3 - ph * 0.25) < dt) { const tg = this.target(); this.strikes.push({ x: Math.round(tg.rx + (Math.random() - 0.5) * 40), t: 0 }); }
       this.sc.wind = Math.sin(this.t * 0.8) * (30 + ph * 15);
       if (this.t > 7 - ph) { this.st = 'dip'; this.t = 0; this.sc.wind = 0; }
@@ -226,19 +226,19 @@ class Storm extends Boss {
 class Collapse extends Boss {
   constructor(sc) {
     super('collapse', sc, 9); this.x = this.W - 70; this.y = (sc.L.H - 2) * T; this.firstState = 'fight';
-    this.hands = [0, 1].map(i => ({ x: this.W * (0.3 + i * 0.25), y: 86, st: 'hover', t: i * 1.5, off: 0 }));
+    this.hands = [0, 1].map(i => ({ x: this.W * (0.3 + i * 0.25), y: 102, st: 'hover', t: i * 1.5, off: 0 }));
     this.core = 0;
   }
   think(dt) {
     const ph = this.phase();
     this.hands.forEach((h, i) => {
       h.t += dt;
-      if (h.st === 'hover') { const tg = this.sc.players[i] && this.sc.players[i].state === 'ok' ? this.sc.players[i] : this.target(); h.x += (clamp(tg.rx, 30, this.W - 110) - h.x) * Math.min(1, dt * 1.5); h.y = 86 + Math.sin(h.t * 2) * 6; if (h.t > 3 - ph * 0.5) { h.st = 'warn'; h.t = 0; } }
+      if (h.st === 'hover') { const tg = this.sc.players[i] && this.sc.players[i].state === 'ok' ? this.sc.players[i] : this.target(); h.x += (clamp(tg.rx, 30, this.W - 110) - h.x) * Math.min(1, dt * 1.5); h.y = 102 + Math.sin(h.t * 2) * 6; if (h.t > 3 - ph * 0.5) { h.st = 'warn'; h.t = 0; } }
       else if (h.st === 'warn') { if (h.t > 0.7) { h.st = 'slam'; h.t = 0; } }
       else if (h.st === 'slam') { h.y = Math.min(this.floor - 14, h.y + 420 * dt); if (h.y >= this.floor - 14) { h.st = 'stuck'; h.t = 0; Audio.sfx('slam'); this.sc.app.shake(5); this.sc.fx.burst('shockwave', h.x, this.floor); } }
       else if (h.st === 'stuck') { if (h.t > 2.4) { h.st = 'rise'; h.t = 0; } }
       else if (h.st === 'off') { if (h.t > 6 && this.core <= 0) { h.st = 'rise'; h.t = 0; } }
-      else if (h.st === 'rise') { h.y -= 100 * dt; if (h.y <= 86) { h.st = 'hover'; h.t = 0; } }
+      else if (h.st === 'rise') { h.y -= 100 * dt; if (h.y <= 102) { h.st = 'hover'; h.t = 0; } }
     });
     if (this.core > 0) { this.core -= dt; if (this.core <= 0) this.hands.forEach(h => { if (h.st === 'off') { h.st = 'rise'; h.t = 0; } }); }
     else if (this.hands.every(h => h.st === 'off')) { this.core = 5; Audio.sfx('roar'); }

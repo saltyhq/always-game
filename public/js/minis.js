@@ -271,7 +271,7 @@ class Kitchen extends Duo {
       if (ing === o.seq[this.j]) { this.j++; Audio.sfx('gem'); if (this.j >= o.seq.length) { this.plates++; this.k++; this.j = 0; Audio.sfx('pv'); this.confetti(this.VW / 2, this.VH * 0.45, 14); } }
       else { this.miss++; this.j = 0; this.splat = 0.7; this.shakeT = 0.25; Audio.sfx('splat'); }
     }
-    if (this.pt >= this.dur || this.plates >= 12) { const p = this.plates; this.finish({ title: p >= 8 ? 'Kitchen legends!' : p >= 4 ? 'Shift complete' : 'Rough first shift', text: p + ' plates out, ' + this.miss + ' on the floor. Sal hands you both an apron: "Come back tomorrow. That\'s how getting back up works. One plate at a time."', plates: p }); }
+    if (this.pt >= this.dur || this.plates >= 12) { const p = this.plates; this.finish({ title: p >= 8 ? 'Kitchen legends!' : p >= 4 ? 'Shift complete' : 'Rough first shift', text: p + ' plates out, ' + this.miss + ' on the floor. Lupe hands you both an apron: "Come back tomorrow. That\'s how getting back up works. One plate at a time."', plates: p }); }
   }
   after(dt) { this.pressT = Math.max(0, this.pressT - dt); }
   pack() { return [this.k, this.j, this.plates, this.miss, +this.splat.toFixed(2)]; }
@@ -292,7 +292,7 @@ class Kitchen extends Duo {
     if (this.phase === 'play') drawText(g, mine ? 'YOUR INGREDIENT!' : 'Waiting on ' + this.name(this.them) + '...', VW / 2, VH * 0.52 + 12, mine ? GOLD : '#2a2a3a', { align: 'center', outline: mine ? INK : null });
     for (const b of this.btnRects()) this.chip(g, b.ing, b.x, b.y + (this.pressFx === b.ing && this.pressT > 0 ? 1 : 0), b.w, b.h, mine && need === b.ing && false);
     drawText(g, 'PLATES ' + this.plates, s.l + 8, s.t + 4, '#7a2a1a'); drawText(g, Math.max(0, Math.ceil(this.dur - this.pt)) + 's', VW - s.r - 8, s.t + 4, '#7a2a1a', { align: 'right' });
-    if (this.phase === 'play' && this.pt < 7) drawText(g, 'Sal: "Your friend has the other ingredients. On THEIR phone."', VW / 2, VH * 0.52 + 24, CREAM, { align: 'center', outline: INK });
+    if (this.phase === 'play' && this.pt < 7) drawText(g, 'Lupe: "Your friend has the other ingredients. On THEIR phone."', VW / 2, VH * 0.52 + 24, CREAM, { align: 'center', outline: INK });
   }
 }
 
@@ -434,12 +434,12 @@ const DEFS = {
   tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.'] },
   hold: { cls: Hold, title: 'HOLD ON', sub: 'The Fall - both thumbs, two phones', bg: 'storm', how: ['Juno slipped over the edge. Milo has her hand.', 'Keep your thumb inside YOUR glowing circle. It drifts. If either of you lets go, you slide back.', 'Only when you BOTH hold on does the climb go up.'] },
   duet: { cls: Duet, title: 'LONG DISTANCE DUET', sub: 'A phone call, two cities apart', bg: 'parknight', how: ['You each sing your own part. Your notes slide into YOUR ring: tap the screen right as they arrive.', 'First you take turns. At the end, the pink notes need both of you at once.'] },
-  kitchen: { cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Sal gave you both a shift. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
-  rooftops: { cls: Rooftops, title: 'ROOFTOP CHASE', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
+  kitchen: { cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Lupe gave you both a shift at Puerta Vallarta. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
+  rooftops: { cls: Rooftops, title: 'THIEF ON THE ROOFS', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
   drive: { cls: Drive, title: 'NIGHT DRIVE', sub: 'An old truck, an overgrown road', bg: null, how: ['One of you drives in the fog. The other has the map and sees which fork is safe.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
   loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
-export const MINI_NAMES = { billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Rooftop Chase', drive: 'Night Drive', loading: 'Please Wait' };
+export const MINI_NAMES = { billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait' };
 export const MiniGames = {
   ids: Object.keys(DEFS),
   make(id, app) { const d = DEFS[id]; if (!d) throw new Error('unknown mini ' + id); return new d.cls(app, { id, ...d }); },

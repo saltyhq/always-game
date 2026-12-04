@@ -1,62 +1,69 @@
-# SIDE BY SIDE: game design
+# ALWAYS — Game Design Document
 
-A two-player online co-op pixel platformer about two friends, Milo and Juno, across about twenty years of their lives.
-The core rule: **the game is played by two people as equals**. Every chapter mixes sections you can only do together with sections where each player solos their own lane.
+*A two-player online co-op campaign platformer about two friends and a whole life.*
+Two phones, two people, one long road. Warm 8-bit pixel art, phone-first, landscape.
 
-## Pillars
-1. **Together, but each player on their own phone.** Online co-op is the main mode. Each phone runs its own player locally, so control has no lag. The host phone runs the world.
-2. **Warm, chunky pixel art.** Textured brown rock, grassy ledges with hanging blades, soft pastel skies and clouds, blue gems, wooden bridges, ladders, signs, flowers, pines and water. Everything is drawn in code with hand-tuned palettes for each chapter.
-3. **Cute and expressive.** Chibi characters with big eyes, small bodies, bouncy idle, run, jump and fall animations, emotes, and dust and sparkle particles.
-4. **No game over.** Each player has their own hearts. At 0 hearts a player turns into a bubble that their friend pops to revive them. If both players go down, both respawn at the last checkpoint.
+## 1. Pitch
+Milo and Juno are 27 when they meet on the walking path by the police station. Their first conversation is a game of 9-ball. From there the campaign follows the phases of a friendship: easy summer nights, ping pong in the garage, "cloud nine" evenings and the munchies, a burst of neighborhood crime-fighting, falling down hard, getting back up, going separate ways, and finding each other again in a world that is quietly being reclaimed by nature. They trek to a better life, become who they wanted to be, and stay friends. Always.
 
-## Characters
-- **Milo** (27, he/him): messy brown hair, teal hoodie, rolled jeans, red sneakers. Fidgety idle animation. Calls his shots in pool and misses half of them.
-- **Juno** (27, she/her): auburn ponytail, mustard jacket over a striped tee, green skirt over leggings, white high-tops. Confident idle animation, ponytail bounce. Actually good at pool.
-Each phone picks a character in the lobby. By default the host plays Milo and the guest plays Juno, and they can swap.
+## 2. Pillars
+1. **Two phones, one adventure.** Every mode is designed for two separate devices online. Nothing assumes a shared screen. Each phone runs its own hero with zero input lag; the host phone runs the world.
+2. **Teamwork you can feel.** Stand on your friend's head, toss them, hold plates for each other, split up into solo lanes where your buttons open their doors, carry heavy crates together, revive each other with a bubble.
+3. **A story told through play.** Every chapter's mechanics mirror the life phase (gravity goes floaty on Cloud Nine, levels crumble in The Fall, you play apart in Separate Ways, the world is overgrown in the finale).
+4. **Cozy, not punishing.** Generous checkpoints, Puerta Vallarta stops refill hearts, a bubble revive instead of game over.
+5. **Side games that break the mold.** Ten-to-ninety-second co-op side games with completely different mechanics, plus fourth-wall moments built for two phones.
 
-## Controls and verbs
-- Move, plus **Jump** (variable height, coyote time, jump buffering).
-- **Action**: punch (stuns or defeats enemies). If your friend is standing on your head, Action **tosses** them high.
-- **Stand on your friend's head** to reach ledges that are out of reach for one player alone. A single jump clears 3 tiles, standing on a friend's head clears 4, and a toss clears 6.
-- **Pressure plates** hold doors open only while someone stands on them. **Buttons** open their doors for good.
-- **Heavy crates** move only when both players push.
-- Ladders, one-way wooden bridges, springs, crumbling blocks, moving platforms.
-- Down plus Jump drops through wooden bridges.
-- **Solo (one phone) mode:** a SWAP button switches which friend you control. The friend you leave behind waits where you left them, so they can hold a plate, and catches up when you get far ahead. In solo mode, jumping from your friend's head and pressing Action gives you a self-toss, and heavy crates move for one player.
+## 3. Structure (as built)
+| Act | Chapter | Content |
+|---|---|---|
+| I: Together | 1 Corner Pocket | Intro cutscene, 1-1 The Walking Path (police station, tutorial), **Billiards** first meeting, 1-2 Downtown Dusk (Puerta Vallarta stop), 1-3 Park After Dark, **Boss: The Pigeon King** |
+| I | 2 Cloud Nine | 2-1 Rooftop Haze, 2-2 Cloud Nine (low gravity), **Ping Pong**, 2-3 Munchies Run (ends at Puerta Vallarta), **The Last Chip** tug-of-war, **Boss: Paranoia** |
+| I | 3 Night Watch | **Please Wait** (fourth-wall loading screen), robbery cutscene, **Thief on the Roofs** chase, 3-1 Back Alleys, 3-2 Rooftop Chase, 3-3 The Docks, **Boss: Big Sal the Kingpin** |
+| II: Apart | 4 The Fall | **Hold On** (both thumbs on the glass), 4-1 Crumbling Ground, 4-2 Rock Bottom (dark cave), **Kitchen Rush** at Puerta Vallarta (getting back up), 4-3 The Climb, **Boss: The Weight** |
+| II | 5 Separate Ways | 5-1 Two Roads, **Long Distance Duet** (rhythm over the phone), 5-2 Long Distance (wind), **Boss: The Storm**, 5-3 The Way Back, reunion |
+| III: Home | 6 Overgrown | 6-1 Reclaimed City, 6-2 Flooded Highway, campfire, **Night Drive**, 6-3 Wild Pass, 6-4 The Last Mile, **Boss: The Collapse**, ending + credits |
 
-## Structure (about 2 hours for two players)
-Six chapters, one phase of life each. Each chapter has 3 or 4 levels and a boss, and two chapters also have a mini-game. Cutscenes run between steps. There is a Puerta Vallarta Mexican restaurant stop in several chapters. It works as a checkpoint that refills all hearts, and it carries a running story joke: "the usual table".
+Totals: 19 main levels (1-1 doubles as the tutorial), 6 bosses, 9 side games, 22 story cutscenes, 10 secret co-op rooms, 6 challenge stages, 1 hub map, a Journal of 43 artifacts.
 
-| Ch | Life phase | Levels | Special | Boss |
-|----|-----------|--------|---------|------|
-| I. Corner Pocket | 27, they meet | 1-1 The Walking Path (starts by the police station), 1-2 Downtown Dusk, 1-3 Park After Dark | **Billiards** first meeting (9-ball, turn-based) | The Pigeon King |
-| II. Cloud Nine | late 20s, the chill years | 2-1 Rooftop Haze (the rooftop smoke sesh, dreamy low gravity), 2-2 Cloud Nine, 2-3 Munchies Run (ends at Puerta Vallarta) | **Ping pong** (first to 7, rally counter) | Paranoia (only lamps lit by both plates hurt it) |
-| III. Night Watch | early 30s, fighting crime | 3-1 Back Alleys, 3-2 Rooftop Chase, 3-3 The Docks | thugs that take two hits | The Kingpin (charges in his car, gets dizzy against walls) |
-| IV. The Fall | mid 30s, falling down and getting back up | 4-1 Crumbling Ground, 4-2 Rock Bottom (dark, lantern light), 4-3 The Climb | crumble blocks, springs | The Weight (rock golem; toss a friend up to hit its crystal) |
-| V. Separate Ways | 40s, going separate ways | 5-1 Two Roads (split lanes, each player solos and opens the other's doors), 5-2 Long Distance, 5-3 The Way Back (ends with a reunion at Puerta Vallarta) | heavy solo lanes | The Storm |
-| VI. Overgrown | later years: the world falls apart and nature takes it back | 6-1 Reclaimed City, 6-2 Flooded Highway, 6-3 Wild Pass, 6-4 The Last Mile | | The Collapse (two hands; stun both at once to expose the core) |
+## 4. Core mechanics
+- **Run / jump** with coyote time, jump buffer and variable jump height. A solo jump clears 3 tiles; a 4-tile wall needs a friend.
+- **Stand on head (boost):** clears 4 tiles. **Toss (ACT while friend is on your head):** clears 6+ tiles.
+- **Plates (P→D):** doors stay open while someone stands on the plate. **Buttons (Q/R→d/r):** latch permanently; in solo lanes your button opens your friend's door.
+- **Appear-bridges, heavy crates (need two pushers), light crates, springs, crumble blocks, horizontal/vertical movers, ladders, one-way planks.**
+- **Hearts:** 3 each. At 0 you float in a bubble; your friend touches it to revive you. Both down: back to the checkpoint ("Falling down is part of it").
+- **Gems** (score, unlock secrets), **artifacts** (lore, Journal), **NPCs** (talk with B), **Puerta Vallarta** stops (heal + checkpoint + a short scene with Lupe).
 
-That is 19 levels, 6 bosses, 2 mini-games and 15 cutscenes. Estimated time for two players: levels take about 4 to 5 minutes each (about 85 minutes), bosses about 3 to 4 minutes each (about 22), mini-games about 12 minutes, and cutscenes and the ending about 10, for about 2 hours. Collecting every gem and replaying chapters adds more.
+## 5. Bosses
+| Boss | Life beat | Teamwork rule |
+|---|---|---|
+| The Pigeon King | Carefree summer | Stomp him while he lands; dodge eggs |
+| Paranoia | The 3 AM feeling after a big night | Stand on BOTH lamp plates at once to make it vulnerable |
+| Big Sal, the Kingpin | Fighting crime | Bait his charge into a wall, then punch |
+| The Weight | Falling down | Toss your friend up to the crystal on its back |
+| The Storm | Distance | Ride the platforms, stomp the eye when it dips |
+| The Collapse | The old world ending | Stomp both stuck hands, then the core |
 
-## Story beats (cutscenes)
-- **Intro, "The Walking Path":** evening, the walking path beside the old police station. Milo is lost looking for a pool hall and Juno knows the way. "You play?" "Better than you."
-- **Corner Pocket:** their first billiards game. The winner calls it beginner's luck. They agree to a rematch "every Thursday". The chapter ends at Puerta Vallarta, where the waiter already remembers them by the second visit.
-- **Cloud Nine:** a rooftop at night and a shared smoke. Stars wobble and the world gets soft and floaty (the low-gravity levels). Munchies lead to Puerta Vallarta again: "the usual table". Ping pong in Juno's garage. Paranoia, the boss, is the 3 AM fear that they're wasting their lives.
-- **Night Watch:** they witness a robbery by the police station they met beside and decide to do something about it. Rooftop chases and the docks. They take down the Kingpin, and the sergeant from the intro shakes their hands.
-- **The Fall:** life knocks them down (a layoff and an injury, kept vague). They literally fall through crumbling ground into Rock Bottom, lit only by a lantern. They climb out by boosting each other, then lift the Weight together.
-- **Separate Ways:** a train-station goodbye with new jobs in different cities. The levels split into two lanes and each player plays alone while helping the other from afar (opening doors in the other lane). Long distance: phone calls between levels. The Storm, then the Way Back, ending with a reunion at Puerta Vallarta: "Table for two? ...The usual."
-- **Overgrown (finale):** years later the cities are crumbling and nature is taking them back: vines over highways, deer on the streets. Older now, they trek the wild world together toward a rumored valley for a better life. The Collapse is a dying machine city's last guardian.
-- **Ending:** a green valley by the sea. Milo finally built the workshop he always talked about and Juno runs the little school she dreamed of. Each became who they wanted to be. Every Thursday they still play pool on a battered table under a tree. "Friends?" "Always." They lived happily ever after, as friends. Credits show both players' stats: gems, revives, billiards winner and longest ping-pong rally.
+## 6. Side games (all two-phone)
+| Side game | Where | Mechanic | Why it is two-phone |
+|---|---|---|---|
+| Billiards | Ch1 | Turn-based 9-ball, slingshot aim | You each shoot on your own phone; turns sync |
+| Ping Pong | Ch2 | Real-time paddles, rally counter | Each phone controls one paddle |
+| The Last Chip | Ch2, Puerta Vallarta | Tap tug-of-war, 16 s | Pure tap race between two screens |
+| Please Wait | Ch3 opener | Fourth wall: the loading bar sticks at 99%. The heroes notice the A button, get poked "through the glass", and ask you to tap at the EXACT same time three times | Needs two people pressing in sync on two devices |
+| Thief on the Roofs | Ch3 | Auto-runner, one rooftop each, catch-up sprint | The thief is caught only when you BOTH reach him |
+| Hold On | Ch4 | Keep your thumb inside a drifting circle; progress climbs only while both hold | "Put your thumb on the glass. Somewhere, so is your friend." |
+| Kitchen Rush | Ch4, Puerta Vallarta | Order tickets; each phone has 4 of the 8 ingredients | You literally cannot finish a plate alone |
+| Long Distance Duet | Ch5 | Call-and-response rhythm, then unison notes | Each phone judges its own taps; harmony is shared |
+| Night Drive | Ch6 | Asymmetric: driver sees fog, navigator sees the safe fork; swap seats halfway | Information split across two screens |
 
-## Co-op design rules
-- Each level alternates **together** chunks (boost walls, toss towers, plate doors, heavy crates) with **solo** chunks (split upper and lower lanes with cross-linked buttons) and **flow** chunks (running, enemies, gems).
-- Doors use contrasting colour so they read clearly against terrain. Plates glow while pressed.
-- Checkpoint flags: the first player to touch one saves it for both. Respawning puts both players together.
-- The exit is a door marked with a sign. A player who reaches it first waits there with a "waiting for friend" emote.
-- In online play each phone's camera follows its own player, with an edge arrow pointing to the friend. In local or solo play the camera frames both players.
+Practice mode (one player) fills the empty seat with a gentle AI partner so everything stays testable and playable alone.
 
-## Netcode
-- Node server with rooms and 4-letter codes. Each host keeps a sticky code, so the invite link stays the same.
-- The host is authoritative for the world: enemies, plates, doors, crates, bosses, scene flow and saves. **Each client simulates its own player** and reports its position at 30 Hz. Moving platforms are a function of the shared level clock, so they line up on both phones.
-- The guest reports its own stomps, punches and pickups, and the host confirms them. The host sends tosses and respawns to the guest as events.
-- Save: the host's localStorage, plus a server-side save keyed by room code.
+## 7. Playtime budget (estimate)
+- Main levels: 19 × 3–5 min ≈ 60–90 min (about 7,500 tiles of level; ~19 min of pure running, plus puzzles, deaths, exploration).
+- Bosses: 6 × 2–4 min ≈ 15–20 min.
+- Side games: 9 × 1–2 min ≈ 12–18 min.
+- Cutscenes: 22 × 1–1.5 min ≈ 20–30 min.
+- Main path total ≈ **1 h 50 m – 2 h 30 m**; secrets, challenges and artifact hunting add 30–60 min.
+
+## 8. Save / resume
+Host progress saves to localStorage and to the server (keyed by the host's sticky room code). Hosting again with the same phone reopens the same room code and restores progress, so a guest can rejoin with the same link. The hub map lets you replay any unlocked step.

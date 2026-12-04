@@ -165,7 +165,7 @@ const app = window.app = {
   cutAdvance() { const sc = this.scene; sc.advance(); if (this.mode === 'online') Net.send({ t: 'cut', i: sc.i }); if (sc.finished) this.nextStep(); },
   cutSkip() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'skip' }); return; } this.nextStep(); },
   // ---------------- toasts ----------------
-  toast(lines, broadcast) { if (!lines || !lines.length) return; if (broadcast && this.mode === 'online' && Net.isHost) Net.send({ t: 'toast', lines }); this.toasts.push(...lines.map(l => ({ ...l, t: 0, dur: 1.6 + l.text.length * 0.045 }))); },
+  toast(lines, broadcast) { if (!lines || !lines.length) return; lines = lines.map(l => Array.isArray(l) ? { who: l[0], text: String(l[1] || ''), mood: l[2] } : { ...l, text: String(l.text || '') }); if (broadcast && this.mode === 'online' && Net.isHost) Net.send({ t: 'toast', lines }); this.toasts.push(...lines.map(l => ({ ...l, t: 0, dur: 1.6 + l.text.length * 0.045 }))); },
   shake(n) { this.shakeT = Math.max(this.shakeT, n * 0.04); this.shakeMag = n; },
   // ---------------- loop ----------------
   frame(now) {

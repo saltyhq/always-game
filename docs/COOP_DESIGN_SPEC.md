@@ -1,0 +1,64 @@
+# ALWAYS — Co-op Design Spec (two phones, online)
+
+## Scope
+- **In:** two players on two separate devices over the internet.
+- **Out (by design):** same-device/shared-screen co-op, same-keyboard co-op, matchmaking with strangers.
+- **Practice Alone:** one player with an AI partner. It exists for learning and testing.
+
+## Session model
+- **Server** (`server/server.js`, Node + `ws`):
+  - Serves the static game and relays messages between the two phones in a room.
+  - Stores host saves in `server/saves.json`.
+- **Room codes:** 4 letters, with ambiguous letters removed. The code is sticky per host phone (localStorage `sbs_room`), so a returning host gets the same room and its save.
+- **Invite:** `…/?room=CODE` through the iOS share sheet (Messages) or the clipboard. Opening the link auto-joins. The link preview card names the room.
+- **Control messages:**
+  - `host`/`hosted`, `join`/`joined`/`error`
+  - `guest`, `guestleft`, `hostleft`, `hostback`
+  - `save`, `ping`/`pong`
+- **Relay:** every non-control message goes to the peer.
+
+## Authority (host rules)
+- **The host is authoritative for the world:** enemies, plates, doors, buttons, crates, crumbles, projectiles, bosses, scene flow, side-game state, progress and saves.
+- **Each phone owns its own hero.** Your hero is simulated locally with zero input lag. The host owns slot 0 and the guest owns slot 1.
+- **Snapshots:**
+  - Host → guest at 20 Hz: world snapshot.
+  - Guest → host at 30 Hz: hero state.
+- **Events:**
+  - Guest → host requests: hit, gem, heart, artifact, checkpoint, crumble, NPC, secret, boss-hit, PV.
+  - Host → guest effects: toss, revive, respawn, heal, boss-hurt.
+- **Moving platforms** run on a shared level clock that the guest syncs from the host, with ping compensation.
+- **Scene flow:** only the host advances. Guest taps in cutscenes send `adv`/`skip`, which the host applies and broadcasts.
+- **Side games** use one shared framework (`minis.js`):
+  - Each phone reads only its own touches and sends compact inputs (press counts, hold flags, positions, events).
+  - The host runs the shared state and broadcasts it at 20 Hz.
+  - Time-critical actions are judged on the phone that made them: your roof runner, your rhythm taps, the driver's steering. The host aggregates results.
+  - **Ready check:** both players tap READY, then the host counts down 3-2-1.
+
+## Latency handling
+- Local ownership of heroes plus guest-side smoothing of remote entities.
+- Generous windows wherever two players must act "together": plates have a 0.6 s grace period, the sync-tap kick allows 0.5 s, and unison rhythm notes are judged per phone.
+- A ping indicator dot is shown. Tested through a local server. Over a tunnel, RTT of 100–200 ms remains playable.
+
+## Reconnect
+- Clients auto-reconnect with backoff.
+- If the guest drops, the host keeps playing; side games switch the empty seat to the AI partner. When the guest returns, the host sends a full scene resync (current step, characters, progress).
+- If the host drops, the guest waits with a toast. When the host comes back (same sticky code), the room resumes.
+
+## Two-player verbs (platforming)
+- **Boost:** stand on your friend's head. **Toss:** ACT while your friend is on your head.
+- **Plates:** one player holds, the other passes.
+- **Latched buttons in solo lanes:** your button opens your friend's door.
+- **Heavy crates** need both players pushing.
+- **Bubble revive.** If both players go down, you return to the checkpoint together.
+- **Off-screen partner arrow,** and each phone's camera follows its own hero.
+
+## Fourth-wall and two-phone moments
+- **Please Wait:** a stuck loading bar. The heroes notice "a giant A button", complain when poked through the glass, and ask both players to tap at the exact same time.
+- **Hold On:** "Put your thumb on the glass. Somewhere, so is your friend."
+- **Night Drive:** information is split across the two screens.
+- **Kitchen Rush:** "Your friend has the other ingredients. On THEIR phone."
+- **Credits** thank the two people holding the phones.
+
+## Test coverage (Playwright WebKit, two browser contexts sized like an iPhone 16 Pro Max and an iPhone XR)
+- `tests/online.mjs`: room create and join via link, identical level build, guest↔host movement sync, enemy sync, both reach the exit and the results screen syncs, billiards ball state mirrors, guest disconnect and auto-reconnect.
+- `tests/online-minis.mjs`: tug (25/25 guest taps counted), kitchen (3 plates, 0 misses, mirrored), hold (progress mirrors; a grip drops when the guest lets go), night drive (the navigator's call reaches the host; distance synced).
