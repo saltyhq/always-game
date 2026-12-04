@@ -123,7 +123,7 @@ export class TitleScene {
       this.btn.add('solo', cx - bw - 4, y0 + 24, bw, bh, 'PRACTICE ALONE', { icon: 'phone' });
       this.btn.add('settings', cx + 4, y0 + 24, bw, bh, 'SETTINGS', { icon: 'gear' });
       if (this.spartOpen == null) { try { this.spartOpen = !!(JSON.parse(localStorage.getItem('always_progress') || '{}') || {}).spartUnlocked; } catch (e) { this.spartOpen = false; } }
-      if (this.spartOpen) this.btn.add('spart', cx - bw - 4, y0 + 48, bw * 2 + 8, bh, 'SPARTAINTS KITCHEN  (OPEN LATE)', { icon: 'star', color: '#ff9a8a' });
+      if (this.spartOpen) this.btn.add('spart', cx - bw - 4, y0 + 46, bw * 2 + 8, bh - 3, 'SPARTAINTS KITCHEN  (OPEN LATE)', { icon: 'star', color: '#ff9a8a' });
       this.btn.draw(g, this.t);
       if (a.isIOS && !a.standalone) drawText(g, 'Tip: Share > Add to Home Screen for full screen', VW / 2, VH - 12, '#fff6e0', { align: 'center', outline: '#1a1220' });
     }
