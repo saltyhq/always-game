@@ -5,6 +5,8 @@ import { CAP_SKINS, HAIR_TIES } from './caps.js';
 const K = (id, name, shape, c1, c2, cap) => ({ id, name, shape, c1, c2, lore: cap });
 // ---- one per cutscene (awarded when the memory plays out)
 export const CUT_KEEPS = {
+  walk_kiss: K('m416', 'The Lamp on the Path', 'streetlamp', '#ffe8a0', '#3a3a4a', 'The second lamp past the pool hall. It flickered the exact second it happened. Sarah says that\'s a sign. James says it\'s a loose bulb. It\'s both.'),
+  luna_goodbye: K('m417', 'Luna\'s Collar Tag', 'collar', '#ffd75e', '#c84a5a', 'A little brass tag, LUNA in tiny letters, and a bell that still rings. Sewn into James\'s cap that night. She stayed in the lining and in the sky.'),
   vt_summit: K('m401', 'Red Trail Blaze', 'sign', '#d84a4a', '#fff6e0', 'Painted on a birch: SUMMIT 1.2 MI. Sarah read it as "basically there." It was not basically there.'),
   vt_sunset: K('m402', 'Two Carabiners, Clipped Together', 'rope', '#8a8aa8', '#ffd75e', 'Clipped together on the walk down in the dark. Never unclipped.'),
   kayak_putin: K('m403', 'Soggy Preserve Map', 'map', '#e8dcc4', '#3a7ab0', 'Folded wrong and dripping. Austin insists he knew where they were the whole time.'),
@@ -66,6 +68,7 @@ export const CUT_KEEPS = {
 };
 // ---- one per mini-game that had none
 export const MINI_KEEPS = {
+  luna_angel: K('m418', 'Angel Feather', 'feather', '#ffffff', '#ffe680', 'Left behind the first time Luna brought someone back. It weighs nothing. It glows a little when you are down.'),
   spartaints: K('m415', 'Gus\'s Pizza Peel', 'paddle', '#c8904a', '#c84a3a', 'Gus handed it over at closing: "For the Saturday double. You two run my kitchen better than me."'),
   hammock: K('m407', 'The Orange Hammock', 'hammock', '#ff8a3a', '#5a3a28', 'Two-person, orange, a little sun-faded. Tied between two trees on every good day since that summit.'),
   kayak: K('m408', 'Red Tandem Paddle', 'paddle', '#d84a4a', '#c8a070', 'Austin\'s spare. One blade chipped on a rock. The turtles will never let them forget it.'),

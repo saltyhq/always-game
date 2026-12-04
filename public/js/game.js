@@ -54,6 +54,8 @@ export class LevelScene {
     this.stats = { gems: 0, revives: 0, falls: 0, capKnocks: 0, capSaves: 0, capFlips: 0 };
     this.capOK = this.kind !== 'boss' && !(opts.ci != null && this.app.capAt && this.app.capAt(opts.ci));
     this.startToasts = []; if (this.boss && (app.mode !== 'online' || Net.isHost)) { const bl = BOSS_LINES[opts.id]; if (bl) this.startToasts.push(bl.intro); }
+    if (opts.id === '1-1' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Luna the cat trots along behind you, bell jingling. She sometimes pounces on pests before you can.' }]);
+    if (opts.id === 'NO-1' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Luna is an angel now. If a friend goes down, TAP her glowing halo to bring them back.' }]);
     if (cfg && cfg.buzz && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Two drinks in. The path is a little wobblier than you remember. Walk it off, together.' }]);
     if (cfg && cfg.haze && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Everything is hazy, floaty and very, very funny. Jump longer, land softer.' }]);
   }
@@ -337,6 +339,7 @@ export class LevelScene {
     if (m.e && m.e.startsWith('cap')) { if (!local) this.onCapEvent(m); return; }
     switch (m.e) {
       case 'hit': this.applyHit(m.id, m.k); break;
+      case 'lunatap': if (this.comp) this.comp.lunaTap(1); break;
       case 'gem': if (!this.gotGem) this.gotGem = new Set(); if (!this.gotGem.has(m.id)) { this.gotGem.add(m.id); this.collected.add(m.id); this.gcVer++; this.app.gemCollected(this.id, m.id); this.stats.gems++; } break;
       case 'heart': this.collected.add('h' + m.id); this.gcVer++; break;
       case 'keep': if (!this.collected.has('K' + m.id) || !this.keepGot || !this.keepGot.has(m.id)) { (this.keepGot = this.keepGot || new Set()).add(m.id); this.collected.add('K' + m.id); this.gcVer++; this.app.gotArtifact(m.id, true); this.app.keepToast(m.id); if (this.app.mode === 'online') Net.send({ t: 'keep', id: m.id }); } break;
@@ -397,6 +400,7 @@ export class LevelScene {
     if (this.host) this.hostUpdate(dt, inputs); else this.guestUpdate(dt);
     if (this.boss) this.boss.update(dt, this.host);
     this.fx.update(dt);
+    if (!this.comp) this.comp = new Companions(this); this.comp.tapCheck();
     this.ambient(dt);
     this.updateCamera(dt);
     this.netTick(dt);
@@ -758,7 +762,7 @@ export class LevelScene {
     if (p.state === 'exit') return;
     if (p.state === 'bubble') {
       const fr = set.hurt[0][0]; const r = 13; g.globalAlpha = 0.85; g.fillStyle = '#c8f0ff'; g.fillRect(x - r + 3, y - r - 10, r * 2 - 6, r * 2); g.fillRect(x - r, y - r - 7, r * 2, r * 2 - 6); g.globalAlpha = 1; g.drawImage(fr, x - fr.width / 2, y - fr.height + 2 - 6);
-      g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 20, 3, 3); this.bubbleHint(g, x, y - 26, 'Touch to revive!'); return;
+      g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 20, 3, 3); this.bubbleHint(g, x, y - 26, this.comp && this.comp.form === 'angel' ? 'Tap Luna to revive!' : 'Touch to revive!'); return;
     }
     if ((p.inv > 0 || p.flash) && Math.floor(this.t * 20) % 2 === 0 && p.anim !== 'hurt') return;
     const frames = set[p.anim] || set.idle; const speed = p.anim === 'run' ? 12 : p.anim === 'idle' ? 3 : p.anim === 'climb' ? (Math.abs(p.vy) > 1 ? 8 : 0) : 6;

@@ -11,7 +11,7 @@ import { FX } from './fx.js';
 import { icon, healthHeart } from './icons.js';
 import { Net } from './net.js';
 import { drawClub, drawFan, drawTable } from './brewhaha.js';
-import { drawLuna, drawDog } from './companions.js';
+import { drawLuna, drawLunaCat, drawDog } from './companions.js';
 
 const S_SNOW = (S) => !!S.snow;
 const R = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -220,7 +220,11 @@ export class CutScene {
       g.globalAlpha = 0.18 * flick; fr(g, '#ffc86a', L0 + 4, gy - 3, W - 8, 3); g.globalAlpha = 1; return; }
     if (k === 'van') { const bb = building('van'); g.drawImage(bb, Math.round(x - bb.width / 2), gy - bb.height + 2); return; }
     if (k === 'boxes') { for (let i = 0; i < (pr.n || 3); i++) { const bx = x - 12 + (i % 2) * 12, by = gy - 10 - Math.floor(i / 2) * 10; fr(g, '#8a6a42', bx, by, 12, 10); fr(g, '#c8a060', bx + 1, by + 1, 10, 8); fr(g, '#8a6a42', bx + 5, by + 1, 2, 8); } if (pr.label) drawText(g, pr.label, x, gy - 34, '#fff6e0', { align: 'center', outline: '#3a2018' }); return; }
-    if (k === 'luna') { drawLuna(g, x, gy + (pr.dy || 0), this.t, pr.f || 1); return; }
+    if (k === 'luna') { if (pr.cat) drawLunaCat(g, x, gy + (pr.dy || 0), this.t, pr.f || 1, pr.act || 'sit', false); else drawLuna(g, x, gy + (pr.dy || 0) + (pr.rise ? -Math.min(40, (this.t - (this.riseT0 || (this.riseT0 = this.t))) * 12) : 0), this.t, pr.f || 1); return; }
+    if (k === 'trail') { const w = (pr.n || 8) * 16; fr(g, '#8a7458', x, gy, w, 7); fr(g, '#b8a27c', x, gy, w, 3); fr(g, '#6a5640', x, gy + 7, w, 1); for (let i = 0; i < w; i += 7) fr(g, (i * 13) % 5 < 2 ? '#d8c8a0' : '#7a6448', x + i, gy + 1 + (i * 3) % 5, 2, 1); return; }
+    if (k === 'lotpatch') { const w = (pr.n || 6) * 16; fr(g, '#3e3a48', x, gy, w, 48); fr(g, '#5a5666', x, gy, w, 2); for (let i = 0; i < w; i += 5) fr(g, i % 11 < 5 ? '#4a4654' : '#34303e', x + i, gy + 3 + (i * 7) % 40, 2, 1); fr(g, '#2a2630', x + w - 2, gy, 2, 48); return; }
+    if (k === 'tallgrass') { const w = (pr.n || 6) * 16; for (let i = 0; i < w; i += 3) { const h = 7 + (i * 7) % 9, sw = Math.round(Math.sin(this.t * 1.4 + i * 0.3) * 1); fr(g, (i * 5) % 7 < 3 ? '#3a7a3a' : '#4a9a4a', x + i + sw, gy - h, 1, h); } for (let i = 4; i < w; i += 17) { const c = ['#ffd75e', '#fff6e0', '#ff9ac8', '#c8a0ff'][(i / 17 | 0) % 4]; fr(g, c, x + i, gy - 11 - (i * 3) % 5, 2, 2); }
+      if (pr.fire) for (let i = 0; i < 7; i++) { const fx = x + ((i * 53 + this.t * (6 + i)) % w), fy = gy - 18 - ((i * 29) % 30) - Math.sin(this.t * 1.3 + i) * 4; g.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(this.t * 2 + i)); fr(g, '#e8ff8a', fx, fy, 1, 1); g.globalAlpha = 1; } return; }
     if (k === 'dog') { drawDog(g, pr.d, x, gy, this.t + x, pr.f || 1, pr.act || 'pant', !!pr.mv); return; }
     if (k === 'couch') { fr(g, '#1a1220', x - 31, gy - 17, 62, 17); fr(g, '#7a8a4a', x - 30, gy - 16, 60, 15); fr(g, '#5a6a34', x - 30, gy - 16, 6, 15); fr(g, '#5a6a34', x + 24, gy - 16, 6, 15); fr(g, '#9aa860', x - 22, gy - 10, 44, 3); fr(g, '#c8b060', x - 4, gy - 14, 6, 4); return; }
     if (k === 'table') { // dinner outside the cottage: tomatoes and mashed potatoes

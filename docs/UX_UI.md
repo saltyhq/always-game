@@ -31,6 +31,7 @@ Title (TAP TO START, then PLAY ONLINE / JOIN WITH CODE / PRACTICE ALONE / SETTIN
 ## Spartaints screens
 - Shift board: neon sign, a chalkboard menu for the selected shift (blurb, stations with NEW ones in gold, dishes with real prices and NEW tags, best score, star goals), a shift list with star icons and locks, START SHIFT (host only), COOK TOGETHER ONLINE (practice), BACK.
 - Kitchen: ticket rail on top (dish, customer, part icons, patience bar blue, then gold, then flashing red), score, stars and timer top right (walkouts in Endless), labelled crates and stations, cook bars with DONE / !! warnings, a big quip line in the middle, a tip line at the bottom for wrong taps ("Chop it on an empty board first.").
+- Luna revive (Ch3+): a downed hero floats in an ice bubble; angel Luna flies over, her halo glows with a pulsing ring and a blinking "TAP LUNA!" label (the bubble says "Tap Luna to revive!"). Any tap on her works on either phone (hit radius 30 px, so a thumb is fine), V on desktop. After a revive she dims and shows "Luna rests Ns" for 14 s. First time per save, a one-line tip appears. In Ch1-2 she is an alive cat with no prompts: she just follows and pounces.
 - One tap = walk + use; tap again to keep chopping/pouring. Tap targets are 20-30 game px (about 45-70 pt on an iPhone).
 
 ## Motion and feedback

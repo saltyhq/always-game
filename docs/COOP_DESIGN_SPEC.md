@@ -71,7 +71,7 @@
 
 ## Companions online
 - Luna, Fredrick and Levi are simulated by the host and appear in the snapshot (`cm`). The DOGS button (none / Fredrick / Levi / both) is on the host's chapter map once the Ch5 dog-sitting mini is done; the guest sees the chosen dogs in levels.
-- Luna revives either hero after 4 s in a bubble, pounces enemies and hints at artifacts. Fredrick digs up gems; Levi barks to stun enemies and fetches a nearby heart to a hurt hero.
+- Luna has two forms by chapter. **Chapters I-II (cat):** she follows on the ground and pounces on small pests (critter, bee, frog, pigeon, puff, onion, bat, wisp) about every 7 s. **Chapter III on (angel):** when a hero is in a bubble she hovers over them, glows with a pulsing ring and a "TAP LUNA!" label; a tap on her (from either phone; a guest tap is sent to the host as a `lunatap` event; the V key works on desktop) revives the downed hero, then she rests for 14 s (the label shows "Luna rests Ns"). Touching a bubble still revives too. She also hints at artifacts. The first revive awards the Angel Feather keepsake. Fredrick digs up gems; Levi barks to stun enemies and fetches a nearby heart to a hurt hero.
 
 ## More two-phone minis
 - **Stargazing:** each phone draws its own constellation; both must tap the shooting star within 0.7 s of each other.

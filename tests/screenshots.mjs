@@ -5,8 +5,8 @@ const b = await webkit.launch(); const p = await (await b.newContext({ viewport:
 p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 await p.goto(url); await p.waitForTimeout(1300); await p.screenshot({ path: 'screenshots/01-title.png' });
 const go = (js) => p.evaluate(js);
-await go(() => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.startStep(0, 4); }); await p.waitForTimeout(1500); await p.screenshot({ path: 'screenshots/02-opening-level-police-station.png' });
-await go(() => app.startStep(0, 2)); await p.waitForTimeout(800); await p.screenshot({ path: 'screenshots/03-billiards.png' });
+await go(() => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.startStep(0, 6); }); await p.waitForTimeout(1500); await p.screenshot({ path: 'screenshots/02-opening-level-police-station.png' });
+await go(() => app.startStep(0, 4)); await p.waitForTimeout(800); await p.screenshot({ path: 'screenshots/03-billiards.png' });
 // a Puerta Vallarta stop inside a level
 await go(() => { for (const id of ['2-3', '3-2', '1-2', '2-1', '4-1', '5-1']) { let found = false; const C = app.scene; } });
 const pv = await go(async () => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) for (let si = 0; si < CHAPTERS[ci].steps.length; si++) { if (CHAPTERS[ci].steps[si][0] !== 'level') continue; app.startStep(ci, si); const s = app.scene; if (s.L.pvs.length) { const v = s.L.pvs[0]; for (const pl of s.players) { pl.x = v.x - 30 + pl.slot * 16; pl.y = v.y; } return CHAPTERS[ci].steps[si][1]; } } return null; });

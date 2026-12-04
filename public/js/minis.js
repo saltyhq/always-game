@@ -444,7 +444,7 @@ const JOKES = [
   ['Why don\'t pigeons pay for tacos?', 'They put it on their bill!'],
   ['I\'m reading a book about anti-gravity.', 'I literally cannot put it down.'],
   ['We are characters in a video game right now.', 'Two people are tapping on us. Hi! Stop it!'],
-  ['Our first kiss was under the stars.', 'And a security light. Hi, Officer Ruiz!'],
+  ['Our first kiss was under a flickering lamp.', 'Sarah says it was a sign. The electrician says it was a bad bulb.'],
   ['What do you call a fake noodle?', 'An impasta.'],
   ['I told my phone a joke.', 'It said "battery low." Tough crowd.'],
   ['My friend says I\'m indecisive.', '...Well. Yes and no.'],
@@ -862,7 +862,7 @@ class Stars extends Duo {
     if (this.pt > this.dur) this.end();
   }
   end() { const vt = this.v === 'vtstars'; this.finish(vt ? { title: this.caught ? 'Wished together, teeth chattering' : 'Too cold to wish, too beautiful to care', text: 'Twenty-two degrees. One blanket. Every star in Vermont. You found the Moose and the Stolen Pinecone.', score: this.caught ? 100 : 60, key: this.def.key }
-    : { title: this.caught ? 'You wished at the exact same time' : 'The stars will come back', text: 'Two constellations, drawn on the sky by two people lying on one blanket in a parking lot. Neither of you says what you wished for.', score: this.caught ? 100 : 60, key: this.def.key }); }
+    : { title: this.caught ? 'You wished at the exact same time' : 'The stars will come back', text: 'Two constellations, drawn on the sky by two people lying on one blanket in a field by the path. Neither of you says what you wished for.', score: this.caught ? 100 : 60, key: this.def.key }); }
   pack() { return [this.prog[0], this.prog[1], this.shoot ? +this.shoot.t0.toFixed(2) : 0, this.tries, this.caught]; }
   unpack(d) { if (d.length) { this.prog = [d[0], d[1]]; this.shoot = d[2] ? { t0: d[2] } : null; this.tries = d[3]; this.caught = d[4]; } }
   drawScene(g) {
@@ -876,10 +876,10 @@ class Stars extends Duo {
     }
     if (this.shoot) { const a = Math.min(1, (this.pt - this.shoot.t0) / 2.4), x = VW * (0.1 + a * 0.8), y = VH * (0.12 + a * 0.18); for (let i = 0; i < 18; i++) { g.globalAlpha = 1 - i / 18; g.fillStyle = '#fff6c0'; g.fillRect(Math.round(x - i * 4), Math.round(y - i * 1.2), 2, 1); } g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
       drawText(g, 'SHOOTING STAR! BOTH TAP TOGETHER!', VW / 2, VH / 2 - 10, GOLD, { align: 'center', scale: 2, outline: INK }); }
-    // ground: parking lot + trunk + blanket, or the snowy cabin clearing
-    g.fillStyle = vt ? '#dfe8f4' : '#2a2a34'; g.fillRect(0, gy, VW, VH - gy); if (!vt) { g.fillStyle = '#e8e0a0'; for (let x = 10; x < VW; x += 40) g.fillRect(x, gy + 8, 16, 2); }
+    // ground: the field beside the walking path + blanket (Luna curled at the corner), or the snowy cabin clearing
+    g.fillStyle = vt ? '#dfe8f4' : '#1e3524'; g.fillRect(0, gy, VW, VH - gy); if (!vt) { g.fillStyle = '#2c4a32'; for (let x = 4; x < VW; x += 9) g.fillRect(x, gy - 3 - (x * 7) % 6, 1, 3 + (x * 7) % 6); g.fillStyle = '#8a7a5a'; g.fillRect(VW - 90, gy + 4, 90, 3); g.fillStyle = '#ffd75e'; for (let x = 20; x < VW; x += 70) g.fillRect(x + (x * 3) % 20, gy - 8 - (x % 9), 2, 2); g.fillStyle = '#3a3a4a'; g.fillRect(VW - 60, gy - 40, 2, 40); g.fillStyle = '#ffe8a0'; g.fillRect(VW - 63, gy - 42, 8, 3); g.globalAlpha = 0.12; g.beginPath(); g.moveTo(VW - 63, gy - 40); g.lineTo(VW - 55, gy - 40); g.lineTo(VW - 40, gy); g.lineTo(VW - 78, gy); g.fill(); g.globalAlpha = 1; }
     else { g.fillStyle = '#1a2a2a'; for (let i = 0; i < 10; i++) { const x = (i * 53) % VW; g.fillRect(x, gy - 30 + (i % 3) * 4, 8, 30); g.fillRect(x - 6, gy - 22 + (i % 3) * 4, 20, 8); } g.fillStyle = '#ffffff'; for (let i = 0; i < 40; i++) g.fillRect((i * 37 + t * 9 * (1 + i % 3)) % VW, (i * 23 + t * 16) % gy, 1, 1); }
-    const cx = VW / 2; if (!vt) { g.fillStyle = '#c8604a'; g.fillRect(cx - 70, gy - 16, 40, 11); g.fillRect(cx - 58, gy - 26, 22, 10); g.fillStyle = '#1a1a22'; g.fillRect(cx - 66, gy - 6, 8, 6); }
+    const cx = VW / 2; if (!vt) { const k = '#1a1622'; g.fillStyle = k; g.fillRect(cx + 32, gy - 6, 9, 5); g.fillRect(cx + 36, gy - 10, 5, 5); g.fillRect(cx + 36, gy - 12, 1, 2); g.fillRect(cx + 40, gy - 12, 1, 2); g.fillStyle = '#ffe066'; g.fillRect(cx + 39, gy - 8, 1, 1); g.fillStyle = '#ffd75e'; g.fillRect(cx + 35, gy - 5, 2, 2); }
     g.fillStyle = '#c84a5a'; g.fillRect(cx - 24, gy - 4, 48, 4); g.fillStyle = '#ffd75e'; for (let x = cx - 22; x < cx + 24; x += 6) g.fillRect(x, gy - 3, 2, 2);
     this.hero(g, 0, 'sit', cx - 10, gy - 2, false, 2); this.hero(g, 1, 'sit', cx + 10, gy - 2, true, 2);
     if (vt && Math.floor(t * 2) % 3 === 0) { g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(cx - 4, gy - 26, 3, 2); g.fillRect(cx + 4, gy - 27, 3, 2); }
@@ -1511,7 +1511,7 @@ export const DEFS = {
   couch: { cls: Couch, title: 'MOVING DAY', sub: 'Brooklyn Deli - one couch, three flights', bg: null, how: ['Your first home together is on the third floor. The couch from the curb is coming with you.', 'HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb.', 'At each landing: PIVOT! One end goes high, the other goes low.'] },
   roadtrip: { cls: Drive, title: 'ROAD TRIP', sub: 'Life on the road - one van, no plan', bg: null, seed: 'road-trip', ground: '#b08a52', endTitle: 'Another state line!', endText: 'Twelve states, one van, three hundred gas-station snacks. You took the scenic route on purpose.', key: 'k12', how: ['Somewhere between everywhere and nowhere. One of you drives through the dust; the other has the paper map.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
   dogs: { cls: Dogs, title: 'DOG SITTING', sub: 'Brooklyn Deli - Sarah\'s new gig', bg: null, how: ['Sarah quit David and started dog sitting. Today: Fredrick, Levi, and Rosa\'s pup Biscuit.', 'WALKER: tap to hop the pups over puddles, squirrels and benches.', 'CARETAKER: tap TREAT, FETCH or BATH to match each pup\'s bubble before it runs out.', 'Halfway, you swap. Keep the happiness meter up!'] },
-  stars: { cls: Stars, title: 'STARGAZING', sub: 'The parking lot - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie on the warm asphalt and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
+  stars: { cls: Stars, title: 'STARGAZING', sub: 'The field by the walking path - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the path and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
   vtstars: { cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order, then catch the shooting star together.'] },
   secondline: { cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
   busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at night', bg: null, key: 'a39', how: ['Corvin, dressed like a dark-circus performer, plays a soulful song on the river steps.', 'TOSSER: tap when the arrow is over his guitar case.', 'LIGHTER: hold your thumb down during the CHORUS, let go on the verses. Swap halfway.'] },

@@ -107,7 +107,7 @@ Daily and Endless open after 1 star on Happy Hour. Best score and stars are save
 | The Collapse | 10 | overgrown machine: stomp each slamming hand; with both down the core opens |
 
 ## Companions
-Luna (angel cat, rare helper: revive, pounce, artifact hint) and the dogs Fredrick (digs gems) and Levi (bark-stun, fetch hearts). Dogs unlock after the Ch5 dog-sitting mini; toggle with the DOGS button on the chapter map (none / Fredrick / Levi / both).
+Luna (alive cat in Ch1-2: follows, pounces on small pests; angel from Ch3: tap her glowing halo to revive a friend, 14 s rest; artifact hints) and the dogs Fredrick (digs gems) and Levi (bark-stun, fetch hearts). Dogs unlock after the Ch5 dog-sitting mini; toggle with the DOGS button on the chapter map (none / Fredrick / Levi / both).
 
 ## Progression and saves
 Progress is per phone (host's save drives online sessions). Steps unlock in order; chapters unlock when the previous one is done. Done steps are stored by step id, so saves survive new content being added. The album, games list, challenges and secrets are always replayable.

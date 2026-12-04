@@ -4,7 +4,7 @@
 > The game's last exchange is **"Friends?" "Always."**
 
 ## One-page story
-**Act I - Together (ages 27-32).** Sarah is already waiting in her car at the walking-path lot by the police station when James walks up, checking his flat cap twice. Nine-ball at Shooters (neither can sink a thing), two drinks of courage, a buzzed walk back past the station, and Sarah's trunk blanket spread under the stars. They make a wish on a shooting star and share one perfect kiss. Later that night James finds her on a front step and learns she can't hold still. She learns about Luna, the little black cat he lost last spring, whose bell he keeps sewn into his cap. They wander downtown and get chased by pigeons. A week later, at the Brewhaha basement open mic, their first official date bombs gloriously. "Same time next Thursday?" "**Always.** Every Thursday." They don't become a couple. They become something rarer.
+**Act I - Together (ages 27-32).** Sarah is already waiting in her car at the walking-path lot by the police station when James walks up, checking his flat cap twice. They walk the path to Shooters, and under the second lamp (a bad lamp, it flickers) Sarah kisses him: **the first kiss happens early, on the walk there**. Nine-ball at Shooters (neither can sink a thing), two drinks of courage, and James's cat Luna, who followed him four blocks and is waiting on the doormat. A buzzed walk back past the station, then Sarah's trunk blanket spread in the **field right beside the walking path**: a shooting star, a wish, a held hand, the best emergency ever. Later that night James finds her on a front step with Luna in tow and learns she can't hold still. She learns Luna's story: found under a car in a thunderstorm, getting a little old, slower on the stairs. They wander downtown and get chased by pigeons. A week later, at the Brewhaha basement open mic, their first official date bombs gloriously. "Same time next Thursday?" "**Always.** Every Thursday." They don't become a couple. They become something rarer. That autumn Luna passes, gently, in a sunbeam, and comes back as a little angel with a halo (end of Ch2): from then on she hovers beside them, and when a friend goes down, you tap her glowing halo to bring them back. James sews her bell into his cap.
 
 Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe learns "the usual". **New Orleans** is the trip of their lives:
 - Big Earl's trombone.
@@ -26,8 +26,8 @@ Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe lear
 ## The two arcs
 | | James | Sarah |
 |---|---|---|
-| **Want / wound** | Grieving Luna; holds on to what he has lost (the cap, the bell); jokes so he doesn't have to want things out loud | Chases the next bright moment; can't hold still; runs hot, quits fast |
-| **Act I** | Lets someone in on the front step (tells her about Luna); follows Sarah's lead everywhere | Pulls James into life; joy is her superpower (open mic, violin, the bite) |
+| **Want / wound** | Grieves Luna (lost at the end of Ch2); holds on to what he has lost (the cap, the bell); jokes so he doesn't have to want things out loud | Chases the next bright moment; can't hold still; runs hot, quits fast |
+| **Act I** | Lets someone in on the front step (tells her about Luna), then says goodbye to her; follows Sarah's lead everywhere | Pulls James into life; joy is her superpower (open mic, violin, the bite) |
 | **Act II** | Learns to let go: gives away the cap, the thing he has held on to longest, so he can chase his own dream (the workshop) | Learns to stay: chooses the school and the slow work of teaching; carries his cap and bell faithfully |
 | **Act III** | Builds things that last: the cottage, the pump, the bridge. Holding on becomes building | Holds still: a school by the meadow, roots, the final photo ("I got really good at holding still") |
 | **Gameplay echo** | Ch8: his levels are the lanes that open her doors | Ch3 Old Camera (can't hold still) pays off in the ending photo |
@@ -35,8 +35,8 @@ Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe lear
 ## Cause and effect, chapter to chapter
 | Ch | Theme | Because... | ...which leads to |
 |---|---|---|---|
-| 1 First Night | Chance | They meet; the night keeps not ending (pool, stars, front step) | A Thursday promise: "Always" |
-| 2 Cloud Nine | Ritual | Thursdays become their thing (PV, ping pong) | They are close enough to take a trip |
+| 1 First Night | Chance | They meet; the first kiss on the walk to Shooters; the night keeps not ending (pool, a field of stars, front step) | A Thursday promise: "Always" |
+| 2 Cloud Nine | Ritual | Thursdays become their thing (PV, ping pong); Luna's last sunbeam | They are close enough to take a trip, and Luna is with them as an angel |
 | 3 The Big Easy | Joy | Away from home they are the best version of themselves (Saints, the bite, Roxy) | Confidence to build a home together |
 | 4 Cold Cabin | Trust | Discomfort shows they work as a team (the fire needs two; the summit hammock needs one end each) | They move in together |
 | 5 Brooklyn Deli | Home | A tiny home, a dream of a garden; Sarah stands up to David and quits; a summer kayak day with Austin & Alex makes her part of James's crowd; between jobs, they rescue Gus's Saturday double at Spartaints | Their street needs them; the Brookstone grudge is planted |
@@ -50,8 +50,8 @@ Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe lear
 | Thread | Set up | Echoed | Paid off |
 |---|---|---|---|
 | **"Always."** | Ch1: "Same time next Thursday?" "Always. Every Thursday." | Ch5 "Want backup?" "Always." / Ch8 "You'll be here when I bring it back?" "Always." | Ch10: "Friends?" "Always." (the title, the app icon, the last line) |
-| **Stars + trunk blanket** | Ch1 trunk blanket, a shooting-star wish, the kiss | Ch4 Vermont blanket at 2 AM; Ch8 phone call "same stars as the parking lot"; Ch9 Badlands "every star"; Ch10 campfire shooting star | The patched blanket on the cottage bench; the unsaid wish is the cottage |
-| **Luna** | Ch1 front step: James's cat who passed; her bell in his cap; a faint jingle | Deli windowsill ghost; the bell travels west with Sarah in Ch8; Luna helps in levels | Ch10 she leads them west; sleeps in the cottage window; the bell rings once |
+| **Stars + trunk blanket** | Ch1 trunk blanket spread in the field by the path, a shooting-star wish (the kiss came earlier, on the walk to Shooters) | Ch4 Vermont blanket at 2 AM; Ch8 phone call "same stars as the parking lot"; Ch9 Badlands "every star"; Ch10 campfire shooting star | The patched blanket on the cottage bench; the unsaid wish is the cottage |
+| **Luna** | Ch1: ALIVE. She followed James to the pool hall, joins the first night, follows the players and pounces on small pests first | Ch2 end, "The Last Sunbeam": she passes tenderly and returns as an angel; her bell goes into his cap. From Ch3 on: tap her halo to revive a friend (14 s rest); Deli windowsill; the bell travels west with Sarah in Ch8 | Ch10 she leads them west; sleeps in the cottage window; the bell rings once |
 | **The flat cap** | Ch1: he checks it twice | Worn for life | Ch8 goodbye: Sarah wears it every level; reunion: returned with the bell |
 | **The bite** | Ch3 CHOMP outside The Blacksmith's Rest; half an orange heart | Ch4 Hank: "What happened to your arm?"; Ch8 reunion "My arm still remembers" | Ch10: "Does it still hurt?" "To this day." "Good." |
 | **Salty popcorn** | Ch3 Saints game + Salty Popcorn mini | Ch3 "my mouth is a desert"; Ch9 gas-station popcorn "not Saints-game salty" | Ch10 dessert: popcorn far too salty, on purpose |
@@ -112,7 +112,7 @@ Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe lear
 Warm, funny, sometimes bittersweet. Hard times (the Deli street, The Fall) are humane, never graphic. The parody boss is a professional satire of a boss at a fictional firm. The bar (The Blacksmith's Rest) and teams are generic or fictional. The romance is PG: the kiss, an ear-smooching heckle, a love bite as a cute-aggression joke.
 
 ## Companions
-- **Luna:** angel black cat with a halo, glow and wings. A rare helper (revive, pounce, artifact hint) in dark and chosen levels, with scene moments at the front step, the Deli window, the overgrown world and the ending.
+- **Luna:** two forms. **Alive (Ch1-2):** a small black cat with a brass bell who trots after the players, sits and licks a paw when they stop, and sometimes pounces on small pests first. **Angel (Ch3+):** halo, glow and wings; always with the team, hints at artifacts, and revives a downed friend when TAPPED (glowing ring and a "TAP LUNA!" prompt, 14 s rest between revives). Scene moments: the pool-hall doormat, the front step, the field, her last sunbeam, the Deli window, the overgrown world and the ending.
 - **Fredrick and Levi:** Rosa's dogs, unlocked by Ch5 dog sitting. Fredrick digs gems; Levi barks to stun and fetches hearts.
 
 ## Keepsakes

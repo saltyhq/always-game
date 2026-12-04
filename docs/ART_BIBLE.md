@@ -17,7 +17,7 @@
 | NPCs | 22: Ruiz, Lupe, Dex, Big Sal, Nana Bea, Kit, the Conductor, Ranger Oak, Maya, Big Earl, Miss Mae, Roxy Strings, Mr. Ansel, Corvin "The Raven", Hank, David, Vic, Walt, Rosa, Nell, Otto, Bubba (loud fan, Row 40) | 252 frames; instrument NPCs play note bursts |
 
 ## Companions
-- **Luna**: tiny black cat, gold halo, soft white glow, little wings; floats with a bob; pounce/revive/hint poses; also a cutscene prop (front step, Deli window, overgrown, cottage window).
+- **Luna**: tiny black cat with a brass bell. *Alive* (Ch1-2): ground sprite with walk, sit, lick-paw, pounce and curled-asleep poses. *Angel* (Ch3+): gold halo, soft white glow, little wings; floats with a bob; hint pose, a pulsing ring + "TAP LUNA!" when a friend is down, a dim "Luna rests" cooldown. Also a cutscene prop (doormat, front step, field, her last sunbeam, Deli window, overgrown, cottage window).
 - **Fredrick**: stocky brown digger with a white chest blaze. **Levi**: lanky grey barker with floppy ears. **Biscuit**: small golden callback dog. Poses: run, sit, pant, dig, bark, fetch. Name tags only for the first 5 s of a level.
 
 ## Chapters: palette, tiles, landmarks

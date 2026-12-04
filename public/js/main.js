@@ -163,6 +163,7 @@ const app = window.app = {
   },
   markDone(ci, si) { this.progress.done[ci + '-' + si] = true; (this.progress.doneIds = this.progress.doneIds || {})[STEP_KEY(ci, si)] = true; },
   // unobtrusive keepsake banner (top-right, slides in, 2.4 s); full memory caption lives in the album
+  lunaRevived() { const id = 'm418'; if (!this.progress.artifacts.includes(id)) { this.gotArtifact(id, true); this.keepToast(id); if (this.mode === 'online') Net.send({ t: 'keep', id }); } },
   keepToast(id) { const info = artifactInfo(id); if (!info) return; (this.keepQ = this.keepQ || []).push({ id, t: 0 }); },
   drawKeepBanner(g) {
     const q = this.keepQ; if (!q || !q.length) return; const b = q[0]; b.t += 1 / 60; if (b.t > 2.6) { q.shift(); return; }

@@ -11,7 +11,7 @@ console.log('chars host/guest', await host.evaluate(() => app.chars.join(',')), 
 const readyBoth = async () => { await host.waitForTimeout(800); await host.keyboard.press('Space'); await guest.keyboard.press('Space'); await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); await guest.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); };
 const res = {};
 // 1) cutscene choice sync at Shooters: Sarah's question is picked on Sarah's phone
-await host.evaluate(() => app.startStep(0, 2)); await guest.waitForFunction(() => app.scene && app.scene.id === 'shooters');
+await host.evaluate(() => app.startStep(0, 3)); await guest.waitForFunction(() => app.scene && app.scene.id === 'shooters');
 await host.waitForTimeout(2600);
 for (let i = 0; i < 30; i++) { const pc = await host.evaluate(() => app.scene.pendingChoice); if (pc) break; await host.keyboard.press('Space'); await host.waitForTimeout(120); }
 const sarahSlot = await host.evaluate(() => app.chars.indexOf('sarah')); const picker = sarahSlot === 0 ? host : guest, other = sarahSlot === 0 ? guest : host;

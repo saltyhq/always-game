@@ -20,7 +20,7 @@ const tapBtn = async (p, id) => { const r = await p.evaluate((id) => { const bt 
 const warp = (p, x, y) => p.evaluate(([x, y]) => { const s = app.scene; if (!s || !s.players) return; const me = app.mode === 'online' ? (app.Net.isHost ? 0 : 1) : 0; const pl = s.players[me]; if (!pl) return; if (pl.state === 'bubble') pl.state = 'ok'; pl.x = x; pl.y = y; pl.vx = 0; pl.vy = 0; pl.hp = pl.max; pl.inv = 3; }, [x, y]);
 const keepAlive = (p) => p.evaluate(() => { const s = app.scene; if (s && s.players) for (const pl of s.players) { pl.inv = Math.max(pl.inv || 0, 2); if (pl.hp < pl.max) pl.hp = pl.max; } });
 const steps = await host.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); return CHAPTERS.map(c => c.steps); });
-const records = []; const softlocks = []; const lunaSeen = new Set(); const dogsSeen = new Set(); const secretsEntered = new Set(); let cur = null; let t0 = Date.now(); let forced = false;
+const records = []; const softlocks = []; const lunaSeen = new Set(); const dogsSeen = new Set(); const secretsEntered = new Set(); let cur = null; let t0 = Date.now(); let forced = false; let lunaRevive = null;
 const LIMIT = { cut: 150, mini: 270, level: 80, boss: 150, results: 25 };
 await host.evaluate(() => app.startStep(0, 0));
 let lastKey = '', since = Date.now(), lvState = {}, iter = 0, done = false;
@@ -45,6 +45,7 @@ while (!done) {
   else if (H.sc === 'LevelScene') {
     await keepAlive(host); await keepAlive(guest);
     const info = await host.evaluate(() => { const s = app.scene, L = s.L; return { kind: s.kind, id: s.id, items: [...L.artifacts.map(a => ['a', a.x, a.y, a.id]), ...L.keeps.map(k => ['K' + k.id, k.x, k.y, k.id])], secrets: L.secrets.map(d => [d.room, d.x, d.y]), exit: L.exits[0] && [L.exits[0].x, L.exits[0].y], col: [...s.collected].filter(x => typeof x === 'string'), boss: !!s.boss, done: s.done, luna: !!(s.comp && s.comp.luna), dogs: s.comp ? s.comp.dogs.map(d => d.k) : [] }; });
+    if (info.id === 'NO-1' && !lvState.lunaRev) { lvState.lunaRev = 1; await host.evaluate(() => { app.scene.players[1].reviveCool = 1e6; }); await guest.evaluate(() => { const s = app.scene; s.toBubble(s.players[1]); s.players[1].hp = 0; s.players[1].reviveCool = 1e6; }); await sleep(1800); await guest.keyboard.press('KeyV'); await sleep(2600); lunaRevive = await host.evaluate(() => ({ state: app.scene.players[1].state, feather: app.progress.artifacts.includes('m418'), form: app.scene.comp.form })); await sleep(300); continue; }
     if (info.luna) lunaSeen.add('level:' + info.id); if (info.dogs.length) dogsSeen.add(info.id + ':' + info.dogs.join('+'));
     if (info.boss) { await host.evaluate(() => { const B = app.scene.boss; if (!B || B.dead || B.st === 'intro') return; const sc = app.scene; if (sc.plateOn) sc.plateOn = sc.plateOn.map(() => 1); if (B.toppled !== undefined && B.toppled && B.st === 'preach') B.cracks = 2; for (const wp of B.weakpoints()) for (const k of ['punch', 'stomp', 'reflect']) { B.inv = 0; B.hit(k, wp[4]); } }); await sleep(250); continue; }
     if (!lvState.items) lvState.items = 0;
@@ -86,9 +87,9 @@ for (const id of await host.evaluate(async () => Object.keys((await import('./js
 const P = await host.evaluate(() => app.progress); const GP = await guest.evaluate(() => app.progress);
 const { ALL } = await host.evaluate(async () => ({ ALL: (await import('./js/campaign.js')).ALL_ARTIFACT_IDS }));
 const missing = ALL.filter(a => !P.artifacts.includes(a));
-const out = { records, softlocks, credits: true, guestScene: G, secretsEntered: [...secretsEntered], secretsProgress: P.secrets, challenges: chal, extras: P.extras, lunaSeen: [...lunaSeen], dogsSeen: [...dogsSeen], dogsUnlocked: P.dogs, artifactsHost: P.artifacts.length, artifactsGuest: GP.artifacts.length, totalArtifacts: ALL.length, missing, stepsDone: Object.keys(P.done).length, errors: errs };
+const out = { records, softlocks, lunaRevive, credits: true, guestScene: G, secretsEntered: [...secretsEntered], secretsProgress: P.secrets, challenges: chal, extras: P.extras, lunaSeen: [...lunaSeen], dogsSeen: [...dogsSeen], dogsUnlocked: P.dogs, artifactsHost: P.artifacts.length, artifactsGuest: GP.artifacts.length, totalArtifacts: ALL.length, missing, stepsDone: Object.keys(P.done).length, errors: errs };
 writeFileSync('tests/campaign-results.json', JSON.stringify(out, null, 1));
-console.log('softlocks:', softlocks.length, JSON.stringify(softlocks)); console.log('secrets entered', secretsEntered.size, 'challenges', JSON.stringify(chal));
+console.log('softlocks:', softlocks.length, JSON.stringify(softlocks)); console.log('luna revive', JSON.stringify(lunaRevive)); console.log('secrets entered', secretsEntered.size, 'challenges', JSON.stringify(chal));
 console.log('artifacts host', P.artifacts.length, '/', ALL.length, 'guest', GP.artifacts.length, 'missing', missing.join(','));
 console.log('luna', [...lunaSeen].join(' ')); console.log('dogs', [...dogsSeen].slice(0, 6).join(' '), '...', dogsSeen.size);
 console.log('ERRORS:', errs.length ? errs.slice(0, 10).join('\n') : 'none'); await b.close();

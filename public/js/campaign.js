@@ -4,9 +4,9 @@ export const ACTS = ['ACT I: TOGETHER', 'ACT II: APART', 'ACT III: HOME'];
 
 export const CHAPTERS = [
   { id: 1, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
-    steps: [['cut', 'intro'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['level', '1-1'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'kiss'], ['cut', 'frontstep'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
+    steps: [['cut', 'intro'], ['cut', 'walk_kiss'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['level', '1-1'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'frontstep'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
   { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
-    steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end']] },
+    steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end'], ['cut', 'luna_goodbye']] },
   { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'ch2', color: '#ffb05a',
     steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints'], ['mini', 'popcorn'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'riverwalk'], ['mini', 'photo'], ['cut', 'circus'], ['mini', 'busker'], ['level', 'NO-3'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
   { id: 4, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'ch4', color: '#c8603a',
