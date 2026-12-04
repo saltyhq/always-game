@@ -240,7 +240,7 @@ const app = window.app = {
     if (sc.players) this.drawControls(g);
     this.drawToast(g);
     if (this.paused) this.paused.draw(g);
-    if (this.portrait && Input.anyTouch) this.drawRotate(g);
+    if (this.portrait && (Input.anyTouch || navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) this.drawRotate(g);
     ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(this.buf, 0, 0, this.VW * this.s, this.VH * this.s);
   },

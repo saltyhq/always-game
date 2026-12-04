@@ -370,6 +370,7 @@ class Drive extends Duo {
     const VW = this.VW, VH = this.VH, s = this.safe, t = this.t; const cx = VW / 2; const carY = VH - s.b - 34; const drvMe = this.driver() === this.me;
     g.fillStyle = '#3a6a3a'; g.fillRect(0, 0, VW, VH);
     for (let y = 0; y < VH; y += 6) { const wd = this.d + (carY - y); const h = (Math.floor(wd / 6) * 7919) % 97; if (h < 20) { g.fillStyle = h < 6 ? '#ff9ac0' : h < 12 ? '#fff1a8' : '#2e5a2e'; g.fillRect((h * 37) % VW, y, 2, 2); } }
+    for (let k = Math.floor((this.d - 40) / 34); k < (this.d + VH + 40) / 34; k++) { const h = (k * 2654435761) >>> 0; for (const sd of [-1, 1]) { const off = 70 + (h >> (sd > 0 ? 3 : 9)) % Math.max(20, VW / 2 - 90); const x = Math.round(cx + sd * off), y = Math.round(carY - (k * 34 - this.d)); if ((h >> 5) % 5 === 0) { g.fillStyle = '#7a7a80'; g.fillRect(x - 8, y - 14, 16, 14); g.fillStyle = '#5a5a62'; g.fillRect(x - 6, y - 10, 4, 4); g.fillRect(x + 2, y - 10, 4, 4); g.fillStyle = '#4ab04a'; g.fillRect(x - 9, y - 15, 10, 3); g.fillRect(x + 4, y - 8, 4, 8); } else { disc(g, x, y + 2, 8, '#1e4a28'); disc(g, x, y, 8, '#2e7a3a'); disc(g, x - 2, y - 2, 4, '#4aa04a'); } } }
     const rows = []; for (let y = -4; y < VH + 4; y += 2) { const wd = this.d + (carY - y); const fk = this.forkAt(wd); rows.push({ y, wd, fk }); }
     for (const r of rows) {
       if (r.fk) { const off = r.fk.k * 60; for (const sd of [-1, 1]) { g.fillStyle = '#5a5a62'; g.fillRect(Math.round(cx + sd * off - 22), r.y, 44, 2); } }
@@ -384,7 +385,7 @@ class Drive extends Duo {
     if (this.lost > 0) drawText(g, 'Dead end! Recalculating...', cx, VH / 2 - 10, GOLD, { align: 'center', scale: 2, outline: INK });
     if (this.phase === 'play') {
       if (drvMe) drawText(g, 'YOU DRIVE: hold left / right side. Fog! Listen to ' + this.name(1 - this.driver()) + '.', cx, s.t + 16, CREAM, { align: 'center', outline: INK });
-      else { drawText(g, 'YOU NAVIGATE: you can see the right road. Call it!', cx, s.t + 16, CREAM, { align: 'center', outline: INK }); for (const [sd, x] of [['L', s.l + 34], ['R', VW - s.r - 34]]) { disc(g, x, VH - s.b - 30, 22, INK); disc(g, x, VH - s.b - 31, 20, this.call === sd && this.callAge < 0.3 ? GOLD : '#6ac0ff'); g.drawImage(icon(sd === 'L' ? 'arrowL' : 'arrowR', INK, INK), x - 6, VH - s.b - 37); drawText(g, sd === 'L' ? 'LEFT' : 'RIGHT', x, VH - s.b - 4, CREAM, { align: 'center', outline: INK }); } }
+      else { drawText(g, 'YOU NAVIGATE: you can see the right road. Call it!', cx, s.t + 16, CREAM, { align: 'center', outline: INK }); for (const [sd, x] of [['L', s.l + 34], ['R', VW - s.r - 34]]) { const cy = VH - Math.max(s.b, 4) - 28; disc(g, x, cy, 22, INK); disc(g, x, cy - 1, 20, this.call === sd && this.callAge < 0.3 ? GOLD : '#6ac0ff'); g.drawImage(icon(sd === 'L' ? 'arrowL' : 'arrowR', INK, INK), x - 6, cy - 7); drawText(g, sd === 'L' ? 'LEFT' : 'RIGHT', x, cy - 36, CREAM, { align: 'center', outline: INK }); } }
       const fi = this.fi(); if (fi === 4 && this.d < this.forks[4].d - 300) drawText(g, 'Switch seats! ' + this.name(1) + ' drives now.', cx, VH / 2 + 10, GOLD, { align: 'center', outline: INK });
     }
     const pb = Math.min(1, this.d / this.end); box(g, s.l + 8, s.t + 30, 6, 80, INK); g.fillStyle = '#7affb0'; g.fillRect(s.l + 8, s.t + 110 - Math.round(80 * pb), 6, Math.round(80 * pb));

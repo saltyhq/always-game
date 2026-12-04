@@ -24,6 +24,14 @@ const server = http.createServer((req, res) => {
   fs.readFile(fp, (err, data) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    if (u === '/index.html') {
+      // absolute share-card URL so the Messages link preview shows the art
+      const proto = (req.headers['x-forwarded-proto'] || 'http').split(',')[0]; const host = req.headers['x-forwarded-host'] || req.headers.host || '';
+      const room = (req.url.match(/[?&]room=([A-Za-z]{4})/) || [])[1];
+      let html = data.toString('utf8').replace('content="icons/og.png"', 'content="' + proto + '://' + host + '/icons/og.png"');
+      if (room) html = html.replace('content="Always: a two-player journey"', 'content="Join my room ' + room.toUpperCase() + ' in Always"');
+      return res.end(html);
+    }
     res.end(data);
   });
 });

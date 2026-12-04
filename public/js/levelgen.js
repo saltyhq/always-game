@@ -87,6 +87,13 @@ export function buildLevel(id, cfg, seqOverride) {
         case '2': L.spawn[1] = { x: px + 8, y: py + 16 }; break;
       }
     }
+    // extra seeded enemies on open floors of flow / hard chunks (both phones build the same list)
+    if ((ch.tag === 'flow' || ch.tag === 'hard') && !rows.some(rw => /[efjk]/.test(rw)) && r.int(0, 3) > 0) {
+      const tries = [3, 5, 7, 9, 4, 8].map(v => Math.min(cw - 2, v)); const pick = r.int(0, tries.length - 1);
+      for (let n = 0; n < tries.length; n++) { const i = tries[(pick + n) % tries.length]; let placed = false;
+        for (let j = 1; j < rows.length; j++) { if (rows[j][i] === '#' && rows[j - 1][i] === '.' && (j < 2 || rows[j - 2][i] === '.') && rows[j - 1][i - 1] !== '#' && rows[j - 1][i + 1] !== '#') { const ens = cfg.en || ['critter', 'bee', 'frog', 'critter']; L.enemies.push({ id: entId++, type: ens[r.int(0, ens.length - 1)], x: (ox + i) * 16 + 8, y: (oy + j) * 16 }); placed = true; break; } }
+        if (placed) break; }
+    }
     if (ch.sign && !rows.some(rw => rw.includes('S'))) L.signs.push({ x: (ox + 1) * 16 + 8, y: (H - 2) * 16, text: ch.sign });
     ox += cw;
   });

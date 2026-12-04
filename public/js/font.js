@@ -54,12 +54,27 @@ function glyphCanvas(ch, color) {
   cache.set(key, c); return c;
 }
 export function textWidth(s, scale = 1) { let w = 0; for (const ch of s) w += ((G[ch] || G['?'])[0].length + 1) * scale; return Math.max(0, w - scale); }
+// Whole-string cache: outlined text is 9 passes of glyph blits, so pre-render each distinct string once.
+const strCache = new Map();
 export function drawText(g, s, x, y, color = '#fff6e0', opts = {}) {
   const scale = opts.scale || 1; s = String(s);
+  if (!opts.wave && !opts._raw && s.length) {
+    const key = s + '\u0001' + color + '\u0001' + scale + '\u0001' + (opts.outline || '') + '\u0001' + (opts.shadow || '');
+    let c = strCache.get(key);
+    if (!c) {
+      const pad = (opts.outline || opts.shadow) ? scale : 0; const w = textWidth(s, scale) + pad * 2 + (opts.shadow ? scale : 0), h = 7 * scale + pad * 2 + (opts.shadow ? scale : 0);
+      c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = h; const cg = c.getContext('2d'); cg.imageSmoothingEnabled = false;
+      drawText(cg, s, pad, pad, color, { ...opts, align: 'left', _raw: true }); c._pad = pad;
+      if (strCache.size > 900) strCache.clear(); strCache.set(key, c);
+    }
+    let dx = x; const tw = c.width - c._pad * 2 - (opts.shadow ? scale : 0);
+    if (opts.align === 'center') dx = Math.round(x - tw / 2); else if (opts.align === 'right') dx = Math.round(x - tw);
+    g.drawImage(c, Math.round(dx) - c._pad, Math.round(y) - c._pad); return tw;
+  }
   if (opts.align === 'center') x = Math.round(x - textWidth(s, scale) / 2); else if (opts.align === 'right') x = Math.round(x - textWidth(s, scale));
   x = Math.round(x); y = Math.round(y);
-  if (opts.shadow) drawText(g, s, x + scale, y + scale, opts.shadow, { scale });
-  if (opts.outline) { for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) drawText(g, s, x + dx * scale, y + dy * scale, opts.outline, { scale }); }
+  if (opts.shadow) drawText(g, s, x + scale, y + scale, opts.shadow, { scale, _raw: true });
+  if (opts.outline) { for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) drawText(g, s, x + dx * scale, y + dy * scale, opts.outline, { scale, _raw: true }); }
   let cx = x;
   for (const ch of s) {
     const gc = glyphCanvas(ch, color);
