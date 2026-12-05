@@ -36,7 +36,11 @@ export const Net = {
         if (m.c === 'guest') this.peer = true;
         if (m.c === 'guestleft' || m.c === 'hostleft') this.peer = false;
         if (m.c === 'hostback') this.peer = true;
-        if (m.c === 'error') { this.status = 'error'; this.error = m.msg; this.closedByUser = true; }
+        if (m.c === 'error') {
+          // already in a room and the host is mid-reconnect: "not open" is temporary. Keep trying; never dump the phone to the join screen.
+          if (this.code && /not open/i.test(m.msg || '')) { this.status = 'reconnecting'; try { ws.close(); } catch (e) {} return; }
+          this.status = 'error'; this.error = m.msg; this.closedByUser = true;
+        }
         if (this.peer && (m.c === 'hosted' || m.c === 'joined' || m.c === 'guest' || m.c === 'hostback')) { this.retries = 0; this.flush(); }
         this.emit(m.c, m); return;
       }

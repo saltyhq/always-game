@@ -8,7 +8,7 @@ export class PingPong {
   constructor(app) {
     this.app = app; this.t = 0; const VW = app.VW, VH = app.VH;
     this.w = Math.min(VW - 60, 320); this.h = Math.min(VH - 50, 130); this.ox = Math.round((VW - this.w) / 2); this.oy = Math.round((VH - this.h) / 2) + 8;
-    this.pad = [this.h / 2, this.h / 2]; this.ph = 26; this.score = [0, 0]; this.rally = 0; this.best = 0; this.serve(0); this.netAcc = 0; this.state = 'play';
+    this.pad = [this.h / 2, this.h / 2]; this.ph = 26; this.score = [0, 0]; this.rally = 0; this.best = 0; this.serve(0); this.netAcc = 0; this.state = 'play'; this.wall0 = performance.now(); this.maxT = 120;
   }
   serve(dir) { this.bx = this.w / 2; this.by = this.h / 2; const s = dir === 0 ? (Math.random() < 0.5 ? -1 : 1) : dir; this.vx = s * 110; this.vy = (Math.random() - 0.5) * 80; this.wait = 1.0; this.z = 0; this.rally = 0; }
   bounce(i, off) { this.bx = i === 0 ? 10 : this.w - 10; this.vx = clamp(-this.vx * 1.05, -260, 260); this.vy = off * 120 + this.vy * 0.3; this.rally++; this.best = Math.max(this.best, this.rally); this.snd = 'paddle'; Audio.sfx('paddle'); this.missT = 0; }
@@ -59,6 +59,8 @@ export class PingPong {
         if (this.bx < -6 || (this.bx > this.w + 6 && (!grace || this.missT >= grace))) { this.missT = 0; const scorer = this.bx < 0 ? 1 : 0; this.score[scorer]++; this.snd = 'point'; Audio.sfx('point'); if (this.score[scorer] >= 7) { this.state = 'done'; this.winner = this.app.chars[scorer]; Audio.sfx('clear'); } else this.serve(scorer === 0 ? 1 : -1); }
         if (Math.floor(this.bx / (this.w / 2)) !== Math.floor((this.bx - this.vx * dt) / (this.w / 2))) { Audio.sfx('tablebounce'); }
       }
+      // wall-clock backstop: first-to-7 can last forever if both paddles keep returning; both phones see state=done on the next 'pp'
+      if (this.wall0 && (performance.now() - this.wall0) / 1000 > this.maxT) { const [a, b] = this.score; this.state = 'done'; this.winner = this.app.chars[b > a ? 1 : 0]; Audio.sfx('clear'); }
     } else { this.doneT = (this.doneT || 0) + dt; if (this.doneT > 3 && !this.finished) { this.finished = true; this.app.miniDone('pingpong', { winner: this.winner, best: this.best }); } }
     if (this.app.mode === 'online') { this.netAcc += dt; if (this.netAcc > 0.04) { this.netAcc = 0; Net.send({ t: 'mg', e: 'pp', ts: Math.round(Net.now()), b: [Math.round(this.bx), Math.round(this.by)], v: [Math.round(this.vx), Math.round(this.vy)], w: this.wait > 0 ? +this.wait.toFixed(2) : 0, p0: Math.round(this.pad[0]), s: this.score, r: this.rally, best: this.best, st: this.state, snd: this.snd }); this.snd = null; } }
   }

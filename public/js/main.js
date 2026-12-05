@@ -198,12 +198,13 @@ const app = window.app = {
   },
   swapChars() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'swapchars' }, true); return; } this.chars = [this.chars[1], this.chars[0]]; if (this.mode === 'online') Net.send({ t: 'chars', chars: this.chars }); },
   wireNet() {
-    Net.on('guest', () => { Audio.sfx('join'); this.toast([{ who: 'narr', text: 'Your friend joined! Together again.' }]); if (this.desc && this.desc.s !== 'lobby') { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, gp }); } else Net.send({ t: 'chars', chars: this.chars, prog: this.progress }); });
+    Net.on('guest', () => { Audio.sfx('join'); this.toast([{ who: 'narr', text: 'Your friend joined! Together again.' }]); if (this.desc && this.desc.s !== 'lobby') { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, force: true, gp }); } else Net.send({ t: 'chars', chars: this.chars, prog: this.progress }); });
     Net.on('hosted', (m) => { if (m.save && m.save.v === 2) { const local = this.progress; const srv = m.save; if (Object.keys(srv.done || {}).length > Object.keys(local.done || {}).length) this.progress = { ...DEFAULT_PROGRESS(), ...srv }; } if (m.guest) Net.emit('guest', {}); });
     Net.on('guestleft', () => { Audio.sfx('leave'); this.toast([{ who: 'narr', text: 'Your friend dropped out. They can rejoin with the same link; the game keeps going.' }]); });
     Net.on('hostleft', () => { this.toast([{ who: 'narr', text: 'The host disconnected. Waiting for them to come back...' }]); });
-    Net.on('joined', () => { Audio.sfx('join'); });
-    Net.on('error', (m) => { Audio.sfx('error'); if (this.desc && this.desc.s !== 'join') this.goto({ s: 'join' }, true); });
+    Net.on('hostback', () => { Net.send({ t: 'ev2', e: 'resync' }, true); });
+    Net.on('joined', () => { Audio.sfx('join'); if (this.desc && this.desc.s !== 'join' && this.desc.s !== 'lobby') Net.send({ t: 'ev2', e: 'resync' }, true); });
+    Net.on('error', (m) => { Audio.sfx('error'); if (Net.code) this.toast([{ who: 'narr', text: (m && m.msg) || 'Connection issue. Rejoining...' }]); else if (this.desc && this.desc.s !== 'join') this.goto({ s: 'join' }, true); });
     Net.on('scene', (m) => { if (Net.isHost) return; this.chars = m.chars; if (m.prog) this.progress = m.prog;
       // reconnect resume: already in that exact scene => keep playing (no reset); otherwise build it and put me back where I was
       const same = m.sync && !m.force && this.desc && this.scene && JSON.stringify(this.desc) === JSON.stringify(m.d); this.hostKey = this.descKey(m.d); this.syncBad = 0; this.resumed = !!same; if (same) return;
@@ -243,7 +244,7 @@ const app = window.app = {
     if (this.mode !== 'online' || !Net.peer || !this.desc) return; const LOCAL = ['journal', 'settings', 'lobby', 'join', 'title'];
     this.syncT = (this.syncT || 0) + dt;
     if (Net.isHost) { if (this.syncT < 0.75) return; this.syncT = 0; if (LOCAL.includes(this.desc.s)) return; const sc = this.scene; Net.send({ t: 'sync', k: this.descKey(this.desc), i: sc && sc.i !== undefined && sc.lines ? sc.i : undefined }); }
-    else { if (this.hostKey === undefined || LOCAL.includes(this.desc.s)) { this.syncBad = 0; return; } if (this.hostKey !== this.descKey(this.desc)) { this.syncBad = (this.syncBad || 0) + dt; if (this.syncBad > 1.4) { this.syncBad = -1.5; this.resyncs = (this.resyncs || 0) + 1; Net.send({ t: 'ev2', e: 'resync' }, true); } } else this.syncBad = 0; }
+    else { if (this.hostKey === undefined) { this.syncBad = 0; return; } if (LOCAL.includes(this.desc.s) && !Net.code) { this.syncBad = 0; return; } if (this.hostKey !== this.descKey(this.desc)) { this.syncBad = (this.syncBad || 0) + dt; if (this.syncBad > 1.4) { this.syncBad = -1.5; this.resyncs = (this.resyncs || 0) + 1; Net.send({ t: 'ev2', e: 'resync' }, true); } } else this.syncBad = 0; }
   },
   tick(dt) {
     const sc = this.scene; if (!sc) return;
