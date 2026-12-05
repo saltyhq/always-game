@@ -30,7 +30,9 @@ export const TRACKS = {
   boss_weight: 'the-descent', boss_collapse: 'clash-defiant',
   boss_crime: 'rynos-theme', boss_pigeon: 'le-grand-chase',
   boss_paranoia: 'darkest-child', boss_david: 'local-forecast',
-  boss_storm: 'the-descent',
+  boss_storm: 'hitman',
+  // chapter identity pass: the last four unused beds each give one chapter its own voice
+  spy: 'spy-glass', grief: 'stages-of-grief', strings: 'string-impromptu', prosecco: 'poppers-prosecco',
 };
 
 // Jim + Sarah's real songs (their own purchased files, dropped into public/audio/songs/, served only behind the
@@ -46,9 +48,9 @@ export const REAL_SONGS = {
   hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 75 },
 };
 
-// Loudness trims (linear gain) from an EBU R128 pass over every bed and song (tools: ffmpeg loudnorm), target -18 LUFS
-// so the menu theme, chapter beds, boss tracks and Jim's real songs all sit at one level. Filled by tools/loudness.py.
-export const TRACK_GAIN = {'almost-new': 1.109, 'backbay-lounge': 0.968, 'circus-of-freaks': 0.947, 'clash-defiant': 1.036, 'darkest-child': 0.947, 'easy-lemon': 0.957, 'enchanted-valley': 0.918, 'folk-round': 0.856, 'hitman': 0.953, 'hot-swing': 0.887, 'lobby-time': 1.034, 'long-stroll': 0.93, 'majestic-hills': 1.174, 'our-story-begins': 0.846, 'poppers-prosecco': 1.038, 'raven-song': 0.901, 'rynos-theme': 0.897, 'spy-glass': 1.033, 'thatched-villagers': 0.853, 'the-descent': 0.901, 'two-together': 0.883, 'violin-nostalgic-rap': 0.959, 'whiskey-mississippi': 0.926, 'hypotheticals': 0.562, 'over-my-head': 0.385, 'purple-pills': 0.45, 'simple-life': 2.402};
+// Loudness trims (linear gain) from an EBU R128 pass over every bed and song (tools: ffmpeg loudnorm), target -16 LUFS / -1 dBTP;
+// beds within ~3% of target are left at 1.0. So the menu theme, chapter beds, boss tracks and Jim's real songs all sit at one level. Filled by tools/loudness.py.
+export const TRACK_GAIN = {'almost-new': 1.109, 'backbay-lounge': 0.968, 'circus-of-freaks': 0.947, 'clash-defiant': 1.036, 'darkest-child': 0.947, 'easy-lemon': 0.957, 'enchanted-valley': 0.918, 'folk-round': 0.856, 'hitman': 0.953, 'hot-swing': 0.887, 'lobby-time': 1.034, 'long-stroll': 0.93, 'majestic-hills': 1.174, 'our-story-begins': 0.846, 'poppers-prosecco': 1.038, 'raven-song': 0.901, 'rynos-theme': 0.897, 'spy-glass': 1.033, 'string-impromptu': 0.97, 'thatched-villagers': 0.853, 'the-descent': 0.901, 'two-together': 0.883, 'violin-nostalgic-rap': 0.959, 'whiskey-mississippi': 0.926, 'hypotheticals': 0.562, 'over-my-head': 0.385, 'purple-pills': 0.45, 'simple-life': 2.402};
 // cues that duck the music for a beat so they land
 const KEY_SFX = new Set(['pv', 'artifact', 'secret', 'bosshit', 'bossdie', 'clear']);
 // rhythmic cues that are meant to repeat fast (full-auto, typing blips, notes): no repeat attenuation
@@ -476,14 +478,18 @@ export const Audio = {
     else if (/saints|stadium|crowd/.test(s)) bed = 'crowd';
     else if (cfg.steam || /hottub|cabin|fire|camp/.test(s)) bed = 'fire';
     else if (/kitchen|sizzle/.test(s)) bed = null;
-    else if (/river|kayak|stream|dock/.test(s)) bed = 'river';
+    else if (/rain|\balley\b|\bdocks\b/.test(s)) bed = 'rain'; // ch6 Night Watch is the rain chapter
+    else if (/deli|stairwell/.test(s)) bed = 'city';
+    else if (/snow|collapse|rubble/.test(s)) bed = 'wind';
+    else if (/river|kayak|stream|dock|coast/.test(s)) bed = 'river';
     else if (/storm/.test(s)) bed = 'storm';
-    else if (/rain/.test(s)) bed = 'rain';
     else if (/night|stars|parknight|alley/.test(s)) bed = 'crickets';
     else if (/meadow|woods|forest|highland|park|summit|hammock|vermont/.test(s)) bed = 'birds';
     else if (/nola|market|city|office|deli|rooftop/.test(s)) bed = 'city';
     else if (/cave|tunnel/.test(s)) bed = 'water';
-    else if (/wind|haze|cloud/.test(s)) bed = 'wind';
+    else if (/wind|haze|cloud|desert/.test(s)) bed = 'wind'; // ch9 open road: desert wind
+    else if (/flood|ruin/.test(s)) bed = 'water'; // ch10: dripping ruins, flood channels
+    else if (/valley|wild/.test(s)) bed = 'birds';
     if (bed) this.ambience(bed); else if (this.ambCur) this._stopBed('amb');
   },
 

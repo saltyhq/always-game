@@ -754,7 +754,7 @@ export class LevelScene {
     if (Perf.level >= 2 || (Perf.level === 1 && ((this._amb = (this._amb | 0) + 1) & 1))) return; // quality governor: thin out / drop ambient weather particles
     const B = this.bg.def, cx = this.cam.x, cy = this.cam.y, VW = this.app.VW, VH = this.app.VH;
     if (B.fireflies && Math.random() < 0.15) this.fx.add(cx + Math.random() * VW, cy + Math.random() * VH, (Math.random() - 0.5) * 6, -4, 2.5, '#e8ff8a', 1, 0, 1);
-    if (B.rain) for (let i = 0; i < 3; i++) this.fx.add(cx + Math.random() * (VW + 60), cy - 4, -60, 260, 0.9, '#a8b8d8', 1);
+    if (B.rain) for (let i = 0; i < 3; i++) this.fx.add(cx + Math.random() * (VW + 60), cy - 4 - Math.random() * 40, -60, 280, 1.0, '#9fb4d8', 1, 0, 7);
     if (B.haze && Math.random() < 0.05) this.fx.add(cx + Math.random() * VW, cy + VH, 0, -10, 6, '#ffffff', 2, 0, 3);
     if ((B.mist || (this.cfg && this.cfg.falls)) && Math.random() < 0.35) this.fx.add(cx + Math.random() * VW, cy + VH * 0.35 + Math.random() * VH * 0.5, (Math.random() - 0.5) * 20, -8 - Math.random() * 12, 1.6, '#e8f4ff', 2, 0, 2);
     if ((B.mist || (this.cfg && this.cfg.falls)) && Math.random() < 0.003) Audio.sfx('roar', 0.55);
@@ -771,6 +771,8 @@ export class LevelScene {
     if (this.esc) this.esc.drawBack(g, cx, cy, VW, VH);
     // per-chapter color grade on the background only (keeps each chapter's sky family distinct; sprites/tiles untouched)
     { const G = Perf.level >= 2 ? null : (this.cfg.grade || GRADE[this.opts.ci]); if (G) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, VW, VH); if (G[2]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, VW, VH); } g.restore(); } }
+    // ch6 Night Watch signature: a slow red/blue siren wash at the screen edges (somewhere a cruiser is always two blocks over)
+    if (this.bg.def.siren && Perf.level < 2) { const ph = (this.t * 0.9) % 2, a = 0.13 * (0.6 + 0.4 * Math.sin(this.t * 6)); g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.fillStyle = ph < 1 ? '#ff3a4a' : '#3a6aff'; const w = Math.round(VW * 0.22); g.fillRect(ph < 1 ? 0 : VW - w, 0, w, VH); g.restore(); }
     // static segments
     const segW = 256; const s0 = Math.floor(cx / segW), s1 = Math.floor((cx + VW) / segW);
     for (let s = s0; s <= s1; s++) if (this.segs[s]) g.drawImage(this.segs[s], s * segW - cx, -cy);
