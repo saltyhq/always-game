@@ -66,7 +66,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #a04a08}
 <p>Just for James &amp; Sarah.</p>
 <input type="hidden" name="next" value="${esc(next)}">
 <input type="text" name="username" value="always" autocomplete="username" hidden>
-<input type="password" name="pw" placeholder="password" autocomplete="current-password" autofocus required>
+<input type="password" name="pw" inputmode="numeric" pattern="[0-9]*" placeholder="password" autocomplete="current-password" autofocus required>
 <button type="submit">Let us in</button>
 <div class="bad">${bad ? esc(bad) : ''}</div>
 </form></body></html>`;
