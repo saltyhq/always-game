@@ -1,0 +1,239 @@
+{
+ "url": "https://always-game-east.onrender.com/",
+ "tag": "live-east3",
+ "checks": {
+  "clock sync (host vs guest offset)": {
+   "pass": true,
+   "diffMs": 0
+  },
+  "partner motion smooth on host": {
+   "pass": true,
+   "frames": 87,
+   "meanStep": 1.75,
+   "sd": 0.51,
+   "maxStep": 4.07,
+   "stalls": 4
+  },
+  "partner motion smooth on guest": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.67,
+   "sd": 0.46,
+   "maxStep": 2.71,
+   "stalls": 3
+  },
+  "host boosts guest (boost resolved on guest phone)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "guest boosts host (was broken: host ignored guest toss)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "optimistic gem pickup (instant, confirmed, counted once)": {
+   "pass": true,
+   "guestSeesMs": 8,
+   "hostConfirmMs": 10,
+   "counted": 1,
+   "guestKeepsIt": true
+  },
+  "guest WiFi drop: artifact kept + no level reset": {
+   "pass": false,
+   "artifact": "a01",
+   "host": {
+    "got": true,
+    "prog": true
+   },
+   "guestAfter": {
+    "x": 56,
+    "y": 208,
+    "reconnects": 1
+   },
+   "guestBefore": {
+    "x": 3528,
+    "y": 208
+   }
+  },
+  "host WiFi drop: same room, both keep playing": {
+   "pass": false,
+   "code": "DCEP",
+   "hostTag": "host-scene",
+   "guestPeer": true
+  },
+  "bandwidth (host + guest)": {
+   "pass": true,
+   "host": {
+    "bytesPerSec": 7256,
+    "msgsPerSec": 27,
+    "avgMsgBytes": 272
+   },
+   "guest": {
+    "bytesPerSec": 2427,
+    "msgsPerSec": 30,
+    "avgMsgBytes": 80
+   }
+  },
+  "mini clock alignment (guest pt vs host pt now)": {
+   "pass": true,
+   "ptErrMs": [
+    -3,
+    13,
+    -1,
+    -1,
+    -2,
+    -1,
+    -2,
+    -2,
+    -1,
+    -2
+   ],
+   "maxAbs": 13
+  },
+  "ping pong: perfect guest tracking never loses to lag": {
+   "pass": true,
+   "score": [
+    0,
+    0
+   ],
+   "best": 10,
+   "rally": 10,
+   "state": "play"
+  }
+ },
+ "rttHost": {
+  "n": 12,
+  "last": 9,
+  "min": 8,
+  "avg": 14,
+  "p50": 10,
+  "p95": 33,
+  "max": 33,
+  "jitter": 4,
+  "offset": -18
+ },
+ "rttGuest": {
+  "n": 12,
+  "last": 10,
+  "min": 8,
+  "avg": 9,
+  "p50": 9,
+  "p95": 11,
+  "max": 11,
+  "jitter": 1,
+  "offset": -18
+ },
+ "clockDiffMs": 0,
+ "smoothHostSeesGuest": {
+  "frames": 87,
+  "meanStep": 1.75,
+  "sd": 0.51,
+  "maxStep": 4.07,
+  "stalls": 4
+ },
+ "smoothGuestSeesHost": {
+  "frames": 88,
+  "meanStep": 1.67,
+  "sd": 0.46,
+  "maxStep": 2.71,
+  "stalls": 3
+ },
+ "boostGuestOnHost": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "boostHostOnGuest": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "pickup": {
+  "guestSeesMs": 8,
+  "hostConfirmMs": 10,
+  "counted": 1,
+  "guestKeepsIt": true
+ },
+ "drop": {
+  "artifact": "a01",
+  "host": {
+   "got": true,
+   "prog": true
+  },
+  "guestAfter": {
+   "x": 56,
+   "y": 208,
+   "reconnects": 1
+  },
+  "guestBefore": {
+   "x": 3528,
+   "y": 208
+  }
+ },
+ "hostDrop": {
+  "code": "DCEP",
+  "hostTag": "host-scene",
+  "guestPeer": true
+ },
+ "bandwidth": {
+  "host": {
+   "bytesPerSec": 7256,
+   "msgsPerSec": 27,
+   "avgMsgBytes": 272
+  },
+  "guest": {
+   "bytesPerSec": 2427,
+   "msgsPerSec": 30,
+   "avgMsgBytes": 80
+  }
+ },
+ "miniClock": {
+  "ptErrMs": [
+   -3,
+   13,
+   -1,
+   -1,
+   -2,
+   -1,
+   -2,
+   -2,
+   -1,
+   -2
+  ],
+  "maxAbs": 13
+ },
+ "pingpong": {
+  "score": [
+   0,
+   0
+  ],
+  "best": 10,
+  "rally": 10,
+  "state": "play"
+ },
+ "rttHostEnd": {
+  "n": 60,
+  "last": 9,
+  "min": 6,
+  "avg": 14,
+  "p50": 10,
+  "p95": 32,
+  "max": 37,
+  "jitter": 8,
+  "offset": -21
+ },
+ "rttGuestEnd": {
+  "n": 60,
+  "last": 10,
+  "min": 7,
+  "avg": 19,
+  "p50": 14,
+  "p95": 47,
+  "max": 51,
+  "jitter": 10,
+  "offset": -21
+ },
+ "errors": [
+  "guest PAGEERR InvalidStateError: Failed to start the audio device",
+  "host PAGEERR InvalidStateError: Failed to start the audio device"
+ ]
+}

@@ -11,8 +11,10 @@ const toLine = (pg, pred) => pg.evaluate((src) => { const f = new Function('l', 
 const p = await mk('solo', { width: 956, height: 440 }); await p.goto(url); await p.waitForTimeout(600); await expose(p);
 await p.evaluate(() => { localStorage.clear(); app.mode = 'solo'; app.chars = ['james', 'sarah']; app.loadProgress(); AU.unlock(); });
 // files are served (locally, gate off)
-const heads = await p.evaluate(async () => Promise.all(['simple-life.mp3', 'hypotheticals.mp3'].map(async f => (await fetch('audio/songs/' + f)).status)));
-ok('both song files are served', heads.every(s => s === 200), heads.join(','));
+const heads = await p.evaluate(async () => Promise.all(['simple-life.mp3', 'hypotheticals.mp3', 'over-my-head.mp3'].map(async f => (await fetch('audio/songs/' + f)).status)));
+ok('all three soundtrack files are served', heads.length === 3 && heads.every(s => s === 200), heads.join(','));
+const om = await p.evaluate(async () => { const { REAL_SONGS } = await import('./js/audio.js'); return REAL_SONGS.overmy; });
+ok('Over My Head is registered (ch7 escape; tests/escape.mjs covers the run)', om && om.file === 'over-my-head' && om.fallback === 'fall', JSON.stringify(om));
 // fallback when a file is missing
 const fb = await p.evaluate(async () => { const { REAL_SONGS } = await import('./js/audio.js'); REAL_SONGS.missing = { file: 'nope-not-here', title: 'x', artist: 'y', fallback: 'ending' }; const r = await AU.playSong('missing'); delete REAL_SONGS.missing; return { r, cur: AU.cur, st: AU.songState }; });
 ok('missing file falls back to the soft theme', fb.r === false && fb.cur === 'ending' && fb.st === 'fallback', JSON.stringify(fb));

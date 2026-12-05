@@ -1,6 +1,7 @@
 // ALWAYS: app shell (scaling, loop, scenes, campaign flow, saves, networking glue).
 import { Input } from './input.js';
 import { Audio } from './audio.js';
+import { Cinema } from './cinema.js';
 import { Net } from './net.js';
 import { Perf, drawPerfHud } from './perf.js';
 import { mkCanvas, clamp } from './util.js';
@@ -96,6 +97,7 @@ const app = window.app = {
   },
   back() { this.goto(this.prevDesc && this.prevDesc.s !== 'journal' ? this.prevDesc : { s: 'map' }, true); },
   build(d) {
+    Cinema.reset();
     if (Audio.songHold && d && d.s !== 'credits') Audio.holdSong(false); // the June Christy hold ends once the credits are left
     this.startTransition(d);
     Perf.hold = performance.now() + 2500;
@@ -312,7 +314,7 @@ const app = window.app = {
       else if (taps.length || Input.keyPressed('Space', 'Enter', 'KeyZ', 'KeyX')) { if (this.mode === 'online' && !Net.isHost) Net.send({ t: 'ev2', e: 'adv' }); else this.cutAdvance(); }
     }
     if (this.toasts.length && sc.players) { const taps = Input.taps; for (let i = taps.length - 1; i >= 0; i--) if (taps[i].y > this.VH - 50 && taps[i].x > this.VW * 0.3 && taps[i].x < this.VW * 0.7) { this.toasts.shift(); taps.splice(i, 1); break; } }
-    sc.update(dt);
+    Cinema.update(dt); sc.update(Cinema.scale(dt));
     if (sc.players) Input.consumeTaps();
     this.updateToasts(dt);
     if (this.shakeT > 0) { this.shakeT -= dt; this.shakeX = (Math.random() - 0.5) * this.shakeMag; this.shakeY = (Math.random() - 0.5) * this.shakeMag; } else this.shakeX = this.shakeY = 0;
@@ -358,7 +360,8 @@ const app = window.app = {
   render() {
     const g = this.bg, sc = this.scene; if (!g || !sc) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-    sc.draw(g);
+    const zoomed = Cinema.begin(g, this.VW, this.VH); sc.draw(g); if (zoomed) g.setTransform(1, 0, 0, 1, 0, 0);
+    if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
     if (sc.drawHUD) sc.drawHUD(g, this.VW, this.VH, this.safe);
     if (sc.players) this.drawControls(g);
     this.drawToast(g);

@@ -1,0 +1,149 @@
+{
+ "url": "http://127.0.0.1:8787/",
+ "tag": "smoke",
+ "mode": "server",
+ "legacy": false,
+ "dpr": 3,
+ "scenes": {
+  "solo level 1-1": {
+   "host": {
+    "fps": 60.2,
+    "p50": 16,
+    "p95": 18,
+    "max": 32,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 62.1
+   }
+  },
+  "solo level NO-2": {
+   "host": {
+    "fps": 60.6,
+    "p50": 16,
+    "p95": 17,
+    "max": 34,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 62
+   }
+  },
+  "solo level 6-3": {
+   "host": {
+    "fps": 60.5,
+    "p50": 16,
+    "p95": 18,
+    "max": 32,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 61.6
+   }
+  },
+  "solo boss david": {
+   "host": {
+    "fps": 59.9,
+    "p50": 16,
+    "p95": 19,
+    "max": 33,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 61.9
+   }
+  },
+  "coop level 1-1 (server)": {
+   "host": {
+    "fps": 36.7,
+    "p50": 27,
+    "p95": 34,
+    "max": 39,
+    "upd": 1,
+    "rend": 1,
+    "q": 0,
+    "rafFps": 36.7
+   },
+   "guest": {
+    "fps": 38.6,
+    "p50": 26,
+    "p95": 32,
+    "max": 49,
+    "upd": 0,
+    "rend": 1,
+    "q": 0,
+    "rafFps": 38.7
+   }
+  },
+  "coop level NO-2 (server)": {
+   "host": {
+    "fps": 38,
+    "p50": 26,
+    "p95": 34,
+    "max": 37,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 38.1
+   },
+   "guest": {
+    "fps": 42.1,
+    "p50": 24,
+    "p95": 30,
+    "max": 36,
+    "upd": 0,
+    "rend": 1,
+    "q": 0,
+    "rafFps": 42.1
+   }
+  },
+  "coop level 6-3 (server)": {
+   "host": {
+    "fps": 44.3,
+    "p50": 22,
+    "p95": 30,
+    "max": 41,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 44.4
+   },
+   "guest": {
+    "fps": 48.2,
+    "p50": 21,
+    "p95": 26,
+    "max": 31,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 48.6
+   }
+  },
+  "coop boss david (server)": {
+   "host": {
+    "fps": 42.1,
+    "p50": 23,
+    "p95": 29,
+    "max": 96,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 42.1
+   },
+   "guest": {
+    "fps": 44.2,
+    "p50": 22,
+    "p95": 28,
+    "max": 74,
+    "upd": 0,
+    "rend": 0,
+    "q": 0,
+    "rafFps": 44.3
+   }
+  }
+ },
+ "path": {
+  "direct": false,
+  "ping": 13
+ }
+}

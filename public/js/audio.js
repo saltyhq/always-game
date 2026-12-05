@@ -39,6 +39,7 @@ export const TRACKS = {
 export const REAL_SONGS = {
   // keep: rides on over the next scenes (the ending into the credits). Otherwise the next scene's music fades it out.
   simple: { file: 'simple-life', title: 'Give Me the Simple Life', artist: 'June Christy', fallback: 'ending', keep: true, loopFrom: 64, loopTo: 118, loopGain: 0.5 },
+  overmy: { file: 'over-my-head', title: 'Over My Head (Cable Car)', artist: 'The Fray', fallback: 'fall' },
   // Jim's karaoke (instrumental) version, 4:06: the van-radio beat plays ~60-90 s of it, the whole song only if they stay on the sing-along line
   hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 75 },
 };
@@ -292,7 +293,8 @@ export const Audio = {
     return null;
   },
   preloadSong(key) { if (this.ctx && REAL_SONGS[key]) this.loadSong(key); },
-  playSong(key, onEnd) {
+  // at(): optional playhead source (seconds); the song starts there once decoded (the ch7 escape ties it to the level clock)
+  playSong(key, onEnd, at) {
     const S = REAL_SONGS[key]; if (!S) return Promise.resolve(false);
     if (this.songKey === key && this.songSrc) return Promise.resolve(true);
     this.stopSong(true);
@@ -308,9 +310,9 @@ export const Audio = {
       // own bus: follows the music slider but skips the dialogue duck (cutscenes duck the score, not their song)
       if (!this.songBus) { this.songBus = c.createGain(); this.songBus.connect(this.shelf); } this.songBus.gain.value = this.musicOn ? this.musVol : 0;
       g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.8); g.connect(this.songBus);
-      const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.start(now);
-      this.songSrc = src; this.songGain = g; this.songT0 = now; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
-      src.onended = () => { if (this.songSrc !== src) return;
+      const off = at ? Math.max(0, Math.min(buf.duration - 0.5, at() || 0)) : 0; const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.start(now, off);
+      this.songBuf = buf; this.songSrc = src; this.songGain = g; this.songT0 = now - off; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
+      src.onended = (ev) => { if (this.songSrc !== ev.target) return;
         // held (ending cut -> credits): the song never runs out under the credits; it loops a soft middle stretch instead
         if (this.songHold && S.loopFrom != null) { const t = c.currentTime, lg = c.createGain(); lg.gain.setValueAtTime(0.0001, t); lg.gain.linearRampToValueAtTime(S.loopGain || 0.5, t + 2.5); lg.connect(this.songBus);
           const ls = c.createBufferSource(); ls.buffer = buf; ls.loop = true; ls.loopStart = S.loopFrom; ls.loopEnd = Math.min(S.loopTo || buf.duration, buf.duration); ls.connect(lg); ls.start(t, S.loopFrom);
@@ -320,8 +322,17 @@ export const Audio = {
       return true;
     });
   },
+  // a short rise in the score for a story beat (real songs on their own bus are left alone)
+  swell(gain = 1.3, hold = 2.5) { const c = this.ctx, m = this.mus; if (!c || !m || !this.musicOn) return; const base = this.musVol, top = Math.min(1, base * gain), now = c.currentTime;
+    m.gain.cancelScheduledValues(now); m.gain.setValueAtTime(m.gain.value, now); m.gain.linearRampToValueAtTime(top, now + 0.6); m.gain.setValueAtTime(top, now + 0.6 + hold); m.gain.linearRampToValueAtTime(base, now + 2.8 + hold); },
   // keep the song alive across the ending cut and the credits; releasing it fades a soft loop out
   holdSong(on) { this.songHold = !!on; if (!on && this.songLooping) { this.songLooping = false; this.stopSong(false, 3); } },
+  // jump the playing song to t seconds (quick crossfade); used when the level clock and the song drift apart
+  seekSong(t) { const c = this.ctx, buf = this.songBuf, old = this.songSrc, og = this.songGain; if (!c || !buf || !old || this.songLooping) return; t = Math.max(0, Math.min(buf.duration - 0.3, t));
+    const now = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.25); g.connect(this.songBus);
+    const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.onended = old.onended; old.onended = null; src.start(now, t);
+    og.gain.cancelScheduledValues(now); og.gain.setValueAtTime(Math.max(0.0001, og.gain.value), now); og.gain.linearRampToValueAtTime(0.0001, now + 0.25); setTimeout(() => { try { old.stop(); } catch (e) {} }, 400);
+    this.songSrc = src; this.songGain = g; this.songT0 = now - t; },
   songElapsed() { return this.songSrc && this.ctx ? this.ctx.currentTime - this.songT0 : null; },
   stopSong(quiet, fade = 1.2) {
     const s = this.songSrc, g = this.songGain, c = this.ctx, had = !!s; this.songLooping = false; this.songSrc = null; this.songGain = null; this.songKey = null; this.songFallback = null;

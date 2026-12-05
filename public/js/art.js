@@ -16,6 +16,7 @@ export const TILESETS = {
   snow: { base: '#8a6a58', dark: '#6a4e42', deep: '#4a3630', light: '#a88a74', stone: '#9a8478', stoneD: '#5e4a42', grass: '#eef4ff', grassL: '#ffffff', grassD: '#b8c8e0', flower: ['#ffffff', '#c8e0ff', '#e85a4a'] },
   desert: { base: '#c8844a', dark: '#a8683a', deep: '#7a4a2a', light: '#e0a060', stone: '#d89a5a', stoneD: '#9a5a32', grass: '#e8c078', grassL: '#f8dca0', grassD: '#b88a4a', flower: ['#e85a7a', '#ffd75e', '#ffffff'] },
   autumn: { base: '#9a6440', dark: '#74482e', deep: '#523224', light: '#b88052', stone: '#ae8460', stoneD: '#7a5236', grass: '#d8843a', grassL: '#f0b050', grassD: '#a0542a', flower: ['#e8503a', '#ffc040', '#c8642a', '#ffffff'] },
+  rubble: { base: '#7a6660', dark: '#5a4a48', deep: '#3a2e30', light: '#9c8a80', stone: '#8c7a72', stoneD: '#4a3c3c', grass: '#a89488', grassL: '#cdbcae', grassD: '#6a5852', curb: '#b4a69a', brick: true, flower: ['#ff9a50', '#ffd08a'] },
   valley: { base: '#b07a48', dark: '#86583a', deep: '#5e3c2a', light: '#d09a64', stone: '#c49a6a', stoneD: '#8a603e', grass: '#72c64e', grassL: '#b2ea78', grassD: '#428e40', flower: ['#ff7a9a', '#fff1a8', '#9ad0ff', '#ffffff', '#ffb050'] },
 };
 
@@ -116,6 +117,7 @@ PROPS.sunflower = (g, x, y) => { px(g, '#4a8a3a', x + 2, y - 14, 1, 14); px(g, '
 PROPS.cactus = (g, x, y) => { px(g, '#3a7a3a', x + 3, y - 16, 4, 16); px(g, '#3a7a3a', x, y - 11, 3, 2); px(g, '#3a7a3a', x, y - 14, 2, 4); px(g, '#3a7a3a', x + 7, y - 9, 3, 2); px(g, '#3a7a3a', x + 8, y - 12, 2, 4); px(g, '#5aa04a', x + 4, y - 15, 1, 13); px(g, '#ff7a9a', x + 4, y - 17, 2, 1); };
 PROPS.ivysign = (g, x, y, r, ts) => { px(g, '#5a5a6a', x + 5, y - 20, 1, 20); px(g, '#3a7a5a', x, y - 26, 12, 7); px(g, '#fff', x + 2, y - 24, 8, 1); px(g, ts.grass, x + 4, y - 20, 3, 8); };
 export const DECOR = {
+  rubble: ['cone', 'trash', 'rock', 'lamp', 'hydrant', 'rock', 'cone'],
   desert: ['cactus', 'rock', 'tuft', 'cactus', 'fence', 'rock', 'bones'],
   snow: ['pine', 'pine', 'rock', 'fence', 'tuft', 'pine', 'bush'],
   autumn: ['pine', 'bush', 'rock', 'mushroom', 'fence', 'tuft', 'flower', 'pine'],
@@ -275,6 +277,13 @@ export function building(kind) {
     for (let i = 0; i < 4; i++) { const x = 89 + i * 3; px(g, '#4a8a3a', x, 72 + (i % 2), 2, 12); px(g, '#e8402a', x, 75 - (i % 2) * 2, 3, 3); }
     return c;
   }
+  if (kind === 'roadsign') { // 7-1 finale: a green highway sign at the cliff-edge ledge, pointing at the road ahead
+    const [c, g] = mkCanvas(44, 46);
+    px(g, '#5a5a62', 8, 16, 3, 30); px(g, '#5a5a62', 33, 16, 3, 30); px(g, '#7a7a84', 8, 16, 1, 30); px(g, '#7a7a84', 33, 16, 1, 30);
+    px(g, '#e8e8e0', 0, 0, 44, 19); px(g, '#2e7a4a', 1, 1, 42, 17); px(g, '#3a8a58', 1, 1, 42, 2);
+    drawText(g, 'NEW ROAD', 22, 3, '#ffffff', { align: 'center' }); px(g, '#ffffff', 16, 12, 10, 2); px(g, '#ffffff', 24, 10, 2, 6); px(g, '#ffffff', 26, 11, 1, 4); px(g, '#ffffff', 27, 12, 1, 2);
+    return c;
+  }
   if (kind === 'exit') { // wooden exit door with sign
     const [c, g] = mkCanvas(28, 40);
     px(g, '#6a4a3a', 2, 10, 24, 30); px(g, '#8a5a3a', 4, 12, 20, 28); px(g, '#2a1a1e', 6, 14, 16, 26); px(g, '#ffd27a', 7, 15, 14, 12);
@@ -304,6 +313,7 @@ export const BGS = {
   station:  { sky: ['#8aa0c0', '#b8c0d0', '#e0d8d0'], sun: '#fff8e0', clouds: '#f0f0f8', layers: [['skyline', '#8890a8', 80, 0.1], ['rails', '#5a5a6a', 140, 0.3]] },
   storm:    { sky: ['#2a2e40', '#4a4e68', '#7a7a90'], clouds: '#5a5e78', layers: [['mountains', '#3e4258', 80, 0.08], ['hills', '#323648', 110, 0.2], ['pines', '#262a38', 135, 0.4]], rain: true, lightning: true },
   dawnroad: { sky: ['#6a8ac8', '#f0b0a0', '#ffe0a8'], sun: '#fff1c8', clouds: '#fff0e8', layers: [['mountains', '#a898c0', 80, 0.08], ['hills', '#8ab098', 110, 0.2], ['trees', '#5a8a6a', 140, 0.45]] },
+  collapse: { sky: ['#1e1420', '#4a2430', '#a8442e'], sun: '#ff7a3a', clouds: '#3a2830', layers: [['skyline', '#3a222a', 104, 0.08], ['skyline', '#2a1820', 128, 0.2], ['rooftops', '#1c1218', 152, 0.42]] },
   ruins:    { sky: ['#a8d0e0', '#d8e8d0', '#f0f0d0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['ruinsky', '#a8b0a8', 70, 0.1], ['ruinsky', '#86947e', 105, 0.22], ['trees', '#5a8a4a', 140, 0.45]], birds: true },
   flood:    { sky: ['#90b8d8', '#c8dce0', '#e8f0e0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['ruinsky', '#9aaab0', 80, 0.1], ['overpass', '#7a8a84', 110, 0.22], ['sea', '#5a9ab0', 150, 0.35]], birds: true },
   wild:     { sky: ['#5a7ab8', '#b8a8d0', '#f8c8a8'], sun: '#fff1c8', clouds: '#fff6ee', layers: [['mountains', '#8a8ab8', 60, 0.06], ['mountains', '#6a7a9a', 90, 0.14], ['pines', '#3e6a5a', 125, 0.32], ['pines', '#2e5048', 145, 0.5]] },

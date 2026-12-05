@@ -1,0 +1,239 @@
+{
+ "url": "https://always-game-east.onrender.com/",
+ "tag": "live-east",
+ "checks": {
+  "clock sync (host vs guest offset)": {
+   "pass": true,
+   "diffMs": 0
+  },
+  "partner motion smooth on host": {
+   "pass": false,
+   "frames": 87,
+   "meanStep": 1.45,
+   "sd": 1.23,
+   "maxStep": 5.17,
+   "stalls": 5
+  },
+  "partner motion smooth on guest": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.68,
+   "sd": 0.43,
+   "maxStep": 2.77,
+   "stalls": 3
+  },
+  "host boosts guest (boost resolved on guest phone)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "guest boosts host (was broken: host ignored guest toss)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "optimistic gem pickup (instant, confirmed, counted once)": {
+   "pass": true,
+   "guestSeesMs": 5,
+   "hostConfirmMs": 26,
+   "counted": 1,
+   "guestKeepsIt": true
+  },
+  "guest WiFi drop: artifact kept + no level reset": {
+   "pass": false,
+   "artifact": "a01",
+   "host": {
+    "got": true,
+    "prog": true
+   },
+   "guestAfter": {
+    "x": 56,
+    "y": 208,
+    "reconnects": 1
+   },
+   "guestBefore": {
+    "x": 3528,
+    "y": 208
+   }
+  },
+  "host WiFi drop: same room, both keep playing": {
+   "pass": false,
+   "code": "KHHJ",
+   "hostTag": "host-scene",
+   "guestPeer": true
+  },
+  "bandwidth (host + guest)": {
+   "pass": true,
+   "host": {
+    "bytesPerSec": 7273,
+    "msgsPerSec": 27,
+    "avgMsgBytes": 273
+   },
+   "guest": {
+    "bytesPerSec": 2427,
+    "msgsPerSec": 30,
+    "avgMsgBytes": 80
+   }
+  },
+  "mini clock alignment (guest pt vs host pt now)": {
+   "pass": true,
+   "ptErrMs": [
+    -17,
+    -17,
+    -31,
+    -17,
+    -16,
+    -16,
+    0,
+    -18,
+    -1,
+    -17
+   ],
+   "maxAbs": 31
+  },
+  "ping pong: perfect guest tracking never loses to lag": {
+   "pass": true,
+   "score": [
+    0,
+    0
+   ],
+   "best": 10,
+   "rally": 10,
+   "state": "play"
+  }
+ },
+ "rttHost": {
+  "n": 12,
+  "last": 10,
+  "min": 9,
+  "avg": 11,
+  "p50": 10,
+  "p95": 16,
+  "max": 16,
+  "jitter": 2,
+  "offset": -4
+ },
+ "rttGuest": {
+  "n": 12,
+  "last": 12,
+  "min": 8,
+  "avg": 11,
+  "p50": 11,
+  "p95": 13,
+  "max": 13,
+  "jitter": 1,
+  "offset": -4
+ },
+ "clockDiffMs": 0,
+ "smoothHostSeesGuest": {
+  "frames": 87,
+  "meanStep": 1.45,
+  "sd": 1.23,
+  "maxStep": 5.17,
+  "stalls": 5
+ },
+ "smoothGuestSeesHost": {
+  "frames": 88,
+  "meanStep": 1.68,
+  "sd": 0.43,
+  "maxStep": 2.77,
+  "stalls": 3
+ },
+ "boostGuestOnHost": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "boostHostOnGuest": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "pickup": {
+  "guestSeesMs": 5,
+  "hostConfirmMs": 26,
+  "counted": 1,
+  "guestKeepsIt": true
+ },
+ "drop": {
+  "artifact": "a01",
+  "host": {
+   "got": true,
+   "prog": true
+  },
+  "guestAfter": {
+   "x": 56,
+   "y": 208,
+   "reconnects": 1
+  },
+  "guestBefore": {
+   "x": 3528,
+   "y": 208
+  }
+ },
+ "hostDrop": {
+  "code": "KHHJ",
+  "hostTag": "host-scene",
+  "guestPeer": true
+ },
+ "bandwidth": {
+  "host": {
+   "bytesPerSec": 7273,
+   "msgsPerSec": 27,
+   "avgMsgBytes": 273
+  },
+  "guest": {
+   "bytesPerSec": 2427,
+   "msgsPerSec": 30,
+   "avgMsgBytes": 80
+  }
+ },
+ "miniClock": {
+  "ptErrMs": [
+   -17,
+   -17,
+   -31,
+   -17,
+   -16,
+   -16,
+   0,
+   -18,
+   -1,
+   -17
+  ],
+  "maxAbs": 31
+ },
+ "pingpong": {
+  "score": [
+   0,
+   0
+  ],
+  "best": 10,
+  "rally": 10,
+  "state": "play"
+ },
+ "rttHostEnd": {
+  "n": 60,
+  "last": 16,
+  "min": 7,
+  "avg": 14,
+  "p50": 10,
+  "p95": 34,
+  "max": 51,
+  "jitter": 4,
+  "offset": -7
+ },
+ "rttGuestEnd": {
+  "n": 60,
+  "last": 9,
+  "min": 8,
+  "avg": 18,
+  "p50": 14,
+  "p95": 45,
+  "max": 74,
+  "jitter": 8,
+  "offset": -7
+ },
+ "errors": [
+  "guest PAGEERR InvalidStateError: Failed to start the audio device",
+  "host PAGEERR InvalidStateError: Failed to start the audio device"
+ ]
+}

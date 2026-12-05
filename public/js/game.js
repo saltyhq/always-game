@@ -20,6 +20,7 @@ import { BOSS_LINES } from './story.js';
 import { Companions } from './companions.js';
 import { BossGuns } from './weapons.js';
 import { CrowdFlow } from './crowd.js';
+import { Escape } from './escape.js';
 
 const T = 16, G = 1500, JUMP = 400, TOSS = 610, SPRING = 690, RUN = 105, MAXFALL = 380, PW = 10, PH = 14;
 const GROUP_COLORS = { p: '#ff7a5a', q: '#5ad0a0', r: '#c07aff' };
@@ -29,13 +30,14 @@ export class LevelScene {
     this.app = app; this.opts = opts; this.kind = opts.kind; this.id = opts.id; this.cfg = opts.cfg;
     this.fx = new FX(); this.t = 0; this.lt = 0; this.time = 0;
     const cfg = this.cfg;
-    this.L = this.kind === 'boss' ? buildArena(opts.id, cfg) : buildLevel(opts.id, cfg, cfg.chunks ? ['start', ...cfg.chunks, 'artifactledge', 'exit'] : null);
+    this.L = this.kind === 'boss' ? buildArena(opts.id, cfg) : buildLevel(opts.id, cfg, cfg.seq ? cfg.seq : cfg.chunks ? ['start', ...cfg.chunks, 'artifactledge', 'exit'] : null);
     const L = this.L;
     this.ts = TILESETS[cfg.ts] || TILESETS.meadow;
     this.grav = cfg.grav || 1; this.wind = cfg.wind || 0; this.dark = !!cfg.dark;
     this.bg = buildBackground(cfg.bg, app.VH);
     this.renderStatic();
     this.crowd = cfg.crowdFlow && this.kind !== 'boss' ? new CrowdFlow(this) : null;
+    this.esc = cfg.escape && this.kind !== 'boss' ? new Escape(this) : null; // 7-1 Over My Head: auto-scroll escape
     // world state
     this.collected = new Set(opts.collected || []);
     this.enemies = L.enemies.map(e => ({ ...e, vx: 0, vy: 0, face: -1, hp: ENEMY_TYPES[e.type].hp, alive: true, t: Math.random() * 3, hx: e.x, hy: e.y, inv: 0, state: 0, rx: e.x, ry: e.y }));
@@ -85,7 +87,7 @@ export class LevelScene {
     if (this.cfg.police) { const n = L.npcs[0]; if (n) bld.push(['police', n.x + 12, n.y]); else bld.push(['police', 4 * T, (L.H - 2) * T]); }
     if (this.cfg.landmark) { const n = L.npcs[0], ex = L.exits[0]; if (this.cfg.police && ex) bld.push([this.cfg.landmark, ex.x - 150, ex.y]); else bld.push([this.cfg.landmark, n ? n.x + 16 : 3 * T, n ? n.y : (L.H - 2) * T]); }
     for (const pv of L.pvs) bld.push(['pv', pv.x - 60, pv.y]);
-    for (const e of L.exits) bld.push(['exit', e.x - 14, e.y]);
+    for (const e of L.exits) bld.push(this.cfg.exitBld ? [this.cfg.exitBld, e.x - 22, e.y] : ['exit', e.x - 14, e.y]);
     const bcache = {};
     for (let sx = 0; sx < L.W * T; sx += segW) {
       const [c, g] = mkCanvas(segW, L.H * T); g.translate(-sx, 0);
@@ -171,7 +173,7 @@ export class LevelScene {
       if (inp.jp) { p.climb = false; p.vy = -JUMP * 0.75; inp.jp = false; Audio.sfx('jump'); }
       if (p.vy && Math.floor(this.t * 6) !== Math.floor((this.t - dt) * 6)) Audio.sfx('ladder');
     } else {
-      const acc = ground ? 1500 : 1000; const target = dir * RUN * (this.crowd ? this.crowd.mul(p) : 1);
+      const acc = ground ? 1500 : 1000; const target = dir * RUN * (this.crowd ? this.crowd.mul(p) : 1) * (this.esc ? this.esc.mul(p) : 1);
       if (p.vx < target) p.vx = Math.min(target, p.vx + acc * dt); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * dt);
       if (this.wind) p.vx += this.wind * dt * (ground ? 2 : 4) * Math.sin(this.lt * 0.4 + 1) ;
       p.vy = Math.min(MAXFALL * (this.grav < 1 ? 0.7 : 1), p.vy + G * this.grav * dt);
@@ -328,6 +330,7 @@ export class LevelScene {
   }
   toBubble(p) { p.state = 'bubble'; p.hp = 0; Audio.sfx('bubble'); if (p.char === 'james' && this.owns(p.slot)) { const line = rollBark(this.app); if (line) this.capEvent({ e: 'capbark', line }); } p.climb = false; if (this.app.mode === 'solo' && this.ctrl === p.slot) { const q = this.partnerOf(p); if (q.state === 'ok') { this.ctrl = q.slot; this.partnerMode = 'follow'; } } }
   fallOut(p) {
+    if (this.esc && this.esc.state === 'run') { Audio.sfx('fall'); return this.esc.caught(p); } // the escape never sends you back: you land beside your partner
     this.stats.falls++;
     p.hp -= 1; p.inv = 1.4; p.vx = 0; p.vy = 0; p.x = p.safe.x; p.y = p.safe.y - 2; p.climb = false;
     if (p.hp <= 0) this.toBubble(p); else Audio.sfx('hurt');
@@ -397,10 +400,10 @@ export class LevelScene {
     if (!this.owns(p.slot)) Net.send({ t: 'ev', e: 'revive' });
   }
   respawnAll() {
-    const c = this.L.checkpoints.find(k => k.id === this.cp); const pos = c ? { x: c.x, y: c.y } : this.L.spawn[0];
+    const c = this.L.checkpoints.find(k => k.id === this.cp); const pos = this.esc ? this.esc.respawnPos() : c ? { x: c.x, y: c.y } : this.L.spawn[0];
     this.players.forEach((p, i) => { p.state = 'ok'; p.hp = p.max; p.inv = 1.5; p.x = pos.x + i * 14; p.y = pos.y; p.vx = p.vy = 0; p.safe = { x: p.x, y: p.y }; p.rx = p.x; p.ry = p.y; });
     Net.send({ t: 'ev', e: 'respawn', x: pos.x + 14, y: pos.y });
-    this.app.toast([{ who: 'narr', text: 'Back to the checkpoint. Falling down is part of it.' }], false);
+    this.app.toast([{ who: 'narr', text: this.esc ? 'Up. Both of you. Keep running.' : 'Back to the checkpoint. Falling down is part of it.' }], false);
     if (this.boss) this.boss.onRespawn && this.boss.onRespawn();
   }
   // ---------- per-frame ----------
@@ -432,6 +435,7 @@ export class LevelScene {
       p.x = p.rx; p.y = p.ry; p.at += dt; if (p.char === 'james') { p.wink = Math.max(0, p.wink - dt); p.gag = Math.max(0, p.gag - dt); p.capCool = Math.max(0, (p.capCool || 0) - dt); }
     }
     if (this.host) this.hostUpdate(dt, inputs); else this.guestUpdate(dt);
+    if (this.esc) this.esc.step(dt);
     if (this.boss) this.boss.update(dt, this.host);
     if (this.guns) this.guns.step(dt);
     this.fx.update(dt);
@@ -498,7 +502,7 @@ export class LevelScene {
     // secret door: up
     if (inp.u && !p.climb) for (const s of L.secrets) if (Math.abs(s.x - p.x) < 12 && Math.abs(s.y - p.y) < 14) this.request({ t: 'ev', e: 'secret', room: s.room, x: s.x, y: s.y });
     // exit
-    for (const e of L.exits) if (Math.abs(e.x - p.x) < 10 && Math.abs(e.y - p.y) < 8 && p.state === 'ok' && (inp.u || Math.abs(p.vx) < 200)) { p.state = 'exit'; Audio.sfx('exit'); this.fx.burst('sparkle', e.x, e.y - 16); }
+    for (const e of L.exits) if (Math.abs(e.x - p.x) < 10 && Math.abs(e.y - p.y) < 8 && p.state === 'ok' && (inp.u || Math.abs(p.vx) < 200) && !(this.esc && (this.esc.state !== 'safe' || this.esc.safeT < 6))) { p.state = 'exit'; Audio.sfx('exit'); this.fx.burst('sparkle', e.x, e.y - 16); }
     // signs
     this.signNear = null; for (const s of L.signs) if (Math.abs(s.x - p.x) < 20 && Math.abs(s.y - p.y) < 20 && s.text) this.signNear = s;
     // boss
@@ -703,6 +707,7 @@ export class LevelScene {
     tx = focus.reduce((s, p) => s + p.rx, 0) / focus.length + (focus.length === 1 ? focus[0].face * 24 : 0);
     ty = focus.reduce((s, p) => s + p.ry, 0) / focus.length - 30;
     let cx = tx - VW / 2, cy = ty - VH / 2;
+    if (this.esc) cx = this.esc.camX(tx, VW);
     cx = clamp(cx, 0, L.W * T - VW); cy = clamp(cy, Math.min(0, L.H * T - VH), L.H * T - VH); if (this.boss) cy = L.H * T - VH;
     if (snap) { this.cam.x = cx; this.cam.y = cy; return; }
     this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (cy - this.cam.y) * Math.min(1, dt * 4);
@@ -726,8 +731,9 @@ export class LevelScene {
     const VW = this.app.VW, VH = this.app.VH; const bz = this.cfg && this.cfg.buzz ? this.cfg.buzz : 0;
     const cx = Math.round(this.cam.x + (this.app.shakeX || 0) + (bz ? Math.sin(this.t * 1.3) * 3 * bz : 0)), cy = Math.round(this.cam.y + (this.app.shakeY || 0) + (bz ? Math.sin(this.t * 0.9) * 2 * bz : 0));
     drawBackground(g, this.bg, cx, cy, VW, VH, this.t);
+    if (this.esc) this.esc.drawBack(g, cx, cy, VW, VH);
     // per-chapter color grade on the background only (keeps each chapter's sky family distinct; sprites/tiles untouched)
-    { const G = Perf.level >= 2 ? null : GRADE[this.opts.ci]; if (G) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, VW, VH); if (G[2]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, VW, VH); } g.restore(); } }
+    { const G = Perf.level >= 2 ? null : (this.cfg.grade || GRADE[this.opts.ci]); if (G) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, VW, VH); if (G[2]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, VW, VH); } g.restore(); } }
     // static segments
     const segW = 256; const s0 = Math.floor(cx / segW), s1 = Math.floor((cx + VW) / segW);
     for (let s = s0; s <= s1; s++) if (this.segs[s]) g.drawImage(this.segs[s], s * segW - cx, -cy);
@@ -783,6 +789,7 @@ export class LevelScene {
     for (const p of this.players) { this.drawPlayer(g, p, cx, cy); this.drawCap(g, p, cx, cy); }
     if (this.guns) this.guns.drawArms(g, cx, cy);
     this.fx.draw(g, cx, cy);
+    if (this.esc) this.esc.drawWorld(g, cx, cy, VW, VH, this.t);
     if (this.crowd) this.crowd.drawHud(g, this.app.safe);
     if (bz) { // tipsy: warm glow + the occasional hiccup bubble
       g.globalAlpha = 0.07 * bz; g.fillStyle = '#ff9a7a'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
@@ -898,6 +905,7 @@ export class LevelScene {
       if (!Net.peer) drawText(g, Net.isHost ? 'Friend disconnected - they can rejoin from the same link' : 'Reconnecting...', VW / 2, VH - safe.b - 50, '#ffd75e', { align: 'center', outline: '#1a1220' });
     }
     if (this.guns) this.guns.drawHud(g, VW, VH, safe);
+    if (this.esc) this.esc.drawHud(g, VW, VH, safe);
     if (this.boss) this.boss.drawHUD(g, VW, VH, safe);
   }
 }

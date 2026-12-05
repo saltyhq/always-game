@@ -2,6 +2,21 @@
 
 Please keep this list with any redistribution of the game.
 
+
+## Soundtrack (Jim's own copies, personal use)
+
+These three recordings are Jim's personal files for his and Sarah's private copy of the game. They are **not** in the
+public repository (`public/audio/songs/*.mp3` is gitignored) and are served only behind the password gate (`GAME_PASSWORD`).
+All rights remain with the artists and labels.
+
+| Song | Artist | File | Where it plays |
+|---|---|---|---|
+| Over My Head (Cable Car) | The Fray | `over-my-head.mp3` (3:56) | Ch7 *The Fall*, level 7-1 "Over My Head": the auto-scrolling escape. The song's playhead is the level's shared scroll clock; the run reaches the safe ledge at 3:30, in the last chorus |
+| Hypotheticals (instrumental / karaoke) | Lake Street Dive | `hypotheticals.mp3` | Ch9 *Life on the Road*, the road montage: van radio sing-along |
+| Give Me the Simple Life | June Christy | `simple-life.mp3` (2:16) | Ch10 *Overgrown*, the cottage dinner: needle drop on the record player, on into the credits |
+
+If a file is missing, each moment falls back to the game's own score (Over My Head -> the chapter 7 theme; the others -> the ending theme).
+
 ## Music
 
 All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):

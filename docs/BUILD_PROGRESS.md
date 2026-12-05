@@ -39,7 +39,7 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 - [ ] BOSS CURVE (Jim t113u): every boss harder + more badass in campaign order; documented in the table below; title-slam intro (shake + sting) for all
 - [ ] Ch6-10 REWORK (Jim t117u-t121u; outline in BEAT_LIST "Chapters 6-10 REWORK"): FWB spark + deep partnership, independent lives, world crashing down, bosses = the chaos, ends in the tiny cottage. Wink gag max twice (Ch7 Rock Bottom, Ch9 van), implied only. Implement chapter by chapter with the boss work below; rewrite each chapter's BEAT_LIST table as it lands.
 - [x] SONGS (Jim t125u-t128u): local files behind the password gate (YouTube plan dropped). See Soundtrack below.
-- [ ] 7-1 OVER MY HEAD escape (Jim t130u/t131u): 4-1 reworked into an auto-scrolling escape (debris wave from the left, falling buildings, cracks, boost/toss moments, hand-in-hand speed, rubber-band catch-up, rolling checkpoints, shared scroll clock online). Song position = scroll clock. Counts as a distinct path type.
+- [x] 7-1 OVER MY HEAD escape (Jim t130u/t131u): 4-1 reworked into an auto-scrolling escape (debris wave from the left, falling buildings, cracks, boost/toss moments, hand-in-hand speed, rubber-band catch-up, rolling checkpoints, shared scroll clock online). Song position = scroll clock. Counts as a distinct path type. public/js/escape.js + cinema.js; tests/escape.mjs (solo rules, vault, finale, fallback, online scroll sync, 58 fps) ALL PASS. Playtest bot: wave lead median ~290 px, 7 catches per bot run, arrives 3:26-3:30.
 - [ ] CINEMATIC BEATS (Jim t133u): camera push, letterbox, slow-mo, music swell on: first kiss, stadium, Luna's goodbye, David's quit, summit hammock, ch7 escape, final boss, cottage
 - [ ] 28 Big Sal crane
 - [ ] 32 Storm lightning rods
@@ -47,7 +47,7 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 - [ ] D roadside hammocks
 - [ ] 19 hammock summit sunset (+ brief skippable 'unpack the hammock' beat; 60-90 s total unless they linger)
 - [ ] 5 light teamwork kit (lever pairs, hold-while-cross, toss items across, call/response switches) where it fits
-- [ ] 4 20 22 27 29 31 34 35 path types
+- [ ] 4 20 22 27 29 31 34 35 path types (auto-scroll escape 7-1 done as one of them)
 - [ ] 6 9 12 21 24 26 33 minis
 - [ ] 37 38 39 40 callbacks, Sarah, romance, mythic line
 
