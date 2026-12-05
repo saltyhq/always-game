@@ -78,8 +78,8 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 9 | Salty Popcorn | mini | Hold and drag on YOUR phone to move YOUR hero under the bucket. Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1. | Too-Salty Popcorn Bucket | 3.5 |
 | 10 | saints_leave | cut | Interactive scene, 5 lines, either phone taps to advance. | The Yellow Penalty Flag | 1 |
 | 11 | NO-2 Stadium Escape | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Foam Finger; Superdome Seat Cushion; Stadium Foam Fleur | 3.5 |
-| 12 | Roxy Strings | cut | Interactive scene, 6 lines, either phone taps to advance, staged character movement. | Chip of Roxy's Rosin | 1 |
-| 13 | Rock Star Busker | mini | James's phone plays along: tap as the notes hit the ring. Sarah's phone hypes the crowd: tap the hearts before they fade. Make her ecstatic! | Roxy's Signed Setlist | 3.5 |
+| 12 | Outside the Dome | cut | Interactive scene, 6 lines, either phone taps to advance, staged character movement. | Chrome's Extra String | 1 |
+| 13 | Chrome at the Dome | mini | One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah's headbang on the beat, and toss cash into the case. At the drop, you swap. Fill the hype meter. Make her ecstatic! | Chrome's Signed Setlist | 3.5 |
 | 14 | bite | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | The Bite Mark | 1 |
 | 15 | By the River | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Mississippi Skipping Stone | 1 |
 | 16 | The Old Camera | mini | First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you. If either of you moves or lets go, the photo blurs. | The Old-Camera Tintype | 3.5 |

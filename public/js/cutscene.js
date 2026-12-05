@@ -195,6 +195,12 @@ export class CutScene {
       fr(g, '#5a3a24', x - 1, gy - 50, 3, 50); fr(g, '#5a3a24', x - 6, gy - 2, 13, 2); x += 0; gy += 14; fr(g, '#6a4228', x - 30, gy - 58, 60, 4); const caps = [['#6e5e50', '#4a3e36'], ['#4a4a52', '#2e2e36'], ['#1e1a22', '#d8b04a'], ['#e8dcc4', '#b8a888'], ['#22365c', '#141f38']];
       caps.forEach(([c, d], i) => { const hx = x - 26 + i * 12; fr(g, '#c8a070', hx + 2, gy - 55, 2, 3); fr(g, c, hx - 1, gy - 52, 9, 4); fr(g, d, hx + 4, gy - 49, 5, 1); }); const ties = ['#e86a9a', '#ffd75e', '#8a4ab0', '#b49ae0']; ties.forEach((c, i) => { fr(g, c, x + 30 + (i % 2) * 3, gy - 52 + i * 3, 4, 2); }); return; }
     if (k === 'dock') { fr(g, '#3a7ab0', x - 70, gy - 2, 140, 4); fr(g, '#6a4a38', x - 36, gy - 10, 72, 5); fr(g, '#8a6a50', x - 36, gy - 10, 72, 2); for (let i = 0; i < 4; i++) fr(g, '#4a3428', x - 34 + i * 22, gy - 5, 3, 5); return; }
+    if (k === 'amp') { // Chrome's little combo amp, pedalboard and open case on the plaza
+      fr(g, '#2a2a32', x - 8, gy - 16, 16, 14); fr(g, '#1a1a22', x - 7, gy - 15, 14, 8); fr(g, '#c8c8d0', x - 5, gy - 13, 10, 5);
+      fr(g, '#1a1a20', x + 9, gy - 5, 14, 4); fr(g, '#3a2a8a', x + 10, gy - 4, 3, 2); fr(g, '#8a2a2a', x + 14, gy - 4, 3, 2); fr(g, '#2a6a3a', x + 18, gy - 4, 3, 2);
+      fr(g, '#1a1220', x - 20, gy - 3, 12, 4); fr(g, '#6a2a32', x - 19, gy - 2, 10, 2); fr(g, '#3a8a4a', x - 17, gy - 2, 3, 2);
+      return;
+    }
     if (k === 'bleachers') { // stadium stands behind the heroes: stepped concrete rows + a bobbing crowd in black and gold
       for (let r = 0; r < 4; r++) { const yy = gy - 4 - r * 8, w = 220; fr(g, r % 2 ? '#6a6a78' : '#7a7a88', x - w / 2, yy, w, 8); fr(g, '#4a4a58', x - w / 2, yy + 7, w, 1); }
       for (let i = 0; i < 26; i++) { const r = 2 + (i % 2), cx = x - 104 + i * 8 + (r % 2) * 4, bob = Math.round(Math.sin(this.t * 4 + i * 1.7) * 1); if (Math.abs(cx - x - 24) < 7) continue; fr(g, i % 3 ? '#1e1a22' : '#d8b04a', cx - 2, gy - 4 - r * 8 - 6 + bob, 5, 6); fr(g, ['#e8b090', '#a87050', '#7a4a30', '#f0c8a8'][i % 4], cx - 1, gy - 4 - r * 8 - 10 + bob, 3, 4); }
@@ -342,7 +348,7 @@ export class CutScene {
         for (let i = 0; i < 3; i++) { const half = i === 2 && t > 0.55, shk = i === 2 && t > 0.2 && t < 0.55 ? (Math.floor(t * 30) % 2 ? 1 : -1) : 0; g.drawImage(healthHeart('james', half ? 'half' : 'full'), hx0 + i * 12 + shk, hy0); }
         if (t > 0.55 && t < 2.6) drawText(g, '-1/2', hx0 + 40, hy0 - 2 - Math.round((t - 0.55) * 5), '#fff6e0', { outline: '#1a1220' }); g.globalAlpha = 1; }
       if (a.emote === 'smoke') { fr(g, '#6a4a8a', ox + a.x + a.face * 7 - 1, y + 16, 4, 2); fr(g, '#ff8a3a', ox + a.x + a.face * 7, y + 15, 2, 1); }
-      if (a.npc && NPCS[k] && NPCS[k].inst && !NPCS[k].raven) this.drawInst(g, NPCS[k].inst, Math.round(ox + a.x), y, a.face, this.playing === k);
+      if (a.npc && NPCS[k] && NPCS[k].inst && !NPCS[k].raven && !NPCS[k].chrome) this.drawInst(g, NPCS[k].inst, Math.round(ox + a.x), y, a.face, this.playing === k);
       if (a.anim === 'shiver' && Math.random() < 0.02) this.fx.add(ox + a.x + 6, y + 4, 4, -4, 0.6, '#c8e0ff', 1);
       this.drawEmote(g, a, ox + a.x, y - 10);
     }
@@ -405,7 +411,7 @@ export class CutScene {
   drawInst(g, inst, x, y, face, playing) {
     const wob = playing ? Math.round(Math.sin(this.t * 10) * 2) : 0, f = face;
     if (inst === 'trombone') { fr(g, '#ffd75e', x + f * 4, y + 9, f * 14 + (f > 0 ? 0 : 0), 1); fr(g, '#ffd75e', x + f * (12 + wob), y + 11, f * 8, 1); fr(g, '#e8b33a', x + f * 18 - (f < 0 ? 4 : 0), y + 7, 4, 6); }
-    else if (inst === 'violin') { fr(g, '#a85a2a', x + f * 2 - 3, y + 11, 7, 4); fr(g, '#5a2a12', x + f * 5, y + 10, f * 6, 1); fr(g, '#e8e0d0', x - f * 2 - 6 + wob, y + 8, 14, 1); }
+    else if (inst === 'violin') { fr(g, '#d8dce4', x + f * 2 - 3, y + 11, 7, 4); fr(g, '#f4f6fa', x + f * 2 - 2, y + 12, 3, 2); fr(g, '#1a1220', x + f * 5, y + 11, f * 6, 1); fr(g, '#c8c8d0', x + f * 9, y + 7, 3, 3); fr(g, '#e8e0d0', x - f * 2 - 6 + wob, y + 8, 16, 1); fr(g, '#ff4a4a', x + f * 4, y + 13, 1, 1); }
     else if (inst === 'guitar') { fr(g, '#6a3a1a', x - 5, y + 14, 10, 7); fr(g, '#1a0e0a', x - 1, y + 16, 3, 3); fr(g, '#4a2a12', x + f * 4, y + 12, f * 10, 2); }
   }
   drawCabin(g, VW, VH, gy) {

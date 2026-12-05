@@ -293,13 +293,13 @@ export const SCENES = {
     { who: 'bubba', mood: 'happy', text: 'Leaving already? Drive safe, lovebirds! Penalty\'s been served!' },
     N('They had a great time and never really watched the game. Now they just have to get OUT of the stadium.'),
   ] },
-  violin_spot: { music: 'nola_violin', bg: 'nola', ts: 'city', night: true, pos: { james: 3, sarah: 5 }, npc: { roxy: 13 }, props: [{ k: 'lamp', x: 9, on: true }, { k: 'lamp', x: 18, on: true }], play: 'roxy', lines: [
-    N('Out of the stadium, salty and happy, on the walk back to the hotel, a sound stops them cold.'),
-    { who: 'sarah', mood: 'shock', text: 'Is that... a VIOLIN? Playing a ROCK song?', emote: { sarah: '!' }, play: 'roxy' },
-    { who: 'roxy', mood: 'happy', text: 'Good evening, New Orleans! This one goes out to everyone who left the game early!', play: 'roxy' },
-    { who: 'sarah', mood: 'happy', text: 'SHE\'S AMAZING. James. JAMES. She\'s a rock star. I\'m going to cry.', anim: { sarah: 'cheer' }, emote: { sarah: 'heart' }, move: { sarah: 10 } },
-    { who: 'james', mood: 'happy', text: 'Go on. Go be her biggest fan. I\'ll play air violin.', move: { james: 8 } },
-    N('ROCK STAR BUSKER: one of you plays along with the violin. The other hypes Sarah\'s excitement and the crowd. Fill the meter!'),
+  violin_spot: { music: 'nola_violin', bg: 'stadium', ts: 'city', night: true, nightv: 0.25, set: ['stadium', 21], pos: { james: 3, sarah: 5 }, npc: { roxy: 12 }, props: [{ k: 'lamp', x: 7, on: true }, { k: 'lamp', x: 17, on: true }, { k: 'amp', x: 11 }], play: 'roxy', title: 'OUTSIDE THE DOME', lines: [
+    N('Out of the stadium, salty and happy, a sound stops them on the plaza. Not a brass band. Something heavier.'),
+    { who: 'sarah', mood: 'shock', text: 'Is that... a VIOLIN? Playing a METAL song?!', emote: { sarah: '!' }, play: 'roxy' },
+    { who: 'roxy', mood: 'happy', text: 'Yeah, you caught the drop. Chrome. Little amp, big beats. This one goes out to everyone who left the game early.', play: 'roxy' },
+    { who: 'sarah', mood: 'happy', text: 'HE\'S AMAZING. James. JAMES. He\'s using it like a synth. I am LOSING it.', anim: { sarah: 'cheer' }, emote: { sarah: 'heart' }, move: { sarah: 10 } },
+    { who: 'james', mood: 'happy', text: 'Go on. Go be the loudest one in the plaza. I\'ll keep up on the riffs.', move: { james: 8 } },
+    N('CHROME: one phone hits the violin riffs and the drops. The other works the crowd, times Sarah\'s headbang, and tosses cash in the case. At the drop, you swap. Make her ecstatic!'),
   ] },
   bite: { music: 'nola_club', bg: 'nola', ts: 'city', night: true, pos: { james: 8, sarah: 10.5 }, props: [{ k: 'barfront', x: 15 }, { k: 'lamp', x: 4, on: true }, { k: 'lamp', x: 21, on: true }], title: 'THE BLACKSMITH\'S REST', lines: [
     N('Past midnight in the French Quarter. Outside The Blacksmith\'s Rest, "the oldest bar on the street, allegedly," a candle flickers in a crooked window.'),

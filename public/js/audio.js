@@ -14,7 +14,7 @@ export const TRACKS = {
   ch8: 'virtutes-instrumenti',
   ch9: 'long-stroll',
   nola: 'darxieland', nola_club: 'backbay-lounge', nola_stadium: 'night-on-the-docks',
-  nola_violin: 'string-impromptu', nola_circus: 'circus-of-freaks', raven: 'raven-song',
+  nola_violin: 'hyper-violin-beats', nola_circus: 'circus-of-freaks', raven: 'raven-song',
   vermont: 'folk-round', woods: 'thatched-villagers',
   sunset: 'wholesome',
   deli: 'late-night-radio', muzak: 'local-forecast',

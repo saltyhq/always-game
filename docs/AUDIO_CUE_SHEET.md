@@ -16,7 +16,7 @@ Loops: each track crossfades into itself about 1.4s from the end. Boss fights op
 | `nola` | DarxieLand — Kevin MacLeod | The Big Easy, French Market, second-line brass. Real Dixieland jazz. | 110.0s | CC BY 4.0 |
 | `nola_club` | Backbay Lounge — Kevin MacLeod | The bite bar, smoky club night. | 110.0s | CC BY 4.0 |
 | `nola_stadium` | Night on the Docks - Trumpet — Kevin MacLeod | Saints game. Trumpet-forward stadium jazz. | 110.0s | CC BY 4.0 |
-| `nola_violin` | String Impromptu Number 1 — Kevin MacLeod | Roxy the busker. Solo strings, lively. | 110.0s | CC BY 4.0 |
+| `nola_violin` | Hyper Violin Beats — John Bartmann | Chrome the metal violinist, outside the Superdome. Electric violin, synth and electronic beats; one-shot in the mini, looped as a bed in the cutscene. Excerpt 2:00 (from 0:06), faded and loudness-normalised. | 120.0s | CC0 1.0 |
 | `raven` | House of the Rising Sun - eric, julie, matt & richard (CC BY 2.0) | The Raven's Song sing-along mini (one-shot, vocals, line-timed lyrics). | 168.0s | CC BY 2.0 |
 | `nola_circus` | Circus of Freaks — Kevin MacLeod | River circus / dark carnival. | 56.5s | CC BY 4.0 |
 | `vermont / ch4` | Folk Round — Kevin MacLeod | Vermont chapter, folk acoustic. | 110.0s | CC BY 4.0 |
@@ -51,7 +51,7 @@ These are descriptions, not a request to synthesize chiptune. Each cue should st
 - **DarxieLand** (`nola`): The Big Easy, French Market, second-line brass. Real Dixieland jazz. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Backbay Lounge** (`nola_club`): The bite bar, smoky club night. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Night on the Docks - Trumpet** (`nola_stadium`): Saints game. Trumpet-forward stadium jazz. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
-- **String Impromptu Number 1** (`nola_violin`): Roxy the busker. Solo strings, lively. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Hyper Violin Beats** (`nola_violin`): John Bartmann, CC0 1.0 (Free Music Archive). Chrome the metal violinist. Real recorded violin, synthesizer and electronic beats. Trimmed to two minutes around the first drop, faded and loudness-normalised, highs softened. Full track is 4:55; the unused later section (including a second drop near 3:36) stays on the source page.
 - **Circus of Freaks** (`nola_circus`): River circus / dark carnival. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Folk Round** (`vermont / ch4`): Vermont chapter, folk acoustic. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Thatched Villagers** (`woods`): Cabin, woods, frosty morning. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.

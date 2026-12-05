@@ -106,7 +106,7 @@ Two independent checks:
 | The Bite Mark (keepsake) | Ch3 bite | cut | n/a (awarded on completion) | PASS |
 | The Yellow Penalty Flag (keepsake) | Ch3 saints_leave | cut | n/a (awarded on completion) | PASS |
 | A Snowflake That Didn't Melt (keepsake) | Ch4 Frozen Night | cut | n/a (awarded on completion) | PASS |
-| Chip of Roxy's Rosin (keepsake) | Ch3 Roxy Strings | cut | n/a (awarded on completion) | PASS |
+| Chrome's Extra String (keepsake) | Ch3 Outside the Dome | cut | n/a (awarded on completion) | PASS |
 | Mississippi Skipping Stone (keepsake) | Ch3 By the River | cut | n/a (awarded on completion) | PASS |
 | The Raven's Feather (keepsake) | Ch3 The Raven | cut | n/a (awarded on completion) | PASS |
 | Silver Whistle Order Slip (keepsake) | Ch3 Silver Whistle Cafe | cut | n/a (awarded on completion) | PASS |
@@ -154,7 +154,7 @@ Two independent checks:
 | Sunfish Polaroid (keepsake) | Ch5 Gone Fishing | mini | n/a (awarded on completion) | PASS |
 | Kit's Open-Mic Microphone (keepsake) | Ch1 Brewhaha Open Mic | mini | n/a (awarded on completion) | PASS |
 | Lupe's Hot Pepper (keepsake) | Ch2 The Last Chip | mini | n/a (awarded on completion) | PASS |
-| Roxy's Signed Setlist (keepsake) | Ch3 Rock Star Busker | mini | n/a (awarded on completion) | PASS |
+| Chrome's Signed Setlist (keepsake) | Ch3 Chrome at the Dome | mini | n/a (awarded on completion) | PASS |
 | The 99% Hourglass (keepsake) | Ch6 Please Wait | mini | n/a (awarded on completion) | PASS |
 | Thief's Lost Sneaker (keepsake) | Ch6 Thief on the Roofs | mini | n/a (awarded on completion) | PASS |
 | Worn Work Glove (keepsake) | Ch7 Hold On | mini | n/a (awarded on completion) | PASS |

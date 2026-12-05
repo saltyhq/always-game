@@ -10,7 +10,7 @@ Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe lear
 - Big Earl's trombone.
 - A Saints game where Sarah won't leave James's ear alone until a fan in Row 40 yells "Flag on the play, too much tongue, 5 yard penalty!"
 - Popcorn so salty it becomes legend.
-- Leaving early, and on the walk back, Roxy Strings's rock violin (Sarah ecstatic).
+- Leaving early, and on the walk back, Chrome's metal electric violin outside the Superdome (Sarah ecstatic).
 - Outside an old bar, Sarah's cute-aggression bite ("it still hurts to this day").
 - A tintype by the river that Sarah can't hold still for.
 - The streetcar and the best bacon, egg and cheese ever.
@@ -39,7 +39,7 @@ Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe lear
 |---|---|---|---|
 | 1 First Night | Chance | They meet; the first kiss on the walk to Shooters; the night keeps not ending (pool, a field of stars, front step) | A Thursday promise: "Always" |
 | 2 Cloud Nine | Ritual | Thursdays become their thing (PV, ping pong); Luna's last sunbeam | They are close enough to take a trip, and Luna is with them as an angel |
-| 3 The Big Easy | Joy | Away from home they are the best version of themselves (a custom ring from Evie's stall, Saints, the bite, Roxy) | Confidence to build a home together |
+| 3 The Big Easy | Joy | Away from home they are the best version of themselves (a custom ring from Evie's stall, Saints, the bite, Chrome) | Confidence to build a home together |
 | 4 Cold Cabin | Trust | Discomfort shows they work as a team (the fire needs two; the summit hammock needs one end each) | They move in together |
 | 5 Brooklyn Deli | Home | A summer at the falls first (passports, the lodge, behind the curtain, the zip line they never took). Then a tiny home, a dream of a garden; Sarah stands up to David and quits; a summer kayak day with Austin & Alex makes her part of James's crowd; between jobs, they rescue Gus's Saturday double at Spartaints | Their street needs them; the Brookstone grudge is planted |
 | 6 Night Watch | Courage | They protect the block | They believe they are invincible |

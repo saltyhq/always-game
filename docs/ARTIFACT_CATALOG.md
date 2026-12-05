@@ -91,8 +91,8 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Foam Finger | artifact | glove | #e8c040 / #1a1a1a | NO-2 Stadium Escape | Bought at a Saints game they never actually watched. Final score: unknown. Nachos: 10/10. |
 | Superdome Seat Cushion | keepsake | chair | #ffd23a / #2a2030 | NO-2 Stadium Escape | Section 300, row way-up-there. They left it on the seat and came back for it. |
 | Stadium Foam Fleur | keepsake | flower | #ffd23a / #2a2030 | NO-2 Stadium Escape | Black and gold. Sarah wore it as a hat all the way to the hotel. |
-| Chip of Roxy's Rosin | keepsake | drop | #c8703a / #fff6c0 | Roxy Strings | Roxy flicked it to the loudest fan in the crowd. That was Sarah. Obviously. |
-| Roxy's Signed Setlist | keepsake | violin | #c8703a / #fff6c0 | Rock Star Busker | Scribbled in Sharpie: "To my #1 fan. You were LOUD." Sarah framed it. |
+| Chrome's Extra String | keepsake | drop | #c8c8d0 / #fff6e0 | Outside the Dome | A spare string off the metal violin. He tossed it into the plaza after the drop. Sarah caught it. |
+| Chrome's Signed Setlist | keepsake | violin | #c8c8d0 / #fff6e0 | Chrome at the Dome | Scribbled in Sharpie: "To the loudest fan in the plaza. You were LOUD." Sarah framed it. |
 | The Bite Mark | keepsake | bitemark | #f0c8a8 / #e8508a | bite | Outside The Blacksmith's Rest, past midnight, he did the pirate voice. She could not handle it. Chomp. It still hurts to this day. He still does the voice. |
 | Mississippi Skipping Stone | keepsake | pebble | #8a8a9a / #c8d8e8 | By the River | Flat, smooth, perfect for skipping. Sarah kept it instead. |
 | The Old-Camera Tintype | key | tintype | #c8a878 / #5a3a22 | The Old Camera | A sepia portrait from a very old camera by the Mississippi. Sarah is laughing. James is trying very hard to hold still. |

@@ -14,6 +14,7 @@ import { HEROES, NPCS, buildHero, buildNPC } from './chars.js';
 import { JEWEL_CHARMS } from './caps.js';
 import { makeStreetcar } from './streetcar.js';
 import { makeSandwich } from './sandwich.js';
+import { makeViolin } from './violin.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
 function box(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = edge; g.fillRect(x, y, w, 1); }
@@ -552,73 +553,8 @@ class Comedy extends Duo {
   }
 }
 
-// ---------------------------------------------------------------- 9. New Orleans: rock star violin busker (play along + hype Sarah)
-const VBEAT = 0.42, VLEN = 64;
-function violinChart() { const r = rng(1504), out = []; for (let b = 4; b < VLEN; b++) { if (b % 2 === 0 || r() < 0.3) out.push({ i: out.length, t: b * VBEAT }); } return out; }
-class Violin extends Duo {
-  init() {
-    this.chart = violinChart(); this.hits = this.chart.map(() => '.'); const r = rng(77); this.hearts = [];
-    for (let k = 0; k < 26; k++) this.hearts.push({ i: k, t0: 1.5 + k * 0.95 + r() * 0.4, x: 0.15 + r() * 0.7, y: 0.3 + r() * 0.35 });
-    this.hh = this.hearts.map(() => '.'); this.flash = 0; this.judgeTxt = null; this.endT = VLEN * VBEAT + 0.8; this.lastBeat = -1; this.prevE = 0;
-  }
-  start() { Audio.stop(); }
-  fiddler() { return this.app.chars[0] === 'james' ? 0 : 1; }
-  energy() { let e = 15; for (const c of this.hits) e += c === 'p' ? 3.2 : c === 'g' ? 2 : c === 'm' ? -1.5 : 0; for (const c of this.hh) e += c === 'y' ? 3.5 : c === 'n' ? -1.5 : 0; return clamp(Math.round(e), 0, 100); }
-  heartXY(h) { return [this.safe.l + h.x * (this.VW - this.safe.l - this.safe.r), h.y * this.VH]; }
-  local(inp) {
-    const ev = [], me = this.me, now = this.pt;
-    if (me === this.fiddler()) { for (let k = 0; k < inp.n; k++) { let best = null, bd = 1e9; for (const n of this.chart) { if (this.hits[n.i] !== '.') continue; const d = Math.abs(n.t - now); if (d < bd) { bd = d; best = n; } } if (best && bd < 0.17) { const q = bd < 0.075 ? 'p' : 'g'; this.hits[best.i] = q; ev.push('n' + best.i + q); this.flash = 0.2; Audio.sfx('note' + ['E5', 'G5', 'A5', 'B5', 'D6'][best.i % 5]); this.judgeTxt = { s: q === 'p' ? 'SHRED!' : 'NICE', t: 0.4 }; } else { Audio.sfx('whiff'); } } }
-    else for (const pr of inp.presses) { const h = this.hearts.find(q => this.hh[q.i] === '.' && now >= q.t0 && now < q.t0 + 1.5 && Math.hypot(pr.x - this.heartXY(q)[0], pr.y - this.heartXY(q)[1]) < 22); if (h) { this.hh[h.i] = 'y'; ev.push('h' + h.i); Audio.sfx('point', 1.2); } }
-    if (me !== this.fiddler() && inp.n && !inp.presses.length) { const h = this.hearts.find(q => this.hh[q.i] === '.' && now >= q.t0 && now < q.t0 + 1.5); if (h) { this.hh[h.i] = 'y'; ev.push('h' + h.i); } }
-    return { n: inp.n, ev };
-  }
-  ai() { const ev = []; if (this.them === this.fiddler()) { for (const n of this.chart) if (this.hits[n.i] === '.' && this.pt >= n.t + (n.i % 3 - 1) * 0.03) { const q = (n.i % 11) === 5 ? 'm' : (n.i % 3) ? 'p' : 'g'; this.hits[n.i] = q; ev.push('n' + n.i + q); } } else for (const h of this.hearts) if (this.hh[h.i] === '.' && this.pt > h.t0 + 0.5 + (h.i % 3) * 0.2 && h.i % 6 !== 4) { this.hh[h.i] = 'y'; ev.push('h' + h.i); } return { ev }; }
-  sim(dt, ins) {
-    for (const s of [0, 1]) for (const e of ins[s].ev || []) { const i = parseInt(e.slice(1), 10); if (e[0] === 'n') this.hits[i] = e.slice(-1); else if (e[0] === 'h') this.hh[i] = 'y'; }
-    for (const n of this.chart) if (this.hits[n.i] === '.' && this.pt - n.t > 0.22) this.hits[n.i] = 'm';
-    for (const h of this.hearts) if (this.hh[h.i] === '.' && this.pt > h.t0 + 1.5) this.hh[h.i] = 'n';
-    if (this.pt > this.endT) { const e = this.energy(); this.finish({ title: e >= 75 ? 'SARAH IS ECSTATIC!' : e >= 45 ? 'Encore! Encore!' : 'A sweet little jam', text: 'Hype ' + e + '%. Roxy Strings bows, hands Sarah her setlist, and says "You two are the best crowd I\'ve had all year." Sarah has not stopped smiling since.', score: e }); }
-  }
-  after(dt) {
-    this.flash = Math.max(0, this.flash - dt); if (this.judgeTxt) { this.judgeTxt.t -= dt; if (this.judgeTxt.t <= 0) this.judgeTxt = null; }
-    if (this.phase === 'play') { const b = Math.floor(this.pt / VBEAT); if (b !== this.lastBeat && b >= 0 && b < VLEN) { this.lastBeat = b; Audio.sfx(b % 4 === 0 ? 'note' + ['A4', 'F4', 'C5', 'G4'][Math.floor(b / 8) % 4] : 'tablebounce'); } const e = this.energy(); if (e >= 70 && Math.random() < 0.15) this.confetti(this.VW * 0.62, this.VH * 0.55, 2); if (Math.floor(e / 25) > Math.floor(this.prevE / 25)) this.confetti(this.VW * 0.62, this.VH * 0.5, 20); this.prevE = e; }
-  }
-  pack() { return [this.hits.join(''), this.hh.join('')]; }
-  unpack(d) { const [a = '', b = ''] = d; for (let i = 0; i < a.length; i++) if (a[i] !== '.' && i !== undefined) { if (this.hits[i] === '.' && a[i] !== 'm' && this.me !== this.fiddler()) Audio.sfx('note' + ['E5', 'G5', 'A5', 'B5', 'D6'][i % 5], 1); this.hits[i] = a[i]; } for (let i = 0; i < b.length; i++) if (b[i] !== '.') this.hh[i] = b[i]; }
-  drawScene(g) {
-    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t; if (!this.bgN) this.bgN = buildBackground('stadium', VH); drawBackground(g, this.bgN, t * 2, 0, VW, VH, t);
-    const gy = VH - 30; g.fillStyle = '#4a3a3a'; g.fillRect(0, gy, VW, VH - gy); g.fillStyle = '#6a5a5a'; g.fillRect(0, gy, VW, 1);
-    const e = this.energy(), fid = this.fiddler(), hyp = 1 - fid, beatK = (this.pt % VBEAT) / VBEAT;
-    // Roxy with her violin + a lamp glow
-    g.globalAlpha = 0.15; g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(VW * 0.38, gy - 20, 50, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
-    const rs = this.app.npcSprites.roxy; if (rs) { const f = (this.phase === 'play' ? rs.talk : rs.idle)[Math.floor(t * 6) % 2]; g.drawImage(f, Math.round(VW * 0.38 - f.width / 2), gy - f.height + 1 - (beatK < 0.2 ? 1 : 0)); g.fillStyle = '#a85a2a'; g.fillRect(Math.round(VW * 0.38) - 6, gy - 13, 7, 4); g.fillStyle = '#e8e0d0'; g.fillRect(Math.round(VW * 0.38) - 10 + Math.round(Math.sin(t * 12) * 3), gy - 16, 14, 1); }
-    drawText(g, 'ROXY STRINGS', VW * 0.38, gy - 34, '#ff7ac0', { align: 'center', outline: INK });
-    // Sarah (ecstatic) and James (air violin)
-    const sx = VW * 0.62, jump = e >= 45 ? Math.abs(Math.sin(t * (e >= 75 ? 10 : 6))) * (e >= 75 ? 8 : 4) : 0;
-    const sarahSlot = this.app.chars[0] === 'sarah' ? 0 : 1, jamesSlot = 1 - sarahSlot;
-    this.hero(g, sarahSlot, e >= 30 ? 'cheer' : 'idle', sx, gy + 1 - jump, true, 8); this.hero(g, jamesSlot, this.flash > 0 ? 'cheer' : 'talk', VW * 0.22, gy + 1, false, 6);
-    drawText(g, e >= 75 ? 'ECSTATIC!!' : e >= 45 ? 'SO EXCITED' : 'excited', sx, gy - 34 - jump, '#ffb0d0', { align: 'center', outline: INK });
-    if (e >= 45 && Math.random() < (e >= 75 ? 0.3 : 0.1)) this.parts.push({ x: sx + (Math.random() - 0.5) * 16, y: gy - 24, vx: (Math.random() - 0.5) * 20, vy: -40, g: 0, life: 1, c: '#ff6a8a' });
-    // crowd silhouettes
-    for (let i = 0; i < 14; i++) { const x = s.l + 8 + i * (VW - s.l - s.r - 16) / 13, b = e >= 45 ? Math.round(Math.abs(Math.sin(t * 8 + i)) * 3) : 0; g.fillStyle = '#1a1424'; g.fillRect(Math.round(x) - 5, VH - 12 - b, 10, 14); g.fillRect(Math.round(x) - 3, VH - 18 - b, 7, 7); }
-    // note lane for the fiddler
-    const lane = s.t + 42, hitX = s.l + 50, speed = 80, mineF = fid === this.me;
-    g.fillStyle = mineF ? '#3a2a5a' : '#2a2040'; g.fillRect(0, lane - 9, VW, 18); g.fillStyle = this.col(fid); g.fillRect(0, lane - 10, VW, 1); g.fillRect(0, lane + 9, VW, 1);
-    ring(g, hitX, lane, 8, this.flash > 0 ? GOLD : CREAM);
-    for (const n of this.chart) { const x = hitX + (n.t - this.pt) * speed; if (x < -10 || x > VW + 10 || this.hits[n.i] === 'p' || this.hits[n.i] === 'g') continue; disc(g, x, lane, 5, this.hits[n.i] === 'm' ? '#6a5a70' : mineF ? '#ff7ac0' : '#a87aa0'); g.fillStyle = INK; g.fillRect(Math.round(x) + 2, lane - 8, 1, 7); }
-    drawText(g, mineF ? 'YOU PLAY ALONG: TAP AS NOTES HIT THE RING' : this.name(fid) + ' PLAYS ALONG', VW / 2, lane + 12, mineF ? CREAM : '#c8b8d0', { align: 'center', outline: INK });
-    if (this.judgeTxt) drawText(g, this.judgeTxt.s, hitX, lane - 22, GOLD, { align: 'center', outline: INK });
-    // hype hearts
-    const mineH = hyp === this.me;
-    if (this.phase === 'play') for (const h of this.hearts) { if (this.hh[h.i] !== '.' || this.pt < h.t0 || this.pt > h.t0 + 1.5) continue; const [x, y] = this.heartXY(h); const k = 1 - (this.pt - h.t0) / 1.5; g.globalAlpha = 0.4 + k * 0.6; g.drawImage(icon('heart', mineH ? '#ff5a7a' : '#a86a7a', '#fff', false), Math.round(x - 8), Math.round(y - 7), 16, 14); g.globalAlpha = 1; if (mineH) ring(g, x, y, 11 + Math.round(k * 4), GOLD); }
-    drawText(g, mineH ? 'YOU HYPE SARAH: TAP THE HEARTS!' : this.name(hyp) + ' HYPES THE CROWD', VW / 2, VH - 40, mineH ? '#ffb0d0' : '#c8b8d0', { align: 'center', outline: INK });
-    // energy meter
-    const mw = 150, mx = Math.round(VW / 2 - mw / 2), my = s.t + 15; box(g, mx, my, mw, 7, INK); g.fillStyle = e >= 75 ? '#ff7ac0' : e >= 45 ? GOLD : '#9ad0ff'; g.fillRect(mx + 1, my + 1, Math.round((mw - 2) * e / 100), 5); drawText(g, 'HYPE ' + e + '%', mx + mw + 6, my, CREAM, { outline: INK });
-  }
-}
+// Violin (Chrome at the Dome) lives in violin.js
 
-// ---------------------------------------------------------------- 10. New Orleans: very old camera (pose together, hold still on both phones)
-const POSES = [['CHEER', 'cheer'], ['LEAN IN', 'idle'], ['SERIOUS', 'sad']];
 class Photo extends Duo {
   init() { this.pose = [-1, -1]; this.expo = 0; this.blurT = 0; this.held = [false, false]; this.last = null; this.flashT = 0; this.dur = 16; this.shot = false; this.anchor = null; }
   local(inp) {
@@ -1860,7 +1796,7 @@ class Zipline extends Duo {
 }
 
 
-const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo);
+const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo), Violin = makeViolin(Duo);
 export const DEFS = {
   jewel: { cls: Jewel, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - pick a charm together', bg: 'nola', music: 'ch2', maxT: 40, how: ['Miss Evie will make a custom ring while you wait.', 'Each phone taps a charm: the cat, the star, the moon, or the lucky nine.', 'When you both pick the SAME one and confirm, she sets it. It only counts if you both like it.'] },
   passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
@@ -1878,7 +1814,7 @@ export const DEFS = {
   rooftops: { cls: Rooftops, title: 'THIEF ON THE ROOFS', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
   drive: { cls: Drive, title: 'NIGHT DRIVE', sub: 'An old truck, an overgrown road', bg: null, how: ['One of you drives in the fog. The other has the map and sees which fork is safe.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
   comedy: { cls: Comedy, title: 'BREWHAHA OPEN MIC', sub: 'First official date - a stand-up duet', bg: null, how: ['Sarah put both your names on the open mic list. As a duo. Surprise!', 'ON THE MIC: tap when the marker hits the GOLD zone to land the punchline.', 'WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them.', 'Halfway through you swap. Fill the laugh meter together!'] },
-  violin: { cls: Violin, title: 'ROCK STAR BUSKER', sub: 'New Orleans - a violinist on the walk home', bg: null, how: ['Roxy Strings is shredding a rock song on a violin, and Sarah is LOSING it.', 'James\'s phone plays along: tap as the notes hit the ring.', 'Sarah\'s phone hypes the crowd: tap the hearts before they fade. Make her ecstatic!'] },
+  violin: { cls: Violin, title: 'CHROME', sub: 'Outside the Superdome - a metal violinist', bg: null, music: 'nola_violin', maxT: 150, how: ['Chrome is shredding a metal song on a chrome electric violin, looping sick beats through a little amp. Sarah is LOSING it.', 'One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah\'s headbang on the beat, and toss cash into the case.', 'At the drop, you swap. Fill the hype meter. Make her ecstatic!'] },
   photo: { cls: Photo, title: 'THE OLD CAMERA', sub: 'New Orleans - a tintype by the Mississippi', bg: null, how: ['Mr. Ansel\'s camera is older than the river (almost).', 'First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you.', 'If either of you moves or lets go, the photo blurs.'] },
   fire: { cls: Fire, title: 'KEEP THE FIRE GOING', sub: 'Vermont - a primitive cabin, 22 degrees', bg: null, how: ['No heat. One stove. One blanket. The night keeps getting colder.', 'CHOPPER: tap when the swinging axe is over the log to split kindling.', 'TENDER: feed the stove (left) and tuck the blanket (right). Halfway, you swap jobs.'] },
   couch: { cls: Couch, title: 'MOVING DAY', sub: 'Brooklyn Deli - one couch, three flights', bg: null, how: ['Your first home together is on the third floor. The couch from the curb is coming with you.', 'HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb.', 'At each landing: PIVOT! One end goes high, the other goes low.'] },
@@ -1894,7 +1830,7 @@ export const DEFS = {
   streetcar: { cls: Streetcar, title: 'ST. CHARLES STREETCAR', sub: 'New Orleans - out to the park and back to the Pontchartrain', bg: null, music: 'nola', ts: 'nola', key: 'a38', maxT: 300, how: ['A calm ride on the green streetcar. No hurry, nothing to fail.', 'SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows.', 'At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel.'] },
   loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
-export const MINI_NAMES = { streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Rock Star Busker', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
+export const MINI_NAMES = { streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
 export const MiniGames = {
   ids: Object.keys(DEFS),
   make(id, app) { const d = DEFS[id]; if (!d) throw new Error('unknown mini ' + id); return new d.cls(app, { id, ...d }); },

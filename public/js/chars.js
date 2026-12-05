@@ -89,8 +89,60 @@ export function drawRaven(def, pose) {
   return outline(c);
 }
 
+
+// ---------- Chrome: bald metal violinist with a shiny chrome electric violin (generic, not a real person) ----------
+const CR = { skin: '#e2b08a', skinD: '#c08c68', shine: '#fff6e0', goatee: '#3a2a22',
+  shirt: '#1c1c24', shirtD: '#121218', shirtL: '#2a2a34', pants: '#2a2a38', pantsD: '#1c1c28',
+  shoe: '#1a1220', shoeL: '#c8c8d0', eye: '#1a1220', blush: '#d08070',
+  chrome: '#d8dce4', chromeL: '#f4f6fa', chromeD: '#8a909a', board: '#1a1220', led: '#ff4a4a' };
+function chromeViolin(g, cx, ty, st) {
+  // silver electric violin under the chin, neck up-right, a slim black bow
+  px(g, CR.chromeD, cx + 3, ty + 1, 7, 5); px(g, CR.chrome, cx + 4, ty + 1, 5, 4); px(g, CR.chromeL, cx + 4, ty + 2, 2, 2);
+  px(g, CR.board, cx + 5, ty + 2, 3, 1); px(g, CR.led, cx + 8, ty + 2, 1, 1);
+  for (let i = 0; i < 7; i++) px(g, i < 2 ? CR.chromeD : CR.board, cx + 9 + Math.floor(i / 2), ty + 1 - i, 1, 2);
+  px(g, CR.chrome, cx + 12, ty - 7, 3, 3); px(g, CR.chromeL, cx + 13, ty - 7, 1, 1);
+  // bow
+  px(g, '#e8e0d0', cx - 2 + st, ty - 1, 14, 1); px(g, '#3a2a22', cx - 3 + st, ty - 1, 2, 2);
+}
+export function drawChrome(def, pose) {
+  const W = 24, H = 24; const [c, g] = mkCanvas(W, H);
+  const cx = 11, bob = pose.bob || 0, hy = 3 + bob, ty = 13 + Math.round(bob * 0.5), play = !!pose.play, st = pose.strum || 0;
+  // legs
+  px(g, CR.pants, cx - 3, ty + 5, 2, 4); px(g, CR.pantsD, cx + 1, ty + 5, 2, 4);
+  px(g, CR.shoe, cx - 4, ty + 8, 3, 2); px(g, CR.shoe, cx + 1, ty + 8, 3, 2); px(g, CR.shoeL, cx - 4, ty + 8, 1, 1); px(g, CR.shoeL, cx + 3, ty + 8, 1, 1);
+  // black tee
+  px(g, CR.shirt, cx - 4, ty, 8, 5); px(g, CR.shirtD, cx - 4, ty + 4, 8, 1); px(g, CR.shirtL, cx - 1, ty + 1, 2, 2);
+  // a thin silver chain
+  px(g, CR.chrome, cx - 1, ty + 1, 1, 1); px(g, CR.chrome, cx + 1, ty + 1, 1, 1); px(g, CR.chromeL, cx, ty + 2, 1, 1);
+  // arms
+  const armL = pose.armL || 'down', armR = pose.armR || 'down';
+  if (play) { px(g, CR.shirtD, cx - 6, ty, 2, 3); px(g, CR.skin, cx - 7, ty + 2, 2, 2); px(g, CR.shirt, cx + 4, ty + 1, 2, 3); px(g, CR.skin, cx + 5, ty + 3 + st, 2, 2); }
+  else if (armL === 'up' || armR === 'up') { px(g, CR.shirt, cx - 6, ty - 4, 2, 4); px(g, CR.skin, cx - 6, ty - 6, 2, 2); px(g, CR.shirt, cx + 4, ty - 4, 2, 4); px(g, CR.skin, cx + 4, ty - 6, 2, 2); }
+  else { px(g, CR.shirtD, cx - 6, ty + 1, 2, 3); px(g, CR.skin, cx - 6, ty + 4, 2, 1); px(g, CR.shirtD, cx + 4, ty + 1, 2, 3); px(g, CR.skin, cx + 4, ty + 4, 2, 1); }
+  if (play) chromeViolin(g, cx, ty, st);
+  // bald head with a shine highlight
+  const hx = cx - 6;
+  px(g, CR.skin, hx + 1, hy, 10, 10); px(g, CR.skin, hx, hy + 1, 12, 8); px(g, CR.skinD, hx + 1, hy + 9, 10, 1);
+  px(g, CR.shine, hx + 3, hy + 1, 3, 1); px(g, CR.shine, hx + 2, hy + 2, 1, 2); // scalp shine
+  // short goatee (reads at this scale, still generic)
+  px(g, CR.goatee, hx + 5, hy + 9, 3, 2); px(g, CR.goatee, hx + 6, hy + 10, 1, 1);
+  // thin shades
+  const ex = hx + 3 + (pose.look || 0), ey = hy + 4;
+  px(g, '#1a1220', ex - 1, ey, 4, 3); px(g, '#1a1220', ex + 4, ey, 4, 3); px(g, '#1a1220', ex + 3, ey + 1, 1, 1);
+  px(g, '#3a3a44', ex, ey + 1, 2, 1); px(g, '#3a3a44', ex + 5, ey + 1, 2, 1);
+  px(g, CR.blush, ex - 1, ey + 3, 2, 1); px(g, CR.blush, ex + 6, ey + 3, 2, 1);
+  const m = pose.mouth || 'smile';
+  if (m === 'smile') px(g, CR.eye, ex + 2, ey + 4, 3, 1);
+  else if (m === 'open') px(g, '#8a2c3a', ex + 2, ey + 3, 3, 2);
+  else if (m === 'o') px(g, '#8a2c3a', ex + 3, ey + 3, 1, 2);
+  else if (m === 'flat') px(g, CR.eye, ex + 2, ey + 4, 3, 1);
+  else if (m === 'grin') { px(g, '#ffffff', ex + 1, ey + 3, 5, 1); px(g, CR.eye, ex + 1, ey + 4, 5, 1); }
+  return outline(c);
+}
+
 export function drawChibi(def, pose) {
   if (def.raven) return drawRaven(def, pose);
+  if (def.chrome) return drawChrome(def, pose);
   const W = 18, H = 22; const [c, g] = mkCanvas(W, H);
   const cx = 9, bob = pose.bob || 0, age = pose.age || 0;
   const hy = 2 + bob; // head top
@@ -218,7 +270,7 @@ export const NPCS = {
   maya: { name: 'Maya', skin: '#a8704c', skinD: '#88583c', hair: '#1a1220', shirt: '#e07aa0', shirtD: '#c05a80', pants: '#3a4a7a', pantsD: '#2a3a5a', shoe: '#f4efe6', shoeL: '#ffffff', eye: '#1a1220', blush: '#d07070', style: 'npc', longHair: true },
   earl: { name: 'Big Earl', skin: '#7a4a30', skinD: '#5e3824', hair: '#1a1220', shirt: '#e8b33a', shirtD: '#b8862a', pants: '#2a2a3a', pantsD: '#1c1c28', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#a8604a', style: 'npc', hat: '#3a2a5a', inst: 'trombone' },
   mae: { name: 'Miss Mae', skin: '#9a6440', skinD: '#7a4c30', hair: '#2a1a1a', shirt: '#5ad0a0', shirtD: '#3aa07a', pants: '#3a2a4a', pantsD: '#2a1a3a', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c07060', style: 'npc', longHair: true, apron: true },
-  roxy: { name: 'Roxy Strings', skin: '#f0c8a8', skinD: '#d0a888', hair: '#c83a8a', shirt: '#1e1a22', shirtD: '#121016', pants: '#2a2a3a', pantsD: '#1a1a24', shoe: '#e85a4a', shoeL: '#ff8a7a', eye: '#1a1220', blush: '#f09090', style: 'npc', longHair: true, inst: 'violin' },
+  roxy: { name: 'Chrome', skin: '#e2b08a', skinD: '#c08c68', hair: '#3a2a22', shirt: '#1c1c24', shirtD: '#121218', pants: '#2a2a38', pantsD: '#1c1c28', shoe: '#1a1220', shoeL: '#c8c8d0', eye: '#1a1220', blush: '#d08070', style: 'npc', bald: true, chrome: true, inst: 'violin' },
   ansel: { name: 'Mr. Ansel', skin: '#e8c8a8', skinD: '#c8a888', hair: '#e8e4e0', shirt: '#6a5a4a', shirtD: '#4a3e32', pants: '#3a3228', pantsD: '#2a241c', shoe: '#2a1a1a', shoeL: '#4a3a3a', eye: '#1a1220', blush: '#e0a090', style: 'npc', beard: true, glasses: true },
   corvin: { name: 'The Raven', skin: '#e9bd98', skinD: '#c99a78', hair: '#6a4428', shirt: '#d8a032', shirtD: '#a87a20', pants: '#7f8a3a', pantsD: '#5c6a2c', shoe: '#4a3022', shoeL: '#6a4a38', eye: '#1a1220', blush: '#e8827a', style: 'npc', hat: '#2e2670', inst: 'guitar', raven: true },
   bubba: { name: 'Loud Fan, Row 40', skin: '#e8b090', skinD: '#c89070', hair: '#5a3a2a', shirt: '#d8b04a', shirtD: '#a8842a', pants: '#1e1a22', pantsD: '#121016', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#e88a7a', style: 'npc', beard: true, hat: '#1e1a22' },
@@ -236,11 +288,12 @@ export const NPCS = {
   otto: { name: 'Otto', skin: '#f0d0b0', skinD: '#d0b090', hair: '#a05a2a', shirt: '#e0e0d0', shirtD: '#b0b0a0', pants: '#4a4a5a', pantsD: '#3a3a4a', shoe: '#2a2a2a', shoeL: '#4a4a4a', eye: '#1a1220', blush: '#f0a0a0', style: 'npc', glasses: true },
 };
 export function buildNPC(def) {
-  if (def.raven) {
+  if (def.raven || def.chrome) {
     const d = (p) => drawChibi(def, p);
+    const play = [d({ play: true, strum: 0, mouth: 'open' }), d({ play: true, strum: 1, mouth: 'smile', bob: 1 }), d({ play: true, strum: 0, mouth: 'open', eyes: 'happy' }), d({ play: true, strum: 1, mouth: 'smile', eyes: 'blink' })];
+    const extra = def.raven ? { back: [d({ back: true, strum: 0 }), d({ back: true, strum: 1, bob: 1 })] } : {};
     return { idle: [d({}), d({ bob: 1 }), d({ bob: 1, eyes: 'blink' })], talk: [d({ mouth: 'open' }), d({ mouth: 'smile' })], wave: [d({ armR: 'up', eyes: 'happy', mouth: 'open' }), d({ armR: 'fwd', eyes: 'happy' })], happy: [d({ eyes: 'happy', mouth: 'grin' })], sad: [d({ eyes: 'blink', mouth: 'flat' })], hurt: [d({ eyes: 'hurt', mouth: 'o', armL: 'up', armR: 'up' })], point: [d({ armR: 'punch' })], cheer: [d({ armL: 'up', armR: 'up', eyes: 'happy', mouth: 'open' })],
-      play: [d({ play: true, strum: 0, mouth: 'open' }), d({ play: true, strum: 1, mouth: 'smile', bob: 1 }), d({ play: true, strum: 0, mouth: 'open', eyes: 'happy' }), d({ play: true, strum: 1, mouth: 'smile', eyes: 'blink' })],
-      back: [d({ back: true, strum: 0 }), d({ back: true, strum: 1, bob: 1 })] };
+      play, ...extra };
   }
   return {
     idle: [drawChibi(def, {}), drawChibi(def, { bob: 1 }), drawChibi(def, { bob: 1, eyes: 'blink' })],
@@ -261,7 +314,8 @@ export function portrait(def, mood = 'smile') {
   const [c, g] = mkCanvas(28, 28);
   g.fillStyle = '#2a1e3a'; g.fillRect(0, 0, 28, 28); g.fillStyle = '#3b2c52'; g.fillRect(1, 1, 26, 26);
   g.fillStyle = '#4a3a66'; g.fillRect(1, 18, 26, 9);
-  g.drawImage(ch, 0, 1, 20, 14, 0, 0, 40, 28);
+  if (def.chrome) g.drawImage(ch, 4, 1, 16, 13, 0, 0, 40, 28);
+  else g.drawImage(ch, 0, 1, 20, 14, 0, 0, 40, 28);
   return c;
 }
 

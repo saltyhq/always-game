@@ -47,6 +47,11 @@ Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed 
 - Changes: trimmed to verses 1-4 (about 2:48), faded in/out, loudness-normalised and the highs softened (same recipe as the other music), encoded to AAC. Lyrics are the traditional public-domain words as sung on the recording; line timings were set by hand against it.
 - In game: cue `raven` -> `music/raven-song.m4a`; credited on the credits screen.
 
+- **"Hyper Violin Beats"** by **John Bartmann**. Licensed under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (no NC/ND, attribution not required; we credit him anyway). Source and license verified on the Free Music Archive track page (`creativecommons.org/publicdomain/zero/1.0/`): https://freemusicarchive.org/music/John_Bartmann/audio-drama-soundtracks-album-four/hyper-violin-beats-1/ (file `WdKlFpjigWXDM8uUPUxoN3wZlUxAZtIl0AkmzvOR.mp3`). Direct file: https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WdKlFpjigWXDM8uUPUxoN3wZlUxAZtIl0AkmzvOR.mp3
+- Changes: excerpt starts at 0:06 (just as the beat comes in) and runs 2:00, covering the first drop at ~0:37 of the original (~0:31 of the excerpt). Faded in/out, loudness-normalised and the highs softened (same recipe as the other music), encoded to AAC. Beat chart is aligned to 128 BPM with the drop on beat 66.
+- In game: cue `nola_violin` -> `music/hyper-violin-beats.m4a`; credited on the credits screen. (Kevin MacLeod's "String Impromptu Number 1" remains in the music folder but is no longer cued.)
+
+
 ## Sound effects and ambience
 
 - **14FPanskaBubik_Lukas** (CC0): Ping pong hit — https://freesound.org/people/14FPanskaBubik_Lukas/

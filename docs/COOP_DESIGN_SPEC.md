@@ -58,7 +58,7 @@
 - **Night Drive:** information is split across the two screens.
 - **Synced story choices:** in a choice panel only the speaking character's phone can answer (the other phone sees "SARAH IS DECIDING..."); the host broadcasts the pick so both phones show the same follow-up.
 - **Brewhaha Open Mic:** one phone is the comic (tap the gold punchline window), the other works the crowd (tap to zing hecklers before they kill the laugh). Mic swap at halftime; one shared laugh meter. The comic bits break the fourth wall ("We met in a parking lot next to a police station").
-- **Rock Star Busker:** James's phone plays Roxy's note lane; Sarah's phone taps floating hearts as she gets ecstatic. Both fill one hype meter.
+- **Chrome at the Dome:** one phone hits Chrome's electric-violin riffs and drops, synced to the track; the other works the crowd (Sarah's headbang timing, cash in the case). Roles swap at the drop. Both fill one hype meter. Sarah goes ecstatic.
 - **The Old Camera:** both pick a pose, then BOTH must hold a finger on the glass for a 4-second exposure. If either lets go, the photo blurs. The result is a sepia tintype.
 - **Keep the Fire Going:** one phone chops wood (tap when the axe is over the log); the other feeds the stove (left) or tucks the blanket (right). Swap halfway; warmth is shared.
 - **Kitchen Rush:** "Your friend has the other ingredients. On THEIR phone."
