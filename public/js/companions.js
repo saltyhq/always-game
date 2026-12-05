@@ -15,7 +15,7 @@ export const DOG_PICK_NAMES = ['NO DOGS', 'FREDRICK', 'LEVI', 'BOTH DOGS'];
 
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 // Luna's arc: ALIVE (chapters I-II, a small black cat who follows and pounces on pests) -> ANGEL (chapter III onward, tap her glowing halo to revive a friend).
-export const LUNA_ANGEL_CH = 2; // chapter index (0-based) from which she is an angel
+export const LUNA_ANGEL_CH = 5; // chapter index (0-based) from which she is an angel (her goodbye closes the Brooklyn Deli chapter)
 export function lunaForm(ci) { return (ci == null ? 0 : ci) >= LUNA_ANGEL_CH ? 'angel' : 'cat'; }
 export function lunaVisits() { return true; }
 export const LUNA_REVIVE_CD = 14;
@@ -111,7 +111,8 @@ export class Companions {
   constructor(sc) {
     this.sc = sc; const app = sc.app, pr = app.progress;
     this.form = lunaForm(sc.opts && sc.opts.ci != null ? sc.opts.ci : (app.cur ? app.cur.ci : 0));
-    this.luna = sc.cfg && sc.cfg.noLuna ? null : { x: 40, y: 40, mode: this.form === 'angel' ? 'float' : 'walk', t: 0, cool: 0, pounceCool: 4, hintCool: 4, tx: 0, ty: 0, face: 1, said: {}, still: 0, ready: false, bubFor: 0 };
+    const cfg = sc.cfg || {}; // Luna is James's cat, not a travel buddy: alive she only shows up at home (cfg.lunaCat), after her goodbye she is the angel
+    this.luna = cfg.noLuna || (this.form === 'cat' && !cfg.lunaCat) ? null : { x: 40, y: 40, mode: this.form === 'angel' ? 'float' : 'walk', t: 0, cool: 0, pounceCool: 4, hintCool: 4, tx: 0, ty: 0, face: 1, said: {}, still: 0, ready: false, bubFor: 0 };
     const pick = pr.dogs ? (pr.dogPick ?? 3) : 0;
     this.dogs = sc.host ? DOG_PICKS[pick].map((k, i) => ({ k, x: 0, y: 0, vx: 0, face: 1, act: 'run', cool: 3 + i * 2, tgt: null, slot: i, t: 0 })) : [];
     this.placed = false; this.say = []; this.remote = null;
@@ -141,7 +142,8 @@ export class Companions {
   stepCat(dt, ps, mx) {
     const L = this.luna, sc = this.sc; L.t += dt; L.pounceCool -= dt; L.blink = Math.max(0, (L.blink || 0) - dt); L.vy = L.vy || 0; L.vx = L.vx || 0;
     const okP = ps.filter(p => p.state === 'ok'); const pool = okP.length ? okP : ps;
-    const lead = pool.reduce((a, p) => (Math.abs(p.x - L.x) < Math.abs(a.x - L.x) ? p : a), pool[0]);
+    const fav = sc.cfg && sc.cfg.lunaFollow ? pool.find(p => (p.char || '').startsWith(sc.cfg.lunaFollow)) : null; // by the Deli years she follows Sarah around
+    const lead = fav || pool.reduce((a, p) => (Math.abs(p.x - L.x) < Math.abs(a.x - L.x) ? p : a), pool[0]);
     const moving = ps.some(p => Math.abs(p.vx || 0) > 8 || !p.onGround); L.still = moving ? 0 : L.still + dt;
     const G = 900; let want = 0, sp = 95;
     // catch-up: never float, never glide; if she is hopelessly behind (pits, movers, teleports) she pads in from off-screen

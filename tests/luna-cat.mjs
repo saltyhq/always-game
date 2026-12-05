@@ -9,7 +9,8 @@ const find = (p, id) => p.evaluate(async (id) => { const { CHAPTERS } = await im
 const p = await mk({ width: 956, height: 440 });
 await p.goto(url); await p.waitForTimeout(800);
 await p.evaluate(() => { localStorage.removeItem('always_progress'); app.mode = 'solo'; app.chars = ['james', 'sarah']; app.loadProgress(); });
-const levels = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const out = []; for (let ci = 0; ci < 2; ci++) for (const s of CHAPTERS[ci].steps) if (s[0] === 'level') out.push(s[1]); return out; });
+// Luna is only at home now (HUB-5 + BD-1 in the Deli years); to cover the physics on varied terrain we also flag a few ch1-2 levels as home for this test only
+const levels = await p.evaluate(async () => { const { LEVELS } = await import('./js/campaign.js'); const out = ['HUB-5', 'BD-1', '1-1', '1-2', '1-3', '2-1', '2-2']; for (const id of out) if (LEVELS[id]) LEVELS[id].lunaCat = true; return out; });
 const only = process.argv[3] ? process.argv[3].split(',') : null;
 for (const id of levels) { if (only && !only.includes(id)) continue;
   const st = await find(p, id); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await p.waitForTimeout(1500);
@@ -32,7 +33,7 @@ for (const id of levels) { if (only && !only.includes(id)) continue;
   ok(id + ': Luna never floats (on a real floor or mid-hop)', r.floats === 0 && r.maxAir < 1.5, JSON.stringify(r));
 }
 // idle -> loaf; tap -> slow blink
-let st = await find(p, '1-2'); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await p.waitForTimeout(6000);
+let st = await find(p, 'BD-1'); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await p.waitForTimeout(6000);
 let m = await p.evaluate(() => ({ mode: app.scene.comp.luna.mode, onG: app.scene.comp.luna.onG }));
 ok('idle players: Luna settles into a loaf', ['loaf', 'lick', 'curl'].includes(m.mode) && m.onG, JSON.stringify(m));
 await p.screenshot({ path: 'screenshots/luna-loaf.png' });
@@ -47,7 +48,7 @@ await H.goto(url); await G.goto(url); await H.waitForTimeout(700);
 await H.evaluate(() => { localStorage.clear(); app.hostOnline(); }); await H.waitForFunction(() => app.Net.code); const code = await H.evaluate(() => app.Net.code);
 await G.goto(url + '?room=' + code); await H.waitForFunction(() => app.Net.peer);
 if (code) {
-  st = await find(H, '1-2'); await H.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await H.waitForTimeout(6000);
+  st = await find(H, 'BD-1'); await H.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await H.waitForTimeout(6000);
   const gl = await G.evaluate(() => { const sc = app.scene, v = sc.comp.view(); const cv = document.querySelector('canvas'), r = cv.getBoundingClientRect(); return v.luna ? { cx: r.left + (v.luna[0] - sc.cam.x) * r.width / app.VW, cy: r.top + (v.luna[1] - 5 - sc.cam.y) * r.height / app.VH, mode: v.mode } : null; });
   if (gl) { await G.mouse.move(gl.cx, gl.cy); await G.mouse.down(); await G.waitForTimeout(90); await G.mouse.up(); await G.waitForTimeout(250); const hb = await H.evaluate(() => app.scene.comp.luna.blink || 0), gb = await G.evaluate(() => app.scene.comp.view().blink || 0); ok('online: guest tap -> Luna blinks on both phones', hb > 0.2 && gb > 0.1, hb + '/' + gb + ' guest mode ' + gl.mode); }
   else ok('online: guest sees Luna', false);

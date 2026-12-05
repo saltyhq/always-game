@@ -13,9 +13,9 @@ const p = await mk('solo', { width: 956, height: 440 });
 await p.goto(url); await p.waitForTimeout(800);
 await p.evaluate(() => { localStorage.removeItem('always_progress'); app.mode = 'solo'; app.chars = ['james', 'sarah']; app.loadProgress(); });
 // alive Luna in chapter I
-let st = await find(p, 'level', '1-2'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2500);
+let st = await find(p, 'level', 'BD-1'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2500);
 let r = await p.evaluate(() => ({ form: app.scene.comp.form, mode: app.scene.comp.luna.mode }));
-ok('ch1 Luna is alive (cat form)', r.form === 'cat', JSON.stringify(r));
+ok('Deli home level: Luna is alive (cat form)', r.form === 'cat', JSON.stringify(r));
 // follows: move players far right, check she keeps up
 await p.waitForTimeout(500);
 r = await p.evaluate(() => { const sc = app.scene; return { d: Math.abs(sc.comp.luna.x - (sc.players[0].x)) }; });
@@ -28,10 +28,11 @@ r = await p.evaluate(() => ({ dead: !window.__pe.alive, pounces: app.scene.stats
 ok('pest was defeated by Luna', r.dead && r.pounces >= 1, JSON.stringify(r));
 await p.screenshot({ path: 'screenshots/luna-cat-follow.png' });
 
+for (const lv of ['1-1', '1-2', 'NO-1', 'NF-1']) { const s2 = await find(p, 'level', lv); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, s2); await p.waitForTimeout(1500); ok(lv + ': no Luna (she lives at home, not on adventures)', await p.evaluate(() => !app.scene.comp || !app.scene.comp.luna)); }
 // angel Luna in chapter III
-st = await find(p, 'level', 'NO-1'); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await p.waitForTimeout(2800);
+st = await find(p, 'level', '3-1'); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await p.waitForTimeout(2800);
 r = await p.evaluate(() => ({ form: app.scene.comp.form }));
-ok('ch3 Luna is an angel', r.form === 'angel', JSON.stringify(r));
+ok('after her goodbye (ch6) Luna is an angel', r.form === 'angel', JSON.stringify(r));
 r = await p.evaluate(() => { const sc = app.scene; return { ready: sc.comp.view().ready }; });
 ok('angel not "ready" while everyone is up', !r.ready);
 await p.evaluate(() => { const sc = app.scene; sc.toBubble(sc.players[1]); sc.players[1].hp = 0; sc.players[1].reviveCool = 1e6; });
@@ -60,7 +61,7 @@ const host = await mk('host', { width: 956, height: 440 }), guest = await mk('gu
 await host.goto(url); await host.waitForTimeout(500); await host.evaluate(() => { localStorage.clear(); app.hostOnline(); });
 await host.waitForFunction(() => app.Net.code); const code = await host.evaluate(() => app.Net.code);
 await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
-st = await find(host, 'level', 'NO-1'); await host.evaluate(([ci, si]) => app.startStep(ci, si), st);
+st = await find(host, 'level', '3-1'); await host.evaluate(([ci, si]) => app.startStep(ci, si), st);
 await guest.waitForFunction(() => app.scene && app.scene.comp !== undefined || (app.scene && app.scene.L), null, { timeout: 15000 }); await host.waitForTimeout(3000);
 await guest.evaluate(() => { const sc = app.scene; sc.toBubble(sc.players[1]); sc.players[1].hp = 0; sc.players[1].reviveCool = 1e6; });
 await host.evaluate(() => { app.scene.players[1].reviveCool = 1e6; });

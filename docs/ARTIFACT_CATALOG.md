@@ -65,7 +65,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Lupe's Hot Pepper | keepsake | chili | #e84a3a / #4a8a3a | The Last Chip | The tie-breaker for the last chip. James lost, then cried a little. |
 | The Lucky Lighter | key | lighter | #5ad0a0 / #ffd75e | Paranoia | From the rooftop nights. It never lights on the first try, which became the point. |
 | Thursday Mix Tape | keepsake | cassette | #5a8ad0 / #fff6e0 | Thursdays | Side A: songs for the drive to dinner. Side B: songs for the long way home. |
-| Luna's Collar Tag | keepsake | collar | #ffd75e / #c84a5a | The Last Sunbeam | A little brass tag, LUNA in tiny letters, and a bell that still rings. Sewn into James's cap that night. She stayed in the lining and in the sky. |
+| Luna's Whisker | keepsake | feather | #f4efe6 / #1a1622 | The Last Sunbeam (Ch5, Deli apartment) | Found on the windowsill above the deli, in her sunny spot. Sewn into James's cap that night. She stayed in the lining and in the sky. |
 
 ## Chapter 3: The Big Easy
 
@@ -270,7 +270,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Dawn Road Sunflower Seed | keepsake | seed | #2a2030 / #ffd23a | 5-3 The Way Back | Lupe gave them a pocketful. "For when you finally stop moving." |
 | Thursday Dinner Reservation | keepsake | calendar | #e85a4a / #fff6e0 | 5-3 The Way Back | Table for two, Thursday, standing. Every Thursday. |
 | Carved Initials | artifact | wood | #c08a5a / #6a3a2a | 5-3 The Way Back | J + S, FRIENDS 4 EVER, carved into the old bench. Spelling: questionable. Meaning: clear. |
-| Luna's Little Bell | key | bell | #ffd75e / #1a1622 | Reunion | A tiny brass bell from a black cat's collar. Sewn into a flat cap, carried west, carried home. Sometimes it rings when nobody touches it. |
+| Luna's Little Whisker | key | feather | #f4efe6 / #1a1622 | Reunion | Key story artifact. One white whisker from a small black cat. Sewn into a flat cap, carried west, carried home. |
 | Platform Hug Ticket Punch | keepsake | stamp | #5aa8ff / #ffd75e | Reunion | The conductor punched both tickets with a heart. He says he does not do that. |
 
 ## Chapter 9: Life on the Road

@@ -78,7 +78,7 @@ Two independent checks:
 | Two Yellow Ponchos (keepsake) | Ch5 Behind the Falls | cut | n/a (awarded on completion) | PASS |
 | Horseshoe Falls Postcard (keepsake) | Ch5 Horseshoe Postcard | cut | n/a (awarded on completion) | PASS |
 | The Lamp on the Path (keepsake) | Ch1 The Lamp on the Path | cut | n/a (awarded on completion) | PASS |
-| Luna's Collar Tag (keepsake) | Ch2 The Last Sunbeam | cut | n/a (awarded on completion) | PASS |
+| Luna's Whisker (keepsake) | Ch5 The Last Sunbeam (Deli) | cut | n/a (awarded on completion) | PASS |
 | Red Trail Blaze (keepsake) | Ch4 vt_summit | cut | n/a (awarded on completion) | PASS |
 | Two Carabiners, Clipped Together (keepsake) | Ch4 vt_sunset | cut | n/a (awarded on completion) | PASS |
 | Soggy Preserve Map (keepsake) | Ch5 kayak_putin | cut | n/a (awarded on completion) | PASS |
@@ -301,7 +301,7 @@ Two independent checks:
 | Fredrick & Levi's Leashes (key) | Ch5 Dog Sitting | mini | n/a (awarded on completion) | PASS |
 | The Unspoken Wish (key) | Ch1 Stargazing | mini | n/a (awarded on completion) | PASS |
 | Lupe's Recipe Card (key) | Ch10 Tomatoes & Mashed Potatoes | mini | n/a (awarded on completion) | PASS |
-| Luna's Little Bell (key) | Ch8 Reunion | cut | n/a (awarded on completion) | PASS |
+| Luna's Little Whisker (key) | Ch8 Reunion | cut | n/a (awarded on completion) | PASS |
 | The Resignation Letter (key) | Ch5 David | boss | n/a (awarded on completion) | PASS |
 | The Two-Person Blanket (key) | Ch4 Keep the Fire Going | mini | n/a (awarded on completion) | PASS |
 

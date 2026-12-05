@@ -12,17 +12,20 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 ## Story correction (Jim, Dec 5)
 - [x] Opening = Farmington Canal Heritage Trail (renamed everywhere: signs, hub, 1-1, keepsakes, blurb, minis text).
 - [x] Order: intro (lot) > HUB-1 trailhead > 1-1 The Canal Trail (quick walk) > trail_walk (decide on pool) > car_kiss (FIRST KISS at a red light, green, honk) > shooters > billiards > afterpool (waters) > lot_luna (short drive back, cruiser gone, Luna on the hood) > stars (blanket in the field by the trail: closing beat of the night) > stars mini > frontstep.
-- [x] Luna is not in HUB-1 / 1-1 (she joins at the lot after pool).
-- [x] Night ending (Jim t99u/t102u): stars mini > his_bag (James's 5-min run to HIS sister's for bag/boots) > frontstep (Sarah smoking on the steps of her sister's WHITE apartment complex; he walks up; "small world"; first smoke together) > 1-2 > 1-3 > pigeon > sleepover (lights out, camera looks away) > ch1end (6:40 AM, off to landscaping; date ask) > brewhaha. New cutscene prop 'whitecomplex' (night + day).
+- [x] (superseded) Luna is NOT on the first night at all; see Luna arc below.
+- [x] Night ending (Jim t99u/t102u): stars mini > his_bag (James's 5-min run to HIS sister's for bag/boots) > frontstep (Sarah smoking on the steps of her sister's end-unit condo (row of 7 connected white condos, chimney each, stoop on the far-right unit; night + day art, `condos` prop) complex; he walks up; "small world"; first smoke together) > 1-2 > 1-3 > pigeon > sleepover (lights out, camera looks away) > ch1end (6:40 AM, off to landscaping; date ask) > brewhaha. New cutscene prop 'whitecomplex' (night + day).
 - NOTE for Jim: the hazy lap (1-2, 1-3, Pigeon King) sits between the stoop and the sleepover so chapter 1 keeps its gameplay; flag if he wants it elsewhere.
 - [x] Brooke Team: every Brookstone renamed (story, boss, keepsakes, docs).
 - [x] Luna 1/2/3 core: grounded physics (gravity, own floor, ledge hops, small-gap leaps, waits at big gaps, poof catch-up only when lost), no collar/bell, smaller loaf sprite, loaf/lick/curl idle, natural + tap slow-blink (synced for guest). tests/luna-cat.mjs.
 
+- [x] Luna arc (Jim t105u-t109u): James's cat, his best friend who got him through a lot. Home only, never a travel companion. Off the whole first night (`lot_luna` -> `lot_back`, no stars/his_bag/frontstep/sleepover lines). `luna_meet` (after 2-2, James's place): aloof with Sarah. Deli years = her main presence: HUB-5 + BD-1 live cat (`lunaCat`, `lunaFollow: 'sarah'`), `deli_home` radiator loaf -> walks past James into Sarah's lap, slow blink ("Traitor."). `luna_goodbye` moved after BD-2 inside the Deli apartment, 11 lines, one indirect vet line (illness never named), both with her; whisker sewn into the cap (m417 Luna's Whisker; k17 Luna's Little Whisker). Angel from Ch6 (index 5). Tests: luna.mjs (19 pass, no Luna on 1-1/1-2/NO-1/NF-1), luna-cat.mjs, luna-beats.mjs. Shots: docs/qa/luna-arc/.
+- NOTE: tools/gen-docs.mjs regenerates BEAT_LIST/QA_REPORT/ARTIFACT_CATALOG and would drop the hand-written ch1 table + Luna notes; re-apply if it is ever rerun.
+
 ## Status
 - [x] 41 loss bark (barks.js; downed James bubble synced via capbark event; mini results, pingpong, billiards)
-- [ ] 1 2 3 Luna (walks, no collar, smaller loaf, behaviors)
-- [ ] C Raven vote-to-skip + trim
-- [ ] 13 short Luna goodbye
+- [x] 1 2 3 Luna (walks, no collar, smaller loaf, behaviors)
+- [x] C Raven vote-to-skip + trim (SKIP n/2 under MIC, both phones vote, solo 1 tap; James: "Hey man, that's awesome. Great song! We gotta get goin'."; song trimmed to 2 verses ~90 s; tests busker.mjs + busker-skip.mjs)
+- [x] 13 short Luna goodbye (Deli apartment, 11 lines)
 - [ ] 14 17 B stadium sequence, Chrome, drunk walk
 - [ ] 15 Kiss Cam mini
 - [ ] 16 hand-in-hand crowd escape (NO-2)

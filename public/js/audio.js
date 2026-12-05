@@ -148,7 +148,7 @@ export const Audio = {
         const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
       } catch (e) {}
     }
-    if (this.ctx.state !== 'running') this.ctx.resume();
+    if (this.ctx.state !== 'running') { const pr = this.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); }
     this.unlocked = true;
     this._prefetchStart();
     if (this.pending) { const p = this.pending; this.pending = null; this.play(p); }

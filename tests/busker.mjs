@@ -25,10 +25,10 @@ await host.screenshot({ path: 'screenshots/raven-mini-chorus.png' }); await gues
 const m2 = { host: await host.evaluate(() => ({ coins: app.scene.coins, sum: +app.scene.sum.toFixed(2), harm: app.scene.harm })), guest: await guest.evaluate(() => ({ coins: app.scene.coins, sum: +app.scene.sum.toFixed(2), harm: app.scene.harm })) };
 console.log('after together line host/guest', JSON.stringify(m2));
 // mid-song at night with a happy crowd, then the finale
-await host.evaluate(() => { app.scene.sum = 11; app.scene.coins = 31; app.scene.harm = 3; app.scene.pt = 110; }); await host.waitForTimeout(900);
+await host.evaluate(() => { app.scene.sum = 7; app.scene.coins = 22; app.scene.harm = 2; app.scene.pt = 70; }); await host.waitForTimeout(900);
 await host.screenshot({ path: 'screenshots/raven-mini-night.png' }); await guest.screenshot({ path: 'screenshots/raven-mini-night-guest.png' });
-await host.evaluate(() => { app.scene.pt = 163.2; }); await host.waitForTimeout(2200); await host.screenshot({ path: 'screenshots/raven-mini-finale.png' });
-await host.evaluate(() => { app.scene.pt = 167.4; }); await host.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 6000 }); await guest.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 6000 });
+await host.evaluate(() => { app.scene.pt = 85.3; }); await host.waitForTimeout(2200); await host.screenshot({ path: 'screenshots/raven-mini-finale.png' });
+await host.evaluate(() => { app.scene.pt = 89.4; }); await host.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 6000 }); await guest.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 6000 });
 await host.waitForTimeout(3300); await host.screenshot({ path: 'screenshots/raven-mini-results.png' }); console.log('result:', JSON.stringify(await host.evaluate(() => app.scene.res)));
 await host.keyboard.press('Space'); await guest.waitForFunction(() => app.scene && app.scene.constructor.name !== 'Busker' && !(app.scene.def && app.scene.def.id === 'busker'), null, { timeout: 8000 }).catch(() => {});
 console.log('after: host', await host.evaluate(() => app.scene.constructor.name), 'guest', await guest.evaluate(() => app.scene.constructor.name));

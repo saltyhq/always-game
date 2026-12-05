@@ -854,10 +854,10 @@ class Stars extends Duo {
     }
     if (this.shoot) { const a = Math.min(1, (this.pt - this.shoot.t0) / 2.4), x = VW * (0.1 + a * 0.8), y = VH * (0.12 + a * 0.18); for (let i = 0; i < 18; i++) { g.globalAlpha = 1 - i / 18; g.fillStyle = '#fff6c0'; g.fillRect(Math.round(x - i * 4), Math.round(y - i * 1.2), 2, 1); } g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
       drawText(g, 'SHOOTING STAR! BOTH TAP TOGETHER!', VW / 2, VH / 2 - 10, GOLD, { align: 'center', scale: 2, outline: INK }); }
-    // ground: the field beside the canal trail + blanket (Luna curled at the corner), or the snowy cabin clearing
+    // ground: the field beside the canal trail + blanket, or the snowy cabin clearing
     g.fillStyle = vt ? '#dfe8f4' : '#1e3524'; g.fillRect(0, gy, VW, VH - gy); if (!vt) { g.fillStyle = '#2c4a32'; for (let x = 4; x < VW; x += 9) g.fillRect(x, gy - 3 - (x * 7) % 6, 1, 3 + (x * 7) % 6); g.fillStyle = '#8a7a5a'; g.fillRect(VW - 90, gy + 4, 90, 3); g.fillStyle = '#ffd75e'; for (let x = 20; x < VW; x += 70) g.fillRect(x + (x * 3) % 20, gy - 8 - (x % 9), 2, 2); g.fillStyle = '#3a3a4a'; g.fillRect(VW - 60, gy - 40, 2, 40); g.fillStyle = '#ffe8a0'; g.fillRect(VW - 63, gy - 42, 8, 3); g.globalAlpha = 0.12; g.beginPath(); g.moveTo(VW - 63, gy - 40); g.lineTo(VW - 55, gy - 40); g.lineTo(VW - 40, gy); g.lineTo(VW - 78, gy); g.fill(); g.globalAlpha = 1; }
     else { g.fillStyle = '#1a2a2a'; for (let i = 0; i < 10; i++) { const x = (i * 53) % VW; g.fillRect(x, gy - 30 + (i % 3) * 4, 8, 30); g.fillRect(x - 6, gy - 22 + (i % 3) * 4, 20, 8); } g.fillStyle = '#ffffff'; for (let i = 0; i < 40; i++) g.fillRect((i * 37 + t * 9 * (1 + i % 3)) % VW, (i * 23 + t * 16) % gy, 1, 1); }
-    const cx = VW / 2; if (!vt) { const k = '#1a1622'; g.fillStyle = k; g.fillRect(cx + 32, gy - 6, 9, 5); g.fillRect(cx + 36, gy - 10, 5, 5); g.fillRect(cx + 36, gy - 12, 1, 2); g.fillRect(cx + 40, gy - 12, 1, 2); g.fillStyle = '#ffe066'; g.fillRect(cx + 39, gy - 8, 1, 1); g.fillStyle = '#ffd75e'; g.fillRect(cx + 35, gy - 5, 2, 2); }
+    const cx = VW / 2; 
     g.fillStyle = '#c84a5a'; g.fillRect(cx - 24, gy - 4, 48, 4); g.fillStyle = '#ffd75e'; for (let x = cx - 22; x < cx + 24; x += 6) g.fillRect(x, gy - 3, 2, 2);
     this.hero(g, 0, 'sit', cx - 10, gy - 2, false, 2); this.hero(g, 1, 'sit', cx + 10, gy - 2, true, 2);
     if (vt && Math.floor(t * 2) % 3 === 0) { g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(cx - 4, gy - 26, 3, 2); g.fillRect(cx + 4, gy - 27, 3, 2); }
@@ -915,16 +915,22 @@ const RAVEN_LYRICS = [ // [start, end, text, who]  who: 0 = host phone, 1 = gues
   [124.7, 134.0, 'He fills the glass up to the brim', 1], [134.6, 142.0, 'Then he deals the cards around', 0], [144.1, 153.5, 'And the only satisfaction that he gets out of life', 1], [153.9, 161.5, 'Is rambling from town to town', 2],
 ];
 const RAVEN_END = 162.5, RAVEN_DUR = 167.5;
+// trimmed default (Jim: "it's too long"): two verses, ending on the together line "Down, down in New Orleans" (~90 s instead of ~170 s)
+const RAVEN_N = 9, RAVEN_CUT_END = 85.0, RAVEN_CUT_DUR = 89.5;
+const RAVEN_SKIP_LINE = 'Hey man, that\'s awesome. Great song! We gotta get goin\'.';
 class Busker extends Duo {
   init() {
     this.coins = 0; this.sum = 0; this.cov = [0, 0]; this.amt = [0, 0]; this.li = -1; this.harm = 0; this.kc = [0, 0]; this.tapFx = [0, 0]; this.fly = []; this.held = [false, false]; this.pulse = 0; this.lastLi = -1;
-    this.mic = { on: false, level: 0, active: false, err: '', thr: 0.03, floor: 0 }; this.pickT = -1;
+    this.mic = { on: false, level: 0, active: false, err: '', thr: 0.03, floor: 0 }; this.pickT = -1; this.votes = [false, false]; this.skipT = -1;
     if (Audio.ctx) Audio.load('music/raven-song.m4a');
   }
   start() { this.began = true; Audio.playOnce('raven'); }
-  lineAt(pt) { for (let i = 0; i < RAVEN_LYRICS.length; i++) { const L = RAVEN_LYRICS[i]; if (pt >= L[0] - 0.3 && pt <= L[1] + 0.5) return i; } return -1; }
+  lineAt(pt) { if (this.skipT >= 0) return -1; for (let i = 0; i < RAVEN_N; i++) { const L = RAVEN_LYRICS[i]; if (pt >= L[0] - 0.3 && pt <= L[1] + 0.5) return i; } return -1; }
   sings(i, who) { return who === 2 || who === i; }
   micRect() { return { x: 4 + this.safe.l, y: this.safe.t + 15, w: 56, h: 13 }; }
+  skipRect() { const m = this.micRect(); return { x: m.x, y: m.y + 17, w: 78, h: 13 }; }
+  onSkip(p) { const r = this.skipRect(); return this.phase === 'play' && this.skipT < 0 && p && p.x >= r.x - 3 && p.x <= r.x + r.w + 3 && p.y >= r.y - 3 && p.y <= r.y + r.h + 3; }
+  votesNeed() { return this.aiOn ? 1 : 2; }
   onMic(p) { const r = this.micRect(); return p && p.x >= r.x - 3 && p.x <= r.x + r.w + 3 && p.y >= r.y - 3 && p.y <= r.y + r.h + 3; }
   toggleMic() {
     const m = this.mic; Audio.sfx('select');
@@ -940,26 +946,30 @@ class Busker extends Duo {
   micPoll(dt) { const m = this.mic; if (!m.on || !m.an) return; m.an.getFloatTimeDomainData(m.buf); let s = 0; for (const v of m.buf) s += v * v; const r = Math.sqrt(s / m.buf.length); m.level += (r - m.level) * 0.5;
     if (m.cal < 0.8) { m.cal += dt; m.floor = Math.max(m.floor, r); m.thr = Math.max(0.02, m.floor * 2.2); } m.active = m.cal >= 0.8 && m.level > m.thr; }
   local(inp, dt) {
-    const ev = []; let n = 0; for (const p of inp.presses) { if (this.onMic(p)) this.toggleMic(); else { ev.push('k'); n++; } }
+    const ev = []; let n = 0; for (const p of inp.presses) { if (this.onMic(p)) this.toggleMic(); else if (this.onSkip(p)) { if (!this.votes[this.me]) { ev.push('v'); this.votes[this.me] = true; Audio.sfx('select'); } } else { ev.push('k'); n++; } }
     if (Input.keyPressed('Space', 'KeyZ', 'Enter')) { ev.push('k'); n++; }
-    let h = inp.ptrs.some(p => !this.onMic(p)) || Input.keys.has('Space') || Input.keys.has('KeyZ'); this.micPoll(dt || 0.016); if (this.mic.on && this.mic.active) h = true;
+    let h = inp.ptrs.some(p => !this.onMic(p) && !this.onSkip(p)) || Input.keys.has('Space') || Input.keys.has('KeyZ'); this.micPoll(dt || 0.016); if (this.mic.on && this.mic.active) h = true;
     if (n) { this.tapFx[this.me] = 0.25; Audio.sfx('twinkle', 0.9 + Math.random() * 0.4); } this.held[this.me] = h; return { n, ev, h };
   }
   ai() { const i = this.lineAt(this.pt), L = RAVEN_LYRICS[i]; const on = L && this.sings(this.them, L[3]); const ev = []; if (on && Math.random() < 0.025) ev.push('k'); return { n: ev.length, ev, h: !!on && Math.random() > 0.1 }; }
   closeLine(i) { const L = RAVEN_LYRICS[i]; if (!L) return; const sg = [0, 1].filter(p => this.sings(p, L[3])); const avg = sg.reduce((a, p) => a + this.cov[p], 0) / sg.length; this.sum += avg; const c = Math.round(avg * 3 + (avg > 0.5 ? 0.5 : 0)); this.coins += c; if (L[3] === 2 && this.cov[0] > 0.55 && this.cov[1] > 0.55) this.harm++; this.spawnCoins(c, L[3] === 1 ? 1 : 0); this.cov = [0, 0]; this.amt = [0, 0]; }
   spawnCoins(n, who) { for (let i = 0; i < n; i++) this.fly.push({ side: who, t: -i * 0.12, dur: 0.9 }); }
   sim(dt, ins) {
-    this.held = [!!ins[0].h, !!ins[1].h]; for (const p of [0, 1]) { const k = (ins[p].ev || []).filter(e => e === 'k').length; if (k) { this.kc[p] += k; this.tapFx[p] = 0.25; } }
+    this.held = [!!ins[0].h, !!ins[1].h]; for (const p of [0, 1]) { const k = (ins[p].ev || []).filter(e => e === 'k').length; if (k) { this.kc[p] += k; this.tapFx[p] = 0.25; } if ((ins[p].ev || []).includes('v')) this.votes[p] = true; }
+    if (this.skipT < 0 && this.votes.filter(Boolean).length >= this.votesNeed()) { this.skipT = 0; if (this.li >= 0) { this.closeLine(this.li); this.li = -1; } Audio.fadeOut(1.4); }
+    if (this.skipT >= 0) { this.skipT += dt; if (this.skipT > 1.2 && this.pickT < 0) { this.pickT = 0; Audio.sfx('artifact'); }
+      if (this.skipT > 5.2) { const lite = Math.min(1, this.sum / Math.max(1, RAVEN_N) * 1.1), lights = this.lights(); this.finish({ title: 'Gotta get goin\'', text: 'James: "' + RAVEN_SKIP_LINE + '" Corvin laughs, tips his hat, and presses his guitar pick into your hand: "Keep it. Keep each other." ' + this.coins + ' coins in the case.', score: Math.round(lite * 100), key: this.def.key }); }
+      return; }
     const i = this.lineAt(this.pt);
     if (i !== this.li) { if (this.li >= 0) this.closeLine(this.li); this.li = i; }
     if (i >= 0) { const L = RAVEN_LYRICS[i], len = L[1] - L[0]; for (const p of [0, 1]) if (this.sings(p, L[3])) { if (this.held[p]) this.amt[p] += dt; this.amt[p] += (ins[p].ev || []).filter(e => e === 'k').length * 0.4; this.cov[p] = Math.min(1, this.amt[p] / (len * 0.7)); } }
-    if (this.pt > RAVEN_END && this.pickT < 0) { this.pickT = 0; Audio.sfx('artifact'); }
-    if (this.pt > RAVEN_DUR) { const lite = this.sum / RAVEN_LYRICS.length, lights = this.lights(); Audio.fadeOut(1.5);
+    if (this.pt > RAVEN_CUT_END && this.pickT < 0) { this.pickT = 0; Audio.sfx('artifact'); Audio.fadeOut(3.5); }
+    if (this.pt > RAVEN_CUT_DUR) { const lite = this.sum / RAVEN_N, lights = this.lights(); Audio.fadeOut(1.5);
       const title = lite >= 0.8 ? 'The whole river heard you' : lite >= 0.5 ? 'A soulful duet' : 'Two voices, one river';
       this.finish({ title, text: this.coins + ' coins in the case, ' + lights + ' lights up on the steps' + (this.harm ? ', ' + this.harm + ' sweet harmonies' : '') + '. Corvin puts his guitar pick in your hand: "Keep it. Keep each other."', score: Math.round(lite * 100), key: this.def.key }); }
   }
   finish(res) { this.stopMic(); super.finish(res); }
-  vis() { return Math.min(1, (this.sum / RAVEN_LYRICS.length) / 0.8 * (0.35 + 0.65 * Math.min(1, this.pt / 150))); }
+  vis() { return Math.min(1, (this.sum / RAVEN_N) / 0.8 * (0.35 + 0.65 * Math.min(1, this.pt / 80))); }
   lights() { return Math.round(this.vis() * 16); }
   after(dt) {
     this.pulse += dt; for (const k of [0, 1]) if (this.tapFx[k] > 0) this.tapFx[k] -= dt;
@@ -967,10 +977,10 @@ class Busker extends Duo {
     if (this.phase === 'play' && this.mic.on && !this.host) this.micPoll(dt);
     if (this.app.scene !== this && this.mic.on) this.stopMic();
   }
-  pack() { return [this.coins, Math.round(this.sum * 100), Math.round(this.cov[0] * 100), Math.round(this.cov[1] * 100), this.li, this.harm, this.kc[0], this.kc[1], this.held[0] ? 1 : 0, this.held[1] ? 1 : 0, this.pickT >= 0 ? 1 : 0]; }
-  unpack(d) { if (!d.length) return; if (d[0] > this.coins) this.spawnCoins(d[0] - this.coins, this.li >= 0 && RAVEN_LYRICS[this.li] && RAVEN_LYRICS[this.li][3] === 1 ? 1 : 0); this.coins = d[0]; this.sum = d[1] / 100; this.cov = [d[2] / 100, d[3] / 100]; this.li = d[4]; this.harm = d[5]; for (const p of [0, 1]) if (d[6 + p] > this.kc[p]) { this.kc[p] = d[6 + p]; this.tapFx[p] = 0.25; } this.held = [!!d[8], !!d[9]]; if (d[10] && this.pickT < 0) this.pickT = 0; }
+  pack() { return [this.coins, Math.round(this.sum * 100), Math.round(this.cov[0] * 100), Math.round(this.cov[1] * 100), this.li, this.harm, this.kc[0], this.kc[1], this.held[0] ? 1 : 0, this.held[1] ? 1 : 0, this.pickT >= 0 ? 1 : 0, (this.votes[0] ? 1 : 0) + (this.votes[1] ? 2 : 0), this.skipT >= 0 ? 1 : 0]; }
+  unpack(d) { if (!d.length) return; if (d[0] > this.coins) this.spawnCoins(d[0] - this.coins, this.li >= 0 && RAVEN_LYRICS[this.li] && RAVEN_LYRICS[this.li][3] === 1 ? 1 : 0); this.coins = d[0]; this.sum = d[1] / 100; this.cov = [d[2] / 100, d[3] / 100]; this.li = d[4]; this.harm = d[5]; for (const p of [0, 1]) if (d[6 + p] > this.kc[p]) { this.kc[p] = d[6 + p]; this.tapFx[p] = 0.25; } this.held = [!!d[8], !!d[9]]; if (d[10] && this.pickT < 0) this.pickT = 0; if (d[11] != null) { const mine = this.votes[this.me]; this.votes = [!!(d[11] & 1), !!(d[11] & 2)]; if (mine) this.votes[this.me] = true; } if (d[12] && this.skipT < 0) { this.skipT = 0; Audio.fadeOut(1.4); } }
   drawScene(g) {
-    const VW = this.VW, VH = this.VH, t = this.t, s = this.safe, play = this.phase === 'play' || this.phase === 'done', pt = play ? this.pt : 0, k = Math.min(1, Math.max(0, pt / 150)), vis = this.vis();
+    const VW = this.VW, VH = this.VH, t = this.t, s = this.safe, play = this.phase === 'play' || this.phase === 'done', pt = play ? this.pt : 0, k = Math.min(1, Math.max(0, pt / 80)), vis = this.vis();
     if (this.pickT >= 0 && this.phase === 'play') this.pickT += 1 / 60;
     drawBackground(g, this.bg, 0, 0, VW, VH, t);
     // golden hour slides into night as the song goes on
@@ -1005,14 +1015,17 @@ class Busker extends Duo {
     if (fin) { const k2 = Math.min(1, this.pickT / 1.6), px = cx + (1 - k2) * 6, py = gy - 40 + k2 * 4 - Math.sin(k2 * Math.PI) * 14; g.globalAlpha = 0.35; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(px, py, 10 + Math.sin(t * 6) * 1.5, 0, 7); g.fill(); g.globalAlpha = 1; g.drawImage(icon('pick', '#2e2670', '#d8a032'), Math.round(px - 7), Math.round(py - 7), 14, 14); drawText(g, '"Keep it. Keep each other."', cx, gy - 78, CREAM, { align: 'center', outline: INK }); }
     // flying coins
     for (const f of this.fly) { if (f.t < 0) continue; const k3 = f.t / f.dur, x0 = sx[f.side], x = x0 + (cax - x0) * k3, y = gy - 24 - Math.sin(k3 * Math.PI) * 26 + k3 * 20; g.fillStyle = GOLD; g.fillRect(Math.round(x), Math.round(y), 3, 3); g.fillStyle = '#fff6c0'; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
+    if (this.skipT >= 0 && this.skipT < 5.2) { const ji = this.app.chars[0] === 'james' ? 0 : 1, jx = sx[side(ji)], lines = wrapText(RAVEN_SKIP_LINE, 130), w = Math.max(...lines.map(l => textWidth(l))) + 10, h = lines.length * 9 + 6, bx2 = Math.round(Math.max(s.l + 2, Math.min(VW - s.r - w - 2, jx - w / 2))), by2 = gy - 44 - h, a = Math.min(1, this.skipT * 4);
+      g.globalAlpha = a; box(g, bx2, by2, w, h, CREAM, INK); g.fillStyle = CREAM; g.fillRect(Math.round(jx) - 2, by2 + h, 5, 3); lines.forEach((l, q) => drawText(g, l, bx2 + 5, by2 + 4 + q * 9, INK)); g.globalAlpha = 1; }
     if (this.phase !== 'play') return;
     // HUD: song progress, mic button, sing bars, karaoke panel
-    const bw = Math.min(200, VW - 140), bx = Math.round(cx - bw / 2), by = s.t + 17; g.fillStyle = INK; g.fillRect(bx - 1, by - 1, bw + 2, 5); g.fillStyle = '#4a3a66'; g.fillRect(bx, by, bw, 3); g.fillStyle = '#ffb85a'; g.fillRect(bx, by, Math.round(bw * Math.min(1, pt / RAVEN_END)), 3); drawText(g, '' + this.coins, bx + bw + 8, by - 3, GOLD, { outline: INK }); g.drawImage(icon('coin', GOLD, '#fff6c0'), bx + bw + 8 + textWidth('' + this.coins) + 3, by - 4, 8, 8);
+    const bw = Math.min(200, VW - 140), bx = Math.round(cx - bw / 2), by = s.t + 17; g.fillStyle = INK; g.fillRect(bx - 1, by - 1, bw + 2, 5); g.fillStyle = '#4a3a66'; g.fillRect(bx, by, bw, 3); g.fillStyle = '#ffb85a'; g.fillRect(bx, by, Math.round(bw * Math.min(1, pt / RAVEN_CUT_END)), 3); drawText(g, '' + this.coins, bx + bw + 8, by - 3, GOLD, { outline: INK }); g.drawImage(icon('coin', GOLD, '#fff6c0'), bx + bw + 8 + textWidth('' + this.coins) + 3, by - 4, 8, 8);
     const mr = this.micRect(), mo = this.mic.on; box(g, mr.x, mr.y - 2, mr.w, mr.h, mo ? '#3a2a4a' : '#2a1e3a', mo ? '#7affb0' : '#4a3a66'); drawText(g, mo ? (this.mic.cal < 0.8 ? 'MIC...' : 'MIC ON') : 'MIC', mr.x + mr.w / 2, mr.y + 1, mo ? '#7affb0' : '#c8b8d0', { align: 'center' }); if (mo) { g.fillStyle = '#7affb0'; g.fillRect(mr.x + 2, mr.y + mr.h - 3, Math.round(Math.min(1, this.mic.level * 8) * (mr.w - 4)), 1); } else if (this.mic.err) drawText(g, this.mic.err, mr.x + mr.w + 6, mr.y + 1, '#c8b8d0', { outline: INK });
+    if (this.skipT < 0) { const sr = this.skipRect(), mv = this.votes[this.me], nv = this.votes.filter(Boolean).length, need = this.votesNeed(); box(g, sr.x, sr.y - 2, sr.w, sr.h, mv ? '#3a2a4a' : '#2a1e3a', mv ? GOLD : '#4a3a66'); drawText(g, need > 1 ? 'SKIP ' + nv + '/2' : 'SKIP SONG', sr.x + sr.w / 2, sr.y + 1, mv ? GOLD : '#c8b8d0', { align: 'center' }); if (mv && nv < need) drawText(g, 'waiting for ' + this.name(this.them), sr.x, sr.y + 13, '#8a7a9a', { outline: INK }); }
     const ph = Math.round(VH - 50), pw = Math.min(VW - 16, 420), px0 = Math.round(cx - pw / 2);
     if (fin && this.li < 0) return; g.globalAlpha = 0.82; g.fillStyle = '#140c24'; g.fillRect(px0, ph, pw, 44); g.globalAlpha = 1; g.fillStyle = '#4a3a66'; g.fillRect(px0, ph, pw, 1);
     // who sings this line
-    const nxt = (() => { let j = this.li >= 0 ? this.li + 1 : RAVEN_LYRICS.findIndex(q => q[0] > pt); return j >= 0 && j < RAVEN_LYRICS.length ? j : -1; })(), curI = this.li >= 0 ? this.li : nxt, CL = curI >= 0 ? RAVEN_LYRICS[curI] : null;
+    const nxt = (() => { if (this.skipT >= 0) return -1; let j = this.li >= 0 ? this.li + 1 : RAVEN_LYRICS.findIndex(q => q[0] > pt); return j >= 0 && j < RAVEN_N ? j : -1; })(), curI = this.li >= 0 ? this.li : nxt, CL = curI >= 0 ? RAVEN_LYRICS[curI] : null;
     if (!CL) { drawText(g, '...', cx, ph + 18, '#c8b8d0', { align: 'center', scale: 2 }); return; }
     const mine = this.sings(this.me, CL[3]), who = CL[3] === 2 ? 'TOGETHER!' : CL[3] === this.me ? 'YOUR LINE' : this.name(CL[3]).toUpperCase() + '\'S LINE', active = this.li >= 0 || (CL[0] - pt) < 1.5;
     drawText(g, who, px0 + 6, ph + 4, CL[3] === 2 ? '#7affd0' : mine ? GOLD : '#c8b8d0', { outline: INK }); drawText(g, mine ? (this.mic.on ? 'SING OUT LOUD!' : 'HOLD to sing  TAP to strum') : 'listen & hum along', px0 + pw - 6, ph + 4, mine ? CREAM : '#8a7a9a', { align: 'right' });
@@ -1024,7 +1037,7 @@ class Busker extends Duo {
     drawText(g, txt, tx, ty, active ? CREAM : '#9a8aa8', { scale: sc, outline: INK });
     if (prog > 0) { g.save(); g.beginPath(); g.rect(tx - 2, ty - 3, Math.round(tw * prog) + 2, 22); g.clip(); drawText(g, txt, tx, ty, GOLD, { scale: sc, outline: INK }); g.restore(); }
     if (active) { const bxp = tx + tw * prog, bph = (pt * 2.2) % 1, byp = ty - 6 - Math.abs(Math.sin(bph * Math.PI)) * 7; g.fillStyle = INK; g.fillRect(Math.round(bxp) - 3, Math.round(byp) - 1, 6, 6); g.fillStyle = '#ff8ab0'; g.fillRect(Math.round(bxp) - 2, Math.round(byp), 4, 4); g.fillStyle = '#fff6e0'; g.fillRect(Math.round(bxp) - 1, Math.round(byp), 1, 1); }
-    const nx = RAVEN_LYRICS[curI + 1]; if (nx) drawText(g, nx[2], cx, ph + 35, '#8a7a9a', { align: 'center' });
+    const nx = curI + 1 < RAVEN_N ? RAVEN_LYRICS[curI + 1] : null; if (nx) drawText(g, nx[2], cx, ph + 35, '#8a7a9a', { align: 'center' });
   }
 }
 
@@ -1862,7 +1875,7 @@ export const DEFS = {
   stars: { cls: Stars, title: 'STARGAZING', sub: 'The field by the canal trail - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the canal trail and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
   vtstars: { cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order, then catch the shooting star together.'] },
   secondline: { cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
-  busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at golden hour', bg: 'mississippi', ts: 'river', quiet: true, maxT: 200, key: 'a39', how: ['Corvin plays an old river song, "House of the Rising Sun". Sing along as the words light up!', 'YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together.', 'No wrong notes and no losing. The better you sing, the more lights rise on the steps. Tap MIC to sing out loud instead (optional).'] },
+  busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at golden hour', bg: 'mississippi', ts: 'river', quiet: true, maxT: 200, key: 'a39', how: ['Corvin plays an old river song, "House of the Rising Sun". Sing along as the words light up!', 'YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together.', 'No wrong notes and no losing. Tap MIC to sing out loud (optional). Tap SKIP on both phones to wrap it up early.'] },
   sandwich: { cls: Sandwich, title: 'SILVER WHISTLE B.E.C.', sub: 'New Orleans - the Pontchartrain Hotel cafe', bg: null, key: 'a49', how: ['One breakfast sandwich, built in order: applewood smoked bacon, over-medium egg, cheddar cheese, Tabasco aioli, warm brioche bun.', 'BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it.', 'CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is.'] },
   popcorn: { cls: Popcorn, title: 'SALTY POPCORN', sub: 'The Saints game - Section 112, Row 39', bg: null, how: ['The loud fan in Row 40 forgave the penalty. Now he\'s tossing popcorn over the row.', 'Hold and drag on YOUR phone to move YOUR hero under the bucket.', 'Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1.'] },
   harvest: { cls: Harvest, title: 'TOMATOES & MASHED POTATOES', sub: 'The cottage - dinner for two', bg: null, key: 'k16', how: ['A small cottage. Not one that\'s spacious and wide. A home full of joy and laughter.', 'PICKER: tap the RED tomatoes. Green ones aren\'t ready yet.', 'MASHER: tap to mash the potatoes. Steady! Too fast and it splats. Halfway, you swap.'] },

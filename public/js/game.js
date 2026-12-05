@@ -56,7 +56,7 @@ export class LevelScene {
     this.stats = { gems: 0, revives: 0, falls: 0, capKnocks: 0, capSaves: 0, capFlips: 0 };
     this.capOK = this.kind !== 'boss' && !(opts.ci != null && this.app.capAt && this.app.capAt(opts.ci));
     this.startToasts = []; if (this.boss && (app.mode !== 'online' || Net.isHost)) { const bl = BOSS_LINES[opts.id]; if (bl) this.startToasts.push(bl.intro); }
-    if (opts.id === '1-2' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Luna the cat pads along behind you. She sometimes pounces on pests before you can. Tap her for a slow blink.' }]);
+    if (opts.id === 'HUB-5' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Luna is home. She pads along behind you, pounces on pests, and slow-blinks if you tap her.' }]);
     if (opts.id === 'NO-1' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Luna is an angel now. If a friend goes down, TAP her glowing halo to bring them back.' }]);
     if (opts.id === 'NF-1' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'The boards are slick and the roar is a wall. Stay close. The light at the end of the tunnel is the falls, from the inside.' }]);
     if (opts.id === 'HUB-NF' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'The guest suite deck. Walk around, find the little things. The hot tub is already warm.' }]);

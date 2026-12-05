@@ -32,15 +32,15 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 6 | Shooters | cut | Interactive scene, 2 shared choices. "Not a word about the red light." | The Shooters Nine Ball | 1.5 |
 | 7 | Billiards | mini | Versus 8-ball on two phones. | The First Cue Chalk | 5 |
 | 8 | Last Call | cut | 5 lines: waters on the house, two drinks over three games. | Last-Call Pint Glass | 0.5 |
-| 9 | Back at the Lot | cut | Short careful drive back to the trail lot; the cruiser is gone. Luna is loafing on Sarah's hood and joins. Blanket in the trunk. Kept light and implied, no driving mechanic. | - | 1 |
+| 9 | Back at the Lot | cut | Short careful drive back to the trail lot; the cruiser is gone. Blanket in the trunk. Kept light and implied, no driving mechanic. | - | 1 |
 | 10 | The Field Blanket | cut | Night, stars, calm. Blanket in the field right next to the trail. The gentle closing beat of the first night. | Trunk Blanket Fringe | 2 |
 | 11 | Stargazing | mini | Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next). Then a shooting star. BOTH tap while it crosses the sky to make a wish together. | The Unspoken Wish | 3.5 |
-| 12 | Small World | cut | They split up for ten minutes: James runs 5 min to HIS sister's for an overnight bag, work boots and Luna. | - | 0.5 |
-| 13 | The White Stoop | cut | Sarah waits on the steps of her sister's white apartment complex, smoking. James walks up with his bag; "small world"; their first smoke together on the stoop. | Green Front-Step Lighter | 2 |
+| 12 | Small World | cut | They split up for ten minutes: James runs 5 min to HIS sister's for an overnight bag, work boots. | - | 0.5 |
+| 13 | The White Stoop | cut | Sarah waits on the steps of her sister's condo: the end unit, far right, of a row of 7 connected white condos, a chimney on each, smoking. James walks up with his bag; "small world"; their first smoke together on the stoop. | Green Front-Step Lighter | 2 |
 | 14 | 1-2 Hazy Downtown | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC dex, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Shooters Coaster; Shooters Cue Chalk Wrapper; Downtown Bar Matchbook; Chalk Cube (Blue) | 3.5 |
 | 15 | 1-3 Park After Dark | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC nana; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Firefly Jar; Park Bench Plaque; Swing-Set Chain Link | 3.5 |
 | 16 | The Pigeon King | boss | Arena boss: dodge bread-crumb volleys, one hero lures the King low while the other stomps his crown. 3 phases. | The Pigeon King's Crown | 5 |
-| 17 | Lights Out | cut | Back up the white steps; Luna claims the bed; a window goes dark; "the camera respectfully looks away." | - | 0.5 |
+| 17 | Lights Out | cut | Back up the white steps; the fireplace still glowing; a window goes dark; "the camera respectfully looks away." | - | 0.5 |
 | 18 | Off to Work | cut | 6:40 AM on the stoop: James heads off to his landscaping job on zero sleep; Sarah asks for a real date. | Morning-After Coffee | 1 |
 | 19 | Brewhaha | cut | Interactive scene, 11 lines, either phone taps to advance. | Brewhaha Ticket Stub | 1 |
 | 20 | Brewhaha Open Mic | mini | ON THE MIC: tap when the marker hits the GOLD zone to land the punchline. WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them. | Kit's Open-Mic Microphone | 3.5 |
@@ -56,6 +56,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 2 | Explore: The Old Neighborhood | explore | Walkable explore space, no enemies: talk to kit, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Brewhaha Drink Coaster; Laundromat Lost Sock; Neighborhood Cat Treat; Rooftop Plaid Cap; Sunny Yellow Scrunchie; Thursday Signet | 3 |
 | 3 | 2-1 Rooftop Haze | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC kit, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Rooftop Lawn Chair; Rooftop Lawn Flamingo; Rooftop Radio Dial; Chimney Seedling | 3.5 |
 | 4 | 2-2 Cloud Nine | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Cloud in a Bottle; Cloud Nine Snow Globe; Daydream Paper Plane; Rainbow Shard | 3.5 |
+| 4a | Meet Luna | cut | Short cameo at James's place: Luna, James's cat and best friend, sticks to him and turns her back on Sarah. "She hates me." "She hates everybody. Except me. Give her time." | - | 0.5 |
 | 5 | The Garage | cut | Interactive scene, 6 lines, either phone taps to advance. | Dented Ping Pong Ball | 1 |
 | 6 | Ping Pong | mini | Versus ping pong: each phone drags its own paddle; rally counter; first to 7. | The Garage Ping Pong Ball | 5 |
 | 7 | 2-3 Munchies Run | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC lupe; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Hot Sauce Packet; Midnight Taco Wrapper; Corner Store Gummy Worm | 3.5 |
@@ -63,9 +64,8 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 9 | The Last Chip | mini | TAP your screen as fast as you can to pull it to your side. 16 seconds. | Lupe's Hot Pepper | 3.5 |
 | 10 | Paranoia | boss | Arena boss: a shadow that only takes hits while both heroes stand in light; split up to light both lamps, then strike. | The Lucky Lighter | 5 |
 | 11 | Thursdays | cut | Interactive scene, 7 lines, either phone taps to advance. | Thursday Mix Tape | 1 |
-| 12 | The Last Sunbeam | cut | Interactive scene, 17 lines, either phone taps to advance. | Luna's Collar Tag | 1 |
 
-**Chapter 2 total: ~32 min, 12 beats.**
+**Chapter 2 total: ~32 min, 12 beats (11 + Meet Luna cameo).**
 
 ## Chapter 3: The Big Easy (Age 29) - ACT I: TOGETHER
 
@@ -139,9 +139,9 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 11 | Horseshoe Postcard | cut | Interactive scene, 7 lines, either phone taps to advance. | Horseshoe Falls Postcard | 1 |
 | 12 | The Brooklyn Deli | cut | Interactive scene, 14 lines, either phone taps to advance. | The Brooklyn Deli Onion | 1 |
 | 13 | Explore: The Deli Block | explore | Walkable explore space, no enemies: talk to rosa, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Corner Bodega Bell; Neighbor's Spare Umbrella; Laundry Quarter Roll; Deli Delivery Trucker; Coiled Phone-Cord Tie; Fire-Escape Ring | 3 |
-| 14 | BD-1 Three Flights Up | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC vic; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | The Onion Doormat; Third-Floor Mailbox Label; Stairwell Lightbulb | 3.5 |
+| 14 | BD-1 Three Flights Up | level | Luna is home: live cat, follows Sarah, pounces on pests, slow-blinks on tap (also HUB-5). Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC vic; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | The Onion Doormat; Third-Floor Mailbox Label; Stairwell Lightbulb | 3.5 |
 | 15 | Moving Day | mini | HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb. At each landing: PIVOT! One end goes high, the other goes low. | The Brooklyn Deli Key | 3.5 |
-| 16 | Third Floor | cut | Interactive scene, 16 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Apartment 3F Key | 1 |
+| 16 | Third Floor | cut | Luna loafs by the radiator, then walks past James into Sarah's lap and slow-blinks at her ("Traitor."). Interactive scene, 16 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Apartment 3F Key | 1 |
 | 17 | Brooke Team | cut | Interactive scene, 17 lines, either phone taps to advance, staged character movement. | Brooke Team Name Badge | 1 |
 | 18 | David | boss | Arena boss: David preaches "TEAMWORK"; punch his motivational posters back at him, topple the trophy shelf, pop both sides of his ego balloon together. | The Resignation Letter | 5 |
 | 19 | Two Weeks Notice | cut | Interactive scene, 10 lines, either phone taps to advance, staged character movement. | Two Weeks Notice | 1 |
@@ -158,6 +158,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 30 | Rosa's Dogs | cut | Interactive scene, 11 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Rosa's Dog Whistle | 1 |
 | 31 | Dog Sitting | mini | WALKER: tap to hop the pups over puddles, squirrels and benches. CARETAKER: tap TREAT, FETCH or BATH to match each pup's bubble before it runs out. | Fredrick & Levi's Leashes | 3.5 |
 | 32 | BD-2 Fire Escape Nights | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC walt; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Walt's Drumsticks; Fire Escape Flowerpot; Walt's Guitar Pick | 3.5 |
+| 32a | The Last Sunbeam | cut | Luna's goodbye, inside the Deli apartment, short (11 lines). One indirect vet line, never named. Both sit up with her all night; "She got you through. Then she picked me too." Angel Luna rises; her whisker is sewn into the cap. Luna is an angel companion from Chapter 6 on. | Luna's Whisker | 1 |
 | 33 | Onions and Sirens | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | Siren Earplugs | 1 |
 
 **Chapter 5 total: ~71 min, 33 beats.**
@@ -207,7 +208,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 6 | 5-2 Long Distance | level | Co-op platformer (19 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Unsent Postcard; Storm-Soaked Letter; Long Distance Phone Card | 4 |
 | 7 | The Storm | boss | Arena boss (long-distance chapter): lightning lanes; heroes trade a lantern to stay visible, strike between bolts. | The Train Ticket Stub | 5 |
 | 8 | 5-3 The Way Back | level | Co-op platformer (19 sections): boost walls, plates/doors, tosses, NPC lupe, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Thursday Calendar; Dawn Road Sunflower Seed; Thursday Dinner Reservation; Carved Initials | 4 |
-| 9 | Reunion | cut | Interactive scene, 13 lines, either phone taps to advance, staged character movement. | Luna's Little Bell; Platform Hug Ticket Punch | 1 |
+| 9 | Reunion | cut | Interactive scene, 13 lines, either phone taps to advance, staged character movement. | Luna's Little Whisker; Platform Hug Ticket Punch | 1 |
 
 **Chapter 8 total: ~26 min, 9 beats.**
 

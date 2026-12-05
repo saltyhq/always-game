@@ -314,22 +314,34 @@ export class CutScene {
       return;
     }
     if (k === 'garden') { for (let i = 0; i < (pr.n || 5); i++) { const tx = x + i * 9; fr(g, '#5a3a22', tx, gy - 20, 1, 20); fr(g, '#4a8a3a', tx - 3, gy - 16, 7, 9); fr(g, '#5aa04a', tx - 2, gy - 18, 5, 3); fr(g, '#e8402a', tx - 3, gy - 12 + (i % 2) * 3, 3, 3); fr(g, '#e8402a', tx + 2, gy - 9, 3, 3); } return; }
-    if (k === 'whitecomplex') { // Sarah's sister's place: a white three-storey apartment complex, glass entry, concrete front stoop with iron rails
-      const L0 = x - 118, W0 = 260, H0 = 112, top = gy - H0, night = pr.day ? 0 : 1;
-      fr(g, night ? '#d8d6e4' : '#f4f2ea', L0, top, W0, H0); for (let y = top + 4; y < gy; y += 6) fr(g, night ? '#c6c4d6' : '#e2dfd6', L0, y, W0, 1); // white siding
-      fr(g, night ? '#a8a6ba' : '#c8c4bc', L0 - 4, top - 4, W0 + 8, 5); fr(g, night ? '#bcbace' : '#dedad2', L0 - 4, top - 4, W0 + 8, 1); // cornice
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { const wx = L0 + 10 + c * 31 + (c >= 4 ? 18 : 0), wy = top + 10 + r * 30; if (wx > x - 4 && wx < x + 46) continue; if (r === 2 && c >= 3 && c <= 4) continue;
-        const lit = night ? ((r * 7 + c * 3) % 5 < 2) : 0; fr(g, '#8a8698', wx - 1, wy - 1, 16, 18); fr(g, lit ? '#ffd98a' : night ? '#3a4466' : '#9ac0d8', wx, wy, 14, 16); fr(g, '#8a8698', wx + 6, wy, 1, 16); fr(g, '#fffef8', wx - 2, wy + 16, 18, 2); }
-      if (night && (Math.floor(this.t * 0.25) % 6) === 3) fr(g, '#3a4466', L0 + 10 + 31 * 6 + 18, top + 40, 14, 16); // somebody's light goes off
-      // entry: awning, glass double door, lamp
-      fr(g, '#5a5870', x - 2, gy - 62, 60, 5); fr(g, '#76748e', x - 2, gy - 62, 60, 1);
-      fr(g, '#4a4860', x + 9, gy - 56, 38, 44); fr(g, night ? '#ffe6a8' : '#bcd8e8', x + 11, gy - 54, 16, 40); fr(g, night ? '#ffe6a8' : '#bcd8e8', x + 29, gy - 54, 16, 40); fr(g, '#4a4860', x + 27, gy - 54, 2, 40); fr(g, '#c8c4bc', x + 24, gy - 36, 2, 4); fr(g, '#c8c4bc', x + 30, gy - 36, 2, 4);
-      if (night) { g.globalAlpha = 0.18; g.fillStyle = '#ffe6a8'; g.beginPath(); g.ellipse(x + 28, gy - 6, 40, 10, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-      fr(g, '#2a2830', x + 52, gy - 56, 4, 6); fr(g, '#ffe8a0', x + 53, gy - 52, 2, 3); if (night) { g.globalAlpha = 0.16; g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(x + 54, gy - 50, 14, 0, 7); g.fill(); g.globalAlpha = 1; }
-      // the stoop: three concrete steps (same footprint as the old porch so sitting heights match) + iron rails
+    if (k === 'condos') { // Sarah's sister's place: a row of SEVEN connected white condos, a chimney (fireplace) on each; hers is the END unit on the far right, with the stoop
+      const night = pr.day ? 0 : 1, W1 = 46, WE = 66, R = x + 60, endL = R - WE, L0 = endL - 6 * W1, wallT = gy - 66, roofT = wallT - 16;
+      const white = night ? '#d6d4e2' : '#f4f2ea', line = night ? '#c4c2d4' : '#e2dfd6', trim = night ? '#fbfaff' : '#ffffff', roof = night ? '#3e3a52' : '#5e5a6e', roofHi = night ? '#544e6a' : '#78748a', brick = night ? '#6a4a4a' : '#9a5a4a';
+      // one continuous side-gabled roof over the row
+      for (let i = 0; i < 16; i++) fr(g, i === 0 ? roofHi : roof, L0 - 4 + Math.round(i * 0.5), roofT + i, (R + 4) - (L0 - 4) - i, 1);
+      fr(g, white, L0, wallT, R - L0, 66); for (let y = wallT + 4; y < gy; y += 6) fr(g, line, L0, y, R - L0, 1);
+      for (let u = 0; u < 7; u++) {
+        const ul = u < 6 ? L0 + u * W1 : endL, uw = u < 6 ? W1 : WE, mine = u === 6, dx = mine ? x + 27 : ul + Math.round(uw / 2);
+        if (u > 0) { fr(g, night ? '#b4b2c6' : '#d0ccc4', ul - 1, roofT + 2, 2, 66 + 14); } // party wall poking through the roof
+        // chimney: each unit has its own fireplace (warm glow + a curl of smoke at night)
+        const cx0 = ul + (mine ? uw - 16 : uw - 12); fr(g, brick, cx0, roofT - 12, 7, 16); fr(g, night ? '#3a2a2a' : '#5a3a32', cx0 - 1, roofT - 13, 9, 2);
+        if (night) { const fl = 0.5 + 0.5 * Math.sin(this.t * 3 + u * 1.7); g.globalAlpha = 0.25 + 0.2 * fl; fr(g, '#ffb45a', cx0 + 2, roofT - 14, 3, 1); g.globalAlpha = 1; }
+        for (let q = 0; q < 3; q++) { const sp = ((this.t * 6 + u * 9 + q * 7) % 21), sxp = cx0 + 3 + Math.round(Math.sin((this.t + q) * 1.3 + u) * 2 + sp * 0.25); g.globalAlpha = Math.max(0, 0.45 - sp * 0.02) * (night ? 1 : 0.7); fr(g, night ? '#9a96b0' : '#d8d8e0', sxp, roofT - 16 - Math.round(sp), 2 + (q % 2), 2); g.globalAlpha = 1; }
+        // upstairs windows
+        for (const wx of mine ? [ul + 10, ul + 40] : [ul + 7, ul + 26]) { const lit = night && ((u * 5 + wx) % 3 === 0 || mine); fr(g, '#8a8698', wx - 1, wallT + 7, 15, 17); fr(g, lit ? '#ffd98a' : night ? '#3a4466' : '#9ac0d8', wx, wallT + 8, 13, 15); fr(g, '#8a8698', wx + 6, wallT + 8, 1, 15); fr(g, trim, wx - 2, wallT + 23, 17, 2); }
+        // ground floor: a window that flickers with fireplace light, and the front door
+        const gw = mine ? ul + 4 : (dx > ul + uw / 2 ? ul + 5 : ul + uw - 19); const fire = night && (u % 2 === 0 || mine); const fl2 = fire ? (Math.floor(this.t * 7 + u) % 3) : 0;
+        if (!mine) { fr(g, '#8a8698', gw - 1, gy - 39, 15, 17); fr(g, fire ? ['#ffb45a', '#ffc26a', '#ffa848'][fl2] : night ? '#3a4466' : '#9ac0d8', gw, gy - 38, 13, 15); fr(g, trim, gw - 2, gy - 23, 17, 2); }
+        const dw = mine ? 16 : 12, dh = mine ? 30 : 26, dX = (mine ? dx : ul + uw - 9 - (u % 2 ? uw - 18 : 0)) - Math.floor(dw / 2), dY = gy - (mine ? 12 : 4) - dh;
+        fr(g, trim, dX - 2, dY - 3, dw + 4, dh + 3); fr(g, ['#3a4a6a', '#5a3a3a', '#2e4a3a', '#4a3a5a', '#3a4a6a', '#5a4a2e', '#7a2a3a'][u], dX, dY, dw, dh); fr(g, '#e8c878', dX + dw - 4, dY + Math.round(dh / 2), 2, 2);
+        if (!mine) { fr(g, '#c8c4bc', dX - 3, gy - 4, dw + 6, 4); fr(g, '#2a2830', dX + dw + 3, dY + 6, 2, 3); }
+        if (mine) { fr(g, night ? '#ffe6a8' : '#bcd8e8', dX + 3, dY + 3, dw - 6, 8); fr(g, '#2a2830', dX + dw + 4, dY + 4, 4, 6); fr(g, '#ffe8a0', dX + dw + 5, dY + 7, 2, 2); if (night) { g.globalAlpha = 0.18; g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(dX + dw + 6, dY + 8, 16, 0, 7); g.fill(); g.globalAlpha = 1; } }
+      }
+      fr(g, trim, L0 - 2, wallT - 2, R - L0 + 4, 2);
+      // HER stoop: three concrete steps + iron rails at the end unit (same footprint as before, so sitting heights match)
       fr(g, '#b0aca4', x + 4, gy - 12, 46, 4); fr(g, '#bcb8b0', x, gy - 8, 54, 4); fr(g, '#c8c4bc', x - 4, gy - 4, 62, 4); fr(g, '#8a8680', x - 4, gy - 1, 62, 1);
       for (const rx of [x - 6, x + 58]) { fr(g, '#2a2830', rx, gy - 20, 1, 20); fr(g, '#2a2830', rx + (rx < x ? 0 : -8), gy - 20, 9, 1); fr(g, '#2a2830', rx + (rx < x ? 4 : -4), gy - 14, 1, 14); }
-      fr(g, '#3a5a3a', L0 + 6, gy - 10, 30, 10); fr(g, '#4a7a4a', L0 + 8, gy - 12, 26, 3); fr(g, '#3a5a3a', x + 70, gy - 10, 34, 10); fr(g, '#4a7a4a', x + 72, gy - 12, 30, 3); // shrubs
+      fr(g, '#3a5a3a', R - 4, gy - 10, 14, 10); fr(g, '#4a7a4a', R - 2, gy - 12, 10, 3); // shrub at the end of the row
       return;
     }
     if (k === 'porch') { // house front with a lit porch and steps

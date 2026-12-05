@@ -9,11 +9,11 @@ const find = (type, id) => p.evaluate(async ([type, id]) => { const { CHAPTERS }
 const res = {};
 res.ch1 = await p.evaluate(async () => (await import('./js/campaign.js')).CHAPTERS[0].steps.slice(0, 10).map(s => s[1]).join(' > '));
 res.ch2tail = await p.evaluate(async () => (await import('./js/campaign.js')).CHAPTERS[1].steps.slice(-3).map(s => s[1]).join(' > '));
-for (const [id, shots, keep] of [['trail_walk', [[3, 'walk']], null], ['car_kiss', [[1, 'red'], [6, 'kiss'], [8, 'green'], [10, 'honk']], 'm416'], ['afterpool', [], null], ['lot_luna', [[4, 'hood']], null], ['stars', [[3, 'trunk'], [8, 'lie'], [13, 'wish']], null], ['his_bag', [[2, 'bag']], null], ['frontstep', [[1, 'wait'], [3, 'arrive'], [10, 'smoke']], null], ['sleepover', [[4, 'fade']], null], ['ch1end', [[4, 'morning']], null], ['luna_goodbye', [[3, 'vigil'], [11, 'angel']], 'm417']]) {
+for (const [id, shots, keep] of [['trail_walk', [[3, 'walk']], null], ['car_kiss', [[1, 'red'], [6, 'kiss'], [8, 'green'], [10, 'honk']], 'm416'], ['afterpool', [], null], ['lot_back', [[2, 'lot']], null], ['luna_meet', [[3, 'aloof']], null], ['deli_home', [[13, 'sunny'], [15, 'lap']], null], ['stars', [[3, 'trunk'], [8, 'lie'], [13, 'wish']], null], ['his_bag', [[2, 'bag']], null], ['frontstep', [[1, 'wait'], [3, 'arrive'], [10, 'smoke']], null], ['sleepover', [[4, 'fade']], null], ['ch1end', [[4, 'morning']], null], ['luna_goodbye', [[4, 'vigil'], [7, 'angel']], 'm417']]) {
   const st = await find('cut', id); if (!st) { res[id] = 'MISSING STEP'; continue; }
   await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2200);
   let at = 0;
-  for (const [n, name] of shots) { await p.evaluate((k) => { const sc = app.scene; for (let i = 0; i < k; i++) { sc.chars = 999; sc.advance(); } }, n - at); at = n; await p.waitForTimeout(1400); await p.screenshot({ path: `screenshots/luna-${id}-${name}.png` }); }
+  for (const [n, name] of shots) { await p.evaluate((k) => { const sc = app.scene; for (let i = 0; i < k; i++) { if (sc.pendingChoice) sc.choose(0); sc.chars = 999; sc.advance(); } }, n - at); at = n; await p.waitForTimeout(1400); await p.screenshot({ path: `screenshots/luna-${id}-${name}.png` }); }
   await p.evaluate(() => app.cutSkip()); await p.waitForTimeout(900);
   res[id] = keep ? await p.evaluate(k => app.progress.artifacts.includes(k), keep) : 'ok';
 }
