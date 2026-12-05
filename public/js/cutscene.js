@@ -7,7 +7,7 @@ import { TILESETS, drawSolidTile, building, buildBackground, drawBackground } fr
 import { HEROES, NPCS, portrait } from './chars.js';
 import { mkCanvas } from './util.js';
 import { drawText, wrapText, textWidth } from './font.js';
-import { Audio } from './audio.js';
+import { Audio, REAL_SONGS } from './audio.js';
 import { FX } from './fx.js';
 import { icon, healthHeart } from './icons.js';
 import { Net } from './net.js';
@@ -23,6 +23,8 @@ export class CutScene {
     this.app = app; this.id = id; this.S = SCENES[id]; this.i = 0; this.chars = 0; this.t = 0; this.fx = new FX(); this.opts = opts;
     const S = this.S; this.bg = S.sky === 'stars' || S.interior ? null : buildBackground(S.bg, app.VH); this.ts = TILESETS[S.ts] || TILESETS.meadow;
     this.lines = S.lines.map(l => ({ ...l }));
+    { const sl = this.lines.find(l => l.song); if (sl) Audio.preloadSong(sl.song); } // decode the real song ahead of its line
+    this.songCard = 0;
     this.age = opts.age || 0;
     this.actors = {};
     for (const k of ['james', 'sarah']) this.actors[k] = { x: (S.pos[k] ?? 8) * 16, face: k === 'james' ? 1 : -1, anim: 'idle', emote: null, et: 0, tx: null, dy: (S.dy && S.dy[k]) || 0 };
@@ -62,6 +64,7 @@ export class CutScene {
     if (p.hi5) { this.hi5 = { who: [].concat(p.hi5), t: 0, hit: false }; for (const k of this.hi5.who) if (this.actors[k]) this.actors[k].anim = 'cheer'; }
     if (p.cam !== undefined) { if (p.cam && !this.cam) { this.camT = 0; Audio.sfx('cheer'); } this.cam = !!p.cam; }
     if (p.cheer) Audio.sfx('cheer');
+    if (p.song) { Audio.playSong(p.song); this.songSkin = p.skin || (p.song === 'hypo' ? 'radio' : 'sleeve'); } // each phone plays its own copy when the shared line lands
     if (p.play !== undefined) this.playing = p.play;
     // face each other while talking (lying actors keep their pose)
     const m = this.actors.james, j = this.actors.sarah;
@@ -103,6 +106,7 @@ export class CutScene {
       if (a.emote === 'heart' && Math.random() < 0.04) this.fx.burst('hearts', hx, hy - 10);
       if (a.emote === 'note' && Math.random() < 0.03) this.fx.burst('notes', hx + 4, hy - 12);
     }
+    this.updateKaraoke(dt, ox, gy);
     if (this.chompT >= 0) { this.chompT += dt; const m = this.actors.james, j = this.actors[this.chomper] || this.actors.sarah;
       if (!this.chompHit && this.chompT > 0.42) { this.chompHit = true; this.bitten = true; Audio.sfx('chomp'); setTimeout(() => Audio.sfx('hurt'), 90); const ax = ox + m.x + (j.x > m.x ? 5 : -5), ay = gy - 12; this.fx.burst('hearts', ax, ay - 6); this.fx.burst('sparkle', ax, ay); this.fx.burst('stars', ax, ay - 4); m.emote = '!'; m.et = 1.6; m.anim = 'hurt'; if (this.app.shake) this.app.shake(2); if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {} this.heartGag = { t: 0 }; }
       if (this.chompT > 1.6) this.chompT = -1; }
@@ -257,6 +261,15 @@ export class CutScene {
       for (let i = 0; i < 26; i++) { fr(g, '#c8a070', x - 10 + i, gy - 22 + Math.round(i * 0.6), 1, 1); fr(g, '#c8a070', x - 10 + i, gy - 6 - Math.round(i * 0.6), 1, 1); } fr(g, '#d84a4a', x - 13, gy - 24, 4, 4); fr(g, '#ffd75e', x + 15, gy - 24, 4, 4); return; }
     if (k === 'footbridge') { // the walking bridge over the river (they jump off it)
       const w = pr.w || 160; fr(g, '#3a7ab0', x - w / 2 - 40, gy - 2, w + 80, 4); fr(g, '#6a4a38', x - w / 2, gy - 50, w, 5); fr(g, '#8a6a50', x - w / 2, gy - 50, w, 2); for (let i = 0; i <= w; i += 10) fr(g, '#5a3a28', x - w / 2 + i, gy - 62, 2, 12); fr(g, '#8a6a50', x - w / 2, gy - 63, w, 2); fr(g, '#5a3a28', x - w / 2 + 8, gy - 45, 5, 45); fr(g, '#5a3a28', x + w / 2 - 13, gy - 45, 5, 45); return; }
+    if (k === 'record') { // the old record player on a little cabinet by the window; spins while June Christy plays
+      const on = Audio.songKey === 'simple' && Audio.songState === 'playing';
+      fr(g, '#5a3a24', x - 12, gy - 18, 24, 18); fr(g, '#7a5232', x - 12, gy - 18, 24, 2); fr(g, '#3a2418', x - 1, gy - 14, 2, 10); fr(g, '#c8a070', x - 8, gy - 12, 3, 1); fr(g, '#c8a070', x + 5, gy - 12, 3, 1);
+      fr(g, '#2a1a12', x - 13, gy - 24, 26, 6); fr(g, '#4a2e1c', x - 13, gy - 24, 26, 1); fr(g, '#1a1220', x - 9, gy - 23, 14, 4); fr(g, '#2a2630', x - 8, gy - 23, 12, 3); fr(g, '#d84a3a', x - 3, gy - 22, 2, 1);
+      const a = on ? this.t * 6 : 0; fr(g, '#8a8698', x - 2 + Math.round(Math.cos(a) * 4), gy - 22, 1, 1);
+      fr(g, '#c8c8d0', x + 7, gy - 26, 1, 3); fr(g, '#c8c8d0', x + 3, gy - 26, 5, 1); fr(g, '#e8e0d0', x + 2, gy - 25, 2, 1);
+      if (on) for (let i = 0; i < 2; i++) { const ph = (this.t * 0.6 + i * 0.5) % 1, nx = x - 4 + i * 8 + Math.round(Math.sin(ph * 6 + i) * 3), ny = gy - 30 - Math.round(ph * 22); g.globalAlpha = 1 - ph; fr(g, '#3a2a40', nx, ny, 1, 5); fr(g, '#3a2a40', nx - 2, ny + 4, 3, 2); fr(g, '#3a2a40', nx + 1, ny, 2, 1); g.globalAlpha = 1; }
+      return;
+    }
     if (k === 'hathooks') { // cottage door: a row of hooks, every cap he ever wore; hair ties looped on the last hook
       fr(g, '#5a3a24', x - 1, gy - 50, 3, 50); fr(g, '#5a3a24', x - 6, gy - 2, 13, 2); x += 0; gy += 14; fr(g, '#6a4228', x - 30, gy - 58, 60, 4); const caps = [['#6e5e50', '#4a3e36'], ['#4a4a52', '#2e2e36'], ['#1e1a22', '#d8b04a'], ['#e8dcc4', '#b8a888'], ['#22365c', '#141f38']];
       caps.forEach(([c, d], i) => { const hx = x - 26 + i * 12; fr(g, '#c8a070', hx + 2, gy - 55, 2, 3); fr(g, c, hx - 1, gy - 52, 9, 4); fr(g, d, hx + 4, gy - 49, 5, 1); }); const ties = ['#e86a9a', '#ffd75e', '#8a4ab0', '#b49ae0']; ties.forEach((c, i) => { fr(g, c, x + 30 + (i % 2) * 3, gy - 52 + i * 3, 4, 2); }); return; }
@@ -499,6 +512,7 @@ export class CutScene {
     if (this.flagT > 0.9 && !(this.S.props || []).some(pr => pr.k === 'jumbotron')) { const sf = this.app.safe, k = Math.min(1, (this.flagT - 0.9) * 5), out = this.flagT > 4.8 ? Math.min(1, (this.flagT - 4.8) * 2) : 0, bw = 230, bx = Math.round(VW / 2 - bw / 2), by = Math.round(VH * 0.36 - (1 - k + out) * (VH * 0.36 + 40));
       fr(g, '#1a1220', bx - 2, by - 2, bw + 4, 34); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#fff6e0' : '#1a1220', bx + i, by, 8, 4); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#1a1220' : '#fff6e0', bx + i, by + 26, 8, 4); fr(g, '#2a2a34', bx, by + 4, bw, 22);
       drawText(g, 'FLAG ON THE PLAY!', VW / 2, by + 7, '#ffd23a', { align: 'center', outline: '#1a1220' }); drawText(g, 'TOO MUCH TONGUE - 5 YARD PENALTY', VW / 2, by + 17, '#fff6e0', { align: 'center' }); }
+    this.drawSongCard(g, VW, VH);
     // dialogue box
     const p = this.panel; const safe = this.app.safe;
     if (this.titleT > 0) { g.globalAlpha = Math.min(1, this.titleT); g.fillStyle = '#140c1c'; g.fillRect(0, VH / 2 - 18, VW, 34); drawText(g, S.title, VW / 2, VH / 2 - 8, '#ffd75e', { align: 'center', scale: 2, shadow: '#5a3a2a' }); g.globalAlpha = 1; return; }
@@ -535,7 +549,53 @@ export class CutScene {
     }
     if (this.chars >= p.text.length && Math.floor(this.t * 3) % 2) { g.fillStyle = p.who === 'narr' ? '#ffd75e' : '#3a2a40'; g.fillRect(bx + bw - 10, by + bh - 9, 5, 2); g.fillRect(bx + bw - 9, by + bh - 7, 3, 2); }
     drawText(g, (this.i + 1) + '/' + this.lines.length, VW - safe.r - 8, VH - safe.b - 22, '#fff6e0', { align: 'right', outline: '#1a1220' });
-    drawText(g, 'SKIP >>', VW - safe.r - 8, VH - safe.b - 11, '#ffd75e', { align: 'right', outline: '#1a1220' });
+    drawText(g, p.karaoke ? 'NEXT >>' : 'SKIP >>', VW - safe.r - 8, VH - safe.b - 11, '#ffd75e', { align: 'right', outline: '#1a1220' });
+  }
+  // Karaoke beat (Ch9 van radio, Jim's instrumental "Hypotheticals"): heads bob on the beat, Sarah drums the dash,
+  // notes + hearts drift up, and either phone taps to sing (note bursts, mirrored online). NEXT >> moves on.
+  // Leaving the line lets the song run to ~75 s and fade; staying on it plays the whole song.
+  updateKaraoke(dt, ox, gy) {
+    const kp = this.panel && this.panel.karaoke;
+    if (kp) {
+      this.kT = (this.kT || 0) + dt; const b = this.kT * 1.83, half = Math.floor(b * 2);
+      for (const k of ['james', 'sarah']) { const a = this.actors[k]; if (!a) continue; if (a.kdy0 === undefined) a.kdy0 = a.dy || 0; a.dy = a.kdy0 + ((half + (k === 'sarah' ? 1 : 0)) % 2); a.emote = a.emote || 'note'; a.et = Math.max(a.et || 0, 0.5); }
+      const sa = this.actors.sarah; if (sa) { sa.anim = half % 2 ? 'cheer' : 'idle'; if (half !== this.kHalf && half % 2) this.drumT = 0.14; }
+      this.kHalf = half; if (this.drumT > 0) this.drumT -= dt;
+      for (const k of ['james', 'sarah']) { const a = this.actors[k]; if (a && Math.random() < dt * 1.4) this.fx.burst(Math.random() < 0.7 ? 'notes' : 'hearts', ox + a.x + (Math.random() - 0.5) * 10, gy - 30); }
+    } else if (this.kT) {
+      this.kT = 0; for (const a of Object.values(this.actors)) if (a.kdy0 !== undefined) { a.dy = a.kdy0; delete a.kdy0; if (!a.keep) a.anim = 'idle'; }
+      this.kLeft = true;
+    }
+    if (this.kLeft && Audio.songKey === 'hypo') { const el = Audio.songElapsed(), beat = REAL_SONGS.hypo.beat || 75; if (el !== null && el >= beat) { Audio.stopSong(true, 3); this.kLeft = false; } }
+  }
+  sing(who) {
+    const a = this.actors[who] || this.actors.james; if (!a) return; const gy = this.groundY || (this.app.VH - 34), ox = Math.round((this.app.VW - 22 * 16) / 2);
+    this.fx.burst('notes', ox + a.x + 2, gy - 32); this.fx.burst('notes', ox + a.x - 4, gy - 28); if (Math.random() < 0.5) this.fx.burst('hearts', ox + a.x, gy - 36);
+    a.emote = 'note'; a.et = 1.2; this.sang = (this.sang || 0) + 1;
+  }
+  // small pixel 'now playing' card for the two real songs: a record sleeve at the cottage, the van's dash radio on the road.
+  // Bottom-left (the dialogue box is on top, the counter + SKIP bottom-right); slides in while the song plays, out when it ends.
+  drawSongCard(g, VW, VH) {
+    const st = Audio.songState, key = Audio.songKey || this.songShown, S = key && REAL_SONGS[key];
+    const on = st === 'playing' && Audio.songKey; if (on) this.songShown = Audio.songKey;
+    this.songCard = Math.max(0, Math.min(1, this.songCard + (on ? 1 : -1) / 30)); if (!S || this.songCard <= 0) return;
+    const sf = this.app.safe, w = 158, h = 26, e = 1 - Math.pow(1 - this.songCard, 3), x = Math.round(sf.l + 6 - (1 - e) * (w + 20)), y = Math.round(VH - sf.b - h - 6), t = this.t;
+    if ((this.songSkin || 'sleeve') === 'radio') {
+      fr(g, '#1a1220', x - 2, y - 2, w + 4, h + 4); fr(g, '#3a3640', x, y, w, h); fr(g, '#56525e', x, y, w, 1);
+      for (const kx of [x + 8, x + w - 8]) { fr(g, '#1a1220', kx - 4, y + 9, 8, 8); fr(g, '#8a8698', kx - 3, y + 10, 6, 6); fr(g, '#d8d0e0', kx - 1 + Math.round(Math.sin(t * 2 + kx)), y + 11, 2, 2); }
+      const lx = x + 16, lw = w - 32; fr(g, '#0e2a12', lx, y + 4, lw, h - 8); fr(g, '#1a4a1e', lx, y + 4, lw, 1);
+      g.save(); g.beginPath(); g.rect(lx + 2, y + 4, lw - 4, h - 8); g.clip();
+      const msg = S.artist.toUpperCase() + ' - ' + S.title.toUpperCase() + '     ', mw = textWidth(msg), off = Math.floor(t * 24) % mw;
+      drawText(g, msg + msg, lx + 3 - off, y + 6, '#7aff8a'); g.restore();
+      for (let i = 0; i < 10; i++) { const bh = 1 + Math.floor((Math.sin(t * 9 + i * 1.7) + 1) * 2); fr(g, '#4ad05a', lx + 3 + i * 3, y + h - 6 - bh, 2, bh); }
+      drawText(g, 'FM 98.7', lx + lw - 3, y + h - 12, '#4ad05a', { align: 'right' });
+    } else {
+      fr(g, '#1a1220', x - 2, y - 2, w + 4, h + 4); fr(g, '#e8dcc4', x, y, w, h); fr(g, '#c8b898', x, y + h - 2, w, 2);
+      const cx = x + 13, cy = y + 13, a = t * 3.5; fr(g, '#d84a3a', x + 2, y + 2, 22, 22); fr(g, '#1a1220', cx - 9, cy - 9, 18, 18); fr(g, '#2a2630', cx - 8, cy - 8, 16, 16);
+      fr(g, '#3c3846', cx - 6, cy - 6, 12, 1); fr(g, '#3c3846', cx - 6, cy + 5, 12, 1); fr(g, '#ffd75e', cx - 2, cy - 2, 4, 4); fr(g, '#8a8698', cx + Math.round(Math.cos(a) * 6), cy + Math.round(Math.sin(a) * 6), 1, 1);
+      drawText(g, S.artist.toUpperCase(), x + 28, y + 4, '#3a2a40'); drawText(g, S.title, x + 28, y + 14, '#7a4a2a');
+      const nx = x + w - 8, ny = y + 4 + Math.round(Math.sin(t * 3) * 2); fr(g, '#3a2a40', nx, ny, 1, 6); fr(g, '#3a2a40', nx - 2, ny + 5, 3, 2); fr(g, '#3a2a40', nx + 1, ny, 2, 1);
+    }
   }
   drawInst(g, inst, x, y, face, playing) {
     const wob = playing ? Math.round(Math.sin(this.t * 10) * 2) : 0, f = face;

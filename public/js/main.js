@@ -236,6 +236,7 @@ const app = window.app = {
     Net.on('chars', (m) => { if (!Net.isHost) { this.chars = m.chars; if (m.prog) this.progress = m.prog; } });
     Net.on('toast', (m) => { if (!Net.isHost) this.toast(m.lines, false); });
     Net.on('mapsel', (m) => { if (this.scene instanceof MapScene) this.scene.sel = m.ci; });
+    Net.on('sing', (m) => { if (this.scene instanceof CutScene && this.scene.sing && (m.who === 'james' || m.who === 'sarah')) this.scene.sing(m.who); });
     Net.on('cut', (m) => { if (!Net.isHost && this.scene instanceof CutScene) { let n = 0; while (this.scene.i < m.i && !this.scene.finished && n++ < 200) { if (this.scene.pendingChoice) this.scene.choose(0); this.scene.chars = 1e9; this.scene.advance(); } } });
     Net.on('cutchoice', (m) => { if (!Net.isHost && this.scene instanceof CutScene && this.scene.i === m.i) this.scene.choose(m.k); });
     Net.on('sync', (m) => { if (Net.isHost) return; this.hostKey = m.k; const sc = this.scene; if (m.i !== undefined && sc instanceof CutScene && this.hostKey === this.descKey(this.desc) && sc.i < m.i) { let n = 0; while (sc.i < m.i && !sc.finished && n++ < 200) { if (sc.pendingChoice) sc.choose(0); sc.chars = 1e9; sc.advance(); } } });
@@ -301,7 +302,11 @@ const app = window.app = {
     // cutscene advance
     if (sc instanceof CutScene) {
       const taps = Input.consumeTaps(); const skipHit = taps.some(t => t.x > this.VW - this.safe.r - 56 && t.y > this.VH - this.safe.b - 30);
-      if (skipHit) this.cutSkip();
+      if (sc.panel && sc.panel.karaoke && !sc.pendingChoice) { // sing-along line: taps sing, the NEXT >> corner moves on
+        if (skipHit || Input.keyPressed('Space', 'Enter')) { if (this.mode === 'online' && !Net.isHost) Net.send({ t: 'ev2', e: 'adv' }); else this.cutAdvance(); }
+        else if (taps.length || Input.keyPressed('KeyZ', 'KeyX')) { const who = this.mode === 'online' ? this.chars[Net.isHost ? 0 : 1] : ((sc.sang || 0) % 2 ? 'sarah' : 'james'); sc.sing(who); if (this.mode === 'online') Net.send({ t: 'sing', who }); }
+      }
+      else if (skipHit) this.cutSkip();
       else if (sc.pendingChoice) { for (const t of taps) { const k = sc.hitChoice(t.x, t.y); if (k >= 0) { this.cutChoose(k); break; } } ['Digit1', 'Digit2', 'Digit3'].forEach((d, k) => { if (Input.keyPressed(d)) this.cutChoose(k); }); }
       else if (taps.length || Input.keyPressed('Space', 'Enter', 'KeyZ', 'KeyX')) { if (this.mode === 'online' && !Net.isHost) Net.send({ t: 'ev2', e: 'adv' }); else this.cutAdvance(); }
     }

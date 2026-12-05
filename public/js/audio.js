@@ -33,6 +33,16 @@ export const TRACKS = {
   boss_storm: 'the-descent',
 };
 
+// Jim + Sarah's two real songs (their own purchased files, dropped into public/audio/songs/, served only behind the
+// password gate and never committed to git). Played through this engine like any music; if the file is missing the
+// scene falls back to the game's own soft theme. Tried as .m4a first, then .mp3.
+export const REAL_SONGS = {
+  // keep: rides on over the next scenes (the ending into the credits). Otherwise the next scene's music fades it out.
+  simple: { file: 'simple-life', title: 'Give Me the Simple Life', artist: 'June Christy', fallback: 'ending', keep: true },
+  // Jim's karaoke (instrumental) version, 4:06: the van-radio beat plays ~60-90 s of it, the whole song only if they stay on the sing-along line
+  hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 75 },
+};
+
 // Keep SONGS export so asset-count and any cue maps still work.
 export const SONGS = Object.fromEntries(Object.keys(TRACKS).map((k) => [k, { file: TRACKS[k] }]));
 
@@ -196,6 +206,7 @@ export const Audio = {
     if (this.mus) this.mus.gain.setTargetAtTime(this.musicOn ? this.musVol : 0, this.ctx.currentTime, 0.05);
     if (this.sfxG) this.sfxG.gain.setTargetAtTime(this.sfxOn ? this.sfxVol : 0, this.ctx.currentTime, 0.03);
     if (this.ambG) this.ambG.gain.setTargetAtTime(this.ambVol, this.ctx.currentTime, 0.05);
+    if (this.songBus) this.songBus.gain.setTargetAtTime(this.musicOn ? this.musVol : 0, this.ctx.currentTime, 0.05);
   },
 
   setMusic(on) {
@@ -240,6 +251,11 @@ export const Audio = {
   volLabel(v, on = true) { if (!on || v <= 0.01) return 'OFF'; return Math.round(v * 100) + '%'; },
 
   play(name) {
+    // while one of the real songs is playing, scene changes don't cut it off: the cue waits until it ends
+    if (this.songKey && this.songSrc && name !== this.songFallback) {
+      if (REAL_SONGS[this.songKey] && !REAL_SONGS[this.songKey].keep) { this.afterSong = null; this.stopSong(true, 2.5); }
+      else { this.afterSong = name; return; }
+    }
     const key = TRACKS[name] ? name : (TRACKS[name] === undefined && SONGS[name] ? name : 'title');
     const slug = TRACKS[key] || TRACKS.title;
     if (this.cur === key && this.musSrc) return;
@@ -268,6 +284,43 @@ export const Audio = {
       this.musGain = g; this.musSrc = src; this.onceT0 = now; this.onceDur = buf.duration; return true;
     });
   },
+  // Real song: game music fades out, the song plays once on its own bus (follows the music volume slider),
+  // then the scene's own music comes back. Resolves to true when the real file plays, false when it fell back.
+  async loadSong(key) {
+    const S = REAL_SONGS[key]; if (!S || !this.ctx) return null;
+    for (const ext of ['m4a', 'mp3']) { const rel = 'songs/' + S.file + '.' + ext; const buf = await this.load(rel); if (buf) { this.songRel = rel; return buf; } }
+    return null;
+  },
+  preloadSong(key) { if (this.ctx && REAL_SONGS[key]) this.loadSong(key); },
+  playSong(key, onEnd) {
+    const S = REAL_SONGS[key]; if (!S) return Promise.resolve(false);
+    if (this.songKey === key && this.songSrc) return Promise.resolve(true);
+    this.stopSong(true);
+    const resume = this.cur; this.songKey = key; this.songFallback = S.fallback; this.songState = 'loading'; this.afterSong = resume;
+    if (!this.ctx) { this.songKey = null; this.songState = 'fallback'; this.play(S.fallback); return Promise.resolve(false); }
+    // drop decoded beds first: a full song is the biggest buffer the game ever holds
+    for (const k of [...this.buffers.keys()]) if (k.startsWith('music/') && !k.endsWith(TRACKS.title + '.m4a')) this.buffers.delete(k);
+    this._stopBed('mus'); this.cur = null;
+    return this.loadSong(key).then((buf) => {
+      if (this.songKey !== key) return false;
+      if (!buf) { this.songState = 'fallback'; this.songKey = null; const f = S.fallback; this.songFallback = null; this.play(f); return false; }
+      const c = this.ctx, g = c.createGain(), now = c.currentTime + 0.05;
+      // own bus: follows the music slider but skips the dialogue duck (cutscenes duck the score, not their song)
+      if (!this.songBus) { this.songBus = c.createGain(); this.songBus.connect(this.shelf); } this.songBus.gain.value = this.musicOn ? this.musVol : 0;
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.8); g.connect(this.songBus);
+      const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.start(now);
+      this.songSrc = src; this.songGain = g; this.songT0 = now; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
+      src.onended = () => { if (this.songSrc !== src) return; this.songSrc = null; this.songGain = null; this.songKey = null; this.songState = 'ended'; this.buffers.delete(this.songRel); const next = this.afterSong; this.afterSong = null; this.cur = null; if (onEnd) try { onEnd(); } catch (e) {} if (next) this.play(next); };
+      return true;
+    });
+  },
+  songElapsed() { return this.songSrc && this.ctx ? this.ctx.currentTime - this.songT0 : null; },
+  stopSong(quiet, fade = 1.2) {
+    const s = this.songSrc, g = this.songGain, c = this.ctx, had = !!s; this.songSrc = null; this.songGain = null; this.songKey = null; this.songFallback = null;
+    if (had) { this.songState = 'ended'; if (this.songRel) this.buffers.delete(this.songRel); }
+    if (c && g) { const now = c.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now); g.gain.linearRampToValueAtTime(0.0001, now + fade); setTimeout(() => { try { s && s.stop(); } catch (e) {} }, fade * 1000 + 100); }
+    if (!quiet && this.afterSong) { const n = this.afterSong; this.afterSong = null; this.cur = null; this.play(n); }
+  },
   songPos() { if (!this.ctx || this.onceT0 == null || this.cur !== this.onceKey) return null; return this.ctx.currentTime - this.onceT0; },
   fadeOut(sec = 2) {
     const c = this.ctx, g = this.musGain; this.onceT0 = null;
@@ -275,6 +328,7 @@ export const Audio = {
   },
 
   stop() {
+    if (this.songKey && this.songSrc) { this.afterSong = null; return; } // a real song keeps playing over a quiet scene
     this.cur = null;
     this._stopBed('mus');
   },

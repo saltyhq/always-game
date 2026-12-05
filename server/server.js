@@ -11,6 +11,8 @@ const PORT = +process.env.PORT || 8787;
 const REDIRECT_TO = (process.env.REDIRECT_TO || '').replace(/\/$/, '');
 const PUB = path.join(__dirname, '..', 'public');
 const SAVE_FILE = path.join(__dirname, 'saves.json');
+// Optional: where the two private song files live outside git (e.g. a Render disk). Defaults to public/audio/songs.
+const SONGS_DIR = process.env.SONGS_DIR ? path.resolve(process.env.SONGS_DIR) : null;
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css',
   '.png':'image/png', '.json':'application/json', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml',
   '.wav':'audio/wav', '.m4a':'audio/mp4', '.mp3':'audio/mpeg', '.txt':'text/plain; charset=utf-8' };
@@ -107,8 +109,10 @@ const server = http.createServer((req, res) => {
   }
   if (u === '/gate') { res.writeHead(303, { Location: '/' }); return res.end(); }
   if (u === '/' || u === '') u = '/index.html';
-  const fp = path.normalize(path.join(PUB, u));
-  if (!fp.startsWith(PUB)) { res.writeHead(403); return res.end(); }
+  const songs = SONGS_DIR && u.startsWith('/audio/songs/');
+  const root = songs ? SONGS_DIR : PUB;
+  const fp = path.normalize(songs ? path.join(SONGS_DIR, u.slice('/audio/songs/'.length)) : path.join(PUB, u));
+  if (!fp.startsWith(root)) { res.writeHead(403); return res.end(); }
   fs.readFile(fp, (err, data) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream', 'cache-control': 'no-cache', ...NOINDEX });
