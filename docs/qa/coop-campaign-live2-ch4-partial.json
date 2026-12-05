@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch4",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T07:50:01.684Z",
+ "at": "2026-12-05T08:18:43.575Z",
  "records": [
   {
    "key": "4-0",
@@ -22,7 +22,7 @@
    "type": "cut",
    "id": "niagara_arrive",
    "forced": false,
-   "sec": 1.2
+   "sec": 1.1
   },
   {
    "key": "4-3",
@@ -42,7 +42,41 @@
    "type": "cut",
    "id": "hottub",
    "forced": false,
-   "sec": 1.1
+   "sec": 1.3
+  },
+  {
+   "key": "4-5",
+   "type": "mini",
+   "id": "hottub",
+   "forced": false,
+   "sec": 22.9
+  },
+  {
+   "key": "4-6",
+   "type": "cut",
+   "id": "falls_in",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "4-7",
+   "type": "level",
+   "id": "NF-1",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-8",
+   "type": "cut",
+   "id": "zipline_wish",
+   "forced": false,
+   "sec": 1.8
   }
  ],
  "softlocks": [],
@@ -50,11 +84,11 @@
  "follows": [
   {
    "key": "4-0",
-   "ms": 107
+   "ms": 104
   },
   {
    "key": "4-1",
-   "ms": 6
+   "ms": 106
   },
   {
    "key": "4-2",
@@ -62,7 +96,7 @@
   },
   {
    "key": "4-3",
-   "ms": 207
+   "ms": 158
   },
   {
    "key": "results",
@@ -71,18 +105,50 @@
   {
    "key": "4-4",
    "ms": 1
+  },
+  {
+   "key": "4-5",
+   "ms": 104
+  },
+  {
+   "key": "4-6",
+   "ms": 1
+  },
+  {
+   "key": "4-7",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "4-8",
+   "ms": 2
   }
  ],
  "rttS": [
   {
    "h": 106,
-   "g": 81
+   "g": 115
   },
   {
-   "h": 84,
-   "g": 83
+   "h": 101,
+   "g": 116
+  },
+  {
+   "h": 103,
+   "g": 116
+  },
+  {
+   "h": 105,
+   "g": 115
+  },
+  {
+   "h": 105,
+   "g": 114
   }
  ],
- "lastKey": "4-5",
+ "lastKey": "4-9",
  "checkpoint": "chapter-change"
 }
