@@ -80,6 +80,8 @@ export class CutScene {
   }
   update(dt) {
     this.t += dt; this.titleT -= dt; this.fx.update(dt);
+    // never hang on a choice only the other phone can make: if that friend is gone (or silent for 90 s) the host picks the first option for both
+    if (this.pendingChoice && this.app.mode === 'online' && Net.isHost && !this.canPick()) { this.pickWait = (this.pickWait || 0) + dt; if (this.pickWait > (Net.peer ? 90 : 12)) { this.pickWait = 0; this.choose(0); Net.send({ t: 'cutchoice', i: this.i, k: 0 }, true); } } else this.pickWait = 0;
     const p = this.panel; if (!p) return;
     const txt = this.pendingChoice ? '' : p.text;
     if (this.titleT <= 0) { const before = Math.floor(this.chars); this.chars = Math.min(txt.length || p.text.length, this.chars + dt * [48, 110, 9999][Settings.textSpeed]); if (Math.floor(this.chars) !== before && Math.floor(this.chars) % 3 === 0) Audio.sfx('voice_' + (p.who || 'narr')); }

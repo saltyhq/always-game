@@ -8,6 +8,8 @@
 // bosses = host lands hits on whatever weak point is currently open. Anything stuck past its time limit is logged as a softlock and forced on.
 import { webkit } from 'playwright'; import { writeFileSync, mkdirSync } from 'fs';
 const url = process.argv[2] || 'http://localhost:8787/', tag = process.argv[3] || 'local';
+// chunked runs: argv[4] = start step 'ci-si' (default 0-0), argv[5] = last chapter index to play (default: all + credits + challenges)
+const [startCi, startSi] = (process.argv[4] || '0-0').split('-').map(Number), stopCi = process.argv[5] !== undefined ? +process.argv[5] : null, partialRun = stopCi !== null || startCi > 0 || startSi > 0;
 const b = await webkit.launch(); const errs = [];
 const mk = async (n, vp) => { const p = await (await b.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage();
   p.on('pageerror', e => errs.push(n + ' PAGEERR ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); p.on('console', m => { if (m.type() === 'error' && !/audio device/i.test(m.text())) errs.push(n + ': ' + m.text()); }); return p; };
@@ -25,7 +27,7 @@ const steps = await host.evaluate(async () => { const { CHAPTERS } = await impor
 const records = []; const softlocks = []; const desyncs = []; const follows = []; const rttS = []; const lunaSeen = new Set(); const dogsSeen = new Set(); const secretsEntered = new Set(); let cur = null; let t0 = Date.now(); let forced = false; let lunaRevive = null;
 const LIMIT = { cut: 150, mini: 270, level: 80, boss: 150, results: 25 };
 const writePartial = (extra) => { try { mkdirSync('docs/qa', { recursive: true }); writeFileSync('docs/qa/coop-campaign-' + tag + '-partial.json', JSON.stringify({ tag, url, at: new Date().toISOString(), records, softlocks, desyncs, follows, rttS, ...extra }, null, 1)); } catch (e) { console.log('partial save failed', e.message); } };
-await host.evaluate(() => app.startStep(0, 0));
+await host.evaluate(([c, s]) => { if (c > 0 || s > 0) app.progress.cur = { ci: c, si: s }; app.startStep(c, s); }, [startCi, startSi]);
 let lastKey = '', since = Date.now(), lvState = {}, iter = 0, done = false;
 while (!done) {
   iter++; let H;
@@ -38,9 +40,11 @@ while (!done) {
     if (stp) process.stdout.write(`[${records.length}] ${H.ci + 1}.${H.si} ${stp[0]} ${stp[1]}\n`); }
   const age = (Date.now() - since) / 1000; const type = cur.type;
   if (H.sc === 'CreditsScene') { done = true; break; }
+  if (stopCi !== null && H.s === 'step' && H.ci > stopCi) { done = true; break; }
   if (H.sc === 'MapScene' || H.sc === 'TitleScene') { softlocks.push({ key, what: 'dead end on ' + H.sc }); const nx = await host.evaluate(() => { const P = app.progress; for (let ci = 0; ci < 10; ci++) { const n = (window.__steps || [])[ci]; } return P.cur; }); await host.evaluate(() => app.nextStep ? app.startStep(app.cur.ci, app.cur.si + 1) : 0); await sleep(500); continue; }
   const lim = LIMIT[type] || 90;
-  if (age > lim && H.sc !== 'ResultsScene') { softlocks.push({ key, type, id: cur.id, what: `stuck ${Math.round(age)}s in ${H.sc} phase=${H.ph}` }); cur.forced = true;
+  if (age > lim && H.sc !== 'ResultsScene') { const fps = async (p) => p.evaluate(() => new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 > 1000) r(n); else requestAnimationFrame(f); }; requestAnimationFrame(f); })).catch(() => -1); const dg = { pt: await host.evaluate(() => app.scene && app.scene.pt).catch(() => null), gpt: await guest.evaluate(() => app.scene && app.scene.pt).catch(() => null), gph: await guest.evaluate(() => app.scene && app.scene.phase).catch(() => null), gdesc: await guest.evaluate(() => JSON.stringify(app.desc)).catch(() => null), fpsH: await fps(host), fpsG: await fps(guest) };
+    softlocks.push({ key, type, id: cur.id, what: `stuck ${Math.round(age)}s in ${H.sc} phase=${H.ph}`, diag: dg }); console.log('SOFTLOCK', key, JSON.stringify(dg)); cur.forced = true;
     await host.evaluate(() => { const s = app.scene; if (s.def && s.res === null && s.finish) s.finish({ title: 'bot', text: '' }); else if (s.def) app.miniDone(s.def.id, s.res || {}); else if (s.boss) { s.boss.hp = 1; s.boss.inv = 0; s.boss.die && s.boss.die(); } else if (s.players) { s.done = true; app.levelComplete(s.summary()); } else app.nextStep(); }); since = Date.now(); await sleep(600); continue; }
   if (H.sc === 'CutScene') {
     const who = iter % 3 === 0 ? guest : host;
@@ -83,11 +87,11 @@ while (!done) {
   } catch (e) { softlocks.push({ key: lastKey, what: 'loop ' + (e.message || e).toString().slice(0, 180) }); await sleep(400); }
 }
 if (cur) { cur.sec = Math.round((Date.now() - t0) / 100) / 10; records.push(cur); }
-console.log('REACHED CREDITS after', records.length, 'screens');
+console.log(partialRun ? 'CHUNK DONE after' : 'REACHED CREDITS after', records.length, 'screens');
 const G = await guest.evaluate(() => app.scene.constructor.name); console.log('guest on', G);
 // challenges (extras) on both phones
 const chal = {};
-for (const id of await host.evaluate(async () => Object.keys((await import('./js/campaign.js')).CHALLENGES))) {
+for (const id of partialRun ? [] : await host.evaluate(async () => Object.keys((await import('./js/campaign.js')).CHALLENGES))) {
   await host.evaluate((id) => app.goto({ s: 'challenge', id }), id); await sleep(1200); let ok = false;
   for (let k = 0; k < 60 && !ok; k++) { const n = await st(host); if (n.sc === 'ResultsScene') { ok = true; break; } await keepAlive(host); await keepAlive(guest);
     const info = await host.evaluate(() => { const s = app.scene, L = s && s.L; if (!L) return null; return { items: (L.artifacts || []).map(a => [a.x, a.y]), got: !!(s.collected && s.collected.has('a')), exit: L.exits && L.exits[0] && [L.exits[0].x, L.exits[0].y] }; }).catch(() => null);
@@ -98,12 +102,12 @@ for (const id of await host.evaluate(async () => Object.keys((await import('./js
 const P = await host.evaluate(() => app.progress); const GP = await guest.evaluate(() => app.progress);
 const { ALL } = await host.evaluate(async () => ({ ALL: (await import('./js/campaign.js')).ALL_ARTIFACT_IDS }));
 const missing = ALL.filter(a => !P.artifacts.includes(a));
-const out = { records, softlocks, lunaRevive, credits: true, guestScene: G, secretsEntered: [...secretsEntered], secretsProgress: P.secrets, challenges: chal, extras: P.extras, lunaSeen: [...lunaSeen], dogsSeen: [...dogsSeen], dogsUnlocked: P.dogs, artifactsHost: P.artifacts.length, artifactsGuest: GP.artifacts.length, totalArtifacts: ALL.length, missing, stepsDone: Object.keys(P.done).length, errors: errs };
+const out = { partialRun, startCi, startSi, stopCi, records, softlocks, lunaRevive, credits: true, guestScene: G, secretsEntered: [...secretsEntered], secretsProgress: P.secrets, challenges: chal, extras: P.extras, lunaSeen: [...lunaSeen], dogsSeen: [...dogsSeen], dogsUnlocked: P.dogs, artifactsHost: P.artifacts.length, artifactsGuest: GP.artifacts.length, totalArtifacts: ALL.length, missing, stepsDone: Object.keys(P.done).length, errors: errs };
 const perCh = {}; for (const r of records) { const m = /^(\d+)-/.exec(r.key); if (!m) continue; const ci = +m[1] + 1; const c = perCh[ci] || (perCh[ci] = { steps: 0, forced: 0, desync: 0, softlock: 0 }); c.steps++; if (r.forced) c.forced++; }
 for (const d of desyncs) { const m = /^(\d+)-/.exec(d.key); if (m && perCh[+m[1] + 1]) perCh[+m[1] + 1].desync++; } for (const sl of softlocks) { const m = /^(\d+)-/.exec(sl.key || ''); if (m && perCh[+m[1] + 1]) perCh[+m[1] + 1].softlock++; }
 for (const c of Object.values(perCh)) c.pass = !c.forced && !c.desync && !c.softlock;
 const fl = follows.filter(f => f.ms >= 0).map(f => f.ms).sort((a, b) => a - b); const rh = rttS.map(r => r.h).filter(Boolean).sort((a, b) => a - b), rg = rttS.map(r => r.g).filter(Boolean).sort((a, b) => a - b); const pct = (a, q) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * q))] : null;
-out.tag = tag; out.url = url; out.perChapter = perCh; out.desyncs = desyncs; out.guestFollowMs = { n: fl.length, p50: pct(fl, 0.5), p95: pct(fl, 0.95), max: fl[fl.length - 1] }; out.rtt = { host: { p50: pct(rh, 0.5), p95: pct(rh, 0.95), max: rh[rh.length - 1] }, guest: { p50: pct(rg, 0.5), p95: pct(rg, 0.95), max: rg[rg.length - 1] } };
+out.tag = tag; if (partialRun) { out.credits = false; } out.url = url; out.perChapter = perCh; out.desyncs = desyncs; out.guestFollowMs = { n: fl.length, p50: pct(fl, 0.5), p95: pct(fl, 0.95), max: fl[fl.length - 1] }; out.rtt = { host: { p50: pct(rh, 0.5), p95: pct(rh, 0.95), max: rh[rh.length - 1] }, guest: { p50: pct(rg, 0.5), p95: pct(rg, 0.95), max: rg[rg.length - 1] } };
 out.netHost = await host.evaluate(() => ({ reconnects: app.Net.reconnects, sentKB: Math.round(app.Net.sentBytes / 1024), msgs: app.Net.sentMsgs })); out.netGuest = await guest.evaluate(() => ({ reconnects: app.Net.reconnects, sentKB: Math.round(app.Net.sentBytes / 1024), msgs: app.Net.sentMsgs }));
 mkdirSync('docs/qa', { recursive: true }); writeFileSync('docs/qa/coop-campaign-' + tag + '.json', JSON.stringify(out, null, 1));
 console.log('PER CHAPTER', JSON.stringify(perCh)); console.log('DESYNCS', desyncs.length, JSON.stringify(desyncs.slice(0, 10))); console.log('FOLLOW', JSON.stringify(out.guestFollowMs), 'RTT', JSON.stringify(out.rtt));

@@ -61,7 +61,7 @@ const app = window.app = {
   },
   // ---------------- scenes ----------------
   goto(d, localOnly) {
-    if (this.mode === 'online' && Net.isHost && !localOnly) Net.send({ t: 'scene', d, chars: this.chars, prog: this.progress });
+    if (this.mode === 'online' && Net.isHost && !localOnly) Net.send({ t: 'scene', d, chars: this.chars, prog: this.progress }, true); // reliable: queued if the guest is away, flushed on rejoin
     this.desc = d; this.build(d);
   },
   startTransition(d) {
@@ -120,7 +120,7 @@ const app = window.app = {
     else if (ci + 1 < CHAPTERS.length) { this.progress.cur = { ci: ci + 1, si: 0 }; this.save(); this.startStep(ci + 1, 0); }
     else this.goto({ s: 'credits' });
   },
-  stepFinished() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'cutdone' }); return; } this.nextStep(); },
+  stepFinished() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'cutdone' }, true); return; } this.nextStep(); },
   levelComplete(sum) {
     if (this.mode === 'online' && !Net.isHost) return;
     const d = this.desc; this.progress.stats.revives = (this.progress.stats.revives || 0) + (sum.revives || 0);
@@ -196,7 +196,7 @@ const app = window.app = {
     if (navigator.share) { try { await navigator.share({ title: 'Always', text, url }); this.sharedNative = true; return; } catch (e) { if (e && e.name === 'AbortError') { this.sharedNative = true; return; } } }
     try { await navigator.clipboard.writeText(text + ' ' + url); } catch (e) { const i = document.getElementById('codeInput'); i.value = url; i.select(); try { document.execCommand('copy'); } catch (e2) {} }
   },
-  swapChars() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'swapchars' }); return; } this.chars = [this.chars[1], this.chars[0]]; if (this.mode === 'online') Net.send({ t: 'chars', chars: this.chars }); },
+  swapChars() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'swapchars' }, true); return; } this.chars = [this.chars[1], this.chars[0]]; if (this.mode === 'online') Net.send({ t: 'chars', chars: this.chars }); },
   wireNet() {
     Net.on('guest', () => { Audio.sfx('join'); this.toast([{ who: 'narr', text: 'Your friend joined! Together again.' }]); if (this.desc && this.desc.s !== 'lobby') { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, gp }); } else Net.send({ t: 'chars', chars: this.chars, prog: this.progress }); });
     Net.on('hosted', (m) => { if (m.save && m.save.v === 2) { const local = this.progress; const srv = m.save; if (Object.keys(srv.done || {}).length > Object.keys(local.done || {}).length) this.progress = { ...DEFAULT_PROGRESS(), ...srv }; } if (m.guest) Net.emit('guest', {}); });
@@ -206,7 +206,7 @@ const app = window.app = {
     Net.on('error', (m) => { Audio.sfx('error'); if (this.desc && this.desc.s !== 'join') this.goto({ s: 'join' }, true); });
     Net.on('scene', (m) => { if (Net.isHost) return; this.chars = m.chars; if (m.prog) this.progress = m.prog;
       // reconnect resume: already in that exact scene => keep playing (no reset); otherwise build it and put me back where I was
-      const same = m.sync && this.desc && this.scene && JSON.stringify(this.desc) === JSON.stringify(m.d); this.resumed = !!same; if (same) return;
+      const same = m.sync && !m.force && this.desc && this.scene && JSON.stringify(this.desc) === JSON.stringify(m.d); this.hostKey = this.descKey(m.d); this.syncBad = 0; this.resumed = !!same; if (same) return;
       if (m.d.s === 'step') this.cur = { ci: m.d.ci, si: m.d.si }; this.desc = m.d; this.build(m.d);
       const sc = this.scene; if (m.sync && m.gp && sc && sc.players && sc.players[1]) { const p = sc.players[1]; p.x = p.rx = m.gp.x; p.y = p.ry = m.gp.y; p.hp = Math.max(1, m.gp.hp || p.hp); p.safe = { x: p.x, y: p.y }; if (sc.snapCam) sc.snapCam(); } });
     Net.on('keep', (m) => { if (!Net.isHost) { if (!this.progress.artifacts.includes(m.id)) this.progress.artifacts.push(m.id); this.keepToast(m.id); } });
@@ -215,13 +215,14 @@ const app = window.app = {
     Net.on('mapsel', (m) => { if (this.scene instanceof MapScene) this.scene.sel = m.ci; });
     Net.on('cut', (m) => { if (!Net.isHost && this.scene instanceof CutScene) { let n = 0; while (this.scene.i < m.i && !this.scene.finished && n++ < 200) { if (this.scene.pendingChoice) this.scene.choose(0); this.scene.chars = 1e9; this.scene.advance(); } } });
     Net.on('cutchoice', (m) => { if (!Net.isHost && this.scene instanceof CutScene && this.scene.i === m.i) this.scene.choose(m.k); });
-    Net.on('ev2', (m) => { if (!Net.isHost) return; if (m.e === 'swapchars') this.swapChars(); if (m.e === 'adv' && this.scene instanceof CutScene) this.cutAdvance(); if (m.e === 'skip' && this.scene instanceof CutScene) this.cutSkip(); if (m.e === 'choice' && this.scene instanceof CutScene && this.scene.i === m.i) { this.scene.choose(m.k); Net.send({ t: 'cutchoice', i: m.i, k: m.k }); } });
+    Net.on('sync', (m) => { if (Net.isHost) return; this.hostKey = m.k; const sc = this.scene; if (m.i !== undefined && sc instanceof CutScene && this.hostKey === this.descKey(this.desc) && sc.i < m.i) { let n = 0; while (sc.i < m.i && !sc.finished && n++ < 200) { if (sc.pendingChoice) sc.choose(0); sc.chars = 1e9; sc.advance(); } } });
+    Net.on('ev2', (m) => { if (!Net.isHost) return; if (m.e === 'resync' && this.desc) { Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, force: true }); return; } if (m.e === 'swapchars') this.swapChars(); if (m.e === 'adv' && this.scene instanceof CutScene) this.cutAdvance(); if (m.e === 'skip' && this.scene instanceof CutScene) this.cutSkip(); if (m.e === 'choice' && this.scene instanceof CutScene && this.scene.i === m.i) { this.scene.choose(m.k); Net.send({ t: 'cutchoice', i: m.i, k: m.k }); } });
     for (const t of ['s', 'g', 'ev']) Net.on(t, (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
     Net.on('mg', (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
   },
   cutAdvance() { const sc = this.scene; sc.advance(); if (this.mode === 'online') Net.send({ t: 'cut', i: sc.i }); if (sc.finished) this.nextStep(); },
-  cutChoose(k) { const sc = this.scene; if (!sc.pendingChoice || !sc.canPick()) return; if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'choice', i: sc.i, k }); return; } sc.choose(k); if (this.mode === 'online') Net.send({ t: 'cutchoice', i: sc.i, k }); },
-  cutSkip() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'skip' }); return; } this.nextStep(); },
+  cutChoose(k) { const sc = this.scene; if (!sc.pendingChoice || !sc.canPick()) return; if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'choice', i: sc.i, k }, true); return; } sc.choose(k); if (this.mode === 'online') Net.send({ t: 'cutchoice', i: sc.i, k }); },
+  cutSkip() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'skip' }, true); return; } this.nextStep(); },
   // ---------------- toasts ----------------
   toast(lines, broadcast) { if (!lines || !lines.length) return; lines = lines.map(l => Array.isArray(l) ? { who: l[0], text: String(l[1] || ''), mood: l[2] } : { ...l, text: String(l.text || '') }); if (broadcast && this.mode === 'online' && Net.isHost) Net.send({ t: 'toast', lines }); this.toasts.push(...lines.map(l => ({ ...l, t: 0, dur: 1.6 + l.text.length * 0.045 }))); },
   shake(n) { if (!Settings.motion) n = Math.min(n, 1); this.shakeT = Math.max(this.shakeT, n * 0.04); this.shakeMag = n; },
@@ -235,8 +236,18 @@ const app = window.app = {
     if (this.transT !== undefined) this.transT += dt;
     this.render();
   },
+  // Scene sync heartbeat: the host says which scene it is in (tiny hash) ~1.3x/s; a guest that has been somewhere else for >1.4 s asks for a resend.
+  // This is what makes the guest follow EVERY host transition (skips, forced finishes, resyncs, lost packets, rejoin) without a stuck screen.
+  descKey(d) { const s = JSON.stringify(d || null); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; },
+  syncTick(dt) {
+    if (this.mode !== 'online' || !Net.peer || !this.desc) return; const LOCAL = ['journal', 'settings', 'lobby', 'join', 'title'];
+    this.syncT = (this.syncT || 0) + dt;
+    if (Net.isHost) { if (this.syncT < 0.75) return; this.syncT = 0; if (LOCAL.includes(this.desc.s)) return; const sc = this.scene; Net.send({ t: 'sync', k: this.descKey(this.desc), i: sc && sc.i !== undefined && sc.lines ? sc.i : undefined }); }
+    else { if (this.hostKey === undefined || LOCAL.includes(this.desc.s)) { this.syncBad = 0; return; } if (this.hostKey !== this.descKey(this.desc)) { this.syncBad = (this.syncBad || 0) + dt; if (this.syncBad > 1.4) { this.syncBad = -1.5; this.resyncs = (this.resyncs || 0) + 1; Net.send({ t: 'ev2', e: 'resync' }, true); } } else this.syncBad = 0; }
+  },
   tick(dt) {
     const sc = this.scene; if (!sc) return;
+    this.syncTick(dt);
     // pause button / key
     const inGame = !!sc.players;
     Input.overlay = !!this.paused;

@@ -53,14 +53,17 @@ class Duo {
     this.t += dt; const inp = this.readInput(); Input.consumeTaps();
     if (this.shakeT > 0) this.shakeT -= dt;
     if (this.phase === 'intro') {
-      if (inp.n && !this.rdy[this.me] && this.t > 0.4) { this.rdy[this.me] = true; Audio.sfx('confirm'); if (!this.host) Net.send({ t: 'mg', e: 'rdy' }); }
+      if (inp.n && !this.rdy[this.me] && this.t > 0.4) { this.rdy[this.me] = true; Audio.sfx('confirm'); if (!this.host) Net.send({ t: 'mg', e: 'rdy' }, true); }
+      if (this.host && !this.aiOn && this.t > 75 && this.rdy[0]) this.rdy[1] = true; // a silent friend never holds the game hostage
       if (this.host && this.aiOn && this.t > 0.9) this.rdy[1] = true;
       if (this.host && this.rdy[0] && this.rdy[1]) { this.phase = 'count'; this.cd = 3; this.lastCd = 4; }
     } else if (this.phase === 'count') {
       this.cd -= dt; const c = Math.ceil(this.cd); if (c !== this.lastCd && c > 0) { this.lastCd = c; Audio.sfx('select'); }
-      if (this.host && this.cd <= 0) { this.phase = 'play'; this.pt = 0; Audio.sfx('confirm'); this.start(); }
+      if (this.host && this.cd <= 0) { this.phase = 'play'; this.pt = 0; this.wall0 = performance.now(); Audio.sfx('confirm'); this.start(); }
     } else if (this.phase === 'play') {
       this.pt += dt;
+      // wall-clock backstop (host): a slow phone clamps dt so pt can crawl; the mini still ends in bounded real time, and the guest follows via the next 'st'
+      if (this.host && this.wall0 && this.phase === 'play' && (performance.now() - this.wall0) / 1000 > (this.def.maxT === 0 ? (this.dur || 180) : (this.def.maxT || 180)) * 1.25 + 20) this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key });
       const mine = this.local(inp, dt) || { n: 0, ev: [] }; mine.ev = mine.ev || [];
       if (this.host) { const other = this.aiOn ? (this.ai(dt) || { n: 0, ev: [] }) : this.takeInbox(); other.ev = other.ev || []; const ins = []; ins[this.me] = mine; ins[this.them] = other; if (this.phase === 'play') this.sim(dt, ins); if (this.phase === 'play' && this.def.maxT !== 0 && this.pt > (this.def.maxT || 180)) this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key }); }
       else { this.pend.n += mine.n || 0; this.pend.ev.push(...mine.ev); this.pend.h = mine.h; this.pend.x = mine.x; this.pend.y = mine.y; }
