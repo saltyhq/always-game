@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch1",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T07:31:45.614Z",
+ "at": "2026-12-05T07:32:25.296Z",
  "records": [
   {
    "key": "1-0",
@@ -136,6 +136,26 @@
    "id": "paranoia",
    "forced": false,
    "sec": 4.1
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-10",
+   "type": "cut",
+   "id": "ch2end",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "1-11",
+   "type": "cut",
+   "id": "luna_goodbye",
+   "forced": false,
+   "sec": 5.4
   }
  ],
  "softlocks": [
@@ -175,6 +195,18 @@
   {
    "key": "1-9",
    "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":9}"
+  },
+  {
+   "key": "results::1",
+   "what": "guest did not follow host to {\"s\":\"results\",\"sum\":{\"id\":\"paranoia\",\"kind\":\"boss\",\"time\":14.550000000000303,\"gems\":0,\"gemsTotal\":0,\"gotGems\":0,\"artifact\":null,\"keeps\":[],\"keepsTotal\":0,\"revives\":0,\"capKnocks\":0,\"capSaves\":0,\"boss\":\"paranoia\",\"key\":\"k4\"},\"title\":\"Paranoia\",\"ci\":1,\"si\":9}"
+  },
+  {
+   "key": "1-10",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":10}"
+  },
+  {
+   "key": "1-11",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":11}"
   }
  ],
  "follows": [
@@ -257,6 +289,18 @@
   {
    "key": "1-9",
    "ms": -1
+  },
+  {
+   "key": "results",
+   "ms": -1
+  },
+  {
+   "key": "1-10",
+   "ms": -1
+  },
+  {
+   "key": "1-11",
+   "ms": -1
   }
  ],
  "rttS": [
@@ -303,8 +347,12 @@
   {
    "h": 96,
    "g": 85
+  },
+  {
+   "h": 97,
+   "g": 87
   }
  ],
- "lastKey": "results::1",
+ "lastKey": "2-0",
  "checkpoint": "chapter-change"
 }

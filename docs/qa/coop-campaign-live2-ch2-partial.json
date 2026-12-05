@@ -1,0 +1,83 @@
+{
+ "tag": "live2-ch2",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T07:32:58.053Z",
+ "records": [
+  {
+   "key": "2-0",
+   "type": "cut",
+   "id": "nola_arrive",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "2-1",
+   "type": "level",
+   "id": "HUB-3",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-2",
+   "type": "level",
+   "id": "NO-1",
+   "forced": false,
+   "sec": 7.1
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-3",
+   "type": "cut",
+   "id": "jewel_stall",
+   "forced": false,
+   "sec": 2.1
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "2-0",
+   "ms": 111
+  },
+  {
+   "key": "2-1",
+   "ms": 22
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "2-2",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 3
+  },
+  {
+   "key": "2-3",
+   "ms": 1
+  }
+ ],
+ "rttS": [
+  {
+   "h": 95,
+   "g": 85
+  }
+ ],
+ "lastKey": "2-4",
+ "checkpoint": "chapter-change"
+}
