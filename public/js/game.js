@@ -21,6 +21,7 @@ import { Companions } from './companions.js';
 import { BossGuns } from './weapons.js';
 import { CrowdFlow } from './crowd.js';
 import { Escape } from './escape.js';
+const NOINPUT = Object.freeze({});
 
 const T = 16, G = 1500, JUMP = 400, TOSS = 610, SPRING = 690, RUN = 105, MAXFALL = 380, PW = 10, PH = 14;
 const GROUP_COLORS = { p: '#ff7a5a', q: '#5ad0a0', r: '#c07aff' };
@@ -424,7 +425,7 @@ export class LevelScene {
       inputs[this.ctrl] = inp; inputs[1 - this.ctrl] = this.aiInput(this.players[1 - this.ctrl], this.players[this.ctrl]);
     } else { const mine = Net.isHost ? 0 : 1; inputs[mine] = Input.pad('any', touch); }
     for (const p of this.players) p.lastRx = p.rx;
-    for (const p of this.players) if (this.owns(p.slot)) { this.stepPlayer(p, inputs[p.slot], dt); this.localInteractions(p, inputs[p.slot]); }
+    for (const p of this.players) if (this.owns(p.slot)) { const ip = inputs[p.slot] || NOINPUT; /* never crash on a missing pad (e.g. a level opened with no mode set) */ this.stepPlayer(p, ip, dt); this.localInteractions(p, ip); }
     // remote player smoothing
     for (const p of this.players) if (!this.owns(p.slot) && p.net) {
       const [px, py] = this.remoteTarget(p);

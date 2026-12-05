@@ -35,7 +35,7 @@ console.log('dogsit result', JSON.stringify(dres)); await shot('comp-09-dogsit-r
 await p.waitForTimeout(9000);
 console.log('after mini: dogs unlocked', await p.evaluate(() => [app.progress.dogs, app.progress.dogPick, app.progress.artifacts.includes('k14')]));
 // 4) level with both dogs + Luna (dark level so she lights the way)
-const lv = await p.evaluate(async () => { const { CHAPTERS, LEVELS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) for (let si = 0; si < CHAPTERS[ci].steps.length; si++) { const [t, id] = CHAPTERS[ci].steps[si]; if (t === 'level' && LEVELS[id].dark) return [ci, si, id]; } });
+const lv = await p.evaluate(async () => { const { CHAPTERS, LEVELS } = await import('./js/campaign.js'); const { lunaForm } = await import('./js/companions.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) for (let si = 0; si < CHAPTERS[ci].steps.length; si++) { const [t, id] = CHAPTERS[ci].steps[si]; /* angel Luna (after her goodbye) is the one who lights dark levels */ if (t === 'level' && LEVELS[id].dark && !LEVELS[id].noLuna && lunaForm(ci) === 'angel') return [ci, si, id]; } });
 console.log('dark level', lv);
 await p.evaluate(([ci, si]) => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.progress.dogs = true; app.progress.dogPick = 3; app.startStep(ci, si); }, lv); await p.waitForTimeout(2500);
 for (let i = 0; i < 10; i++) { await p.keyboard.down('ArrowRight'); await p.waitForTimeout(300); await p.keyboard.up('ArrowRight'); }

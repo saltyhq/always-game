@@ -71,6 +71,8 @@ export class CutScene {
     if (p.cine === 'off') { Cinema.reset(); } else if (p.cine) Cinema.beat(p.cine === true ? {} : p.cine);
     if (p.fade !== undefined) this.fadeT = p.fade;
     if (p.door) Audio.sfx('door');
+    if (p.candle !== undefined) this.candle = p.candle;
+    if (p.quake) { this.app.shake(p.quake); Audio.sfx('slam'); Audio.sfx('crumble'); }
     // face each other while talking (lying actors keep their pose)
     const m = this.actors.james, j = this.actors.sarah;
     if (m && j) { if (m.anim !== 'lie') m.face = j.x >= m.x ? 1 : -1; if (j.anim !== 'lie') j.face = m.x > j.x ? 1 : -1; }
@@ -522,6 +524,10 @@ export class CutScene {
     if (zoomed) g.setTransform(1, 0, 0, 1, 0, 0);
     // fade to black (doors closing, time passing): over the world, under the dialogue
     if (this.fadeA > 0.01) { g.globalAlpha = this.fadeA; g.fillStyle = '#0a0710'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    if (this.candle && this.actors.james && this.actors.sarah) { // candlelight: a warm flickering pool around the two of them
+      const ox = Math.round((VW - 22 * 16) / 2), cx = ox + (this.actors.james.x + this.actors.sarah.x) / 2, cy = gy - 16, fl = 1 + Math.sin(this.t * 9) * 0.04 + Math.sin(this.t * 23) * 0.03, r = 70 * fl;
+      const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, 'rgba(255,200,120,0.42)'); gr.addColorStop(0.5, 'rgba(255,160,80,0.16)'); gr.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+      for (const dx of [-5, 5]) { const x = Math.round(cx + dx), y = gy - 25; g.fillStyle = '#fff0d0'; g.fillRect(x - 1, y, 3, 6); g.fillStyle = Math.sin(this.t * 14 + dx) > 0 ? '#ffd75e' : '#ffb040'; g.fillRect(x, y - 3, 1, 3); } }
     Cinema.draw(g, VW, VH, this.app.safe);
     this.drawSongCard(g, VW, VH);
     // dialogue box
