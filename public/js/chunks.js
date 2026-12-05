@@ -363,7 +363,17 @@ export const CHUNKS = {
     '...S.........N..........',
     '########################',
     '########################'] },
-  capperch: { tag: 'explore', sign: 'Up top! Hop on his head gently - mind the cap.', rows: [
+  jewelnook: { tag: 'explore', sign: 'Something glinting up there... bounce for it.', keepKind: 'jewel', rows: [
+    '..................',
+    '........o.........',
+    '.......===........',
+    '..................',
+    '..................',
+    '....g.........g...',
+    '.......Z..........',
+    '##################',
+    '##################'] },
+  capperch: { tag: 'explore', sign: 'Up top! Hop on his head gently - mind the cap.', keepKind: 'cap', rows: [
     '................',
     '........o.......',
     '.......###......',
@@ -372,7 +382,7 @@ export const CHUNKS = {
     '..g....###...g..',
     '################',
     '################'] },
-  tienook: { tag: 'explore', sign: 'Something sparkly tucked under there...', rows: [
+  tienook: { tag: 'explore', sign: 'Something sparkly tucked under there...', keepKind: 'tie', rows: [
     '..................',
     '.....g......g.....',
     '....==========....',

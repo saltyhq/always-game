@@ -212,7 +212,7 @@ export const PV_LINES = [
 for (const [id, ks] of Object.entries(LEVEL_KEEPS)) if (LEVELS[id]) LEVELS[id].keeps = ks.map(k => k.id);
 for (const [id, h] of Object.entries(HUBS)) {
   LEVELS[id] = { name: h.name, landmark: h.landmark, ts: h.ts, bg: h.bg, npc: h.npc, npcKey: h.npcKey, music: h.music, police: h.police, hottub: h.hottub, steam: h.steam, falls: h.falls, wet: h.wet, poncho: h.poncho, noLuna: h.noLuna, lunaCat: h.lunaCat, lunaFollow: h.lunaFollow, hub: true, en: [], keeps: h.keeps.map(k => k.id),
-    chunks: ['plaza', 'loft', 'meadow', 'capperch', 'hollow', 'steps', 'tienook', 'overlook', 'plaza2'] };
+    chunks: ['plaza', 'loft', 'meadow', 'capperch', 'hollow', 'steps', 'tienook', 'overlook', 'jewelnook', 'plaza2'] };
   const steps = CHAPTERS[h.ch].steps; const at = steps.findIndex(st => st[0] === 'cut' && st[1] === h.after);
   if (!steps.some(st => st[1] === id)) steps.splice(at + 1, 0, ['level', id]);
 }

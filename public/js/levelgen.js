@@ -49,7 +49,7 @@ export function buildLevel(id, cfg, seqOverride) {
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) tiles[y * W + x] = v; };
   // left wall
   for (let y = 0; y < H; y++) set(0, y, 1);
-  let ox = 1; let gemId = 0, entId = 0, seedId = 0; let artPlaced = false; let keepI = 0;
+  let ox = 1; let gemId = 0, entId = 0, seedId = 0; const usedKeeps = new Set(); let artPlaced = false; let keepI = 0;
   seq.forEach((key, ci) => {
     const ch = CHUNKS[key]; const rows = ch.rows; const cw = rows[0].length; const oy = H - rows.length;
     for (let x = 0; x < cw; x++) if (rows[0][x] === '#') for (let y = 0; y < oy; y++) set(ox + x, y, 1);
@@ -65,7 +65,10 @@ export function buildLevel(id, cfg, seqOverride) {
         case 'g': L.gems.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
         case 'h': L.hearts.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
         case 'a': if (!artPlaced && cfg.artifact) { L.artifacts.push({ id: cfg.artifact, x: px + 8, y: py + 8 }); artPlaced = true; } else L.gems.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
-        case 'o': if (cfg.keeps && keepI < cfg.keeps.length) L.keeps.push({ id: cfg.keeps[keepI++], x: px + 8, y: py + 8 }); else L.gems.push({ id: gemId++, x: px + 8, y: py + 8 }); break;
+        case 'o': { // keepsake slot: a chunk can ask for a kind (cap perch / tie nook / jewel nook); plain slots take the next regular keepsake
+          const KIND = { cap: /^m3\d\d$/, tie: /^t3/, jewel: /^j3/ }, special = (id) => Object.values(KIND).some(re => re.test(id));
+          const pool = (cfg.keeps || []).filter(id => !usedKeeps.has(id)); const want = ch.keepKind ? pool.find(id => KIND[ch.keepKind].test(id)) : (pool.find(id => !special(id)) || pool[0]);
+          if (want) { usedKeeps.add(want); L.keeps.push({ id: want, x: px + 8, y: py + 8 }); } else L.gems.push({ id: gemId++, x: px + 8, y: py + 8 }); break; }
         case 'e': case 'f': case 'j': case 'k': if (cfg.hub || (cfg.en && !cfg.en.length)) break; { const slot = 'efjk'.indexOf(c); L.enemies.push({ id: entId++, type: (cfg.en || ['critter', 'bee', 'frog', 'critter'])[slot], x: px + 8, y: py + 16 }); break; }
         case 'P': L.plates.push({ x: px, y: py + 12, g: gp }); break;
         case 'D': L.doors.push({ x: X, y: Y, g: gp }); break;
