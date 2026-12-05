@@ -2,7 +2,7 @@
 
 A two-player online co-op story platformer for two phones. Sarah and James meet at 27 in a parking lot by a walking path next to a police station: 9-ball at Shooters, a buzzed walk past the police, stars from a trunk blanket, a kiss, a front step, the Brewhaha, New Orleans, a freezing Vermont cabin, Brooklyn Deli, crime fighting, The Fall, separate ways, the road, an overgrown world, and a cottage with tomatoes and mashed potatoes. "Friends?" "Always."
 
-**10 chapters, 119 playable beats, 29 levels + 10 explore hubs, 7 bosses, 23 mini-games, 50 interactive scenes, 215 artifacts and keepsakes, ~5 h main path (~6 h with extras).** Live: https://always-game.onrender.com
+**10 chapters, 119 playable beats, 29 levels + 10 explore hubs, 7 bosses, 23 mini-games, 50 interactive scenes, 215 artifacts and keepsakes, ~5 h main path (~6 h with extras).** Live: https://always-game-east.onrender.com (US East / Virginia). The old address https://always-game.onrender.com redirects there and keeps room-code query strings.
 
 ## Run it
 ```bash
@@ -10,7 +10,7 @@ npm install
 npm start                      # or: node server/server.js  (PORT env, default 8787)
 ```
 - **Same Wi-Fi:** open `http://<computer-LAN-IP>:8787` on both phones. One taps PLAY ONLINE → INVITE; the other opens the link.
-- **Hosting:** any Node host with WebSockets. Render: service `always-game`, start command `node server/server.js`; pushes to `main` deploy automatically.
+- **Hosting:** any Node host with WebSockets. Render: playable service `always-game-east` in Virginia, start command `node server/server.js`; the Oregon service `always-game` only redirects (env `REDIRECT_TO`). Pushes to `main` deploy automatically.
 
 ## How to play
 1. Phone A: **PLAY ONLINE** → **INVITE** (share sheet → Messages).

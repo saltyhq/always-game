@@ -5,6 +5,9 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = +process.env.PORT || 8787;
+// Set only on the legacy Oregon service so always-game.onrender.com room links still work.
+// The Virginia service must NOT have this set, or it would bounce players back to itself.
+const REDIRECT_TO = (process.env.REDIRECT_TO || '').replace(/\/$/, '');
 const PUB = path.join(__dirname, '..', 'public');
 const SAVE_FILE = path.join(__dirname, 'saves.json');
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css',
@@ -16,8 +19,15 @@ let saveTimer = null;
 function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.writeFile(SAVE_FILE, JSON.stringify(saves), () => {}), 500); }
 
 const server = http.createServer((req, res) => {
-  let u = decodeURIComponent(req.url.split('?')[0]);
+  let u = decodeURIComponent((req.url || '/').split('?')[0]);
   if (u === '/health' || u === '/healthz') { res.writeHead(200, {'content-type':'text/plain'}); return res.end('ok'); }
+  // Keep health checks here; send every other HTTP request (pages, room links, assets) to the east host.
+  // WebSocket upgrades are not 302'd — once the page is on the new host, the game opens /ws there.
+  if (REDIRECT_TO && req.headers.upgrade !== 'websocket') {
+    const dest = REDIRECT_TO + (req.url || '/');
+    res.writeHead(302, { Location: dest, 'cache-control': 'no-cache' });
+    return res.end();
+  }
   if (u === '/' || u === '') u = '/index.html';
   const fp = path.normalize(path.join(PUB, u));
   if (!fp.startsWith(PUB)) { res.writeHead(403); return res.end(); }
