@@ -96,6 +96,7 @@ const app = window.app = {
   },
   back() { this.goto(this.prevDesc && this.prevDesc.s !== 'journal' ? this.prevDesc : { s: 'map' }, true); },
   build(d) {
+    if (Audio.songHold && d && d.s !== 'credits') Audio.holdSong(false); // the June Christy hold ends once the credits are left
     this.startTransition(d);
     Perf.hold = performance.now() + 2500;
     if (d.s !== 'journal' && d.s !== 'settings') this.prevDesc = d;

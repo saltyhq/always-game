@@ -1058,7 +1058,7 @@ class Harvest extends Duo {
     for (const s of [0, 1]) for (const e of ins[s].ev || []) {
       if (e[0] === 't') { const i = +e.slice(1), st = this.tstate(i); if (st === 'red') { this.picked[i] = 1; this.tomN++; Audio.sfx('gem'); this.judge = { s: 'RIPE!', t: 0.4, c: '#ff7a5a' }; } else if (st === 'green' || st === 'orange') this.judge = { s: 'NOT YET, LITTLE GUY', t: 0.5, c: '#9ae86a' }; }
       else if (e === 'm') { if (this.pt - this.lastM < 0.17) { this.splat = 0.5; this.mash = Math.max(0, this.mash - 2); this.judge = { s: 'SPLAT! EASY THERE', t: 0.5, c: '#fff6e0' }; } else { this.mash = Math.min(100, this.mash + 3.2); Audio.sfx('stomp', 1.4); } this.lastM = this.pt; } }
-    if (this.pt > this.dur) { const sc = Math.min(100, Math.round(this.tomN * 4 + this.mash * 0.5)); this.finish({ title: 'Dinner is served', text: this.tomN + ' tomatoes from the garden. Mashed potatoes ' + Math.round(this.mash) + '% smooth (James likes a few lumps). Lupe brings extra butter. Nobody argues.', score: sc, key: this.def.key }); } }
+    if (this.pt > this.dur) { const sc = Math.min(100, Math.round(this.tomN * 4 + this.mash * 0.5)); this.finish({ title: 'Dinner is served', text: this.tomN + ' tomatoes from the garden. Mashed potatoes ' + Math.round(this.mash) + '% smooth (James likes a few lumps). Extra butter. Nobody argues.', score: sc, key: this.def.key }); } }
   after(dt) { if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; } }
   pack() { return [this.picked.join(''), Math.round(this.mash), this.tomN, +this.splat.toFixed(2)]; }
   unpack(d) { if (d.length) { this.picked = [...d[0]].map(Number); this.mash = d[1]; this.tomN = d[2]; this.splat = d[3]; } }

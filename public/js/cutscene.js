@@ -64,7 +64,7 @@ export class CutScene {
     if (p.hi5) { this.hi5 = { who: [].concat(p.hi5), t: 0, hit: false }; for (const k of this.hi5.who) if (this.actors[k]) this.actors[k].anim = 'cheer'; }
     if (p.cam !== undefined) { if (p.cam && !this.cam) { this.camT = 0; Audio.sfx('cheer'); } this.cam = !!p.cam; }
     if (p.cheer) Audio.sfx('cheer');
-    if (p.song) { Audio.playSong(p.song); this.songSkin = p.skin || (p.song === 'hypo' ? 'radio' : 'sleeve'); } // each phone plays its own copy when the shared line lands
+    if (p.song) { if (p.hold) Audio.holdSong(true); Audio.playSong(p.song); this.songSkin = p.skin || (p.song === 'hypo' ? 'radio' : 'sleeve'); } // each phone plays its own copy when the shared line lands
     if (p.play !== undefined) this.playing = p.play;
     // face each other while talking (lying actors keep their pose)
     const m = this.actors.james, j = this.actors.sarah;

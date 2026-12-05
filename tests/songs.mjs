@@ -26,6 +26,13 @@ ok('song skips the dialogue duck (own bus at music volume)', sj.bus > 0.5, JSON.
 await p.waitForTimeout(900); await p.screenshot({ path: 'screenshots/song-record.png' });
 const ride = await p.evaluate(async () => { const sc = app.scene; let n = 0; while (!sc.finished && n++ < 200) { sc.chars = 1e9; sc.advance(); } app.goto({ s: 'credits' }); await new Promise(r => setTimeout(r, 500)); return { key: AU.songKey, st: AU.songState, after: AU.afterSong }; });
 ok('it keeps playing into the credits (credits music waits)', ride.key === 'simple' && ride.st === 'playing' && !!ride.after, JSON.stringify(ride));
+ok('no Lupe at the cottage dinner (just the two of them)', await p.evaluate(async () => { const { SCENES } = await import('./js/story.js'); const e = SCENES.ending, c = SCENES.cottage; return !e.npc && !c.npc && !e.lines.some(l => l.who === 'lupe' || /lupe/i.test(l.text)) && !/lupe/i.test(c.lines.map(l => l.text).join(' ')); }));
+const post = await p.evaluate(async () => { const { SCENES } = await import('./js/story.js'); const l = SCENES.ending.lines, i = l.findIndex(x => x.song); const sl = l.slice(i); return { n: sl.length, est: sl.reduce((a, x) => a + x.text.length / 48 + 1.6, 0) }; });
+ok('post-needle dinner is short enough that the song reaches the credits', post.est < 70, JSON.stringify(post));
+// song outlasting a slow table: held -> soft loop under the credits; leaving the credits fades it
+const loop = await p.evaluate(async () => { AU.songSrc.stop(); await new Promise(r => setTimeout(r, 400)); const a = { st: AU.songState, key: AU.songKey, g: AU.songGain && AU.songGain.gain.value }; app.goto({ s: 'map' }); await new Promise(r => setTimeout(r, 300)); return { ...a, after: AU.songState, hold: AU.songHold }; });
+ok('if the song runs out first it loops softly instead of stopping', loop.st === 'looping' && loop.key === 'simple', JSON.stringify(loop));
+ok('leaving the credits fades the loop and releases the hold', loop.after === 'ended' && !loop.hold, JSON.stringify(loop));
 await p.evaluate(() => AU.stopSong(true, 0.1));
 // Ch9 van radio karaoke
 await startCut(p, 'road_montage'); await p.waitForTimeout(400);
