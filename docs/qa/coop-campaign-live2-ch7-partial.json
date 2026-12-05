@@ -1,0 +1,119 @@
+{
+ "tag": "live2-ch7",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T09:12:45.414Z",
+ "records": [
+  {
+   "key": "7-0",
+   "type": "cut",
+   "id": "goodbye",
+   "forced": false,
+   "sec": 3.8
+  },
+  {
+   "key": "7-1",
+   "type": "level",
+   "id": "HUB-8",
+   "forced": false,
+   "sec": 3.7
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-2",
+   "type": "level",
+   "id": "5-1",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s08:",
+   "type": "secret",
+   "id": "s08",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-2",
+   "type": "level",
+   "id": "5-1",
+   "forced": false,
+   "sec": 2.5
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-3",
+   "type": "cut",
+   "id": "phonecall",
+   "forced": false,
+   "sec": 2.3
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "7-0",
+   "ms": 103
+  },
+  {
+   "key": "7-1",
+   "ms": 36
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "7-2",
+   "ms": 1
+  },
+  {
+   "key": "secret",
+   "ms": 8
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "7-2",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "7-3",
+   "ms": 2
+  }
+ ],
+ "rttS": [
+  {
+   "h": 82,
+   "g": 88
+  },
+  {
+   "h": 82,
+   "g": 87
+  }
+ ],
+ "lastKey": "7-4",
+ "checkpoint": "chapter-change"
+}

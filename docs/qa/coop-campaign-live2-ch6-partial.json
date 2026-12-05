@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch6",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T09:10:17.366Z",
+ "at": "2026-12-05T09:12:19.509Z",
  "records": [
   {
    "key": "6-0",
@@ -76,6 +76,52 @@
    "id": "HUB-7",
    "forced": false,
    "sec": 3.7
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-6",
+   "type": "mini",
+   "id": "kitchen",
+   "forced": false,
+   "sec": 104.5
+  },
+  {
+   "key": "6-7",
+   "type": "level",
+   "id": "4-3",
+   "forced": false,
+   "sec": 3.3
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-8",
+   "type": "boss",
+   "id": "weight",
+   "forced": false,
+   "sec": 7.6
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-9",
+   "type": "cut",
+   "id": "ch4end",
+   "forced": false,
+   "sec": 2.5
   }
  ],
  "softlocks": [],
@@ -124,6 +170,34 @@
   {
    "key": "6-5",
    "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-6",
+   "ms": 3
+  },
+  {
+   "key": "6-7",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-8",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-9",
+   "ms": 1
   }
  ],
  "rttS": [
@@ -146,8 +220,64 @@
   {
    "h": 99,
    "g": 116
+  },
+  {
+   "h": 95,
+   "g": 84
+  },
+  {
+   "h": 98,
+   "g": 84
+  },
+  {
+   "h": 97,
+   "g": 94
+  },
+  {
+   "h": 102,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 86
+  },
+  {
+   "h": 96,
+   "g": 84
+  },
+  {
+   "h": 97,
+   "g": 84
+  },
+  {
+   "h": 94,
+   "g": 84
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 84
+  },
+  {
+   "h": 99,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 84
+  },
+  {
+   "h": 94,
+   "g": 83
+  },
+  {
+   "h": 96,
+   "g": 83
   }
  ],
- "lastKey": "results::6",
+ "lastKey": "7-0",
  "checkpoint": "chapter-change"
 }
