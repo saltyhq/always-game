@@ -84,10 +84,19 @@ Fairness on phones: every telegraph >= 0.6 s, hurtboxes never bigger than the sp
 | "Hypotheticals" (instrumental) - Lake Street Dive | hypotheticals.mp3 | Ch9 road montage, van radio karaoke (tap to sing; fades ~75 s after you move on) |
 | "Give Me the Simple Life" - June Christy (2:16) | simple-life.mp3 | Ch10 cottage dinner, needle drop; plays through dinner into the credits (soft loop if a slow table outlasts it) |
 
+## Fun audit (Jim t139u: no bugs, full scope, genuinely fun)
+Method: layout pass on every level/hub (tests/fun-audit.mjs: dead stretches > 640 px without a gem/enemy/puzzle, checkpoint gaps, empty signs, pickup density, goal line), every mini's how-to + result read against a bot/AI playthrough (tests/minis.mjs, online-minis*), boss curve + intros (tests/boss-curve.mjs), and the full story read-through.
+- Levels: all 41 levels/hubs clean: longest quiet stretch 392 px (VT-1), checkpoints every <= 2.3k px (7-1 escape is auto-scroll by design), >= 3 gems per screen, every level has a goal line.
+- FIXED: 41 signposts showed no text when walked up to (confusing). Every sign now says something (level name + "Reach the flag together", hubs: "Keepsakes first...").
+- FIXED: Dogs felt stingy: a clean run with 26 dodges and 10 treats scored "Happiness 30%". Dodges now give +1, hits cost 6 instead of 7, so good play reads as good.
+- FIXED: the new high-five beat sat on top of scene text (the violin's CHROME sign, the hype labels). It now has its own card. A forced or wall-clock end skips it, so it can never stall a frozen phone.
+- FIXED: several art reads (grey-city cliffs, blue windows in burning skylines, the coast); see the art sweep.
+- Checked and kept: Couch (clear per-phone HOLD and PIVOT prompts), Busker (skip vote plus trimmed length), Hammock (240 s cap but ends on a tap), Streetcar (300 s cap, ride ends at the hotel), bosses (HP 7/8/7/9/10/11/12, named phases, final slow-mo; David has 3 phases instead of guns, so he still reads as a step up).
+
 ## Final polish pass (Jim t133u: this release is FINAL; before verification)
 - [x] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends (all 84 scenes read; fixed: ending cap-hook continuity, dog-pick question names Fredrick+Levi now that Pickles exists, NOLA postcard line; no TODO/placeholder strings in public/js)
 - [x] art-consistency sweep: unified palette, lighting, UI and typography across all chapters (13-level sweep grid; fixed: blocky 'cliffs' read as a grey city in quarry/climb/desert/coast, now natural crags with ledges and strata; coast far layer is sea-haze mountains; burning skylines get warm lit windows only; shots in docs/qa/art-*.png)
-- [ ] every transition smooth (scene fades, music handoffs, no pops)
+- [x] every transition smooth (scene fades, music handoffs, no pops): page-turn wipe on every scene change (main.js startTransition), beds crossfade 1.2-1.8 s, real songs fade in 0.8 s / out 1.2-2.5 s and loop or resume cleanly, songs load .mp3 first so no 404 stall; audio-cues + songs tests pass
 - [ ] every chapter's pacing timed and logged
 
 ## Final verification (must pass before merge/deploy)
