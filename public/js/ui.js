@@ -82,21 +82,22 @@ export function polaroid(g, x, y, w, h, draw, caption, tilt = 0) { g.save(); g.t
   g.fillStyle = 'rgba(26,18,32,0.35)'; g.fillRect(X + 2, Y + 2, w, h); g.fillStyle = '#1a1220'; g.fillRect(X - 1, Y - 1, w + 2, h + 2); g.fillStyle = '#fffaf0'; g.fillRect(X, Y, w, h); g.fillStyle = '#2a2034'; g.fillRect(X + 3, Y + 3, w - 6, h - 14); draw(X + 3, Y + 3, w - 6, h - 14); if (caption) drawText(g, caption, 0, Y + h - 9, '#6a4024', { align: 'center' }); g.restore(); }
 
 function panel(g, x, y, w, h, col = '#2a1e3a') { g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = '#4a3a66'; g.fillRect(x, y, w, 1); }
-export function drawLogo(g, cx, y, t, scale = 4) {
+export function drawLogo(g, cx, y, t, scale = 4, heart = true) {
   const s = 'ALWAYS'; const w = textWidth(s, scale);
   const x = Math.round(cx - w / 2);
   drawText(g, s, x + scale, y + scale, '#3a1e2e', { scale });
   drawText(g, s, x, y, '#ff8a7a', { scale, outline: '#1a1220' });
   g.save(); g.beginPath(); g.rect(x - 4, y, w + 8, Math.round(3 * scale)); g.clip(); drawText(g, s, x, y, '#ffd0a8', { scale }); g.restore();
   g.save(); g.beginPath(); g.rect(x - 4, y + 5 * scale, w + 8, 2 * scale); g.clip(); drawText(g, s, x, y, '#e85a6a', { scale }); g.restore();
-  // little heart on top
+  // little heart on top (credits only; the title screen keeps the wordmark clean)
+  if (!heart) return;
   const hx = x + w + scale + 3, hy = y - 6 + Math.round(Math.sin(t * 3) * 2); g.drawImage(icon('heart', '#ff5a7a'), hx, hy);
 }
 
 export class TitleScene {
   constructor(app) { this.app = app; this.t = 0; this.bg = buildBackground('park', app.VH); this.btn = new Buttons(); this.ts = TILESETS.meadow; this.started = !!app.titleStarted; }
   update(dt) {
-    this.t += dt; const taps = Input.consumeTaps(); const a = this.app;
+    this.t += dt; this.ticks = (this.ticks || 0) + 1; const taps = Input.consumeTaps(); const a = this.app;
     if (!this.started) { if (taps.length || Input.keyPressed('Enter', 'Space', 'KeyZ')) { this.started = true; this.app.titleStarted = true; this.btn.born = performance.now() / 1000; Audio.unlock(); Audio.play('title'); Audio.sfx('confirm'); } return; }
     // Easter egg: tap the two walking friends three times and Luna flies across the sky
     { const hx = a.VW / 2, gy = a.VH - 30; for (const tp of taps) if (Math.abs(tp.x - hx) < 26 && tp.y > gy - 30 && tp.y < gy + 2) { this.lunaTaps = (this.lunaTaps || 0) + 1; Audio.sfx('select'); if (this.lunaTaps >= 3 && !(this.lunaT >= 0)) { this.lunaT = 0; this.lunaTaps = 0; Audio.sfx('egg'); a.lunaEgg = (a.lunaEgg || 0) + 1; } } if (this.lunaT >= 0) { this.lunaT += dt; if (this.lunaT > 4) this.lunaT = -1; } }
@@ -111,23 +112,29 @@ export class TitleScene {
   }
   draw(g) {
     const a = this.app, VW = a.VW, VH = a.VH;
-    drawBackground(g, this.bg, this.t * 14, 0, VW, VH, this.t);
-    const gy = VH - 30; if (!this.ground || this.ground.width !== VW) { const [c, gg] = mkCanvas(VW, 32); for (let x = 0; x < VW / 16 + 1; x++) for (let y = 0; y < 2; y++) drawSolidTile(gg, this.ts, x * 16, y * 16, x, y, { u: y === 0 }, y); this.ground = c; }
-    const off = Math.floor(this.t * 14) % 16; g.drawImage(this.ground, -off, gy); g.drawImage(this.ground, VW - off - 1, gy, 16, 32, VW - off - 1, gy, 16, 32);
+    // Scroll is counted in fixed 60 Hz sim ticks, not float seconds: 15 px/s = exactly 1 game pixel every 4 ticks, so the step cadence is
+    // perfectly even at 60 Hz (iPhone 15) and 120 Hz (16 Pro Max renders every 2nd vsync). Whole pixels only, so no subpixel shimmer.
+    const scroll = (this.ticks || 0) / 4, gpx = Math.floor(scroll);
+    drawBackground(g, this.bg, scroll, 0, VW, VH, this.t);
+    // Ground: a strip whose tile pattern repeats every S px (S >= VW, multiple of 16), drawn twice end to end. No seam, no jump at the wrap.
+    const gy = VH - 30; if (!this.ground || this.groundVW !== VW) { const S = Math.ceil(VW / 16) * 16 + 16, n = S / 16; const [c, gg] = mkCanvas(S, 32); for (let x = 0; x < n; x++) for (let y = 0; y < 2; y++) drawSolidTile(gg, this.ts, x * 16, y * 16, x, y, { u: y === 0 }, y); this.ground = c; this.groundVW = VW; }
+    { const S = this.ground.width, o = gpx % S; g.drawImage(this.ground, -o, gy); if (S - o < VW) g.drawImage(this.ground, S - o, gy); }
     // the two friends walking side by side
     const m = a.heroSprites.james.run, j = a.heroSprites.sarah.run; const fi = Math.floor(this.t * 10) % 4;
     const hx = Math.round(VW * 0.5);
     g.drawImage(m[fi][0], hx - 22, gy - m[fi][0].height + 1); g.drawImage(j[(fi + 2) % 4][0], hx + 2, gy - j[0][0].height + 1);
     if (Math.floor(this.t * 2) % 6 === 0) { g.drawImage(icon('heart', '#ff5a7a'), hx - 6, gy - 34 + Math.round(Math.sin(this.t * 4) * 2)); }
-    drawLogo(g, VW / 2, 18, this.t, VH > 170 ? 5 : 4);
+    // Clean wordmark: no subtitle, no bobbing heart. Sits a little lower on the tap screen, then settles up for the menu.
+    const ls = VH > 170 ? 5 : 4, ly = this.started ? 12 : Math.round(VH * 0.16);
+    drawLogo(g, VW / 2, ly, this.t, ls, false);
+    if (!this.started) { const lw = textWidth('ALWAYS', ls), dy = ly + 8 * ls + 4, x0 = Math.round(VW / 2 - lw / 2); g.fillStyle = '#fff6e0'; g.globalAlpha = 0.55; g.fillRect(x0 + 6, dy, lw - 12, 1); g.globalAlpha = 0.3; g.fillRect(x0 + 2, dy, 3, 1); g.fillRect(x0 + lw - 5, dy, 3, 1); g.globalAlpha = 1; g.fillStyle = '#fff6e0'; g.fillRect(Math.round(VW / 2) - 1, dy - 1, 2, 3); }
     if (this.lunaT >= 0) { const k = this.lunaT / 4, lx = -30 + k * (VW + 60), ly = VH - 52 + Math.sin(k * Math.PI * 4) * 4; for (let q = 1; q < 4; q++) if (Math.floor(this.t * 8 + q) % 2) g.drawImage(icon('heart', '#ff8ab0'), Math.round(lx - 18 - q * 16), Math.round(ly - 10 + Math.sin(this.t * 6 + q) * 3)); g.save(); g.scale(2, 2); drawLuna(g, lx / 2, ly / 2 + 4, this.t, 1, 1); g.restore(); }
-    drawText(g, 'a two-player journey through a whole life', VW / 2, 58, '#5a3a5a', { align: 'center' });
     if (!this.started) { const k = 0.6 + 0.4 * Math.sin(this.t * 4); g.globalAlpha = k; drawText(g, 'TAP TO START', VW / 2, VH * 0.55, '#fff6e0', { align: 'center', outline: '#1a1220', scale: VH > 170 ? 2 : 1 }); g.globalAlpha = 1; }
     else {
-      this.btn.begin(); const bw = 112, bh = 18, cx = VW / 2; const y0 = 72;
-      this.btn.add('online', cx - bw - 4, y0, bw, bh, 'PLAY ONLINE', { icon: 'people', color: '#ffb05a' });
+      this.btn.begin(); const bw = 112, bh = 18, cx = VW / 2; const y0 = ly + 8 * ls + 4; // just under the wordmark, so the two friends walking below stay in view
+      this.btn.add('online', cx - bw - 4, y0, bw, bh, 'PLAY TOGETHER', { icon: 'people', color: '#ffb05a' });
       this.btn.add('join', cx + 4, y0, bw, bh, 'JOIN WITH CODE', { icon: 'link' });
-      this.btn.add('solo', cx - bw - 4, y0 + 24, bw, bh, 'PRACTICE ALONE', { icon: 'phone' });
+      this.btn.add('solo', cx - bw - 4, y0 + 24, bw, bh, 'PLAY ALONE', { icon: 'phone' });
       this.btn.add('settings', cx + 4, y0 + 24, bw, bh, 'SETTINGS', { icon: 'gear' });
       this.btn.add('direct', cx - bw - 4, y0 + 46, bw * 2 + 8, bh, 'SAME WIFI? PLAY DIRECT', { icon: 'wifi', color: '#7ad0a0' });
       if (this.spartOpen == null) { try { this.spartOpen = !!(JSON.parse(localStorage.getItem('always_progress') || '{}') || {}).spartUnlocked; } catch (e) { this.spartOpen = false; } }

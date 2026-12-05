@@ -4,7 +4,7 @@
 import { webkit } from 'playwright';
 const url = process.argv[2] || 'http://127.0.0.1:8787/', pre = process.argv[3] || 'ui-after', only = process.argv[4];
 // [tag, w, h, insetLR, insetBottom, portrait?]
-const VPS = [['956', 956, 440, 59, 21], ['896', 896, 414, 48, 21], ['844', 844, 390, 47, 21], ['956@3x', 956, 440, 59, 21, 3], ['844@3x', 844, 390, 47, 21, 3]];
+const VPS = [['956', 956, 440, 59, 21], ['852', 852, 393, 59, 21], ['852@3x', 852, 393, 59, 21, 3], ['896', 896, 414, 48, 21], ['844', 844, 390, 47, 21], ['956@3x', 956, 440, 59, 21, 3], ['844@3x', 844, 390, 47, 21, 3]];
 const b = await webkit.launch(); const report = []; const errs = [];
 const PROBE = () => {
   const P = window.__probe = { cur: [], last: [], on: true }; const tight = new WeakMap();
@@ -37,6 +37,7 @@ const check = (P) => {
   return [...new Set(v)];
 };
 const SCREENS = [
+  ['title-tap', async p => { await p.evaluate(() => { app.titleStarted = false; app.goto({ s: 'title' }); }); await p.waitForTimeout(400); }],
   ['title', async p => { await p.evaluate(() => app.goto({ s: 'title' })); await p.waitForTimeout(500); await p.evaluate(() => { const s = app.scene; if (s.phase !== undefined) s.phase = 'menu'; }); await p.keyboard.press('Enter'); }],
   ['settings', async p => p.evaluate(() => app.goto({ s: 'settings' }))],
   ['join', async p => p.evaluate(() => app.goto({ s: 'join' }, true))],

@@ -22,7 +22,7 @@
 Every side game uses whole-screen taps or big zones, never the thumbstick: tap anywhere (tug, duet, roof jump), hold a drifting circle (Hold On), four big ingredient buttons along the bottom (Kitchen), left/right halves to steer or two big LEFT/RIGHT buttons to navigate (Night Drive). Each side game opens with a card explaining the rules. Both players tap to READY, then a 3-2-1 countdown starts.
 
 ## Screens and flow
-Title (TAP TO START, then PLAY ONLINE / JOIN WITH CODE / PRACTICE ALONE / SETTINGS) -> Lobby (room code on a paper ticket, INVITE, SWAP HEROES, START) -> **Chapter map** -> step (scene / level / hub / boss / mini) -> Results -> next step. Plus: Join keypad, Settings, Album, Pause (with Settings), Credits, rotate prompt, keepsake banner, boss HUD. 15 screens.
+Title (TAP TO START, then PLAY TOGETHER / JOIN WITH CODE / PLAY ALONE / SETTINGS / SAME WIFI? PLAY DIRECT) -> Lobby (room code on a paper ticket, INVITE, SWAP HEROES, START) -> **Chapter map** -> step (scene / level / hub / boss / mini) -> Results -> next step. Plus: Join keypad, Settings, Album, Pause (with Settings), Credits, rotate prompt, keepsake banner, boss HUD. 15 screens.
 
 **Chapter map:** chapter nodes along a path (locked chapters greyed with a lock). The right panel is a scrapbook page: act, age, chapter title in its signature color, a progress bar, "x/y steps ~N min" and a star with keepsakes found/total. Below is a scrollable step list: the next step is highlighted, done steps have a check, locked ones a lock, and each row ends in **collectible pips** (gold = key artifact, cream = found, brown = missing). The GAMES tab lists replayable minis, challenges and secret rooms. Bottom row: ALBUM / GAMES-or-STORY / TITLE.
 
@@ -69,7 +69,7 @@ Reviewed from screenshots of each chapter's first level (start + mid), hub and b
 Shared across chapters: hubs have no enemies, a centered NPC, the chapter landmark and three explore pockets. Every level has 2 explore pockets (loft / overlook / hollow) with keepsakes visible from the main path.
 
 ## Online flow
-1. Phone A taps **PLAY ONLINE** and gets a sticky 4-letter room code.
+1. Phone A taps **PLAY TOGETHER** and gets a sticky 4-letter room code.
 2. **INVITE** opens the iOS share sheet (Messages); the fallback copies `.../?room=CODE`. The link preview says "Join my room CODE in Always".
 3. Phone B taps the link and auto-joins; the lobby shows FRIEND; the host taps **START!**
 4. If a phone drops it auto-reconnects; the host keeps running, and the guest gets a full scene resync on return.
