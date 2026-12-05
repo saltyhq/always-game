@@ -71,7 +71,7 @@ class Duo {
     this.netAcc += dt;
     if (this.online && this.netAcc >= 0.05) {
       this.netAcc = 0;
-      if (this.host) Net.send({ t: 'mg', e: 'st', ph: this.phase, cd: this.cd, rdy: this.rdy, pt: this.pt, res: this.res, d: this.pack() });
+      if (this.host) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: +this.cd.toFixed(2), rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
       else if (this.phase === 'play' && (this.pend.n || this.pend.ev.length || this.pend.h !== this.sentH || this.pend.x !== this.sentX || this.pend.y !== this.sentY || this.netKeep++ > 4)) {
         Net.send({ t: 'mg', e: 'in', n: this.pend.n, h: this.pend.h, x: this.pend.x, y: this.pend.y, ev: this.pend.ev }); this.sentH = this.pend.h; this.sentX = this.pend.x; this.sentY = this.pend.y; this.netKeep = 0; this.pend = { n: 0, ev: [] };
       }
@@ -85,10 +85,13 @@ class Duo {
       if (m.e === 'rdy') this.rdy[1] = true;
       if (m.e === 'in') { this.inbox.n += m.n || 0; if (m.ev) this.inbox.ev.push(...m.ev); this.inbox.h = m.h; this.inbox.x = m.x; this.inbox.y = m.y; }
     } else if (m.e === 'st') {
-      const prev = this.phase; this.phase = m.ph; this.cd = m.cd; this.rdy = m.rdy; this.res = m.res;
-      if (prev !== 'play' && m.ph === 'play') { this.pt = m.pt; this.start(); }
+      // shared clock: the host's pt as of *now* (its send time + one-way delay measured on the server clock), so both phones'
+      // song/timing positions line up; each phone judges its own taps against its own pt/audio, so the guest is never late.
+      const lag = m.ts && Net.synced ? Math.max(0, Math.min(1, (Net.now() - m.ts) / 1000)) : 0, hpt = m.pt + lag;
+      const prev = this.phase; this.phase = m.ph; this.cd = Math.max(0, m.cd - lag); this.rdy = m.rdy; this.res = m.res;
+      if (prev !== 'play' && m.ph === 'play') { this.pt = hpt; this.start(); }
       if (prev === 'play' && m.ph === 'done') Audio.sfx('clear');
-      if (m.ph === 'play' && Math.abs(this.pt - m.pt) > 0.25) this.pt = m.pt;
+      if (m.ph === 'play') { this.ptErr = this.pt - hpt; if (Math.abs(this.ptErr) > 0.3) this.pt = hpt; }
       this.unpack(m.d || []);
     }
   }

@@ -1,0 +1,243 @@
+{
+ "url": "http://127.0.0.1:8789/",
+ "tag": "lag200",
+ "checks": {
+  "clock sync (host vs guest offset)": {
+   "pass": true,
+   "diffMs": 6
+  },
+  "partner motion smooth on host": {
+   "pass": true,
+   "frames": 87,
+   "meanStep": 1.64,
+   "sd": 0.39,
+   "maxStep": 2.54,
+   "stalls": 3
+  },
+  "partner motion smooth on guest": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.74,
+   "sd": 0.5,
+   "maxStep": 2.82,
+   "stalls": 3
+  },
+  "host boosts guest (boost resolved on guest phone)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "guest boosts host (was broken: host ignored guest toss)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "optimistic gem pickup (instant, confirmed, counted once)": {
+   "pass": true,
+   "guestSeesMs": 9,
+   "hostConfirmMs": 217,
+   "counted": 1,
+   "guestKeepsIt": true
+  },
+  "guest WiFi drop: artifact kept + no level reset": {
+   "pass": true,
+   "artifact": "a01",
+   "host": {
+    "got": true,
+    "prog": true
+   },
+   "guestAfter": {
+    "tag": "same-scene",
+    "x": 3528,
+    "y": 208,
+    "reconnects": 1
+   },
+   "guestBefore": {
+    "x": 3528,
+    "y": 208
+   }
+  },
+  "host WiFi drop: same room, both keep playing": {
+   "pass": true,
+   "code": "FEHS",
+   "hostTag": "host-scene",
+   "guestTag": "same-scene",
+   "guestPeer": true
+  },
+  "bandwidth (host + guest)": {
+   "pass": true,
+   "host": {
+    "bytesPerSec": 7319,
+    "msgsPerSec": 26,
+    "avgMsgBytes": 285
+   },
+   "guest": {
+    "bytesPerSec": 2457,
+    "msgsPerSec": 30,
+    "avgMsgBytes": 81
+   }
+  },
+  "mini clock alignment (guest pt vs host pt now)": {
+   "pass": true,
+   "ptErrMs": [
+    26,
+    20,
+    29,
+    14,
+    13,
+    28,
+    23,
+    25,
+    20,
+    20
+   ],
+   "maxAbs": 29
+  },
+  "ping pong: perfect guest tracking never loses to lag": {
+   "pass": true,
+   "score": [
+    0,
+    0
+   ],
+   "best": 9,
+   "rally": 9,
+   "state": "play"
+  }
+ },
+ "rttHost": {
+  "n": 12,
+  "last": 190,
+  "min": 184,
+  "avg": 218,
+  "p50": 209,
+  "p95": 378,
+  "max": 378,
+  "jitter": 32,
+  "offset": 3
+ },
+ "rttGuest": {
+  "n": 12,
+  "last": 205,
+  "min": 183,
+  "avg": 201,
+  "p50": 205,
+  "p95": 226,
+  "max": 226,
+  "jitter": 12,
+  "offset": -3
+ },
+ "clockDiffMs": 6,
+ "smoothHostSeesGuest": {
+  "frames": 87,
+  "meanStep": 1.64,
+  "sd": 0.39,
+  "maxStep": 2.54,
+  "stalls": 3
+ },
+ "smoothGuestSeesHost": {
+  "frames": 88,
+  "meanStep": 1.74,
+  "sd": 0.5,
+  "maxStep": 2.82,
+  "stalls": 3
+ },
+ "boostGuestOnHost": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "boostHostOnGuest": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "pickup": {
+  "guestSeesMs": 9,
+  "hostConfirmMs": 217,
+  "counted": 1,
+  "guestKeepsIt": true
+ },
+ "drop": {
+  "artifact": "a01",
+  "host": {
+   "got": true,
+   "prog": true
+  },
+  "guestAfter": {
+   "tag": "same-scene",
+   "x": 3528,
+   "y": 208,
+   "reconnects": 1
+  },
+  "guestBefore": {
+   "x": 3528,
+   "y": 208
+  }
+ },
+ "hostDrop": {
+  "code": "FEHS",
+  "hostTag": "host-scene",
+  "guestTag": "same-scene",
+  "guestPeer": true
+ },
+ "bandwidth": {
+  "host": {
+   "bytesPerSec": 7319,
+   "msgsPerSec": 26,
+   "avgMsgBytes": 285
+  },
+  "guest": {
+   "bytesPerSec": 2457,
+   "msgsPerSec": 30,
+   "avgMsgBytes": 81
+  }
+ },
+ "miniClock": {
+  "ptErrMs": [
+   26,
+   20,
+   29,
+   14,
+   13,
+   28,
+   23,
+   25,
+   20,
+   20
+  ],
+  "maxAbs": 29
+ },
+ "pingpong": {
+  "score": [
+   0,
+   0
+  ],
+  "best": 9,
+  "rally": 9,
+  "state": "play"
+ },
+ "rttHostEnd": {
+  "n": 60,
+  "last": 217,
+  "min": 183,
+  "avg": 224,
+  "p50": 207,
+  "p95": 378,
+  "max": 398,
+  "jitter": 32,
+  "offset": -5
+ },
+ "rttGuestEnd": {
+  "n": 60,
+  "last": 213,
+  "min": 180,
+  "avg": 231,
+  "p50": 207,
+  "p95": 395,
+  "max": 426,
+  "jitter": 45,
+  "offset": -3
+ },
+ "errors": [
+  "guest PAGEERR InvalidStateError: Failed to start the audio device",
+  "host PAGEERR InvalidStateError: Failed to start the audio device"
+ ]
+}

@@ -11,11 +11,14 @@ export class PingPong {
     this.pad = [this.h / 2, this.h / 2]; this.ph = 26; this.score = [0, 0]; this.rally = 0; this.best = 0; this.serve(0); this.netAcc = 0; this.state = 'play';
   }
   serve(dir) { this.bx = this.w / 2; this.by = this.h / 2; const s = dir === 0 ? (Math.random() < 0.5 ? -1 : 1) : dir; this.vx = s * 110; this.vy = (Math.random() - 0.5) * 80; this.wait = 1.0; this.z = 0; this.rally = 0; }
+  bounce(i, off) { this.bx = i === 0 ? 10 : this.w - 10; this.vx = clamp(-this.vx * 1.05, -260, 260); this.vy = off * 120 + this.vy * 0.3; this.rally++; this.best = Math.max(this.best, this.rally); this.snd = 'paddle'; Audio.sfx('paddle'); this.missT = 0; }
   mySide() { return this.app.mode === 'online' ? (Net.isHost ? 0 : 1) : -1; }
   onNet(m) {
     if (m.t !== 'mg') return;
-    if (m.e === 'pad' && Net.isHost) this.pad[1] = m.y;
-    if (m.e === 'pp' && !Net.isHost) { this.bx = m.b[0]; this.by = m.b[1]; this.pad[0] = m.p0; this.score = m.s; this.rally = m.r; this.best = m.best; this.state = m.st; if (m.snd) Audio.sfx(m.snd); }
+    if (m.e === 'pad' && Net.isHost) { this.pad[1] = m.y; this.gPing = m.gp || 0; }
+    // the guest saw its own paddle hit the ball (judged on its phone): honour it if the ball really is at that end and heading there
+    if (m.e === 'phit' && Net.isHost && this.state === 'play' && this.vx > 0 && this.bx > this.w - 40) this.bounce(1, clamp(m.off, -1, 1));
+    if (m.e === 'pp' && !Net.isHost) { this.snap = { bx: m.b[0], by: m.b[1], vx: m.v ? m.v[0] : 0, vy: m.v ? m.v[1] : 0, ts: m.ts || Net.now(), wait: m.w || 0 }; if (this.snap.vx <= 0) this.sentHit = false; this.pad[0] = m.p0; this.score = m.s; this.rally = m.r; this.best = m.best; this.state = m.st; if (m.snd && !(m.snd === 'paddle' && this.localPaddleAt && performance.now() - this.localPaddleAt < 400)) Audio.sfx(m.snd); }
   }
   update(dt) {
     this.t += dt; const host = this.app.mode !== 'online' || Net.isHost; const mode = this.app.mode;
@@ -31,7 +34,15 @@ export class PingPong {
     else { const i = side >= 0 ? side : 0; moveKb(i, K.has('ArrowUp') || K.has('KeyW'), K.has('ArrowDown') || K.has('KeyS')); }
     if (mode === 'solo') { const tgt = this.vx > 0 ? this.by + Math.sin(this.t * 2) * 8 : this.h / 2; this.pad[1] += clamp(tgt - this.pad[1], -120 * dt, 120 * dt); }
     this.pad = this.pad.map(p => clamp(p, this.ph / 2, this.h - this.ph / 2));
-    if (!host) { this.netAcc += dt; if (this.netAcc > 0.033) { this.netAcc = 0; Net.send({ t: 'mg', e: 'pad', y: Math.round(this.pad[1]) }); } return; }
+    if (!host) {
+      this.netAcc += dt; if (this.netAcc > 0.033) { this.netAcc = 0; Net.send({ t: 'mg', e: 'pad', y: Math.round(this.pad[1]), gp: Net.ping }); }
+      // guest: the ball moves smoothly between host packets (extrapolated on the shared clock, with wall bounces)
+      const S = this.snap; if (S && this.state === 'play') { let el = Math.max(0, Math.min(0.25, (Net.now() - S.ts) / 1000 - S.wait)); let x = S.bx + S.vx * el, y = S.by + S.vy * el; if (y < 2) y = 4 - y; if (y > this.h - 2) y = 2 * (this.h - 2) - y; this.bx = x; this.by = clamp(y, 2, this.h - 2);
+        // my paddle, my judgement: if I see the ball on my paddle, it's a hit (sent to the host, shown right away)
+        if (S.vx > 0 && !this.sentHit && Math.abs(this.bx - (this.w - 10)) < 5 && Math.abs(this.by - this.pad[1]) < this.ph / 2 + 3) { const off = (this.by - this.pad[1]) / (this.ph / 2); this.sentHit = true; Net.send({ t: 'mg', e: 'phit', off: +off.toFixed(2) }); Audio.sfx('paddle'); this.localPaddleAt = performance.now();
+          this.snap = { bx: this.w - 10, by: this.by, vx: -clamp(S.vx * 1.05, -260, 260), vy: off * 120 + S.vy * 0.3, ts: Net.now(), wait: 0 }; } }
+      return;
+    }
     if (this.state === 'play') {
       if (this.wait > 0) this.wait -= dt;
       else {
@@ -40,15 +51,16 @@ export class PingPong {
         const px = [10, this.w - 10];
         for (let i = 0; i < 2; i++) {
           const dir = i === 0 ? -1 : 1;
-          if (Math.sign(this.vx) === dir && Math.abs(this.bx - px[i]) < 4 && Math.abs(this.by - this.pad[i]) < this.ph / 2 + 3) {
-            const off = (this.by - this.pad[i]) / (this.ph / 2); this.vx = -this.vx * 1.05; this.vx = clamp(this.vx, -260, 260); this.vy = off * 120 + this.vy * 0.3; this.rally++; this.best = Math.max(this.best, this.rally); this.snd = 'paddle'; Audio.sfx('paddle');
-          }
+          if (Math.sign(this.vx) === dir && Math.abs(this.bx - px[i]) < 4 && Math.abs(this.by - this.pad[i]) < this.ph / 2 + 3) this.bounce(i, (this.by - this.pad[i]) / (this.ph / 2));
         }
-        if (this.bx < -6 || this.bx > this.w + 6) { const scorer = this.bx < 0 ? 1 : 0; this.score[scorer]++; this.snd = 'point'; Audio.sfx('point'); if (this.score[scorer] >= 7) { this.state = 'done'; this.winner = this.app.chars[scorer]; Audio.sfx('clear'); } else this.serve(scorer === 0 ? 1 : -1); }
+        // online: before the guest loses a point, wait out the network delay in case its phone saw a hit (phit)
+        const grace = this.app.mode === 'online' && Net.peer ? clamp(((Net.ping || 0) + (this.gPing || 0)) / 2000 + 0.08, 0.08, 0.35) : 0;
+        if (this.bx > this.w + 6 && grace) { this.missT = (this.missT || 0) + dt; if (this.missT < grace) { this.bx = this.w + 6; } } else this.missT = 0;
+        if (this.bx < -6 || (this.bx > this.w + 6 && (!grace || this.missT >= grace))) { this.missT = 0; const scorer = this.bx < 0 ? 1 : 0; this.score[scorer]++; this.snd = 'point'; Audio.sfx('point'); if (this.score[scorer] >= 7) { this.state = 'done'; this.winner = this.app.chars[scorer]; Audio.sfx('clear'); } else this.serve(scorer === 0 ? 1 : -1); }
         if (Math.floor(this.bx / (this.w / 2)) !== Math.floor((this.bx - this.vx * dt) / (this.w / 2))) { Audio.sfx('tablebounce'); }
       }
     } else { this.doneT = (this.doneT || 0) + dt; if (this.doneT > 3 && !this.finished) { this.finished = true; this.app.miniDone('pingpong', { winner: this.winner, best: this.best }); } }
-    if (this.app.mode === 'online') { this.netAcc += dt; if (this.netAcc > 0.04) { this.netAcc = 0; Net.send({ t: 'mg', e: 'pp', b: [Math.round(this.bx), Math.round(this.by)], p0: Math.round(this.pad[0]), s: this.score, r: this.rally, best: this.best, st: this.state, snd: this.snd }); this.snd = null; } }
+    if (this.app.mode === 'online') { this.netAcc += dt; if (this.netAcc > 0.04) { this.netAcc = 0; Net.send({ t: 'mg', e: 'pp', ts: Math.round(Net.now()), b: [Math.round(this.bx), Math.round(this.by)], v: [Math.round(this.vx), Math.round(this.vy)], w: this.wait > 0 ? +this.wait.toFixed(2) : 0, p0: Math.round(this.pad[0]), s: this.score, r: this.rally, best: this.best, st: this.state, snd: this.snd }); this.snd = null; } }
   }
   draw(g) {
     const VW = this.app.VW, VH = this.app.VH, ox = this.ox, oy = this.oy, w = this.w, h = this.h;

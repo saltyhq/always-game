@@ -1,0 +1,243 @@
+{
+ "url": "http://127.0.0.1:8788/",
+ "tag": "lag100",
+ "checks": {
+  "clock sync (host vs guest offset)": {
+   "pass": true,
+   "diffMs": 0
+  },
+  "partner motion smooth on host": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.7,
+   "sd": 0.46,
+   "maxStep": 3.84,
+   "stalls": 3
+  },
+  "partner motion smooth on guest": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.68,
+   "sd": 0.94,
+   "maxStep": 5.62,
+   "stalls": 6
+  },
+  "host boosts guest (boost resolved on guest phone)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "guest boosts host (was broken: host ignored guest toss)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "optimistic gem pickup (instant, confirmed, counted once)": {
+   "pass": true,
+   "guestSeesMs": 9,
+   "hostConfirmMs": 94,
+   "counted": 1,
+   "guestKeepsIt": true
+  },
+  "guest WiFi drop: artifact kept + no level reset": {
+   "pass": true,
+   "artifact": "a01",
+   "host": {
+    "got": true,
+    "prog": true
+   },
+   "guestAfter": {
+    "tag": "same-scene",
+    "x": 3528,
+    "y": 208,
+    "reconnects": 1
+   },
+   "guestBefore": {
+    "x": 3528,
+    "y": 208
+   }
+  },
+  "host WiFi drop: same room, both keep playing": {
+   "pass": true,
+   "code": "KUXZ",
+   "hostTag": "host-scene",
+   "guestTag": "same-scene",
+   "guestPeer": true
+  },
+  "bandwidth (host + guest)": {
+   "pass": true,
+   "host": {
+    "bytesPerSec": 7219,
+    "msgsPerSec": 25,
+    "avgMsgBytes": 285
+   },
+   "guest": {
+    "bytesPerSec": 2457,
+    "msgsPerSec": 30,
+    "avgMsgBytes": 81
+   }
+  },
+  "mini clock alignment (guest pt vs host pt now)": {
+   "pass": true,
+   "ptErrMs": [
+    -7,
+    -14,
+    -3,
+    -1,
+    -5,
+    0,
+    -14,
+    -16,
+    -4,
+    -10
+   ],
+   "maxAbs": 16
+  },
+  "ping pong: perfect guest tracking never loses to lag": {
+   "pass": true,
+   "score": [
+    0,
+    0
+   ],
+   "best": 9,
+   "rally": 9,
+   "state": "play"
+  }
+ },
+ "rttHost": {
+  "n": 12,
+  "last": 123,
+  "min": 75,
+  "avg": 116,
+  "p50": 99,
+  "p95": 317,
+  "max": 317,
+  "jitter": 47,
+  "offset": -1
+ },
+ "rttGuest": {
+  "n": 12,
+  "last": 102,
+  "min": 76,
+  "avg": 111,
+  "p50": 94,
+  "p95": 295,
+  "max": 295,
+  "jitter": 45,
+  "offset": -1
+ },
+ "clockDiffMs": 0,
+ "smoothHostSeesGuest": {
+  "frames": 88,
+  "meanStep": 1.7,
+  "sd": 0.46,
+  "maxStep": 3.84,
+  "stalls": 3
+ },
+ "smoothGuestSeesHost": {
+  "frames": 88,
+  "meanStep": 1.68,
+  "sd": 0.94,
+  "maxStep": 5.62,
+  "stalls": 6
+ },
+ "boostGuestOnHost": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "boostHostOnGuest": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "pickup": {
+  "guestSeesMs": 9,
+  "hostConfirmMs": 94,
+  "counted": 1,
+  "guestKeepsIt": true
+ },
+ "drop": {
+  "artifact": "a01",
+  "host": {
+   "got": true,
+   "prog": true
+  },
+  "guestAfter": {
+   "tag": "same-scene",
+   "x": 3528,
+   "y": 208,
+   "reconnects": 1
+  },
+  "guestBefore": {
+   "x": 3528,
+   "y": 208
+  }
+ },
+ "hostDrop": {
+  "code": "KUXZ",
+  "hostTag": "host-scene",
+  "guestTag": "same-scene",
+  "guestPeer": true
+ },
+ "bandwidth": {
+  "host": {
+   "bytesPerSec": 7219,
+   "msgsPerSec": 25,
+   "avgMsgBytes": 285
+  },
+  "guest": {
+   "bytesPerSec": 2457,
+   "msgsPerSec": 30,
+   "avgMsgBytes": 81
+  }
+ },
+ "miniClock": {
+  "ptErrMs": [
+   -7,
+   -14,
+   -3,
+   -1,
+   -5,
+   0,
+   -14,
+   -16,
+   -4,
+   -10
+  ],
+  "maxAbs": 16
+ },
+ "pingpong": {
+  "score": [
+   0,
+   0
+  ],
+  "best": 9,
+  "rally": 9,
+  "state": "play"
+ },
+ "rttHostEnd": {
+  "n": 60,
+  "last": 102,
+  "min": 80,
+  "avg": 124,
+  "p50": 107,
+  "p95": 291,
+  "max": 416,
+  "jitter": 48,
+  "offset": 4
+ },
+ "rttGuestEnd": {
+  "n": 60,
+  "last": 264,
+  "min": 81,
+  "avg": 134,
+  "p50": 106,
+  "p95": 313,
+  "max": 389,
+  "jitter": 49,
+  "offset": 1
+ },
+ "errors": [
+  "guest PAGEERR InvalidStateError: Failed to start the audio device",
+  "host PAGEERR InvalidStateError: Failed to start the audio device"
+ ]
+}

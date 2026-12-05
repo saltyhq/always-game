@@ -467,11 +467,14 @@ export class SettingsScene {
   constructor(app) { this.app = app; this.t = 0; this.btn = new Buttons(); this.bg = buildBackground('dusk', app.VH); }
   update(dt) { this.t += dt; const id = this.btn.handle(Input.consumeTaps()); if (settingsHandle(id, this.app)) return; if (id === 'back') this.app.goto(this.app.prevDesc && this.app.prevDesc.s !== 'settings' ? this.app.prevDesc : { s: 'title' }, true); }
   draw(g) { const a = this.app, VW = a.VW, VH = a.VH, s = a.safe; drawBackground(g, this.bg, this.t * 6, 0, VW, VH, this.t); g.globalAlpha = 0.45; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
-    settingsPage(g, this.btn, a, this.t); }
+    settingsPage(g, this.btn, a, this.t, a.mode === 'online' ? 'Saved  -  ' + pingText() : null); }
 }
 
+// small connection readout for pause/settings: RTT to the server and its color (green < 80 ms, amber < 160 ms, red above)
+export function pingText() { if (!Net.connected) return 'Reconnecting...'; if (!Net.peer) return 'Ping ' + (Net.ping || '-') + ' ms  (friend away)'; return 'Ping ' + (Net.ping || '-') + ' ms'; }
+export function pingColor() { const p = Net.ping || 0; return !Net.connected ? '#e85a5a' : p < 80 ? '#5ad07a' : p < 160 ? '#ffd75e' : '#e85a5a'; }
 export class PauseOverlay {
-  constructor(app) { this.app = app; this.btn = new Buttons(); this.t = 0; }
+  constructor(app) { this.app = app; this.btn = new Buttons(); this.t = 0; this.pingNote = () => this.app.mode === 'online' ? 'Online: ' + pingText() : null; }
   update(dt) {
     this.t += dt; const a = this.app; const taps = Input.consumeTaps(); const id = this.btn.handle(taps); const host = a.mode !== 'online' || Net.isHost;
     if (this.sub) { if (settingsHandle(id, a)) return; if (id === 'resume' || id === 'back' || Input.keyPressed('KeyP')) this.sub = null; return; }
@@ -489,6 +492,7 @@ export class PauseOverlay {
     const fk = Settings.motion ? ease.out(this.t / 0.2) : 1; g.globalAlpha = 0.7 * fk; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
     if (this.sub) { settingsPage(g, this.btn, a, this.t, this.pingNote ? this.pingNote() : null); return; }
     drawText(g, 'PAUSED', VW / 2, 14, '#ffd75e', { align: 'center', scale: 2, outline: '#1a1220' });
+    if (a.mode === 'online') { const pn = pingText(); g.fillStyle = pingColor(); g.fillRect(VW - a.safe.r - 10 - textWidth(pn) - 6, 8, 4, 4); drawText(g, pn, VW - a.safe.r - 10, 7, '#c8b8d0', { align: 'right' }); }
     if (a.mode === 'online') drawText(g, fitText('Online games keep running while you are paused', VW - a.safe.l - a.safe.r - 8), VW / 2, 34, '#c8b8d0', { align: 'center' });
     this.btn.begin(); const bw = 110, x1 = VW / 2 - bw - 3, x2 = VW / 2 + 3; let y = 46;
     this.btn.add('resume', x1, y, bw, 18, 'RESUME', { icon: 'play', color: '#ffb05a' }); this.btn.add('music', x2, y, bw, 18, 'MUSIC ' + Audio.volLabel(Audio.musVol, Audio.musicOn), { icon: 'music' }); y += 24;

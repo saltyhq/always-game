@@ -183,7 +183,7 @@ export class LevelScene {
     // carried by mover / partner
     if (p.onGround && p.standOn) {
       if (p.standOn.mover) { const m = p.standOn.mover; const a = this.moverPos(m, this.lt - dt), b = this.moverPos(m, this.lt); p.x += b.x - a.x; p.y += b.y - a.y; }
-      else if (p.standOn.partner) { const q = p.standOn.partner; p.x += (q.rx - (q.lastRx ?? q.rx)); }
+      else if (p.standOn.partner) { const q = p.standOn.partner; p.x += (q.rx - (q.lastRx ?? q.rx)); p.leftPartnerLt = this.lt; }
     }
     // move X
     p.touchCrate = null; p.wallHit = 0; p.pushDir = dir;
@@ -217,7 +217,9 @@ export class LevelScene {
     else if (inp.ap && p.pcool <= 0 && p.char === 'james' && this.capOK && p.cap === 0 && inp.d && p.onGround) { this.capFlip(p); }
     else if (inp.ap && p.pcool <= 0) {
       const q = this.partnerOf(p);
-      const qOnMe = q.state === 'ok' && Math.abs(q.rx - p.x) < PW + 2 && Math.abs(q.ry - (p.y - PH)) < 3;
+      // partner on my head? Remote partners are seen ~100 ms late, so also accept "they said they were on me within 250 ms";
+      // the rider's own phone makes the final call (recvToss) so the boost always matches what they see.
+      const qOnMe = q.state === 'ok' && ((Math.abs(q.rx - p.x) < PW + 2 && Math.abs(q.ry - (p.y - PH)) < 3) || (!this.owns(q.slot) && Math.abs(q.rx - p.x) < PW + 8 && q.ry < p.y - PH + 6 && q.ry > p.y - PH - 24 && (q.onPartner || Net.now() - (q.onPartnerAt || -1e9) < 250)));
       const meOnQ = this.app.mode === 'solo' && p.standOn && p.standOn.partner;
       if (qOnMe) { this.doToss(q, p); p.lift = 0.35; p.pcool = 0.4; }
       else if (meOnQ) { p.vy = -TOSS; p.onGround = false; this.fx.burst('tossburst', p.x, p.y); Audio.sfx('toss'); p.pcool = 0.4; }
@@ -304,6 +306,13 @@ export class LevelScene {
     if (this.owns(q.slot)) { q.vy = -TOSS; q.onGround = false; q.vx += by.face * 30; }
     else Net.send({ t: 'ev', e: 'toss', vx: by.face * 30 });
   }
+  // a boost from the partner's phone: resolved here, on the jumper's own phone, with a 250 ms grace window
+  recvToss(m) {
+    const me = this.players[Net.isHost ? 0 : 1]; if (!me || me.state !== 'ok') return;
+    const onNow = me.onGround && me.standOn && me.standOn.partner, recent = this.lt - (me.leftPartnerLt ?? -9) < 0.25 && me.vy > -JUMP * 0.6;
+    if (!onNow && !recent) return;
+    me.vy = -TOSS; me.onGround = false; me.vx += m.vx || 0; Audio.sfx('toss'); this.fx.burst('tossburst', me.x, me.y); this.stats.tosses = (this.stats.tosses || 0) + 1;
+  }
   hurt(p, dmg, kx) {
     if (p.inv > 0 || p.state !== 'ok') return;
     p.hp -= dmg; p.inv = 1.4; p.vy = -230; p.vx = (kx || -p.face) * 110; p.onGround = false; Audio.sfx('hurt'); this.fx.burst('hitspark', p.x, p.y - 8);
@@ -322,7 +331,10 @@ export class LevelScene {
     for (const s of L.secrets) if (Math.abs(s.x - p.x) < 12 && Math.abs(s.y - p.y) < 12) { this.request({ t: 'ev', e: 'secret', room: s.room, x: s.x, y: s.y }); return; }
   }
   // client -> host request (or local apply)
-  request(m) { if (this.host) this.onEvent(m, true); else Net.send(m); }
+  request(m) { if (this.host) { this.onEvent(m, true); return; }
+    const pk = m.e === 'gem' ? m.id : m.e === 'heart' ? 'h' + m.id : m.e === 'keep' ? 'K' + m.id : m.e === 'art' ? 'a' : null;
+    if (pk !== null) (this.pendReq || (this.pendReq = new Map())).set(pk, { m, at: performance.now() });
+    Net.send(m, pk !== null || m.e === 'secret'); }
   reportHit(e, kind) {
     e.lhit = 0.25;
     if (this.host) this.applyHit(e.id, kind); else Net.send({ t: 'ev', e: 'hit', id: e.id, k: kind });
@@ -394,9 +406,11 @@ export class LevelScene {
     for (const p of this.players) if (this.owns(p.slot)) { this.stepPlayer(p, inputs[p.slot], dt); this.localInteractions(p, inputs[p.slot]); }
     // remote player smoothing
     for (const p of this.players) if (!this.owns(p.slot) && p.net) {
-      const n = p.net; const k = Math.min(1, dt * 18);
-      const px = n.x + n.vx * 0.05, py = n.y + n.vy * 0.05 * (n.og ? 0 : 1);
-      if (Math.abs(px - p.rx) > 64 || Math.abs(py - p.ry) > 64) { p.rx = px; p.ry = py; } else { p.rx += (px - p.rx) * k; p.ry += (py - p.ry) * k; }
+      const [px, py] = this.remoteTarget(p);
+      const ex = px - p.rx, ey = py - p.ry;
+      if (Math.abs(ex) > 96 || Math.abs(ey) > 96) { p.rx = px; p.ry = py; } // teleport (respawn / warp): snap
+      else if (Math.abs(ex) > 12 || Math.abs(ey) > 12) { const k = Math.min(1, dt * 14); p.rx += ex * k; p.ry += ey * k; } // big correction: glide, never pop
+      else { const k = Math.min(1, dt * 30); p.rx += ex * k; p.ry += ey * k; }
       p.x = p.rx; p.y = p.ry; p.at += dt; if (p.char === 'james') { p.wink = Math.max(0, p.wink - dt); p.gag = Math.max(0, p.gag - dt); p.capCool = Math.max(0, (p.capCool || 0) - dt); }
     }
     if (this.host) this.hostUpdate(dt, inputs); else this.guestUpdate(dt);
@@ -583,44 +597,64 @@ export class LevelScene {
     if (this.app.mode !== 'online' || !Net.peer) return;
     this.netAcc += dt;
     if (Net.isHost) {
-      if (this.netAcc < 0.05) return; this.netAcc = 0;
+      if (this.netAcc < 0.04) return; this.netAcc = Math.min(0.04, this.netAcc - 0.04);
       const p = this.players[0];
-      const s = { t: 's', lt: +this.lt.toFixed(3), p: this.packP(p), g: this.players[1].state, ghp: this.players[1].hp,
-        en: this.enemies.filter(e => e.alive).map(e => [e.id, Math.round(e.x), Math.round(e.y), e.face, e.state]),
-        cr: this.crates.map(c => [Math.round(c.x), Math.round(c.y)]), da: this.doorAmt.map(a => a > 0.5 ? 1 : 0).join(''),
-        lat: [...this.latched], cb: this.crumbles.map(c => c.s).join(''), pr: this.proj.map(q => [Math.round(q.x), Math.round(q.y), Math.round(q.vx), Math.round(q.vy), q.kind]),
-        pl: this.plateOn.map(v => v > 0 ? 1 : 0).join(''), cp: this.cp, pvv: [...this.pvVisited], done: this.done ? 1 : 0 };
+      const s = { t: 's', ts: Math.round(Net.now()), lt: +this.lt.toFixed(3), p: this.packP(p) };
+      if (this.enemies.length) s.en = this.enemies.filter(e => e.alive).map(e => [e.id, Math.round(e.x), Math.round(e.y), e.face, e.state]);
+      if (this.proj.length || this.sentProj) { s.pr = this.proj.map(q => [Math.round(q.x), Math.round(q.y), Math.round(q.vx), Math.round(q.vy), q.kind]); this.sentProj = this.proj.length > 0; }
+      // slow-changing world state: only when it changed, plus a full keyframe every second (repairs anything a reconnect missed)
+      const key = (this.keyT = (this.keyT || 0) + 0.04) >= 1; if (key) this.keyT = 0; const prev = this.sentW || (this.sentW = {});
+      const W = { g: this.players[1].state, ghp: this.players[1].hp, cr: this.crates.map(c => [Math.round(c.x), Math.round(c.y)]), da: this.doorAmt.map(a => a > 0.5 ? 1 : 0).join(''), lat: [...this.latched], cb: this.crumbles.map(c => c.s).join(''), pl: this.plateOn.map(v => v > 0 ? 1 : 0).join(''), cp: this.cp, pvv: [...this.pvVisited], done: this.done ? 1 : 0 };
+      for (const k in W) { const j = JSON.stringify(W[k]); if (key || prev[k] !== j) { s[k] = W[k]; prev[k] = j; } }
+      if (key) this.sentGc = -1;
       if (this.gcVer !== this.sentGc) { s.gc = [...this.collected]; this.sentGc = this.gcVer; }
       if (this.boss) s.b = this.boss.pack();
       if (this.comp && this.comp.on) s.cm = this.comp.pack();
       Net.send(s);
     } else {
-      if (this.netAcc < 0.033) return; this.netAcc = 0;
+      if (this.netAcc < 0.033) return; this.netAcc = Math.min(0.033, this.netAcc - 0.033);
       const p = this.players[1];
-      Net.send({ t: 'g', p: this.packP(p) });
+      Net.send({ t: 'g', ts: Math.round(Net.now()), p: this.packP(p) });
+      if (this.pendReq && this.pendReq.size) { const nw = performance.now(); for (const [id, r] of this.pendReq) if (nw - r.at > 1200) { r.at = nw; Net.send(r.m, true); } } // unconfirmed pickups: resend (host ignores duplicates)
     }
   }
-  packP(p) { return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.vx), Math.round(p.vy), p.face, p.anim, p.hp, p.state, p.onGround ? 1 : 0, p.inDir || 0, p.inv > 0 ? 1 : 0, p.cap || 0, Math.round(p.cx || 0), Math.round(p.cy || 0), p.skin || 0, p.cvy ? 1 : 0]; }
-  unpackP(p, a) { p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] }; p.face = a[4]; if (p.anim !== a[5]) p.at = 0; p.anim = a[5]; p.hp = a[6]; p.state = a[7]; p.onGround = !!a[8]; p.flash = a[10]; p.vx = a[2]; p.vy = a[3]; p.inDir = a[9]; if (a.length > 11) { p.cap = a[11]; p.cx = a[12]; p.cy = a[13]; p.skin = a[14]; p.cvy = p.cap === 2 && a[15] ? 1 : 0; p.cvx = p.cvx || 1; } }
+  packP(p) { return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.vx), Math.round(p.vy), p.face, p.anim, p.hp, p.state, p.onGround ? 1 : 0, p.inDir || 0, p.inv > 0 ? 1 : 0, p.cap || 0, Math.round(p.cx || 0), Math.round(p.cy || 0), p.skin || 0, p.cvy ? 1 : 0, p.onGround && p.standOn && p.standOn.partner ? 1 : 0]; }
+  // Partner rendering: a ~100 ms interpolation buffer on the shared server clock, light extrapolation (<=120 ms) when packets are late.
+  remoteTarget(p) {
+    const B = p.nbuf; if (!B || !B.length) { const n = p.net; return [n.x, n.y]; }
+    // render ~"one typical packet delay + 100 ms" behind the shared clock: the buffer adapts to this connection's own lateness
+    const D = p.nlate || []; let base = 0; if (D.length > 4) { const sd = [...D].sort((a, b) => a - b); base = sd[Math.floor(sd.length * 0.9)]; }
+    p.ndelay = p.ndelay === undefined ? base + 100 : p.ndelay + (Math.min(600, base + 100) - p.ndelay) * 0.02; const rt = Net.now() - p.ndelay;
+    if (rt <= B[0].ts) return [B[0].x, B[0].y];
+    for (let i = B.length - 1; i > 0; i--) { const a = B[i - 1], b = B[i]; if (rt >= a.ts && rt <= b.ts) { const k = (rt - a.ts) / Math.max(1, b.ts - a.ts); if (Math.abs(b.x - a.x) > 96 || Math.abs(b.y - a.y) > 96) return [b.x, b.y]; return [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k]; } }
+    const L = B[B.length - 1], dt = Math.min(0.15, (rt - L.ts) / 1000); // late: extrapolate a little, then hold
+    return [L.x + L.vx * dt, L.og ? L.y : L.y + Math.min(L.vy, 400) * dt];
+  }
+  unpackP(p, a, ts) { p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] };
+    { const B = p.nbuf || (p.nbuf = []); const t = ts || Net.now(); const late = Net.now() - t; const D = p.nlate || (p.nlate = []); D.push(Math.max(0, late)); if (D.length > 60) D.shift(); if (B.length && t < B[B.length - 1].ts) B.length = 0; B.push({ ts: t, x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8] }); while (B.length > 24 || (B.length > 2 && B[1].ts < Net.now() - 1000)) B.shift(); }
+    if (a.length > 16) { p.onPartner = a[16]; if (a[16]) p.onPartnerAt = Net.now(); } p.face = a[4]; if (p.anim !== a[5]) p.at = 0; p.anim = a[5]; p.hp = a[6]; p.state = a[7]; p.onGround = !!a[8]; p.flash = a[10]; p.vx = a[2]; p.vy = a[3]; p.inDir = a[9]; if (a.length > 11) { p.cap = a[11]; p.cx = a[12]; p.cy = a[13]; p.skin = a[14]; p.cvy = p.cap === 2 && a[15] ? 1 : 0; p.cvx = p.cvx || 1; } }
   onNet(m) {
-    if (m.t === 'g' && Net.isHost) { const p = this.players[1]; const wasState = p.state; this.unpackP(p, m.p); if (wasState === 'bubble' && p.state === 'ok' && !this.revivedAck) { } }
+    if (m.t === 'g' && Net.isHost) { this.unpackP(this.players[1], m.p, m.ts); }
     else if (m.t === 's' && !Net.isHost) {
       if (m.cm) { if (!this.comp) this.comp = new Companions(this); this.comp.unpack(m.cm); }
-      this.unpackP(this.players[0], m.p);
-      if (Math.abs(this.lt - m.lt) > 0.25) this.lt = m.lt + Net.ping / 2000; else this.lt += (m.lt + Net.ping / 2000 - this.lt) * 0.1;
-      const alive = new Set(m.en.map(x => x[0]));
+      this.unpackP(this.players[0], m.p, m.ts);
+      { const want = m.lt + (m.ts && Net.synced ? Math.max(0, Net.now() - m.ts) / 1000 : Net.ping / 2000); if (Math.abs(this.lt - want) > 0.25) this.lt = want; else this.lt += (want - this.lt) * 0.1; }
+      if (m.en) { const alive = new Set(m.en.map(x => x[0]));
       for (const e of this.enemies) { if (!alive.has(e.id)) { if (e.alive) { e.alive = false; this.fx.burst('poof', e.rx, e.ry - 6); } } }
-      for (const [id, x, y, f, st] of m.en) { const e = this.enemies.find(q => q.id === id); if (e) { e.x = x; e.y = y; e.face = f; e.state = st; e.alive = true; } }
-      m.cr.forEach((c, i) => { if (this.crates[i]) { this.crates[i].x = c[0]; this.crates[i].y = c[1]; } });
-      this.doorTarget = [...m.da].map(Number);
-      this.latched = new Set(m.lat); [...m.cb].forEach((s, i) => { if (this.crumbles[i]) { if (this.crumbles[i].s < 2 && +s === 2) this.fx.burst('crumble', this.crumbles[i].x * T, this.crumbles[i].y * T, { col: this.ts.base }); this.crumbles[i].s = +s; } });
-      this.proj = m.pr.map(q => ({ x: q[0], y: q[1], vx: q[2], vy: q[3], kind: q[4], life: 1 }));
-      this.plateOn = [...m.pl].map(Number); if (this.cp !== m.cp) this.cp = m.cp; this.pvVisited = new Set(m.pvv);
-      if (m.gc) { for (const id of m.gc) if (typeof id === 'string' && id[0] === 'K' && !this.collected.has(id) && !(this.keepSeen = this.keepSeen || new Set()).has(id)) { this.keepSeen.add(id); this.keepPop = { id: id.slice(1), t: 0 }; } this.collected = new Set(m.gc); }
+      for (const [id, x, y, f, st] of m.en) { const e = this.enemies.find(q => q.id === id); if (e) { e.x = x; e.y = y; e.face = f; e.state = st; e.alive = true; } } }
+      if (m.cr) m.cr.forEach((c, i) => { if (this.crates[i]) { this.crates[i].x = c[0]; this.crates[i].y = c[1]; } });
+      if (m.da !== undefined) this.doorTarget = [...m.da].map(Number);
+      if (m.lat) this.latched = new Set(m.lat); if (m.cb !== undefined) [...m.cb].forEach((s, i) => { if (this.crumbles[i]) { if (this.crumbles[i].s < 2 && +s === 2) this.fx.burst('crumble', this.crumbles[i].x * T, this.crumbles[i].y * T, { col: this.ts.base }); this.crumbles[i].s = +s; } });
+      if (m.pr) this.proj = m.pr.map(q => ({ x: q[0], y: q[1], vx: q[2], vy: q[3], kind: q[4], life: 1 }));
+      if (m.pl !== undefined) this.plateOn = [...m.pl].map(Number); if (m.cp !== undefined && this.cp !== m.cp) this.cp = m.cp; if (m.pvv) this.pvVisited = new Set(m.pvv);
+      if (m.gc) { for (const id of m.gc) if (typeof id === 'string' && id[0] === 'K' && !this.collected.has(id) && !(this.keepSeen = this.keepSeen || new Set()).has(id)) { this.keepSeen.add(id); this.keepPop = { id: id.slice(1), t: 0 }; }
+        // optimistic pickups: host-confirmed set + my own still-unconfirmed ones (never flicker back, never lost)
+        const gc = new Set(m.gc); if (this.pendReq) for (const [id] of this.pendReq) { if (gc.has(id)) this.pendReq.delete(id); else gc.add(id); } this.collected = gc; }
       if (m.b && this.boss) this.boss.unpack(m.b);
       const me = this.players[1];
       if (m.g === 'ok' && me.state === 'bubble') { }
     } else if (m.t === 'ev') {
+      if (m.e === 'toss') { this.recvToss(m); return; }
       if (Net.isHost) this.onEvent(m);
       else this.onHostEvent(m);
     }
@@ -628,8 +662,7 @@ export class LevelScene {
   onHostEvent(m) {
     const me = this.players[1];
     if (m.e && m.e.startsWith('cap')) { this.onCapEvent(m); return; }
-    if (m.e === 'toss') { me.vy = -TOSS; me.onGround = false; me.vx += m.vx || 0; Audio.sfx('toss'); }
-    else if (m.e === 'revive') { if (me.state === 'bubble') { me.state = 'ok'; me.hp = 2; me.inv = 1.5; me.vy = -200; this.fx.burst('reviveburst', me.x, me.y - 8); Audio.sfx('revive'); } }
+    if (m.e === 'revive') { if (me.state === 'bubble') { me.state = 'ok'; me.hp = 2; me.inv = 1.5; me.vy = -200; this.fx.burst('reviveburst', me.x, me.y - 8); Audio.sfx('revive'); } }
     else if (m.e === 'respawn') { me.state = 'ok'; me.hp = me.max; me.x = m.x; me.y = m.y; me.vx = me.vy = 0; me.safe = { x: m.x, y: m.y }; me.inv = 1.5; }
     else if (m.e === 'heal') { if (me.state === 'bubble') { me.state = 'ok'; } me.hp = me.max; Audio.sfx('heart'); }
     else if (m.e === 'bhurt') { this.hurt(me, 1, m.kx || 0); }

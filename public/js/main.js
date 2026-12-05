@@ -198,13 +198,17 @@ const app = window.app = {
   },
   swapChars() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'swapchars' }); return; } this.chars = [this.chars[1], this.chars[0]]; if (this.mode === 'online') Net.send({ t: 'chars', chars: this.chars }); },
   wireNet() {
-    Net.on('guest', () => { Audio.sfx('join'); this.toast([{ who: 'narr', text: 'Your friend joined! Together again.' }]); if (this.desc && this.desc.s !== 'lobby') Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true }); else Net.send({ t: 'chars', chars: this.chars, prog: this.progress }); });
+    Net.on('guest', () => { Audio.sfx('join'); this.toast([{ who: 'narr', text: 'Your friend joined! Together again.' }]); if (this.desc && this.desc.s !== 'lobby') { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, gp }); } else Net.send({ t: 'chars', chars: this.chars, prog: this.progress }); });
     Net.on('hosted', (m) => { if (m.save && m.save.v === 2) { const local = this.progress; const srv = m.save; if (Object.keys(srv.done || {}).length > Object.keys(local.done || {}).length) this.progress = { ...DEFAULT_PROGRESS(), ...srv }; } if (m.guest) Net.emit('guest', {}); });
     Net.on('guestleft', () => { Audio.sfx('leave'); this.toast([{ who: 'narr', text: 'Your friend dropped out. They can rejoin with the same link; the game keeps going.' }]); });
     Net.on('hostleft', () => { this.toast([{ who: 'narr', text: 'The host disconnected. Waiting for them to come back...' }]); });
     Net.on('joined', () => { Audio.sfx('join'); });
     Net.on('error', (m) => { Audio.sfx('error'); if (this.desc && this.desc.s !== 'join') this.goto({ s: 'join' }, true); });
-    Net.on('scene', (m) => { if (Net.isHost) return; this.chars = m.chars; if (m.prog) this.progress = m.prog; if (m.d.s === 'step') this.cur = { ci: m.d.ci, si: m.d.si }; this.desc = m.d; this.build(m.d); });
+    Net.on('scene', (m) => { if (Net.isHost) return; this.chars = m.chars; if (m.prog) this.progress = m.prog;
+      // reconnect resume: already in that exact scene => keep playing (no reset); otherwise build it and put me back where I was
+      const same = m.sync && this.desc && this.scene && JSON.stringify(this.desc) === JSON.stringify(m.d); this.resumed = !!same; if (same) return;
+      if (m.d.s === 'step') this.cur = { ci: m.d.ci, si: m.d.si }; this.desc = m.d; this.build(m.d);
+      const sc = this.scene; if (m.sync && m.gp && sc && sc.players && sc.players[1]) { const p = sc.players[1]; p.x = p.rx = m.gp.x; p.y = p.ry = m.gp.y; p.hp = Math.max(1, m.gp.hp || p.hp); p.safe = { x: p.x, y: p.y }; if (sc.snapCam) sc.snapCam(); } });
     Net.on('keep', (m) => { if (!Net.isHost) { if (!this.progress.artifacts.includes(m.id)) this.progress.artifacts.push(m.id); this.keepToast(m.id); } });
     Net.on('chars', (m) => { if (!Net.isHost) { this.chars = m.chars; if (m.prog) this.progress = m.prog; } });
     Net.on('toast', (m) => { if (!Net.isHost) this.toast(m.lines, false); });

@@ -1,0 +1,243 @@
+{
+ "url": "http://127.0.0.1:8787/",
+ "tag": "local",
+ "checks": {
+  "clock sync (host vs guest offset)": {
+   "pass": true,
+   "diffMs": 0
+  },
+  "partner motion smooth on host": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.77,
+   "sd": 0.42,
+   "maxStep": 2.69,
+   "stalls": 3
+  },
+  "partner motion smooth on guest": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.66,
+   "sd": 0.56,
+   "maxStep": 3.87,
+   "stalls": 4
+  },
+  "host boosts guest (boost resolved on guest phone)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "guest boosts host (was broken: host ignored guest toss)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "optimistic gem pickup (instant, confirmed, counted once)": {
+   "pass": true,
+   "guestSeesMs": 3,
+   "hostConfirmMs": 0,
+   "counted": 1,
+   "guestKeepsIt": true
+  },
+  "guest WiFi drop: artifact kept + no level reset": {
+   "pass": true,
+   "artifact": "a01",
+   "host": {
+    "got": true,
+    "prog": true
+   },
+   "guestAfter": {
+    "tag": "same-scene",
+    "x": 3528,
+    "y": 208,
+    "reconnects": 1
+   },
+   "guestBefore": {
+    "x": 3528,
+    "y": 208
+   }
+  },
+  "host WiFi drop: same room, both keep playing": {
+   "pass": true,
+   "code": "HSTP",
+   "hostTag": "host-scene",
+   "guestTag": "same-scene",
+   "guestPeer": true
+  },
+  "bandwidth (host + guest)": {
+   "pass": true,
+   "host": {
+    "bytesPerSec": 7223,
+    "msgsPerSec": 25,
+    "avgMsgBytes": 285
+   },
+   "guest": {
+    "bytesPerSec": 2457,
+    "msgsPerSec": 30,
+    "avgMsgBytes": 81
+   }
+  },
+  "mini clock alignment (guest pt vs host pt now)": {
+   "pass": true,
+   "ptErrMs": [
+    -1,
+    -1,
+    -1,
+    0,
+    -2,
+    0,
+    -18,
+    -1,
+    -1,
+    -1
+   ],
+   "maxAbs": 18
+  },
+  "ping pong: perfect guest tracking never loses to lag": {
+   "pass": true,
+   "score": [
+    0,
+    0
+   ],
+   "best": 10,
+   "rally": 10,
+   "state": "play"
+  }
+ },
+ "rttHost": {
+  "n": 12,
+  "last": 1,
+  "min": 0,
+  "avg": 1,
+  "p50": 1,
+  "p95": 2,
+  "max": 2,
+  "jitter": 1,
+  "offset": 0
+ },
+ "rttGuest": {
+  "n": 12,
+  "last": 1,
+  "min": 0,
+  "avg": 1,
+  "p50": 1,
+  "p95": 3,
+  "max": 3,
+  "jitter": 1,
+  "offset": 0
+ },
+ "clockDiffMs": 0,
+ "smoothHostSeesGuest": {
+  "frames": 88,
+  "meanStep": 1.77,
+  "sd": 0.42,
+  "maxStep": 2.69,
+  "stalls": 3
+ },
+ "smoothGuestSeesHost": {
+  "frames": 88,
+  "meanStep": 1.66,
+  "sd": 0.56,
+  "maxStep": 3.87,
+  "stalls": 4
+ },
+ "boostGuestOnHost": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "boostHostOnGuest": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "pickup": {
+  "guestSeesMs": 3,
+  "hostConfirmMs": 0,
+  "counted": 1,
+  "guestKeepsIt": true
+ },
+ "drop": {
+  "artifact": "a01",
+  "host": {
+   "got": true,
+   "prog": true
+  },
+  "guestAfter": {
+   "tag": "same-scene",
+   "x": 3528,
+   "y": 208,
+   "reconnects": 1
+  },
+  "guestBefore": {
+   "x": 3528,
+   "y": 208
+  }
+ },
+ "hostDrop": {
+  "code": "HSTP",
+  "hostTag": "host-scene",
+  "guestTag": "same-scene",
+  "guestPeer": true
+ },
+ "bandwidth": {
+  "host": {
+   "bytesPerSec": 7223,
+   "msgsPerSec": 25,
+   "avgMsgBytes": 285
+  },
+  "guest": {
+   "bytesPerSec": 2457,
+   "msgsPerSec": 30,
+   "avgMsgBytes": 81
+  }
+ },
+ "miniClock": {
+  "ptErrMs": [
+   -1,
+   -1,
+   -1,
+   0,
+   -2,
+   0,
+   -18,
+   -1,
+   -1,
+   -1
+  ],
+  "maxAbs": 18
+ },
+ "pingpong": {
+  "score": [
+   0,
+   0
+  ],
+  "best": 10,
+  "rally": 10,
+  "state": "play"
+ },
+ "rttHostEnd": {
+  "n": 60,
+  "last": 1,
+  "min": 0,
+  "avg": 1,
+  "p50": 1,
+  "p95": 3,
+  "max": 10,
+  "jitter": 1,
+  "offset": 0
+ },
+ "rttGuestEnd": {
+  "n": 60,
+  "last": 1,
+  "min": 0,
+  "avg": 1,
+  "p50": 1,
+  "p95": 2,
+  "max": 14,
+  "jitter": 0,
+  "offset": 1
+ },
+ "errors": [
+  "guest PAGEERR InvalidStateError: Failed to start the audio device",
+  "host PAGEERR InvalidStateError: Failed to start the audio device"
+ ]
+}
