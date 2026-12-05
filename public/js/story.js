@@ -219,7 +219,7 @@ export const SCENES = {
     { who: 'james', mood: 'shock', text: 'I was joking. Sarah. I was JOKING.', emote: { james: '!' } },
     N('Key artifact found: The Lucky Lighter.'),
   ] },
-  luna_goodbye: { interior: 'apartment', ts: 'city', pos: { james: 7.2, sarah: 8.8 }, props: [{ k: 'couch', x: 11 }, { k: 'luna', cat: true, x: 11, dy: -9, act: 'curl', until: 9 }, { k: 'luna', x: 11, dy: -26, rise: true, from: 9 }], title: 'THAT AUTUMN', lines: [
+  luna_goodbye: { music: 'ch2', interior: 'apartment', ts: 'city', pos: { james: 7.2, sarah: 8.8 }, props: [{ k: 'couch', x: 11 }, { k: 'luna', cat: true, x: 11, dy: -9, act: 'curl', until: 9 }, { k: 'luna', x: 11, dy: -26, rise: true, from: 9 }], title: 'THAT AUTUMN', lines: [
     N('That autumn, Luna got slow. She still found every sunny spot in the apartment. She just needed longer to climb into it.'),
     { who: 'sarah', mood: 'sad', text: 'She barely touched her dinner.', anim: { james: 'sit', sarah: 'sit' } },
     { who: 'james', mood: 'sad', text: 'I know. The vet said it\'s just... time. She\'s had a lot of good ones.' , anim: { james: 'sit', sarah: 'sit' } },
@@ -239,7 +239,7 @@ export const SCENES = {
     N('From now on, an angel Luna floats beside you. When a friend goes down, TAP her glowing halo to bring them back. She needs a moment to rest between visits.'),
   ] },
   // ---------------- CHAPTER III: THE BIG EASY (New Orleans)
-  nola_arrive: { bg: 'nola', ts: 'city', set: ['market', 15], pos: { james: 3, sarah: 5 }, npc: { mae: 9 }, props: [{ k: 'stall', x: 9, sign: 'BEIGNETS', goods: ['#fff6e0', '#fff6e0', '#fff6e0', '#e8d0a0'] }], title: 'CHAPTER III', lines: [
+  nola_arrive: { music: 'nola', bg: 'nola', ts: 'city', set: ['market', 15], pos: { james: 3, sarah: 5 }, npc: { mae: 9 }, props: [{ k: 'stall', x: 9, sign: 'BEIGNETS', goods: ['#fff6e0', '#fff6e0', '#fff6e0', '#e8d0a0'] }], title: 'CHAPTER III', lines: [
     N('A year of Thursdays later. Two plane tickets. One very humid city. New Orleans, Louisiana.'),
     N('Something small and golden bobbed along beside the taxi window the whole way in. Neither of them said anything. Both of them smiled.'),
     { who: 'sarah', mood: 'happy', text: 'James. JAMES. It smells like powdered sugar and jazz.', anim: { sarah: 'cheer' }, move: { sarah: 7 } },
@@ -249,7 +249,7 @@ export const SCENES = {
     { who: 'mae', mood: 'smile', text: 'Go on, explore. Grab every beignet you see. Powdered sugar is a lifestyle down here.' },
     N('TIP: Beignets replace gems in the market. Trinkets are hidden in the stalls.'),
   ] },
-  jewel_stall: { bg: 'nola', ts: 'city', set: ['market', 3], pos: { james: 6, sarah: 8 }, npc: { evie: 16 }, title: 'A SIDE STREET',
+  jewel_stall: { music: 'nola', bg: 'nola', ts: 'city', set: ['market', 3], pos: { james: 6, sarah: 8 }, npc: { evie: 16 }, title: 'A SIDE STREET',
     props: [{ k: 'stall', x: 15, sign: "EVIE'S", goods: ['#e8c878', '#c8c8d0', '#d8b04a', '#fff6e0'], jewel: true }], lines: [
     N('Just past the last beignet stand, a little jewelry stall winked in the shade. Rings and earrings, each one catching a different piece of the afternoon.'),
     { who: 'sarah', mood: 'happy', text: 'James. JAMES. Look at these.', move: { sarah: 13 }, anim: { sarah: 'cheer' } },
@@ -261,7 +261,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'I want you to help pick. It only counts if we both like it.' },
     N('JEWELRY: each phone taps a charm. When you both pick the SAME one, Evie makes the ring.'),
   ] },
-  trombone: { bg: 'nola', ts: 'city', pos: { james: 6, sarah: 8 }, npc: { earl: 14 }, props: [{ k: 'lamp', x: 17 }], lines: [
+  trombone: { music: 'nola', bg: 'nola', ts: 'city', pos: { james: 6, sarah: 8 }, npc: { earl: 14 }, props: [{ k: 'lamp', x: 17 }], lines: [
     N('On the corner of Decatur Street, a trombone is laughing out loud.'),
     { who: 'earl', mood: 'happy', text: 'Hey now! You two look like you need a song. Big Earl takes requests. Tips take requests faster.', play: 'earl' },
     { who: 'james', mood: 'smile', text: '...', choice: { id: 'earl_song', by: 'james', q: 'Request a song from Big Earl...', opts: [
@@ -272,7 +272,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'I\'m dancing. I can\'t help it. My feet are making decisions without me.', anim: { sarah: 'cheer', james: 'cheer' }, play: 'earl' },
     { who: 'earl', mood: 'happy', text: 'That\'s the city, baby. Now YOU play it back to me. Second line! Keep it moving!' },
   ] },
-  saints: { bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 10 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'bleachers', x: 11 }], title: 'GAME NIGHT', lines: [
+  saints: { music: 'nola_stadium', bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 10 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'bleachers', x: 11 }], title: 'GAME NIGHT', lines: [
     N('That night: the Saints game. Seventy thousand people in black and gold. Two very real tickets, Section 112, Row 39.'),
     { who: 'james', mood: 'happy', text: 'WHO DAT! ...What did I just yell? Everyone was yelling it.', anim: { james: 'cheer' } },
     { who: 'sarah', mood: 'happy', text: 'I got us popcorn. The big one. It\'s... wow. It is SO salty.', emote: { sarah: '!' } },
@@ -286,14 +286,14 @@ export const SCENES = {
     { who: 'bubba', mood: 'happy', text: 'Ha! Y\'all are alright. Pass that popcorn back here.' },
     N('SALTY POPCORN: catch the popcorn Bubba tosses over the row. Fluffy kernels are good. Big salt clumps make you pucker.'),
   ] },
-  saints_leave: { bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 10 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'bleachers', x: 11 }], lines: [
+  saints_leave: { music: 'nola_stadium', bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 10 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'bleachers', x: 11 }], lines: [
     N('First quarter: popcorn. Second quarter: the longest bathroom line in Louisiana. Third quarter: ...'),
     { who: 'sarah', mood: 'chill', text: 'James. My mouth is a desert. And the hotel bed has those fancy pillows.' },
     { who: 'james', mood: 'happy', text: 'Leave a pro football game early? ...Yeah. Best game I never watched.', anim: { james: 'cheer' } },
     { who: 'bubba', mood: 'happy', text: 'Leaving already? Drive safe, lovebirds! Penalty\'s been served!' },
     N('They had a great time and never really watched the game. Now they just have to get OUT of the stadium.'),
   ] },
-  violin_spot: { bg: 'nola', ts: 'city', night: true, pos: { james: 3, sarah: 5 }, npc: { roxy: 13 }, props: [{ k: 'lamp', x: 9, on: true }, { k: 'lamp', x: 18, on: true }], play: 'roxy', lines: [
+  violin_spot: { music: 'nola_violin', bg: 'nola', ts: 'city', night: true, pos: { james: 3, sarah: 5 }, npc: { roxy: 13 }, props: [{ k: 'lamp', x: 9, on: true }, { k: 'lamp', x: 18, on: true }], play: 'roxy', lines: [
     N('Out of the stadium, salty and happy, on the walk back to the hotel, a sound stops them cold.'),
     { who: 'sarah', mood: 'shock', text: 'Is that... a VIOLIN? Playing a ROCK song?', emote: { sarah: '!' }, play: 'roxy' },
     { who: 'roxy', mood: 'happy', text: 'Good evening, New Orleans! This one goes out to everyone who left the game early!', play: 'roxy' },
@@ -301,7 +301,7 @@ export const SCENES = {
     { who: 'james', mood: 'happy', text: 'Go on. Go be her biggest fan. I\'ll play air violin.', move: { james: 8 } },
     N('ROCK STAR BUSKER: one of you plays along with the violin. The other hypes Sarah\'s excitement and the crowd. Fill the meter!'),
   ] },
-  bite: { bg: 'nola', ts: 'city', night: true, pos: { james: 8, sarah: 10.5 }, props: [{ k: 'barfront', x: 15 }, { k: 'lamp', x: 4, on: true }, { k: 'lamp', x: 21, on: true }], title: 'THE BLACKSMITH\'S REST', lines: [
+  bite: { music: 'nola_club', bg: 'nola', ts: 'city', night: true, pos: { james: 8, sarah: 10.5 }, props: [{ k: 'barfront', x: 15 }, { k: 'lamp', x: 4, on: true }, { k: 'lamp', x: 21, on: true }], title: 'THE BLACKSMITH\'S REST', lines: [
     N('Past midnight in the French Quarter. Outside The Blacksmith\'s Rest, "the oldest bar on the street, allegedly," a candle flickers in a crooked window.'),
     { who: 'james', mood: 'smile', text: 'Built in seventeen-something. Pirates drank here. Supposedly. I read the plaque.', face: { james: 1 } },
     { who: 'sarah', mood: 'smile', text: 'You read the whole plaque out loud. In a little pirate voice.' },
@@ -318,7 +318,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'You love it.' },
     { who: 'james', mood: 'happy', text: '...I love it.', emote: { james: 'heart', sarah: 'heart' } },
   ] },
-  riverwalk: { bg: 'river', ts: 'city', pos: { james: 4, sarah: 9 }, npc: { ansel: 15 }, props: [{ k: 'camera', x: 13 }], lines: [
+  riverwalk: { music: 'nola', bg: 'river', ts: 'city', pos: { james: 4, sarah: 9 }, npc: { ansel: 15 }, props: [{ k: 'camera', x: 13 }], lines: [
     N('Next morning. A slow walk along the Mississippi River. Big brown water. Big slow boats.'),
     { who: 'ansel', mood: 'smile', text: 'Pardon me, miss. You have a face from another century. May I take your portrait?' },
     { who: 'sarah', mood: 'shock', text: 'With THAT? Is that camera older than this river?', emote: { sarah: '?' } },
@@ -327,7 +327,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'smile', text: 'I have never held still in my life. My feet make decisions without me.', emote: { sarah: '!' } },
     N('OLD CAMERA: pick a pose together, then hold your thumbs perfectly still on both phones while the shutter is open.'),
   ] },
-  circus: { bg: 'river', ts: 'city', pos: { james: 4, sarah: 6 }, npc: { corvin: 14 }, props: [{ k: 'steps', x: 14 }], dy: { corvin: 12 }, play: 'corvin', lines: [
+  circus: { music: 'nola_circus', bg: 'river', ts: 'city', pos: { james: 4, sarah: 6 }, npc: { corvin: 14 }, props: [{ k: 'steps', x: 14 }], dy: { corvin: 12 }, play: 'corvin', lines: [
     N('Evening. Stone steps down to the river. A man in a battered top hat and a dark ringmaster coat, painted like a sad clown.'),
     N('He plays an old acoustic guitar. The song is slow and soulful, like it has been carried a long way.'),
     { who: 'corvin', mood: 'sad', text: '...and the river took the circus, and the circus took my heart...', play: 'corvin' },
@@ -337,24 +337,24 @@ export const SCENES = {
     { who: 'corvin', mood: 'smile', text: 'One more? This one needs a little light.' },
     N('Sarah dug out every coin she had. James found his lucky lighter.'),
   ] },
-  sandwich: { bg: 'garden', ts: 'meadow', set: ['streetcar', 10], pos: { james: 15, sarah: 17 }, lines: [
+  sandwich: { music: 'nola', bg: 'garden', ts: 'meadow', set: ['streetcar', 10], pos: { james: 15, sarah: 17 }, lines: [
     N('The last morning. The green streetcar rumbles back to their hotel in the Garden District.'),
     { who: 'sarah', mood: 'happy', text: 'Okay. I need it. The bacon, egg and cheese. The one from the hotel cafe.' },
     { who: 'james', mood: 'happy', text: 'Two bacon egg and cheese, please. Extra everything.', emote: { james: 'heart' } },
     N('The cafe is slammed. The cook waves them behind the counter: "You two want it fast? Grab an apron."'),
   ] },
-  sandwich_eat: { bg: 'garden', ts: 'meadow', set: ['streetcar', 10], pos: { james: 15, sarah: 17 }, lines: [
+  sandwich_eat: { music: 'nola', bg: 'garden', ts: 'meadow', set: ['streetcar', 10], pos: { james: 15, sarah: 17 }, lines: [
     { who: 'sarah', mood: 'chill', text: '...', anim: { sarah: 'sit' }, emote: { sarah: 'heart' } },
     { who: 'sarah', mood: 'happy', text: 'This is the best sandwich in the history of sandwiches. I\'m not being dramatic.', anim: { sarah: 'cheer' } },
     { who: 'james', mood: 'happy', text: 'You are being a little dramatic. But you\'re also right.', anim: { james: 'cheer' } },
   ] },
-  nola_postcard: { bg: 'nola', ts: 'city', set: ['market', 6], postcard: 'NEW ORLEANS', pos: { james: 13, sarah: 15 }, lines: [
+  nola_postcard: { music: 'nola', bg: 'nola', ts: 'city', set: ['market', 6], postcard: 'NEW ORLEANS', pos: { james: 13, sarah: 15 }, lines: [
     { who: 'sarah', mood: 'happy', text: 'Dear Us. Wish you were here. Wait. We were here.', anim: { sarah: 'cheer' } },
     { who: 'james', mood: 'happy', text: 'Beignets. Big Earl. Nachos. That violin. The tintype. The Raven. The sandwich.', emote: { james: 'heart' } },
     N('Greetings from New Orleans. This was a great chapter.'),
   ] },
   // ---------------- CHAPTER IV: COLD CABIN (Vermont)
-  vt_arrive: { bg: 'vtwoods', ts: 'autumn', set: ['cabin', 14], pos: { james: 3, sarah: 5 }, npc: { hank: 10 }, cold: true, title: 'CHAPTER IV', lines: [
+  vt_arrive: { music: 'vermont', bg: 'vtwoods', ts: 'autumn', set: ['cabin', 14], pos: { james: 3, sarah: 5 }, npc: { hank: 10 }, cold: true, title: 'CHAPTER IV', lines: [
     N('Autumn, Vermont. Red and gold woods. One "primitive" cabin, booked online for a very good price.'),
     { who: 'hank', mood: 'smile', text: 'Welcome! Here\'s your cabin. No heat, no water, no frills. Woodstove works. Mostly.' },
     { who: 'james', mood: 'shock', text: 'Mostly?', emote: { james: '?' } },
@@ -363,7 +363,7 @@ export const SCENES = {
     { who: 'james', mood: 'happy', text: 'Gently lost. Recoverably lost.' },
     N('TIP: It\'s cold out here. Your breath puffs. Keep moving to keep warm.'),
   ] },
-  vt_cabin: { interior: 'cabin', ts: 'snow', pos: { james: 9, sarah: 11 }, cold: true, props: [{ k: 'stove', x: 4 }, { k: 'bed', x: 16 }, { k: 'woodpile', x: 1.5 }], fire: 0, title: '9:40 PM', lines: [
+  vt_cabin: { music: 'woods', interior: 'cabin', ts: 'snow', pos: { james: 9, sarah: 11 }, cold: true, props: [{ k: 'stove', x: 4 }, { k: 'bed', x: 16 }, { k: 'woodpile', x: 1.5 }], fire: 0, title: '9:40 PM', lines: [
     N('Night one. The stove is out. It is, as Hank promised, a little nippy.'),
     { who: 'james', mood: 'hurt', text: 'I c-c-can\'t feel my f-face. Is my face still there?', anim: { james: 'shiver', sarah: 'shiver' } },
     { who: 'sarah', mood: 'hurt', text: 'Your f-face is fine. My n-nose fell off an hour ago.', anim: { james: 'shiver', sarah: 'shiver' } },
@@ -372,7 +372,7 @@ export const SCENES = {
     { who: 'james', mood: 'happy', text: 'Friend burrito. Science. Okay.', emote: { james: 'heart' } },
     N('KEEP THE FIRE GOING: one of you chops and fetches kindling. The other feeds the stove and keeps the blanket warm. The night gets colder!'),
   ] },
-  vt_night: { sky: 'stars', bg: 'vtnight', ts: 'snow', set: ['cabin', 16], snow: true, cold: true, pos: { james: 8, sarah: 10 }, title: '2:13 AM', lines: [
+  vt_night: { music: 'woods', sky: 'stars', bg: 'vtnight', ts: 'snow', set: ['cabin', 16], snow: true, cold: true, pos: { james: 8, sarah: 10 }, title: '2:13 AM', lines: [
     N('2 AM. They step outside, wrapped in the blanket, because the stars are too loud to ignore.'),
     { who: 'sarah', mood: 'chill', text: 'Okay. Freezing. But look at that sky.', emote: { sarah: 'star' } },
     { who: 'james', mood: 'chill', text: 'Reminds me of a parking lot I know.' },
@@ -382,7 +382,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'Best freezing night of my life.', artifact: 'a43' },
     N('Artifact found: A page from the cabin guestbook.'),
   ] },
-  vt_summit: { bg: 'summit', ts: 'autumn', pos: { james: 6, sarah: 8 }, npc: { hank: 14 }, lines: [
+  vt_summit: { music: 'vermont', bg: 'summit', ts: 'autumn', pos: { james: 6, sarah: 8 }, npc: { hank: 14 }, lines: [
     N('Their last afternoon in Vermont, the cold finally broke. Hank pointed his walking stick up the mountain behind the cabin.'),
     { who: 'hank', mood: 'smile', text: 'Summit\'s an hour and change. Best sunset in the county. Take something to sit on.' },
     { who: 'sarah', mood: 'happy', text: 'I brought something better.', anim: { sarah: 'cheer' } },
@@ -391,7 +391,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'I carried a hammock across the country.' },
     { who: 'james', mood: 'happy', text: 'Then I\'m carrying it up the mountain.', emote: { sarah: 'heart' } },
   ] },
-  vt_sunset: { bg: 'summit', ts: 'autumn', night: true, pos: { james: 11.3, sarah: 12.7 }, dy: { james: 22, sarah: 22 }, props: [{ k: 'hammock', x: 12, w: 80, swing: 0 }], lines: [
+  vt_sunset: { music: 'sunset', bg: 'summit', ts: 'autumn', night: true, pos: { james: 11.3, sarah: 12.7 }, dy: { james: 22, sarah: 22 }, props: [{ k: 'hammock', x: 12, w: 80, swing: 0 }], lines: [
     { who: 'narr', anim: { james: 'sit', sarah: 'sit' }, text: 'The sun went down behind six ridges, one at a time. Orange, then pink, then a purple so deep it felt like you could fall into it.' },
     { who: 'sarah', mood: 'chill', text: 'Can we just... stay here? Forever?' },
     { who: 'james', mood: 'smile', text: 'The hammock\'s rated for two. Not for forever.' },
@@ -402,7 +402,7 @@ export const SCENES = {
     { who: 'james', mood: 'happy', text: 'Always.', emote: { james: 'heart', sarah: 'heart' } },
     N('They walked down in the dark with one headlamp between them, the two carabiners clipped together on Sarah\'s belt loop.'),
   ] },
-  vt_postcard: { bg: 'vtsnow', ts: 'snow', set: ['cabin', 7], postcard: 'VERMONT', snow: true, cold: true, pos: { james: 13, sarah: 15 }, lines: [
+  vt_postcard: { music: 'vermont', bg: 'vtsnow', ts: 'snow', set: ['cabin', 7], postcard: 'VERMONT', snow: true, cold: true, pos: { james: 13, sarah: 15 }, lines: [
     { who: 'james', mood: 'happy', text: 'Dear Hank. Five stars. Would freeze again.', anim: { james: 'cheer' } },
     { who: 'sarah', mood: 'happy', text: 'P.S. We stole a pinecone. It\'s a nice pinecone.', emote: { sarah: 'heart' } },
     N('Greetings from Vermont. Cold nights. Warm friends.'),
@@ -463,7 +463,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'smile', text: 'Home. I think I\'m ready to love a street that smells like onions.' },
     N('They packed the ponchos, the key, and the zip line tag Sarah refused to take off. Then they drove south, still a little deaf, still grinning.'),
   ] },
-  deli_arrive: { bg: 'dusk', ts: 'city', set: ['deli', 15], stink: 1, pos: { james: 3, sarah: 5 }, npc: { vic: 11, walt: 20 }, props: [{ k: 'boxes', x: 7, n: 4, label: 'OUR STUFF' }], title: 'AND THEN, HOME', lines: [
+  deli_arrive: { music: 'deli', bg: 'dusk', ts: 'city', set: ['deli', 15], stink: 1, pos: { james: 3, sarah: 5 }, npc: { vic: 11, walt: 20 }, props: [{ k: 'boxes', x: 7, n: 4, label: 'OUR STUFF' }], title: 'AND THEN, HOME', lines: [
     N('Back from the falls, ears still ringing. A couple of years later: moving day.'),
     { who: 'sarah', mood: 'happy', text: 'Third floor. Both our names on one mailbox. Roommates! James, this is it.', anim: { sarah: 'cheer' } },
     { who: 'james', mood: 'shock', text: 'We live above the... Brooklyn Deli.' },
@@ -479,7 +479,7 @@ export const SCENES = {
     { who: 'walt', mood: 'happy', text: 'Then we\'re gonna get along fine.', emote: { walt: 'heart' } },
     N('TIP: Stinkbulbs live in the stairwell. Three flights up. Boost each other.'),
   ] },
-  deli_home: { interior: 'apartment', ts: 'city', stink: 0.4, pos: { james: 8, sarah: 12 }, props: [{ k: 'couch', x: 10 }, { k: 'boxes', x: 18, n: 3 }, { k: 'luna', x: 15, dy: -44, from: 11, until: 12 }], title: '11:20 PM', lines: [
+  deli_home: { music: 'deli', interior: 'apartment', ts: 'city', stink: 0.4, pos: { james: 8, sarah: 12 }, props: [{ k: 'couch', x: 10 }, { k: 'boxes', x: 18, n: 3 }, { k: 'luna', x: 15, dy: -44, from: 11, until: 12 }], title: '11:20 PM', lines: [
     N('Their first home together. One room, one window, one radiator with opinions.'),
     { who: 'james', mood: 'happy', text: 'The couch fits! Mostly! One arm is in the hallway, but that\'s the hallway\'s problem.' },
     { who: 'sarah', mood: 'happy', text: '...', choice: { id: 'first_wall', by: 'sarah', q: 'First thing on our wall...', opts: [
@@ -501,7 +501,7 @@ export const SCENES = {
     N('On the windowsill, just for a second: a tiny black cat, a soft glow, and a halo no bigger than a ring. Then only moonlight.'),
     N('A home isn\'t the square feet. It\'s who is laughing in them.'),
   ] },
-  office: { bg: 'office', ts: 'city', pos: { sarah: 7, james: -3 }, npc: { david: 14 }, title: 'BROOKSTONE TEAM REALTY', lines: [
+  office: { music: 'muzak', bg: 'office', ts: 'city', pos: { sarah: 7, james: -3 }, npc: { david: 14 }, title: 'BROOKSTONE TEAM REALTY', lines: [
     N('Meanwhile, rent above the Brooklyn Deli was not going to pay itself. Sarah took a job at a real estate office.'),
     N('Brookstone Team Realty. The sign says: "There is no I in TEAM."'),
     { who: 'sarah', mood: 'smile', text: '(There are two in "David is insufferable.")' },
@@ -520,7 +520,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'Always.', emote: { sarah: 'star', james: 'star' } },
     N('TIP: One of you punches his buzzword posters back at him. The other topples his trophy shelf. Real teamwork.'),
   ] },
-  quit: { bg: 'office', ts: 'city', pos: { sarah: 9, james: 6 }, npc: { david: 15 }, lines: [
+  quit: { music: 'deli', bg: 'office', ts: 'city', pos: { sarah: 9, james: 6 }, npc: { david: 15 }, lines: [
     { who: 'david', mood: 'hurt', text: 'Okay! Okay. Let\'s circle back. Let\'s take this offline. Let\'s SYNERGIZE.' },
     { who: 'sarah', mood: 'smile', text: 'David.' },
     { who: 'david', mood: 'shock', text: '...Yes?' },
@@ -532,7 +532,7 @@ export const SCENES = {
     N('She walked out into the sunshine with a cardboard box, a stapler she was definitely keeping, and her best friend.'),
     N('Key artifact found: The Resignation Letter.'),
   ] },
-  kayak_putin: { bg: 'preserve', ts: 'meadow', pos: { james: 7, sarah: 9 }, npc: { austin: 14, alex: 16 }, props: [{ k: 'kayaks', x: 20 }], lines: [
+  kayak_putin: { music: 'river', bg: 'preserve', ts: 'meadow', pos: { james: 7, sarah: 9 }, npc: { austin: 14, alex: 16 }, props: [{ k: 'kayaks', x: 20 }], lines: [
     N('The first real summer above the deli. Sarah had no job, no David, and no plans. James had two friends with kayaks.'),
     { who: 'austin', mood: 'happy', text: 'There she is! The woman who quit Brookstone! Legend.', anim: { austin: 'cheer' } },
     { who: 'alex', mood: 'smile', text: 'Hi Sarah. Austin made a playlist. I apologize in advance.' },
@@ -543,7 +543,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'James. Sync with me. Stroke, stroke, stroke.', anim: { sarah: 'cheer' } },
     { who: 'james', mood: 'happy', text: 'After the hammock knots? We could paddle across the ocean.' },
   ] },
-  bridge: { bg: 'preserve', ts: 'meadow', pos: { james: 9, sarah: 11 }, npc: { austin: 6.5, alex: 13.5 }, dy: { james: 50, sarah: 50, austin: 50, alex: 50 }, props: [{ k: 'footbridge', x: 12, w: 220 }], lines: [
+  bridge: { music: 'river', bg: 'preserve', ts: 'meadow', pos: { james: 9, sarah: 11 }, npc: { austin: 6.5, alex: 13.5 }, dy: { james: 50, sarah: 50, austin: 50, alex: 50 }, props: [{ k: 'footbridge', x: 12, w: 220 }], lines: [
     N('Four miles in, the river bent under an old wooden walking bridge. Austin stood up in his kayak and pointed.'),
     { who: 'austin', mood: 'happy', text: 'Tradition. Everybody off the bridge. Undies only. It\'s the rules.', emote: { austin: '!' } },
     { who: 'james', mood: 'shock', text: 'Since WHEN is this a tradition?', emote: { james: '?' } },
@@ -639,7 +639,7 @@ export const SCENES = {
     N('For a while, they were heroes. The city knew their names. The usual table got a little plaque.'),
     N('Key artifact found: Sgt. Ruiz\'s Spare Badge.'),
   ] },
-  thefall: { bg: 'quarry', ts: 'meadow', pos: { james: 7, sarah: 10 }, title: 'ACT II: APART', lines: [
+  thefall: { music: 'fall', bg: 'quarry', ts: 'meadow', pos: { james: 7, sarah: 10 }, title: 'ACT II: APART', lines: [
     N('Four years later. Life does not care how many crooks you caught.'),
     N('It started with a letter taped to the Brooklyn Deli door. The building had been sold.'),
     { who: 'sarah', mood: 'mad', text: 'Sold to... "Brookstone Team Realty. Excellence Through Synergy." You have GOT to be kidding me.', emote: { sarah: '!' } },
@@ -673,7 +673,7 @@ export const SCENES = {
     N('Which is exactly when life tends to change.'),
     N('Key artifact found: The Lantern.'),
   ] },
-  goodbye: { bg: 'station', ts: 'highland', set: ['station', 10], pos: { james: 7, sarah: 10 }, capFrom: 8, npc: { conductor: 16 }, title: 'CHAPTER VIII', lines: [
+  goodbye: { music: 'lonely', bg: 'station', ts: 'highland', set: ['station', 10], pos: { james: 7, sarah: 10 }, capFrom: 8, npc: { conductor: 16 }, title: 'CHAPTER VIII', lines: [
     N('Six years later. Central Station. Two tickets. Two directions.'),
     { who: 'james', mood: 'sad', text: 'East coast. The workshop job. It\'s the thing I always wanted.' },
     { who: 'sarah', mood: 'sad', text: 'And the school out west wants me. Also the thing I always wanted.' },
@@ -691,7 +691,7 @@ export const SCENES = {
     N('They went separate ways. The road split in two.'),
     N('TIP: Each of you walks your own lane now. Your buttons open your friend\'s doors.'),
   ] },
-  phonecall: { bg: 'storm', ts: 'highland', pos: { james: 4, sarah: 18 }, lines: [
+  phonecall: { music: 'lonely', bg: 'storm', ts: 'highland', pos: { james: 4, sarah: 18 }, lines: [
     N('Thursday. 2,000 miles apart.'),
     { who: 'sarah', mood: 'smile', text: 'Hey. It\'s Thursday.' },
     { who: 'james', mood: 'happy', text: 'I set an alarm. I also set a backup alarm.' },
@@ -703,7 +703,7 @@ export const SCENES = {
     { who: 'james', mood: 'sad', text: 'There\'s a storm on the news. Between us. Flights grounded.' },
     { who: 'sarah', mood: 'mad', text: 'Then we walk through it.' },
   ] },
-  reunion: { bg: 'dawnroad', ts: 'meadow', set: ['pv', 10], pos: { james: 4, sarah: 18 }, capUntil: 6, npc: { lupe: 14 }, lines: [
+  reunion: { music: 'always', bg: 'dawnroad', ts: 'meadow', set: ['pv', 10], pos: { james: 4, sarah: 18 }, capUntil: 6, npc: { lupe: 14 }, lines: [
     N('Nine years of Thursdays. One storm. One long road back.'),
     { who: 'james', mood: 'shock', text: 'Sarah?', move: { james: 9 } },
     { who: 'sarah', mood: 'shock', text: 'James!', move: { sarah: 11 } },
@@ -718,7 +718,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: '...The usual.' },
     N('Key artifact found: The Train Ticket Stub.'),
   ] },
-  road_start: { bg: 'dawnroad', ts: 'meadow', pos: { james: 4, sarah: 15 }, props: [{ k: 'van', x: 11 }], title: 'ACT III: HOME', lines: [
+  road_start: { music: 'road', bg: 'dawnroad', ts: 'meadow', pos: { james: 4, sarah: 15 }, props: [{ k: 'van', x: 11 }], title: 'ACT III: HOME', lines: [
     N('After the reunion, they tried living in one place again. It lasted about a month.'),
     { who: 'sarah', mood: 'happy', text: 'James. I sold the couch.' },
     { who: 'james', mood: 'shock', text: 'The ONION couch?', emote: { james: '!' } },
@@ -737,7 +737,7 @@ export const SCENES = {
     ] } },
     N('TIP: Postcards are the gems now. Collect them all for the shoebox.'),
   ] },
-  road_diner: { bg: 'desert', ts: 'desert', set: ['diner', 14], pos: { james: 9, sarah: 11 }, npc: { nell: 18 }, props: [{ k: 'van', x: 4 }], lines: [
+  road_diner: { music: 'road', bg: 'desert', ts: 'desert', set: ['diner', 14], pos: { james: 9, sarah: 11 }, npc: { nell: 18 }, props: [{ k: 'van', x: 4 }], lines: [
     N('Mile 1,412. The last diner for ninety miles.'),
     { who: 'nell', mood: 'happy', text: 'Two coffees, two cherry pies. You two look like a band. Are you a band?' },
     { who: 'sarah', mood: 'happy', text: 'We were a comedy duo once. In a basement.' },
@@ -748,7 +748,7 @@ export const SCENES = {
     { who: 'nell', mood: 'smile', text: 'Long dark stretch to the coast tonight. One drives, one reads the map.' },
     { who: 'sarah', mood: 'smile', text: 'Story of our lives.' },
   ] },
-  road_montage: { bg: 'wild', ts: 'desert', pos: { james: 12, sarah: 14 }, props: [{ k: 'van', x: 7 }], lines: [
+  road_montage: { music: 'road', bg: 'wild', ts: 'desert', pos: { james: 12, sarah: 14 }, props: [{ k: 'van', x: 7 }], lines: [
     N('And so the van rolled on.'),
     { who: 'narr', text: 'They watched the sun go down over a canyon, sitting on the van roof.', snap: 'CANYON' },
     { who: 'james', mood: 'happy', text: 'The world\'s biggest ball of twine! Sarah! The WORLD\'S. BIGGEST.', snap: 'TWINE', anim: { james: 'cheer' } },
@@ -763,7 +763,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'Who are we even sending these to?' },
     { who: 'james', mood: 'happy', text: 'Nobody. They\'re for us. For when we\'re old.', emote: { james: 'heart', sarah: 'heart' } },
   ] },
-  road_postcard: { bg: 'coast', ts: 'meadow', set: ['lighthouse', 17], postcard: 'THE ROAD', pos: { james: 10, sarah: 12 }, props: [{ k: 'van', x: 5 }], lines: [
+  road_postcard: { music: 'road', bg: 'coast', ts: 'meadow', set: ['lighthouse', 17], postcard: 'THE ROAD', pos: { james: 10, sarah: 12 }, props: [{ k: 'van', x: 5 }], lines: [
     { who: 'james', mood: 'happy', text: 'Dear us. Twelve states. One van. Zero regrets. Several flat tires.', anim: { james: 'cheer' } },
     { who: 'sarah', mood: 'happy', text: 'P.S. The van still smells a little like onions. We\'ve made peace with it.', emote: { sarah: 'heart' } },
     N('Greetings from everywhere. Home is wherever the van is parked.'),
@@ -792,7 +792,7 @@ export const SCENES = {
     { who: 'james', mood: 'happy', text: 'Then that\'s where we\'re going.', emote: { james: 'note' } },
     N('A shooting star, just like the parking lot. Neither of them said what they wished for. Neither of them had to.'),
   ] },
-  cottage: { bg: 'valley', ts: 'valley', set: ['cottage', 9], pos: { james: 14, sarah: 18 }, npc: { lupe: 24 }, props: [{ k: 'garden', x: 1, n: 4 }, { k: 'table', x: 16, food: 0 }], lines: [
+  cottage: { music: 'overgrown', bg: 'valley', ts: 'valley', set: ['cottage', 9], pos: { james: 14, sarah: 18 }, npc: { lupe: 24 }, props: [{ k: 'garden', x: 1, n: 4 }, { k: 'table', x: 16, food: 0 }], lines: [
     N('Beyond the last mountain, a green valley by the sea.'),
     N('The old world fell apart. Nature took it back: vines on the towers, deer on the highways, and something new growing in its place.'),
     N('James built things that last: a workshop, a water pump, a little bridge over the creek.'),
@@ -802,7 +802,7 @@ export const SCENES = {
     N('but a home that\'s full of joy and laughter.'),
     N('The garden is ripe. The potatoes are boiled. Lupe is on her way with butter.'),
   ] },
-  ending: { bg: 'valley', ts: 'valley', set: ['cottage', 9], pos: { james: 14, sarah: 18 }, npc: { lupe: 24 }, props: [{ k: 'garden', x: 1, n: 4 }, { k: 'hathooks', x: 12.3 }, { k: 'hammock', x: 21.2, w: 44, from: 20 }, { k: 'table', x: 16, food: 7 }, { k: 'luna', x: 7.5, dy: -28, from: 6 }, { k: 'dog', d: 'fredrick', x: 15.2, f: 1, act: 'run', from: 10 }, { k: 'dog', d: 'levi', x: 17.4, f: -1, act: 'run', from: 10 }], lines: [
+  ending: { music: 'ending', bg: 'valley', ts: 'valley', set: ['cottage', 9], pos: { james: 14, sarah: 18 }, npc: { lupe: 24 }, props: [{ k: 'garden', x: 1, n: 4 }, { k: 'hathooks', x: 12.3 }, { k: 'hammock', x: 21.2, w: 44, from: 20 }, { k: 'table', x: 16, food: 7 }, { k: 'luna', x: 7.5, dy: -28, from: 6 }, { k: 'dog', d: 'fredrick', x: 15.2, f: 1, act: 'run', from: 10 }, { k: 'dog', d: 'levi', x: 17.4, f: -1, act: 'run', from: 10 }], lines: [
     { who: 'lupe', mood: 'happy', text: 'Dinner! Tomatoes from your garden, and mashed potatoes. Extra butter. Don\'t argue.', move: { lupe: 20 } },
     { who: 'sarah', mood: 'happy', text: 'Lupe, you\'ve been feeding us for thirty years.' },
     { who: 'lupe', mood: 'smile', text: 'And I\'ll feed you thirty more. Table for two?' },

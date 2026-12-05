@@ -1,0 +1,189 @@
+[
+  {
+    "title": "loop_water_01",
+    "author": "rockseller",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "slug": "amb_water_short",
+    "file": "amb/amb_water_short.m4a",
+    "bytes": 29009,
+    "duration": 3.4
+  },
+  {
+    "title": "loop_rain",
+    "author": "rockseller",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "slug": "amb_rain_short",
+    "file": "amb/amb_rain_short.m4a",
+    "bytes": 56608,
+    "duration": 6.9
+  },
+  {
+    "title": "night-crickets-ambience",
+    "author": "Owlish Media",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/sound-effects-pack",
+    "page": "https://opengameart.org/content/sound-effects-pack",
+    "slug": "amb_crickets",
+    "file": "amb/amb_crickets.m4a",
+    "bytes": 165359,
+    "duration": 20.0
+  },
+  {
+    "title": "Crowd ambience",
+    "author": "Gregor Quendel",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "page": "https://opengameart.org/content/free-crowd-cheering-sounds",
+    "slug": "amb_crowd",
+    "file": "amb/amb_crowd.m4a",
+    "bytes": 165090,
+    "duration": 20.0
+  },
+  {
+    "title": "Forest Day",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_birds",
+    "file": "amb/amb_birds.m4a",
+    "bytes": 198783,
+    "duration": 24.0
+  },
+  {
+    "title": "Forest Night",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_night",
+    "file": "amb/amb_night.m4a",
+    "bytes": 198929,
+    "duration": 24.0
+  },
+  {
+    "title": "Forest Clearing",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_clearing",
+    "file": "amb/amb_clearing.m4a",
+    "bytes": 198492,
+    "duration": 24.0
+  },
+  {
+    "title": "Mountain Stream",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_river",
+    "file": "amb/amb_river.m4a",
+    "bytes": 198574,
+    "duration": 24.0
+  },
+  {
+    "title": "Waterfall",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_falls",
+    "file": "amb/amb_falls.m4a",
+    "bytes": 198543,
+    "duration": 24.0
+  },
+  {
+    "title": "Light Rain",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_rain",
+    "file": "amb/amb_rain.m4a",
+    "bytes": 199381,
+    "duration": 24.0
+  },
+  {
+    "title": "Winter Wind",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_wind",
+    "file": "amb/amb_wind.m4a",
+    "bytes": 198712,
+    "duration": 24.0
+  },
+  {
+    "title": "Summer Evening",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_evening",
+    "file": "amb/amb_evening.m4a",
+    "bytes": 200728,
+    "duration": 24.0
+  },
+  {
+    "title": "Heavy Thunderstorm",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_storm",
+    "file": "amb/amb_storm.m4a",
+    "bytes": 198658,
+    "duration": 24.0
+  },
+  {
+    "title": "Campfire Crackling",
+    "author": "JC Sounds",
+    "license": "CC BY 4.0",
+    "source": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "page": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+    "slug": "amb_fire",
+    "file": "amb/amb_fire.m4a",
+    "bytes": 204663,
+    "duration": 24.0
+  },
+  {
+    "title": "loop_highway",
+    "author": "geekygnome",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/100-cc0-sfx-2",
+    "page": "https://opengameart.org/content/100-cc0-sfx-2",
+    "slug": "amb_city",
+    "file": "amb/amb_city.m4a",
+    "bytes": 132162,
+    "duration": 16.0
+  },
+  {
+    "title": "fireplace loop",
+    "author": "StarNinjas",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/fireplace-sound-loop",
+    "page": "https://opengameart.org/content/fireplace-sound-loop",
+    "slug": "amb_fire2",
+    "file": "amb/amb_fire2.m4a",
+    "bytes": 151909,
+    "duration": 18.0
+  },
+  {
+    "title": "cricket ambience",
+    "author": "via OpenGameArt",
+    "license": "CC0",
+    "source": "https://opengameart.org/content/random-sounds-samples",
+    "page": "https://opengameart.org/content/random-sounds-samples",
+    "slug": "amb_crickets2",
+    "file": "amb/amb_crickets2.m4a",
+    "bytes": 101650,
+    "duration": 12.3
+  }
+]

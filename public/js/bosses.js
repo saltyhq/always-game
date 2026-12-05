@@ -14,7 +14,7 @@ class Boss {
   target() { return this.sc.nearestPlayer(this.x, this.y) || this.sc.players[0]; }
   hit(kind, part) {
     if (this.inv > 0 || this.dead || !this.vulnerable(part)) return;
-    this.hp--; this.inv = 0.6; this.flash = 0.3; Audio.sfx('bosshit'); this.sc.app.shake(6); this.sc.fx.burst('bossflash', this.x, this.y - 20); this.sc.hitstop = 0.08;
+    this.hp--; this.inv = 0.6; this.flash = 0.3; Audio.setPhase(1 - this.hp / this.max); Audio.sfx('bosshit'); this.sc.app.shake(6); this.sc.fx.burst('bossflash', this.x, this.y - 20); this.sc.hitstop = 0.08;
     this.onHit && this.onHit(part);
     if (this.hp <= 0) this.die();
   }

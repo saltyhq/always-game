@@ -1,0 +1,106 @@
+# Always. — Audio cue sheet
+
+All music and sound in the game are **real recordings** (no 8-bit or synthesized beeps). Music is Kevin MacLeod, CC BY 4.0, from [incompetech.com](https://incompetech.com). Sound effects and ambience come from Kenney, OpenGameArt (CC0 / CC-BY), and Freesound (CC0), mixed quietly with softened highs.
+
+Engine: `public/js/audio.js`. Files live under `public/audio/{music,sfx,amb}/` and are **lazy-loaded** per cue (title + a few UI sounds prefetch after the first tap). Format: music/ambience AAC `.m4a`, SFX 22.05 kHz mono `.wav`. Target loudness is about −16 LUFS for music and quieter for SFX, with a high-shelf cut and a limiter for phone speakers.
+
+Loops: each track crossfades into itself about 1.4s from the end. Boss fights open with a low-passed version of their theme and open the filter as the fight progresses (`Audio.setPhase`). Dialogue ducks the music. Settings offer MUSIC / SOUND / AMBIENCE volume in 25% steps.
+
+## Music cues
+
+| Cue key | Track | Mood / where it plays | Length | License |
+|---|---|---|---|---|
+| `title / Always leitmotif` | Two Together — Kevin MacLeod | Title screen, reunion, cottage callbacks. Soft piano, calming bright. | 110.0s | CC BY 4.0 |
+| `ch1` | Almost New — Kevin MacLeod | First Night. Warm, slightly playful early-relationship cue. | 110.0s | CC BY 4.0 |
+| `ch2` | Easy Lemon — Kevin MacLeod | Cloud Nine / early dates. Laid-back electric-guitar lounge. | 110.0s | CC BY 4.0 |
+| `nola` | DarxieLand — Kevin MacLeod | The Big Easy, French Market, second-line brass. Real Dixieland jazz. | 110.0s | CC BY 4.0 |
+| `nola_club` | Backbay Lounge — Kevin MacLeod | The bite bar, smoky club night. | 110.0s | CC BY 4.0 |
+| `nola_stadium` | Night on the Docks - Trumpet — Kevin MacLeod | Saints game. Trumpet-forward stadium jazz. | 110.0s | CC BY 4.0 |
+| `nola_violin` | String Impromptu Number 1 — Kevin MacLeod | Roxy the busker. Solo strings, lively. | 110.0s | CC BY 4.0 |
+| `nola_circus` | Circus of Freaks — Kevin MacLeod | River circus / dark carnival. | 56.5s | CC BY 4.0 |
+| `vermont / ch4` | Folk Round — Kevin MacLeod | Vermont chapter, folk acoustic. | 110.0s | CC BY 4.0 |
+| `woods` | Thatched Villagers — Kevin MacLeod | Cabin, woods, frosty morning. | 110.0s | CC BY 4.0 |
+| `sunset` | Wholesome — Kevin MacLeod | Hammock sunset at the summit. | 110.0s | CC BY 4.0 |
+| `deli / ch3` | Late Night Radio — Kevin MacLeod | Brooklyn Deli city lo-fi. | 110.0s | CC BY 4.0 |
+| `muzak / boss_david` | Local Forecast - Elevator — Kevin MacLeod | David / Brookstone Team Realty elevator-muzak parody. | 110.0s | CC BY 4.0 |
+| `falls` | Majestic Hills — Kevin MacLeod | Niagara Falls chapter, orchestral swell. | 110.0s | CC BY 4.0 |
+| `kitchen` | Hot Swing — Kevin MacLeod | Spartaints kitchen, frantic swing. | 50.06s | CC BY 4.0 |
+| `river` | Whiskey on the Mississippi — Kevin MacLeod | Kayak, preserve, bridge jump. | 110.0s | CC BY 4.0 |
+| `nightwatch` | Covert Affair — Kevin MacLeod | Night Watch noir. | 110.0s | CC BY 4.0 |
+| `fall / ch7` | With the Sea — Kevin MacLeod | The Fall. Somber, tidal. | 110.0s | CC BY 4.0 |
+| `lonely / ch5 / ch8` | Virtutes Instrumenti — Kevin MacLeod | Separate Ways, sparse and tender. | 110.0s | CC BY 4.0 |
+| `road / ch9` | Long Stroll — Kevin MacLeod | Life on the Road. | 110.0s | CC BY 4.0 |
+| `overgrown / ch6 / ch10` | Enchanted Valley — Kevin MacLeod | Overgrown, the cottage garden. | 110.0s | CC BY 4.0 |
+| `ending` | Our Story Begins — Kevin MacLeod | Friends? Always. Then Two Together can reprise on credits? Credits play ending. | 84.59s | CC BY 4.0 |
+| `mini` | Lobby Time — Kevin MacLeod | Default mini-game bed. | 110.0s | CC BY 4.0 |
+| `boss` | Hitman — Kevin MacLeod | Default / Big Sal intensity. | 110.0s | CC BY 4.0 |
+| `boss_pigeon` | Le Grand Chase — Kevin MacLeod | The Pigeon King, lighter chase. | 100.73s | CC BY 4.0 |
+| `boss_paranoia` | Darkest Child — Kevin MacLeod | Paranoia, uneasy. | 110.0s | CC BY 4.0 |
+| `boss_crime` | Rynos Theme — Kevin MacLeod | Kingpin. | 110.0s | CC BY 4.0 |
+| `boss_weight / boss_storm` | The Descent — Kevin MacLeod | The Weight and The Storm. | 110.0s | CC BY 4.0 |
+| `boss_collapse` | Clash Defiant — Kevin MacLeod | The Collapse, late-game swell. | 110.0s | CC BY 4.0 |
+
+### Generation / description prompt (for any future re-record)
+
+These are descriptions, not a request to synthesize chiptune. Each cue should stay a real-instrument recording in the same mood:
+
+- **Two Together** (`title / Always leitmotif`): Title screen, reunion, cottage callbacks. Soft piano, calming bright. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Almost New** (`ch1`): First Night. Warm, slightly playful early-relationship cue. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Easy Lemon** (`ch2`): Cloud Nine / early dates. Laid-back electric-guitar lounge. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **DarxieLand** (`nola`): The Big Easy, French Market, second-line brass. Real Dixieland jazz. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Backbay Lounge** (`nola_club`): The bite bar, smoky club night. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Night on the Docks - Trumpet** (`nola_stadium`): Saints game. Trumpet-forward stadium jazz. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **String Impromptu Number 1** (`nola_violin`): Roxy the busker. Solo strings, lively. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Circus of Freaks** (`nola_circus`): River circus / dark carnival. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Folk Round** (`vermont / ch4`): Vermont chapter, folk acoustic. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Thatched Villagers** (`woods`): Cabin, woods, frosty morning. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Wholesome** (`sunset`): Hammock sunset at the summit. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Late Night Radio** (`deli / ch3`): Brooklyn Deli city lo-fi. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Local Forecast - Elevator** (`muzak / boss_david`): David / Brookstone Team Realty elevator-muzak parody. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Majestic Hills** (`falls`): Niagara Falls chapter, orchestral swell. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Hot Swing** (`kitchen`): Spartaints kitchen, frantic swing. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Whiskey on the Mississippi** (`river`): Kayak, preserve, bridge jump. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Covert Affair** (`nightwatch`): Night Watch noir. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **With the Sea** (`fall / ch7`): The Fall. Somber, tidal. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Virtutes Instrumenti** (`lonely / ch5 / ch8`): Separate Ways, sparse and tender. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Long Stroll** (`road / ch9`): Life on the Road. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Enchanted Valley** (`overgrown / ch6 / ch10`): Overgrown, the cottage garden. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Our Story Begins** (`ending`): Friends? Always. Then Two Together can reprise on credits? Credits play ending. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Lobby Time** (`mini`): Default mini-game bed. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Hitman** (`boss`): Default / Big Sal intensity. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Le Grand Chase** (`boss_pigeon`): The Pigeon King, lighter chase. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Darkest Child** (`boss_paranoia`): Paranoia, uneasy. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Rynos Theme** (`boss_crime`): Kingpin. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **The Descent** (`boss_weight / boss_storm`): The Weight and The Storm. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Clash Defiant** (`boss_collapse`): The Collapse, late-game swell. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+
+## Ambience beds
+
+Chosen automatically from the scene (`Audio.setEnv`): birds and woods, night crickets, city/highway, rain, wind, storm, river, waterfall, campfire, stadium crowd.
+
+| File | Title | Author | License |
+|---|---|---|---|
+| `amb/amb_water_short.m4a` | loop_water_01 | rockseller | CC0 |
+| `amb/amb_rain_short.m4a` | loop_rain | rockseller | CC0 |
+| `amb/amb_crickets.m4a` | night-crickets-ambience | Owlish Media | CC0 |
+| `amb/amb_crowd.m4a` | Crowd ambience | Gregor Quendel | CC BY 4.0 |
+| `amb/amb_birds.m4a` | Forest Day | JC Sounds | CC BY 4.0 |
+| `amb/amb_night.m4a` | Forest Night | JC Sounds | CC BY 4.0 |
+| `amb/amb_clearing.m4a` | Forest Clearing | JC Sounds | CC BY 4.0 |
+| `amb/amb_river.m4a` | Mountain Stream | JC Sounds | CC BY 4.0 |
+| `amb/amb_falls.m4a` | Waterfall | JC Sounds | CC BY 4.0 |
+| `amb/amb_rain.m4a` | Light Rain | JC Sounds | CC BY 4.0 |
+| `amb/amb_wind.m4a` | Winter Wind | JC Sounds | CC BY 4.0 |
+| `amb/amb_evening.m4a` | Summer Evening | JC Sounds | CC BY 4.0 |
+| `amb/amb_storm.m4a` | Heavy Thunderstorm | JC Sounds | CC BY 4.0 |
+| `amb/amb_fire.m4a` | Campfire Crackling | JC Sounds | CC BY 4.0 |
+| `amb/amb_city.m4a` | loop_highway | geekygnome | CC0 |
+| `amb/amb_fire2.m4a` | fireplace loop | StarNinjas | CC0 |
+| `amb/amb_crickets2.m4a` | cricket ambience | via OpenGameArt | CC0 |
+
+## Sound effects
+
+Recorded one-shots, trimmed and softened. Magical pickups layer a real bell/chime with glass or a completion ding — never a synth beep. James’s hat uses a cloth/blanket flop; Sarah’s hair tie uses a rubber-band snap. Ring shimmer is a real small chime.
+
+Coverage includes: UI taps, footsteps by surface, jump/land, hat flop, hair-tie snap, ring shimmer, Luna purr/meow, popcorn crunch, pool balls, ping pong, paddles and water splashes, kitchen sizzle/chop, crowd cheers, doors, cars, rain/wind/birds beds, boss hits.
+

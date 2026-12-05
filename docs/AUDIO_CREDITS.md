@@ -1,0 +1,87 @@
+# Always. — Audio credits
+
+Please keep this list with any redistribution of the game.
+
+## Music
+
+All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+
+- "Two Together" — https://incompetech.com
+- "Almost New" — https://incompetech.com
+- "Easy Lemon" — https://incompetech.com
+- "DarxieLand" — https://incompetech.com
+- "Backbay Lounge" — https://incompetech.com
+- "Night on the Docks - Trumpet" — https://incompetech.com
+- "String Impromptu Number 1" — https://incompetech.com
+- "Circus of Freaks" — https://incompetech.com
+- "Folk Round" — https://incompetech.com
+- "Thatched Villagers" — https://incompetech.com
+- "Wholesome" — https://incompetech.com
+- "Late Night Radio" — https://incompetech.com
+- "Local Forecast - Elevator" — https://incompetech.com
+- "Majestic Hills" — https://incompetech.com
+- "Hot Swing" — https://incompetech.com
+- "Whiskey on the Mississippi" — https://incompetech.com
+- "Covert Affair" — https://incompetech.com
+- "Spy Glass" — https://incompetech.com
+- "With the Sea" — https://incompetech.com
+- "Stages of Grief" — https://incompetech.com
+- "Virtutes Instrumenti" — https://incompetech.com
+- "Long Stroll" — https://incompetech.com
+- "Enchanted Valley" — https://incompetech.com
+- "Our Story Begins" — https://incompetech.com
+- "Lobby Time" — https://incompetech.com
+- "Hitman" — https://incompetech.com
+- "The Descent" — https://incompetech.com
+- "Clash Defiant" — https://incompetech.com
+- "Rynos Theme" — https://incompetech.com
+- "Le Grand Chase" — https://incompetech.com
+- "Darkest Child" — https://incompetech.com
+- "Poppers and Prosecco" — https://incompetech.com
+
+Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0.
+
+## Sound effects and ambience
+
+- **14FPanskaBubik_Lukas** (CC0): Ping pong hit — https://freesound.org/people/14FPanskaBubik_Lukas/
+- **aijikl** (CC0): bell_01, bell_02, bell_03, dishes_01, gong_01, hit_01, hit_03, paper_02, plop_01, slam_02, splash_01, spring_03, wooden_01 — https://opengameart.org/content/100-cc0-sfx
+- **AmberdeMeillon** (CC0): Pool_Table_Ball_Hit_Sink — https://freesound.org/people/AmberdeMeillon/
+- **applauseav** (CC0): BACON FRYING SIZZLE POP — https://freesound.org/people/applauseav/
+- **avas_ter** (CC BY 3.0): boots footstep — https://opengameart.org/content/footsteps-on-different-surfaces
+- **avas_ter (from swuing)** (CC BY 3.0): water footstep — https://opengameart.org/content/footsteps-on-different-surfaces
+- **BaggoNotes** (CC0): CarHorn_Takes — https://freesound.org/people/BaggoNotes/
+- **BorzSounds** (CC0): Eating Sound Effects (Chomp, Bite, Chewing) — https://freesound.org/people/BorzSounds/
+- **bruno.auzet** (CC0): ping pong — https://freesound.org/people/bruno.auzet/
+- **connersaw8** (CC0): "Coach" Whistle — https://freesound.org/people/connersaw8/sounds/161662/
+- **datsinoil** (CC0): Rubber Band Thud — https://freesound.org/people/datsinoil/
+- **esuarezg** (CC0): single_notes — https://freesound.org/people/esuarezg/
+- **FoolBoyMedia** (CC0): Crowd Cheer — https://freesound.org/people/FoolBoyMedia/
+- **geekygnome** (CC0): air_01, air_02, footstep_wet_01, items_01, loop_highway, metal_hit_01, stones_01, thunder_01, wood_hit_01 — https://opengameart.org/content/100-cc0-sfx-2
+- **Gregor Quendel** (CC BY 4.0): Crowd ambience, Strong cheering - II - Short — https://opengameart.org/content/free-crowd-cheering-sounds
+- **jay_mar** (CC0): Bacon cooking in a cast-iron pan — https://freesound.org/people/jay_mar/
+- **JC Sounds** (CC BY 4.0): Campfire Crackling, Forest Clearing, Forest Day, Forest Night, Heavy Thunderstorm, Light Rain, Mountain Stream, Summer Evening, Waterfall, Winter Wind — https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1
+- **kdd / qubodup** (CC0): gravel, leaves01, mud02, stone01, wood01 — https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+- **Kenney** (CC0): back_002, bong_001, click_001, click_003, confirmation_002, drop_002, error_002, glass_003 — https://opengameart.org/content/interface-sounds
+- **Kenney** (CC0): switch3 — https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+- **Kenney** (CC0): bookFlip2, chop, cloth1, cloth3, clothBelt, creak1, doorClose_1, doorOpen_1, dropLeather, footstep03, handleCoins, knifeSlice, metalClick, metalPot1 — https://opengameart.org/content/50-rpg-sound-effects
+- **KolbyRFX** (CC0): VEHBy Distant Car By Mountain Pass — https://freesound.org/people/KolbyRFX/
+- **layered recorded samples (see component credits)** (CC0 / CC-BY as noted): artifact (chime + completion), hair-tie snap (rubber band + cloth belt), hat flop (blanket + cloth), heart pickup (chime + bong), pickup shimmer (chime + glass) — see AUDIO_CREDITS.md
+- **michorvath** (CC0): Ping pong ball hit — https://freesound.org/people/michorvath/
+- **NinjaSharkStudios** (CC0): Chip Crunch — https://freesound.org/people/NinjaSharkStudios/
+- **Owlish Media** (CC0): click-finger-snap, flip, fruit1, grassy-footstep2, hard-footstep1, hit, night-crickets-ambience, pageturn1, slap2, stumble — https://opengameart.org/content/sound-effects-pack
+- **Owlish Media (owlstorm)** (CC0): blanket-movement-1 — https://opengameart.org/content/sound-effects-pack
+- **Qvantor** (CC0): Rubber Band Twang — https://freesound.org/people/Qvantor/
+- **rockseller** (CC0): bubble_01, loop_rain, loop_water_01, splash_01, splash_04, splash_07 — https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+- **Sadiquecat** (CC0): Upright Piano Remeau G4 — https://freesound.org/people/Sadiquecat/
+- **StarNinjas** (CC0): fireplace loop, fireplace loop (excerpt) — https://opengameart.org/content/fireplace-sound-loop
+- **sussyyousuckidiot** (CC0): Popcorn_eating — https://freesound.org/people/sussyyousuckidiot/
+- **via OpenGameArt** (CC0): clang_glass, match, pickup_keys, turn_page — https://opengameart.org/content/various-sound-effects
+- **via OpenGameArt** (CC0): bell_ding1, bell_ding2, bell_ding3 — https://opengameart.org/content/bell-dingschimes
+- **via OpenGameArt** (CC0): cat_mewpurr, cat_purrsleepy_loop, cat_softmew — https://opengameart.org/content/cat-purr-meow
+- **via OpenGameArt** (CC0): completetask — https://opengameart.org/content/completion-sound
+- **via OpenGameArt** (CC0): cricket ambience — https://opengameart.org/content/random-sounds-samples
+
+Kenney packs are CC0 (credit appreciated): Interface Sounds and RPG Audio from kenney.nl, also mirrored on OpenGameArt.
+
+If a work is listed as “via OpenGameArt”, it was published there under the stated license; the original author is credited when known.
+

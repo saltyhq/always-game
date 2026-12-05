@@ -405,7 +405,11 @@ export class CreditsScene {
     const lines = ['', 'ALWAYS', '', 'A story about two friends', 'and a whole life, side by side.', '', 'A cottage, small.', 'Not one that\'s spacious and wide,', 'but a home that\'s full of joy and laughter.', '', 'SARAH & JAMES', 'played by the two of you', '',
       'Gems found: ' + P.gems, 'Artifacts: ' + P.artifacts.length + ' / ' + ALL_ARTIFACT_IDS.length, 'Revives: ' + (P.stats.revives || 0), 'Hat count: ' + (P.stats.capKnocks || 0) + ' knocked off, ' + (P.stats.capSaves || 0) + ' saved, ' + (P.stats.capFlips || 0) + ' flips', 'Caps found: ' + ownedCaps(P).length + ' / ' + CAP_SKINS.length + '   Hair ties: ' + ownedTies(P).length + ' / ' + HAIR_TIES.length + '   Jewelry: ' + ownedJewels(P).length + ' / ' + JEWELS.length, 'First billiards winner: ' + (P.stats.billiardsWinner ? (P.stats.billiardsWinner === 'tie' ? 'a tie' : P.stats.billiardsWinner === 'james' ? 'James' : 'Sarah') : '-'), 'Longest ping pong rally: ' + (P.stats.bestRally || 0), 'Puerta Vallarta visits: ' + (P.pvCount || 0), '',
       'WITH', 'Sgt. Ruiz  -  Lupe  -  Dex  -  Nana Bea', 'Kit  -  Otto  -  Maya  -  The Conductor', 'Ranger Oak  -  and Big Sal (sort of)', 'Big Earl  -  Miss Mae  -  Roxy Strings', 'Mr. Ansel  -  The Raven  -  Hank', 'Vic  -  Walt  -  Nell', '',
-      'Art, music & code: made by hand in code', 'All pixels and chiptunes generated live', '', 'Thank you for playing together.', 'Now go text your friend.', '', '"Friends?"', '"Always."', '', '', 'THE END'];
+      'Art and code: made by hand in code', 'Pixels drawn in-engine. Music and sound', 'are real recordings, used with thanks.', '',
+      'MUSIC  (CC BY 4.0, Kevin MacLeod,', 'incompetech.com)',
+      'Two Together  -  Almost New  -  Easy Lemon', 'DarxieLand  -  Backbay Lounge', 'Night on the Docks  -  String Impromptu', 'Circus of Freaks  -  Folk Round', 'Thatched Villagers  -  Wholesome', 'Late Night Radio  -  Local Forecast', 'Majestic Hills  -  Hot Swing', 'Whiskey on the Mississippi', 'Covert Affair  -  Spy Glass', 'With the Sea  -  Stages of Grief', 'Virtutes Instrumenti  -  Long Stroll', 'Enchanted Valley  -  Our Story Begins', 'Lobby Time  -  Hitman  -  The Descent', 'Clash Defiant  -  Rynos Theme', 'Le Grand Chase  -  Darkest Child', 'Poppers and Prosecco', '',
+      'SOUND  Kenney (CC0)  -  aijikl, geekygnome,', 'Owlish Media, rockseller, kdd / qubodup,', 'StarNinjas, HaelDB (CC0, OpenGameArt)', 'JC Sounds nature beds (CC BY 4.0)', 'Gregor Quendel crowd (CC BY 4.0)', 'avas_ter / swuing footsteps (CC BY 3.0)', 'Freesound CC0: sussyyousuckidiot, Qvantor,', 'jay_mar, AmberdeMeillon, michorvath,', 'connersaw8, BaggoNotes, Sadiquecat,', 'NinjaSharkStudios, FoolBoyMedia, and others', 'Full list: in-game docs and AUDIO_CREDITS', '',
+      'Thank you for playing together.', 'Now go text your friend.', '', '"Friends?"', '"Always."', '', '', 'THE END'];
     const y0 = VH - this.t * 14;
     lines.forEach((ln, i) => { const y = y0 + i * 12; if (y < -10 || y > VH) return; if (ln === 'ALWAYS') drawLogo(g, VW / 2, y - 10, this.t, 3); else drawText(g, ln, VW / 2, y, ln === ln.toUpperCase() && ln.length > 2 ? '#ffd75e' : '#fff6e0', { align: 'center', outline: '#1a1220' }); });
     const m = a.heroSprites.james_old || a.heroSprites.james, j = a.heroSprites.sarah_old || a.heroSprites.sarah; const fi = Math.floor(this.t * 2) % 2;
@@ -416,14 +420,16 @@ export class CreditsScene {
 
 
 const TEXT_SPEEDS = ['NORMAL', 'FAST', 'INSTANT'];
-function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 22; const on = (v) => v ? 'ON' : 'OFF';
-  btn.add('set_music', x, y, w, h, 'MUSIC  ' + on(Audio.musicOn), { icon: 'music', color: Audio.musicOn ? '#ffd0a0' : '#b0a0a8' });
-  btn.add('set_sfx', x, y + gap, w, h, 'SOUND  ' + on(Audio.sfxOn), { icon: 'speaker', color: Audio.sfxOn ? '#ffd0a0' : '#b0a0a8' });
-  btn.add('set_hap', x, y + gap * 2, w, h, 'VIBRATION  ' + on(Settings.haptics), { icon: 'phone', color: Settings.haptics ? '#ffd0a0' : '#b0a0a8' });
-  btn.add('set_mot', x, y + gap * 3, w, h, 'MOTION  ' + (Settings.motion ? 'FULL' : 'REDUCED'), { icon: 'heart', color: Settings.motion ? '#ffd0a0' : '#a8d0f0' });
-  btn.add('set_txt', x, y + gap * 4, w, h, 'TEXT  ' + TEXT_SPEEDS[Settings.textSpeed], { icon: 'chat', color: '#ffd0a0' }); return y + gap * 5; }
+function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 20; const on = (v) => v ? 'ON' : 'OFF';
+  btn.add('set_music', x, y, w, h, 'MUSIC  ' + Audio.volLabel(Audio.musVol, Audio.musicOn), { icon: 'music', color: Audio.musicOn ? '#ffd0a0' : '#b0a0a8' });
+  btn.add('set_sfx', x, y + gap, w, h, 'SOUND  ' + Audio.volLabel(Audio.sfxVol, Audio.sfxOn), { icon: 'speaker', color: Audio.sfxOn ? '#ffd0a0' : '#b0a0a8' });
+  btn.add('set_amb', x, y + gap * 2, w, h, 'AMBIENCE  ' + Audio.volLabel(Audio.ambVol, true), { icon: 'leaf', color: Audio.ambVol > 0.01 ? '#ffd0a0' : '#b0a0a8' });
+  btn.add('set_hap', x, y + gap * 3, w, h, 'VIBRATION  ' + on(Settings.haptics), { icon: 'phone', color: Settings.haptics ? '#ffd0a0' : '#b0a0a8' });
+  btn.add('set_mot', x, y + gap * 4, w, h, 'MOTION  ' + (Settings.motion ? 'FULL' : 'REDUCED'), { icon: 'heart', color: Settings.motion ? '#ffd0a0' : '#a8d0f0' });
+  btn.add('set_txt', x, y + gap * 5, w, h, 'TEXT  ' + TEXT_SPEEDS[Settings.textSpeed], { icon: 'chat', color: '#ffd0a0' }); return y + gap * 6; }
 function settingsHandle(id, a) { if (!id || !id.startsWith('set_')) return false;
-  if (id === 'set_music') Audio.setMusic(!Audio.musicOn); if (id === 'set_sfx') Audio.setSfx(!Audio.sfxOn); if (id === 'set_hap') { Settings.haptics = !Settings.haptics; haptic(20); }
+  if (id === 'set_music') Audio.cycleVol('mus'); if (id === 'set_sfx') Audio.cycleVol('sfx'); if (id === 'set_amb') Audio.cycleVol('amb');
+  if (id === 'set_hap') { Settings.haptics = !Settings.haptics; haptic(20); }
   if (id === 'set_mot') Settings.motion = !Settings.motion; if (id === 'set_txt') Settings.textSpeed = (Settings.textSpeed + 1) % 3; a.saveSettings(); return true; }
 export class SettingsScene {
   constructor(app) { this.app = app; this.t = 0; this.btn = new Buttons(); this.bg = buildBackground('dusk', app.VH); }
@@ -442,8 +448,8 @@ export class PauseOverlay {
     if (this.sub) { if (settingsHandle(id, a)) return; if (id === 'resume' || id === 'back' || Input.keyPressed('KeyP')) this.sub = null; return; }
     if (id === 'settings') { this.sub = 'settings'; this.btn.seen.clear(); this.btn.born = performance.now() / 1000; return; }
     if (id === 'resume' || Input.keyPressed('KeyP')) a.paused = null;
-    if (id === 'music') { Audio.setMusic(!Audio.musicOn); a.saveSettings(); }
-    if (id === 'sfx') { Audio.setSfx(!Audio.sfxOn); a.saveSettings(); }
+    if (id === 'music') { Audio.cycleVol('mus'); a.saveSettings(); }
+    if (id === 'sfx') { Audio.cycleVol('sfx'); a.saveSettings(); }
     if (id === 'map' && host) { a.paused = null; a.goto({ s: 'map' }); }
     if (id === 'restart' && host) { a.paused = null; a.restartStep(); }
     if (id === 'invite') a.invite();
@@ -456,8 +462,8 @@ export class PauseOverlay {
     drawText(g, 'PAUSED', VW / 2, 14, '#ffd75e', { align: 'center', scale: 2, outline: '#1a1220' });
     if (a.mode === 'online') drawText(g, 'Online games keep running while you are paused', VW / 2, 34, '#c8b8d0', { align: 'center' });
     this.btn.begin(); const bw = 110, x1 = VW / 2 - bw - 3, x2 = VW / 2 + 3; let y = 46;
-    this.btn.add('resume', x1, y, bw, 18, 'RESUME', { icon: 'play', color: '#ffb05a' }); this.btn.add('music', x2, y, bw, 18, 'MUSIC ' + (Audio.musicOn ? 'ON' : 'OFF'), { icon: 'music' }); y += 24;
-    this.btn.add('restart', x1, y, bw, 18, 'RESTART STAGE', { icon: 'back', disabled: !host }); this.btn.add('sfx', x2, y, bw, 18, 'SOUND ' + (Audio.sfxOn ? 'ON' : 'OFF'), { icon: 'speaker' }); y += 24;
+    this.btn.add('resume', x1, y, bw, 18, 'RESUME', { icon: 'play', color: '#ffb05a' }); this.btn.add('music', x2, y, bw, 18, 'MUSIC ' + Audio.volLabel(Audio.musVol, Audio.musicOn), { icon: 'music' }); y += 24;
+    this.btn.add('restart', x1, y, bw, 18, 'RESTART STAGE', { icon: 'back', disabled: !host }); this.btn.add('sfx', x2, y, bw, 18, 'SOUND ' + Audio.volLabel(Audio.sfxVol, Audio.sfxOn), { icon: 'speaker' }); y += 24;
     this.btn.add('map', x1, y, bw, 18, 'WORLD MAP', { icon: 'map', disabled: !host }); if (a.mode === 'online' && host) this.btn.add('invite', x2, y, bw, 18, 'INVITE FRIEND', { icon: 'share' }); else this.btn.add('settings', x2, y, bw, 18, 'SETTINGS', { icon: 'gear' }); y += 24;
     if (a.mode === 'online' && host) { this.btn.add('settings', x1, y, bw, 18, 'SETTINGS', { icon: 'gear' }); this.btn.add('quit', x2, y, bw, 18, 'QUIT TO TITLE', { icon: 'home', color: '#d07a6a' }); }
     else this.btn.add('quit', VW / 2 - bw / 2, y, bw, 18, 'QUIT TO TITLE', { icon: 'home', color: '#d07a6a' });

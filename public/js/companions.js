@@ -130,7 +130,7 @@ export class Companions {
       L.timer -= dt; const e = L.target;
       if (!e || !e.alive || L.timer <= 0) { L.mode = 'walk'; L.target = null; }
       else { const dx = e.x - L.x; L.face = dx >= 0 ? 1 : -1; L.moving = true; const step = Math.min(Math.abs(dx), 230 * dt); L.x += Math.sign(dx) * step; L.hop = Math.sin(Math.min(1, Math.abs(dx) / 60) * Math.PI) * 10;
-        if (Math.abs(dx) < 9) { sc.applyHit(e.id, 'stomp'); sc.fx.burst('sparkle', e.x, e.y - 6); this.bubble(L.x, L.y - 20, 'MRRROW!', '#fff4c0'); Audio.sfx('stomp'); this.onceEver('lunapounce', 'Luna pounced first! Small cat, big heart.'); L.mode = 'walk'; L.target = null; L.pounceCool = 7; L.hop = 0; sc.stats.lunaPounces = (sc.stats.lunaPounces || 0) + 1; } }
+        if (Math.abs(dx) < 9) { sc.applyHit(e.id, 'stomp'); sc.fx.burst('sparkle', e.x, e.y - 6); this.bubble(L.x, L.y - 20, 'MRRROW!', '#fff4c0'); Audio.sfx('meow'); Audio.sfx('stomp'); this.onceEver('lunapounce', 'Luna pounced first! Small cat, big heart.'); L.mode = 'walk'; L.target = null; L.pounceCool = 7; L.hop = 0; sc.stats.lunaPounces = (sc.stats.lunaPounces || 0) + 1; } }
     } else {
       L.hop = 0;
       if (L.pounceCool <= 0) { const e = sc.enemies.find(e => e.alive && SMALL_PESTS.has(e.type) && Math.abs(e.x - L.x) < 120 && Math.abs(e.y - L.y) < 50 && ps.some(p => p.state === 'ok' && Math.abs(p.x - e.x) < 150)); if (e) { L.mode = 'pounce'; L.target = e; L.timer = 1.4; } }

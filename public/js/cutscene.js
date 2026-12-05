@@ -18,7 +18,7 @@ const R = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 const fr = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
 
 export class CutScene {
-  constructor(app, id, opts = {}) {
+  constructor(app, id, opts = {}) { Audio.duck(true);
     this.app = app; this.id = id; this.S = SCENES[id]; this.i = 0; this.chars = 0; this.t = 0; this.fx = new FX(); this.opts = opts;
     const S = this.S; this.bg = S.sky === 'stars' || S.interior ? null : buildBackground(S.bg, app.VH); this.ts = TILESETS[S.ts] || TILESETS.meadow;
     this.lines = S.lines.map(l => ({ ...l }));
