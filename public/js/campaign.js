@@ -134,7 +134,7 @@ export const ARTIFACTS = {
   a36: ['Powdered Sugar Beignet', 'beignet', '#fff6e0', '#e8c88a', 'From Miss Mae\'s stall in the French Market. Sarah wore the powdered sugar like a badge of honor for the rest of the day.'],
   a37: ['Foam Finger', 'glove', '#e8c040', '#1a1a1a', 'Bought at a Saints game they never actually watched. Final score: unknown. Nachos: 10/10.'],
   a38: ['Bacon Egg & Cheese Wrapper', 'napkin', '#f4efe6', '#e8a040', 'From the hotel cafe in the Garden District, after the green streetcar. Folded and kept. Still smells like the best sandwich ever.'],
-  a39: ['The Raven\'s Guitar Pick', 'pick', '#1a1220', '#c84a5a', 'Given by a busker dressed as a dark circus performer on the steps by the Mississippi. He sang about a river that took a circus. They still hum it.'],
+  a39: ['The Raven\'s Guitar Pick', 'pick', '#2e2670', '#d8a032', 'Given by a patchwork-jacketed busker with a white feather in his hat, on the steps by the Mississippi. He sang an old river song and they sang along. They still hum it.'],
   a40: ['Second Line Handkerchief', 'hanky', '#ffd75e', '#7a3a8a', 'Big Earl\'s handkerchief, waved high while dancing down Decatur Street to a trombone that laughed.'],
   a41: ['Perfect Pinecone', 'pinecone', '#a86a3a', '#6a3a1a', 'Stolen from Vermont. Hank knows. Hank is okay with it.'],
   a42: ['Frost-Fern Window Sketch', 'frost', '#e8f0ff', '#7a9ac8', 'Traced from the frost on the cabin window at sunrise. It looked like ferns. It looked like magic.'],

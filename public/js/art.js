@@ -306,6 +306,7 @@ export const BGS = {
   wild:     { sky: ['#5a7ab8', '#b8a8d0', '#f8c8a8'], sun: '#fff1c8', clouds: '#fff6ee', layers: [['mountains', '#8a8ab8', 60, 0.06], ['mountains', '#6a7a9a', 90, 0.14], ['pines', '#3e6a5a', 125, 0.32], ['pines', '#2e5048', 145, 0.5]] },
   nola:     { sky: ['#6ab0e8', '#ffd0a0', '#fff0c8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['skyline', '#d0a088', 75, 0.08], ['rooftops', '#b07a64', 110, 0.2], ['trees', '#5a8a4a', 142, 0.45]], birds: true },
   stadium:  { sky: ['#0e1030', '#2a2a5a', '#5a4a7a'], stars: true, clouds: '#3a3a6a', layers: [['skylineLit', '#2e2a50', 75, 0.08], ['skylineLit', '#221e3c', 105, 0.2], ['trees', '#16182a', 142, 0.45]] },
+  mississippi: { sky: ['#aab0dc', '#f2d0d0', '#ffe8cc'], clouds: '#e4d2e6', layers: [['truss', '#7e86a0', 84, 0.03], ['farbank', '#8a948c', 106, 0.05], ['sea', '#6f93b3', 108, 0.08]], tug: 106, birds: true },
   river:    { sky: ['#5a6ab0', '#f0a090', '#ffd8a0'], sun: '#ffe8b0', clouds: '#ffd0c0', layers: [['skyline', '#8a6a8a', 70, 0.06], ['sea', '#7a8ab0', 125, 0.14], ['trees', '#4a5a5a', 145, 0.4]], birds: true },
   summit:   { sky: ['#4a4a98', '#e8889a', '#ffc87a'], sun: '#fff0b0', clouds: '#ffb8a8', layers: [['mountains', '#9a7ab0', 55, 0.05], ['mountains', '#7a6a9a', 85, 0.12], ['pines', '#4a4a6a', 120, 0.28], ['pines', '#2e3048', 145, 0.48]], birds: true },
   preserve: { sky: ['#7ac0f0', '#c8ecf0', '#fff8d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['hills', '#9ac8a8', 85, 0.08], ['trees', '#6aa878', 110, 0.2], ['pines', '#4a8a5a', 132, 0.34], ['trees', '#3a7048', 148, 0.5]], birds: true },
@@ -367,6 +368,17 @@ function layerCanvas(type, col, baseY, H, seed) {
     g.fillRect(0, baseY + 30, BW, H);
     for (let k = 0; k < 3; k++) { const x = 40 + k * 170 + r.int(0, 40); wrapRect(g, x, baseY - 60, 4, 90); wrapRect(g, x - 30, baseY - 60, 90, 3); wrapRect(g, x + 50, baseY - 57, 1, 30); wrapRect(g, x + 46, baseY - 27, 9, 6); }
     for (let k = 0; k < 8; k++) { const x = r.int(0, BW), w = r.int(20, 40), h = r.int(8, 20); g.fillStyle = r.pick(['#8a4a4a', '#4a6a8a', '#6a8a4a']); wrapRect(g, x, baseY + 30 - h, w, h); }
+  } else if (type === 'truss') { // long steel cantilever truss bridge (Crescent City Connection style): two towers, a high top chord, X bracing
+    const deck = baseY, peaks = [128, 384], top = (x) => { let h = 7; for (const pk of peaks) h = Math.max(h, 7 + 26 * Math.pow(Math.max(0, 1 - Math.abs(x - pk) / 112), 1.15)); return Math.round(h); };
+    g.fillStyle = col; wrapRect(g, 0, deck, BW, 3); g.fillStyle = hi; wrapRect(g, 0, deck, BW, 1); g.fillStyle = lo; wrapRect(g, 0, deck + 3, BW, 1);
+    for (let x = 0; x < BW; x++) { g.fillStyle = col; wrapRect(g, x, deck - top(x), 1, 2); }
+    for (let x = 0; x < BW; x += 7) { const h0 = top(x), h1 = top(x + 7); g.fillStyle = col; wrapRect(g, x, deck - h0, 1, h0); const steps = 7; for (let i = 0; i < steps; i++) { const yy = Math.round(deck - ((x % 14 === 0) ? h0 + (h1 - h0) * i / steps : (h0 * (steps - i) / steps) + 0)); g.fillStyle = hi; wrapRect(g, x + i, Math.min(deck, Math.max(deck - Math.max(h0, h1), yy)), 1, 1); } }
+    for (const pk of peaks) for (const dx of [-5, 3]) { g.fillStyle = col; wrapRect(g, pk + dx, deck - top(pk), 4, top(pk) + 24); g.fillStyle = hi; wrapRect(g, pk + dx, deck - top(pk), 1, top(pk) + 24); g.fillStyle = lo; wrapRect(g, pk + dx + 3, deck - top(pk), 1, top(pk) + 24); }
+  } else if (type === 'farbank') { // the low far bank: warehouses, a water tower, tree line
+    g.fillStyle = col; g.fillRect(0, baseY, BW, H);
+    let x = 0; while (x < BW) { const w = r.int(16, 54), h = r.int(3, 8), wh = r() < 0.55; g.fillStyle = wh ? '#dcd8d4' : col; wrapRect(g, x, baseY - h, w, h + 1); if (wh) { g.fillStyle = '#b8b4b8'; wrapRect(g, x, baseY - h, w, 1); wrapRect(g, x + 3, baseY - 2, w - 6, 1); }
+      if (r() < 0.5) { g.fillStyle = '#6a7a64'; for (let k = 0; k < r.int(2, 5); k++) { const rr = r.int(2, 4); wrapRect(g, x + w + k * 4, baseY - rr - 1, rr * 2, rr + 2); } } x += w + r.int(2, 12); }
+    g.fillStyle = '#c8c4c8'; wrapRect(g, 440, baseY - 14, 1, 14); wrapRect(g, 436, baseY - 18, 9, 5);
   } else if (type === 'sea') {
     g.fillStyle = col; g.fillRect(0, baseY, BW, H);
     for (let i = 0; i < 70; i++) { g.fillStyle = r() < 0.5 ? shade(col, 0.3) : shade(col, -0.15); wrapRect(g, r.int(0, BW), baseY + r.int(2, 40), r.int(4, 14), 1); }
@@ -408,7 +420,7 @@ export function buildBackground(name, H) {
     for (let x = 0; x < 4; x++) { sg.fillStyle = (frac > 0.75 && ((x + y) & 1)) ? next : top; sg.fillRect(x, y, 1, 1); }
   }
   const scale = H / 200;
-  const layers = B.layers.map((L, i) => ({ c: layerCanvas(L[0], L[1], Math.round(L[2] * scale), H, seed + i * 99), speed: L[3] }));
+  const layers = B.layers.map((L, i) => ({ c: layerCanvas(L[0], L[1], Math.round(L[2] * scale), H, seed + i * 99), speed: L[3], sea: L[0] === 'sea' }));
   // clouds layer
   let clouds = null;
   if (B.clouds) {
@@ -430,7 +442,9 @@ export function drawBackground(g, bg, camX, camY, W, H, t) {
   if (B.moon) { const sx = W * 0.78, sy = H * 0.18; g.fillStyle = '#fff6d8'; g.fillRect(sx - 6, sy - 4, 12, 8); g.fillRect(sx - 4, sy - 6, 8, 12); g.fillStyle = '#e8dcb8'; g.fillRect(sx - 2, sy - 1, 2, 2); g.fillRect(sx + 2, sy + 2, 2, 1); }
   if (bg.clouds) { const o = Math.floor(camX * 0.04 + t * 3) % BW; g.drawImage(bg.clouds, -o, 0); g.drawImage(bg.clouds, BW - o, 0); }
   const vy = Math.round(camY * 0.15);
+  let tugDone = false; const tug = () => { if (tugDone || !B.tug) return; tugDone = true; const sc = H / 200, ty = Math.round(B.tug * sc) - 1, tx = Math.round(((t * 2.2 + 30) % (W + 80)) - 40), bob = Math.round(Math.sin(t * 1.4)); g.fillStyle = '#f4f0e8'; g.fillRect(tx, ty - 3 + bob, 12, 4); g.fillStyle = '#c8604a'; g.fillRect(tx, ty + bob, 12, 1); g.fillStyle = '#ffffff'; g.fillRect(tx + 3, ty - 6 + bob, 6, 3); g.fillStyle = '#5a7a9a'; g.fillRect(tx + 4, ty - 5 + bob, 4, 1); g.fillStyle = '#4a4a5a'; g.fillRect(tx + 9, ty - 8 + bob, 2, 3); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(tx - 6, ty + 1 + bob, 7, 1); };
   for (const L of bg.layers) {
+    if (L.sea) tug();
     const o = ((Math.floor(camX * L.speed) % BW) + BW) % BW; const yy = -Math.round(vy * L.speed * 2) + (H - L.c.height);
     for (let x = -o; x < W; x += BW) g.drawImage(L.c, x, yy);
   }

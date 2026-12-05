@@ -14,7 +14,7 @@ export const TRACKS = {
   ch8: 'virtutes-instrumenti',
   ch9: 'long-stroll',
   nola: 'darxieland', nola_club: 'backbay-lounge', nola_stadium: 'night-on-the-docks',
-  nola_violin: 'string-impromptu', nola_circus: 'circus-of-freaks',
+  nola_violin: 'string-impromptu', nola_circus: 'circus-of-freaks', raven: 'raven-song',
   vermont: 'folk-round', woods: 'thatched-villagers',
   sunset: 'wholesome',
   deli: 'late-night-radio', muzak: 'local-forecast',
@@ -238,6 +238,26 @@ export const Audio = {
       if (!buf || this.cur !== key) return;
       this._startBed('mus', buf, 1.2, 1.4);
     });
+  },
+
+  // One-shot song (no looping) whose position the game can read, for the sing-along. Returns a promise that resolves once it is playing.
+  playOnce(name) {
+    const key = TRACKS[name] ? name : 'title', slug = TRACKS[key];
+    this.cur = key; this.onceKey = key; this.onceT0 = null; this.duck(false);
+    if (!this.ctx) return Promise.resolve(false);
+    return this.load('music/' + slug + '.m4a').then((buf) => {
+      if (!buf || this.cur !== key || !this.ctx) return false;
+      this._stopBed('mus'); this.cur = key;
+      const c = this.ctx, g = c.createGain(), now = c.currentTime;
+      g.gain.setValueAtTime(1, now); g.connect(this.mus);
+      const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.start(now);
+      this.musGain = g; this.musSrc = src; this.onceT0 = now; this.onceDur = buf.duration; return true;
+    });
+  },
+  songPos() { if (!this.ctx || this.onceT0 == null || this.cur !== this.onceKey) return null; return this.ctx.currentTime - this.onceT0; },
+  fadeOut(sec = 2) {
+    const c = this.ctx, g = this.musGain; this.onceT0 = null;
+    if (!c || !g) return; const now = c.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now); g.gain.linearRampToValueAtTime(0.0001, now + sec);
   },
 
   stop() {

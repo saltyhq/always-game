@@ -17,6 +17,7 @@ Loops: each track crossfades into itself about 1.4s from the end. Boss fights op
 | `nola_club` | Backbay Lounge — Kevin MacLeod | The bite bar, smoky club night. | 110.0s | CC BY 4.0 |
 | `nola_stadium` | Night on the Docks - Trumpet — Kevin MacLeod | Saints game. Trumpet-forward stadium jazz. | 110.0s | CC BY 4.0 |
 | `nola_violin` | String Impromptu Number 1 — Kevin MacLeod | Roxy the busker. Solo strings, lively. | 110.0s | CC BY 4.0 |
+| `raven` | House of the Rising Sun - eric, julie, matt & richard (CC BY 2.0) | The Raven's Song sing-along mini (one-shot, vocals, line-timed lyrics). | 168.0s | CC BY 2.0 |
 | `nola_circus` | Circus of Freaks — Kevin MacLeod | River circus / dark carnival. | 56.5s | CC BY 4.0 |
 | `vermont / ch4` | Folk Round — Kevin MacLeod | Vermont chapter, folk acoustic. | 110.0s | CC BY 4.0 |
 | `woods` | Thatched Villagers — Kevin MacLeod | Cabin, woods, frosty morning. | 110.0s | CC BY 4.0 |

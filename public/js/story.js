@@ -327,9 +327,9 @@ export const SCENES = {
     { who: 'sarah', mood: 'smile', text: 'I have never held still in my life. My feet make decisions without me.', emote: { sarah: '!' } },
     N('OLD CAMERA: pick a pose together, then hold your thumbs perfectly still on both phones while the shutter is open.'),
   ] },
-  circus: { music: 'nola_circus', bg: 'river', ts: 'city', pos: { james: 4, sarah: 6 }, npc: { corvin: 14 }, props: [{ k: 'steps', x: 14 }], dy: { corvin: 12 }, play: 'corvin', lines: [
-    N('Evening. Stone steps down to the river. A man in a battered top hat and a dark ringmaster coat, painted like a sad clown.'),
-    N('He plays an old acoustic guitar. The song is slow and soulful, like it has been carried a long way.'),
+  circus: { music: 'river', bg: 'mississippi', ts: 'city', pos: { james: 4, sarah: 6 }, npc: { corvin: 14 }, props: [{ k: 'steps', x: 14 }], dy: { corvin: 12 }, play: 'corvin', lines: [
+    N('Golden hour on the Mississippi. A man in a wide navy hat with a white feather, long dreadlocks and a patchwork jacket sits on the stone steps.'),
+    N('He plays an old wooden guitar. The song is slow and soulful, like it has been carried a long way down this river.'),
     { who: 'corvin', mood: 'sad', text: '...and the river took the circus, and the circus took my heart...', play: 'corvin' },
     { who: 'sarah', mood: 'sad', text: '(whispering) Let\'s just sit for a minute.', anim: { sarah: 'sit', james: 'sit' } },
     { who: 'james', mood: 'chill', text: '(whispering) Yeah.', anim: { sarah: 'sit', james: 'sit' }, emote: { james: 'note' } },

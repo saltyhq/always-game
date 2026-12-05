@@ -10,7 +10,87 @@ export const HEROES = {
 // pose: {legL,legR (y offsets/x), armL, armR, bob, eyes, mouth, lean}
 function px(g, c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 
+// ---------- Corvin "The Raven": the real river-steps busker (navy felt hat, white feather, dreadlocks, patchwork boho jacket, acoustic guitar) ----------
+const RV = { hat: '#2e2670', hatL: '#4a3e96', hatD: '#1c1648', brim: '#3a3084', feather: '#fffaf0', featherD: '#cfc0ee', mus: '#d8a032', musD: '#a87a20', olive: '#7f8a3a', oliveD: '#5c6a2c', oliveL: '#a0aa52',
+  blue: '#3a6ad0', blueL: '#7aa4f0', red: '#c8303a', redD: '#9a2030', lav: '#9a78c8', lavL: '#c0a4e8', cuff: '#f2c43a', cuffD: '#c8942a', pink: '#e878b8', pinkL: '#f8b0d8', silver: '#e4e8f4', silverD: '#9aa0bc', wood: '#d48a3e', woodL: '#f0aa60', woodD: '#8a5420', neck: '#a8702c', dread: '#6a4428', dreadL: '#8e5e36', dreadD: '#472c18', boot: '#4a3022', skin: '#e9bd98', skinD: '#c99a78', eye: '#1a1220', blush: '#e8827a' };
+function ravenHat(g, hx, hy, cx) { // wide-brim navy felt hat with a beaded band and a white feather
+  px(g, RV.hat, cx - 4, hy - 6, 9, 6); px(g, RV.hat, cx - 3, hy - 7, 7, 1); px(g, RV.hatL, cx - 3, hy - 6, 3, 1); px(g, RV.hatL, cx - 4, hy - 5, 1, 3);
+  px(g, RV.hatD, cx - 4, hy - 2, 9, 1); const beads = ['#ffd75e', '#5ad0c8', '#ff8ab0']; for (let i = 0; i < 9; i += 2) px(g, beads[(i / 2) % 3], cx - 4 + i, hy - 2, 1, 1);
+  px(g, RV.brim, cx - 9, hy - 1, 18, 2); px(g, RV.hatL, cx - 8, hy - 1, 10, 1); px(g, RV.hatD, cx - 9, hy + 1, 2, 1); px(g, RV.hatD, cx + 7, hy + 1, 2, 1); px(g, RV.hatD, cx - 7, hy + 1, 14, 1);
+  px(g, RV.feather, cx + 4, hy - 4, 1, 2); px(g, RV.feather, cx + 5, hy - 6, 2, 4); px(g, RV.featherD, cx + 5, hy - 5, 1, 3); px(g, RV.feather, cx + 6, hy - 8, 1, 3); px(g, RV.featherD, cx + 7, hy - 5, 1, 2);
+}
+function ravenGuitar(g, cx, ty, play, strum) { // body in front, neck up-left (play) — used by the front sprite
+  const bx = cx - 2; px(g, RV.woodD, bx, ty + 3, 10, 7); px(g, RV.woodD, bx + 1, ty + 2, 6, 1); px(g, RV.wood, bx + 1, ty + 3, 8, 6); px(g, RV.wood, bx + 2, ty + 2, 4, 1); px(g, RV.woodL, bx + 2, ty + 4, 2, 2); px(g, '#2a1408', bx + 4, ty + 5, 2, 2); px(g, RV.woodD, bx + 7, ty + 7, 2, 1);
+  for (let i = 0; i < 8; i++) px(g, RV.neck, bx - i, ty + 3 - Math.round(i * 0.5), 1, 1 + (i % 2 ? 0 : 1)); px(g, RV.woodD, cx - 13, ty - 2, 3, 2); px(g, '#e8d8a0', cx - 13, ty - 3, 1, 1); px(g, '#e8d8a0', cx - 11, ty - 3, 1, 1);
+}
+export function drawRaven(def, pose) {
+  const W = 26, H = 28; const [c, g] = mkCanvas(W, H); const cx = 13, bob = pose.bob || 0, hy = 8 + bob, ty = 17 + Math.round(bob * 0.5), play = !!pose.play, back = !!pose.back, st = pose.strum || 0;
+  if (!back) {
+    if (!play) { // guitar slung across his back: neck and headstock poke over the left shoulder, body peeks at the right hip
+      for (let i = 0; i < 6; i++) px(g, RV.neck, cx - 8 - Math.floor(i / 2), ty + 1 - i, 1, 1); px(g, RV.woodD, cx - 12, ty - 7, 3, 2); px(g, '#e8d8a0', cx - 12, ty - 8, 1, 1); px(g, '#e8d8a0', cx - 10, ty - 8, 1, 1);
+      px(g, RV.woodD, cx + 4, ty + 4, 6, 6); px(g, RV.wood, cx + 5, ty + 4, 4, 5); px(g, RV.woodL, cx + 5, ty + 5, 1, 2);
+    }
+    // legs: olive cargo pants + boots
+    px(g, RV.olive, cx - 4, ty + 6, 4, 3); px(g, RV.oliveD, cx + 1, ty + 6, 4, 3); px(g, RV.oliveL, cx - 3, ty + 7, 2, 1); px(g, RV.boot, cx - 5, ty + 9, 5, 2); px(g, RV.boot, cx + 1, ty + 9, 5, 2);
+    // jacket body: mustard knit with olive diamonds and a cargo-coat hem
+    px(g, RV.mus, cx - 5, ty, 10, 6); for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) if ((x + y) % 3 === 0) px(g, RV.musD, cx - 5 + x, ty + y, 1, 1); px(g, RV.olive, cx - 6, ty + 5, 12, 2); px(g, RV.oliveD, cx - 6, ty + 6, 12, 1); px(g, RV.oliveL, cx - 5, ty + 5, 2, 1); px(g, RV.oliveD, cx + 2, ty + 5, 3, 1);
+    px(g, RV.pink, cx - 1, ty + 1, 4, 4); px(g, RV.pinkL, cx, ty + 1, 2, 1); px(g, RV.lav, cx, ty + 3, 3, 1); px(g, RV.silver, cx + 1, ty + 2, 1, 1);
+    px(g, RV.silver, cx - 5, ty - 0, 2, 2); px(g, RV.silverD, cx - 5, ty + 1, 2, 1); px(g, RV.silver, cx + 3, ty, 2, 2); px(g, RV.silverD, cx + 3, ty + 1, 2, 1); px(g, RV.silver, cx - 2, ty + 5, 2, 1);
+    // arms: left sleeve red + yellow cuff, right sleeve lavender, blue fringe shoulders
+    const armL = pose.armL || 'down', armR = pose.armR || 'down';
+    if (play) { px(g, RV.red, cx - 8, ty, 3, 3); px(g, RV.redD, cx - 9, ty + 1, 2, 2); px(g, RV.cuff, cx - 10, ty + 1, 2, 2); px(g, RV.skin, cx - 11, ty, 2, 2); }
+    else if (armL === 'up') { px(g, RV.red, cx - 8, ty - 4, 3, 5); px(g, RV.cuff, cx - 8, ty - 5, 3, 1); px(g, RV.skin, cx - 8, ty - 7, 2, 2); }
+    else { px(g, RV.red, cx - 8, ty + 1, 3, 4); px(g, RV.redD, cx - 8, ty + 4, 3, 1); px(g, RV.cuff, cx - 8, ty + 5, 3, 1); px(g, RV.skin, cx - 8, ty + 6, 2, 1); }
+    if (play) { px(g, RV.lav, cx + 5, ty + 1, 3, 4); px(g, RV.cuff, cx + 5, ty + 5, 3, 1); px(g, RV.skin, cx + 3, ty + 5 + st, 3, 2); }
+    else if (armR === 'up') { px(g, RV.lav, cx + 5, ty - 4, 3, 5); px(g, RV.cuff, cx + 5, ty - 5, 3, 1); px(g, RV.skin, cx + 6, ty - 7, 2, 2); }
+    else if (armR === 'fwd' || armR === 'punch') { px(g, RV.lav, cx + 5, ty + 1, 4, 3); px(g, RV.cuff, cx + 9, ty + 1, 1, 3); px(g, RV.skin, cx + 10, ty + 1, 2, 2); }
+    else { px(g, RV.lav, cx + 5, ty + 1, 3, 4); px(g, RV.lavL, cx + 5, ty + 1, 1, 3); px(g, RV.cuff, cx + 5, ty + 5, 3, 1); px(g, RV.skin, cx + 6, ty + 6, 2, 1); }
+    px(g, RV.blue, cx - 8, ty - 1, 4, 2); px(g, RV.blueL, cx - 7, ty - 1, 1, 1); px(g, RV.blue, cx - 8, ty + 1, 1, 3); px(g, RV.blue, cx + 4, ty - 1, 4, 2); px(g, RV.blueL, cx + 5, ty - 1, 1, 1); px(g, RV.blue, cx + 7, ty + 1, 1, 3);
+    // strap with a woven pattern from the right shoulder to the left hip
+    for (let i = 0; i < 7; i++) px(g, i % 2 ? '#e8a040' : '#2a6a9a', cx + 3 - i, ty + i, 1, 1);
+    if (play) ravenGuitar(g, cx, ty, true, st);
+    // head
+    const hx = cx - 6; px(g, RV.skin, hx + 1, hy, 10, 9); px(g, RV.skin, hx, hy + 1, 12, 7); px(g, RV.skinD, hx + 1, hy + 8, 10, 1);
+    // dreadlocks framing the face and over the shoulders
+    for (let i = 0; i < 12; i++) { const L = 9 + (i % 3) * 2; px(g, i % 2 ? RV.dreadL : RV.dread, hx - 2 + (i % 2), hy + 1 + i, 2, 1); px(g, i % 2 ? RV.dread : RV.dreadL, hx + 11 + (i % 2) * 0, hy + 1 + i, 2, 1); }
+    px(g, RV.dreadD, hx - 2, hy + 12, 2, 1); px(g, RV.dreadD, hx + 11, hy + 12, 2, 1); px(g, RV.dread, hx - 1, hy + 13, 1, 2); px(g, RV.dreadD, hx + 12, hy + 13, 1, 2);
+    px(g, RV.dread, hx + 1, hy, 10, 1); px(g, RV.dreadD, hx + 1, hy + 1, 3, 1); px(g, RV.dreadD, hx + 8, hy + 1, 3, 1);
+    ravenHat(g, hx, hy, cx);
+    const ex = hx + 3 + (pose.look || 0), ey = hy + 3, eyes = pose.eyes || 'open';
+    if (eyes === 'open') { px(g, RV.eye, ex, ey, 2, 3); px(g, RV.eye, ex + 5, ey, 2, 3); px(g, '#ffffff', ex, ey, 1, 1); px(g, '#ffffff', ex + 5, ey, 1, 1); }
+    else if (eyes === 'blink') { px(g, RV.eye, ex, ey + 2, 2, 1); px(g, RV.eye, ex + 5, ey + 2, 2, 1); }
+    else if (eyes === 'happy') { px(g, RV.eye, ex, ey + 1, 1, 1); px(g, RV.eye, ex + 1, ey, 1, 1); px(g, RV.eye, ex + 5, ey + 1, 1, 1); px(g, RV.eye, ex + 6, ey, 1, 1); }
+    else if (eyes === 'hurt') { px(g, RV.eye, ex, ey, 1, 1); px(g, RV.eye, ex + 1, ey + 1, 1, 1); px(g, RV.eye, ex, ey + 2, 1, 1); px(g, RV.eye, ex + 6, ey, 1, 1); px(g, RV.eye, ex + 5, ey + 1, 1, 1); px(g, RV.eye, ex + 6, ey + 2, 1, 1); }
+    else { px(g, RV.eye, ex, ey + 1, 2, 2); px(g, RV.eye, ex + 5, ey + 1, 2, 2); }
+    px(g, RV.blush, ex - 1, ey + 3, 2, 1); px(g, RV.blush, ex + 6, ey + 3, 2, 1);
+    const m = pose.mouth || 'smile';
+    if (m === 'smile') { px(g, RV.eye, ex + 2, ey + 4, 3, 1); px(g, RV.eye, ex + 1, ey + 3, 1, 1); px(g, RV.eye, ex + 5, ey + 3, 1, 1); } else if (m === 'open') px(g, '#8a2c3a', ex + 2, ey + 3, 3, 2); else if (m === 'o') px(g, '#8a2c3a', ex + 3, ey + 3, 1, 2); else if (m === 'flat') px(g, RV.eye, ex + 2, ey + 4, 3, 1); else if (m === 'grin') { px(g, '#ffffff', ex + 1, ey + 3, 5, 1); px(g, RV.eye, ex + 1, ey + 4, 5, 1); }
+    return outline(c);
+  }
+  // ---- back view: how he stands at the river looking out over the water, strumming (matches the real photo)
+  px(g, RV.olive, cx - 4, ty + 6, 4, 3); px(g, RV.oliveD, cx, ty + 6, 4, 3); px(g, RV.boot, cx - 5, ty + 9, 5, 2); px(g, RV.boot, cx, ty + 9, 5, 2);
+  px(g, RV.mus, cx - 5, ty, 10, 6); for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) if ((x + y) % 3 === 0) px(g, RV.musD, cx - 5 + x, ty + y, 1, 1);
+  px(g, RV.olive, cx - 6, ty + 5, 12, 2); px(g, RV.oliveD, cx - 6, ty + 6, 12, 1); px(g, RV.oliveL, cx - 5, ty + 5, 3, 1);
+  px(g, RV.pink, cx - 3, ty + 2, 6, 4); px(g, RV.pinkL, cx - 2, ty + 2, 3, 1); px(g, RV.lav, cx - 2, ty + 4, 4, 1); px(g, '#6a98e0', cx - 1, ty + 3, 2, 1); px(g, RV.silver, cx - 1, ty + 4, 2, 2); px(g, RV.silverD, cx, ty + 5, 1, 1);
+  px(g, RV.silver, cx - 5, ty, 2, 2); px(g, RV.silver, cx + 3, ty, 2, 2); px(g, RV.silverD, cx - 5, ty + 1, 2, 1); px(g, RV.silverD, cx + 3, ty + 1, 2, 1); px(g, RV.silver, cx + 1, ty + 6, 2, 1);
+  // arms: left arm reaches out to the neck, right arm strums
+  px(g, RV.red, cx - 10, ty + 1, 5, 3); px(g, RV.redD, cx - 10, ty + 3, 5, 1); px(g, RV.cuff, cx - 11, ty + 1, 1, 3); px(g, RV.skin, cx - 13, ty + 1, 2, 2);
+  px(g, RV.lav, cx + 5, ty + 1, 3, 4); px(g, RV.lavL, cx + 5, ty + 1, 1, 3); px(g, RV.cuff, cx + 5, ty + 5, 3, 1); px(g, RV.skin, cx + 5 - st, ty + 6 + (st ? 1 : 0), 2, 1);
+  px(g, RV.blue, cx - 7, ty - 1, 3, 2); px(g, RV.blue, cx - 7, ty + 1, 1, 3); px(g, RV.blue, cx + 4, ty - 1, 4, 2); px(g, RV.blue, cx + 7, ty + 1, 1, 3); px(g, RV.blueL, cx + 5, ty - 1, 1, 1);
+  for (let i = 0; i < 6; i++) px(g, i % 2 ? '#e8a040' : '#2a6a9a', cx - 4 + i, ty + 1 + i, 1, 1);
+  // guitar: neck out to the left, body at the right hip
+  for (let i = 0; i < 12; i++) px(g, RV.neck, cx - 14 + i, ty + 1 - (i > 8 ? 0 : 0), 1, 1); px(g, RV.woodD, cx - 15, ty - 1, 3, 2); px(g, '#e8d8a0', cx - 15, ty - 2, 1, 1); px(g, '#e8d8a0', cx - 13, ty - 2, 1, 1);
+  px(g, RV.woodD, cx + 4, ty + 3, 7, 7); px(g, RV.wood, cx + 5, ty + 4, 5, 5); px(g, RV.woodL, cx + 5, ty + 4, 1, 3); px(g, RV.woodD, cx + 6, ty + 9, 3, 1);
+  // head from behind: hair cascade of dreadlocks down the back
+  const hx = cx - 6; px(g, RV.dread, hx + 1, hy, 10, 9); px(g, RV.dread, hx, hy + 1, 12, 7);
+  for (let i = 0; i < 7; i++) { const len = 9 + ((i * 5) % 3) - (i === 0 || i === 6 ? 2 : 0); for (let j = 0; j < len; j++) px(g, (i + j) % 3 === 0 ? RV.dreadD : (i % 2 ? RV.dread : RV.dreadL), cx - 3 + i, hy + 2 + j, 1, 1); }
+  ravenHat(g, hx, hy, cx);
+  px(g, RV.skin, cx - 7, hy + 4, 1, 3); px(g, RV.skin, cx + 6, hy + 4, 1, 3); // ears peeking
+  return outline(c);
+}
+
 export function drawChibi(def, pose) {
+  if (def.raven) return drawRaven(def, pose);
   const W = 18, H = 22; const [c, g] = mkCanvas(W, H);
   const cx = 9, bob = pose.bob || 0, age = pose.age || 0;
   const hy = 2 + bob; // head top
@@ -140,7 +220,7 @@ export const NPCS = {
   mae: { name: 'Miss Mae', skin: '#9a6440', skinD: '#7a4c30', hair: '#2a1a1a', shirt: '#5ad0a0', shirtD: '#3aa07a', pants: '#3a2a4a', pantsD: '#2a1a3a', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c07060', style: 'npc', longHair: true, apron: true },
   roxy: { name: 'Roxy Strings', skin: '#f0c8a8', skinD: '#d0a888', hair: '#c83a8a', shirt: '#1e1a22', shirtD: '#121016', pants: '#2a2a3a', pantsD: '#1a1a24', shoe: '#e85a4a', shoeL: '#ff8a7a', eye: '#1a1220', blush: '#f09090', style: 'npc', longHair: true, inst: 'violin' },
   ansel: { name: 'Mr. Ansel', skin: '#e8c8a8', skinD: '#c8a888', hair: '#e8e4e0', shirt: '#6a5a4a', shirtD: '#4a3e32', pants: '#3a3228', pantsD: '#2a241c', shoe: '#2a1a1a', shoeL: '#4a3a3a', eye: '#1a1220', blush: '#e0a090', style: 'npc', beard: true, glasses: true },
-  corvin: { name: 'The Raven', skin: '#f4ece6', skinD: '#d8ccc4', hair: '#1a1220', shirt: '#2a1420', shirtD: '#1a0c14', pants: '#1a1218', pantsD: '#0e0a0e', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c84a5a', style: 'npc', hat: '#120c12', inst: 'guitar' },
+  corvin: { name: 'The Raven', skin: '#e9bd98', skinD: '#c99a78', hair: '#6a4428', shirt: '#d8a032', shirtD: '#a87a20', pants: '#7f8a3a', pantsD: '#5c6a2c', shoe: '#4a3022', shoeL: '#6a4a38', eye: '#1a1220', blush: '#e8827a', style: 'npc', hat: '#2e2670', inst: 'guitar', raven: true },
   bubba: { name: 'Loud Fan, Row 40', skin: '#e8b090', skinD: '#c89070', hair: '#5a3a2a', shirt: '#d8b04a', shirtD: '#a8842a', pants: '#1e1a22', pantsD: '#121016', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#e88a7a', style: 'npc', beard: true, hat: '#1e1a22' },
   hank: { name: 'Hank', skin: '#e0b090', skinD: '#c09070', hair: '#8a6a4a', shirt: '#c8403a', shirtD: '#982a26', pants: '#4a5a7a', pantsD: '#3a4a6a', shoe: '#4a3020', shoeL: '#6a4a30', eye: '#1a1220', blush: '#e09080', style: 'npc', beard: true, hat: '#3a3a3a' },
   david: { name: 'David', skin: '#e8c0a0', skinD: '#c8a080', hair: '#6a4a2a', shirt: '#2a3a6a', shirtD: '#1e2a50', pants: '#2a3a6a', pantsD: '#1e2a50', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#e09080', style: 'npc' },
@@ -156,6 +236,12 @@ export const NPCS = {
   otto: { name: 'Otto', skin: '#f0d0b0', skinD: '#d0b090', hair: '#a05a2a', shirt: '#e0e0d0', shirtD: '#b0b0a0', pants: '#4a4a5a', pantsD: '#3a3a4a', shoe: '#2a2a2a', shoeL: '#4a4a4a', eye: '#1a1220', blush: '#f0a0a0', style: 'npc', glasses: true },
 };
 export function buildNPC(def) {
+  if (def.raven) {
+    const d = (p) => drawChibi(def, p);
+    return { idle: [d({}), d({ bob: 1 }), d({ bob: 1, eyes: 'blink' })], talk: [d({ mouth: 'open' }), d({ mouth: 'smile' })], wave: [d({ armR: 'up', eyes: 'happy', mouth: 'open' }), d({ armR: 'fwd', eyes: 'happy' })], happy: [d({ eyes: 'happy', mouth: 'grin' })], sad: [d({ eyes: 'blink', mouth: 'flat' })], hurt: [d({ eyes: 'hurt', mouth: 'o', armL: 'up', armR: 'up' })], point: [d({ armR: 'punch' })], cheer: [d({ armL: 'up', armR: 'up', eyes: 'happy', mouth: 'open' })],
+      play: [d({ play: true, strum: 0, mouth: 'open' }), d({ play: true, strum: 1, mouth: 'smile', bob: 1 }), d({ play: true, strum: 0, mouth: 'open', eyes: 'happy' }), d({ play: true, strum: 1, mouth: 'smile', eyes: 'blink' })],
+      back: [d({ back: true, strum: 0 }), d({ back: true, strum: 1, bob: 1 })] };
+  }
   return {
     idle: [drawChibi(def, {}), drawChibi(def, { bob: 1 }), drawChibi(def, { bob: 1, eyes: 'blink' })],
     talk: [drawChibi(def, { mouth: 'open' }), drawChibi(def, { mouth: 'smile' })],

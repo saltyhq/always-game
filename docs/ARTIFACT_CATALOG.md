@@ -97,7 +97,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Mississippi Skipping Stone | keepsake | pebble | #8a8a9a / #c8d8e8 | By the River | Flat, smooth, perfect for skipping. Sarah kept it instead. |
 | The Old-Camera Tintype | key | tintype | #c8a878 / #5a3a22 | The Old Camera | A sepia portrait from a very old camera by the Mississippi. Sarah is laughing. James is trying very hard to hold still. |
 | The Raven's Feather | keepsake | feather | #2a2030 / #8a7ab8 | The Raven | Corvin dropped it on the river steps between songs. Nobody saw him pick it back up. |
-| The Raven's Guitar Pick | artifact | pick | #1a1220 / #c84a5a | The Raven's Song | Given by a busker dressed as a dark circus performer on the steps by the Mississippi. He sang about a river that took a circus. They still hum it. |
+| The Raven's Guitar Pick | artifact | pick | #2e2670 / #d8a032 | The Raven's Song | Given by a patchwork-jacketed busker with a white feather in his hat, on the steps by the Mississippi. He sang an old river song and they sang along. They still hum it. |
 | Bacon Egg & Cheese Wrapper | artifact | napkin | #f4efe6 / #e8a040 | NO-3 Garden District Trolley | From the hotel cafe in the Garden District, after the green streetcar. Folded and kept. Still smells like the best sandwich ever. |
 | Garden District Iron Leaf | keepsake | leaf | #3a3a4a / #7ab85a | NO-3 Garden District Trolley | A curl of wrought-iron fence, fallen off and polished by the rain. |
 | Live Oak Acorn | keepsake | seed | #8a5a32 / #c8a070 | NO-3 Garden District Trolley | From the oak arch over St. Charles. Planted later, at the cottage. |

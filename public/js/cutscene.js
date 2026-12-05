@@ -306,7 +306,7 @@ export class CutScene {
     for (const [k, a] of Object.entries(this.actors)) {
       if (S.hideUntil && S.hideUntil[k] !== undefined && this.i < S.hideUntil[k]) continue; // e.g. still sitting in her car
       let frm;
-      if (a.npc) { const spr = this.app.npcSprites[k]; if (!spr) continue; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length; const set = talking ? spr.talk : spr.idle; frm = set[Math.floor(this.t * (talking ? 8 : 2)) % set.length]; if (a.face > 0) frm = this.app.flipped(frm); }
+      if (a.npc) { const spr = this.app.npcSprites[k]; if (!spr) continue; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length; const strum = !talking && spr.play && this.playing === k; const set = talking ? spr.talk : strum ? spr.play : spr.idle; frm = set[Math.floor(this.t * (talking ? 8 : strum ? 4 : 2)) % set.length]; if (a.face > 0) frm = this.app.flipped(frm); }
       else {
         const base = k + (age ? '_old' : ''), swap = (S.capFrom !== undefined && this.i >= S.capFrom) || (S.capUntil !== undefined && this.i < S.capUntil);
         const set = (swap && this.app.heroSprites[base + (k === 'james' ? '_nocap' : '_cap')]) || this.app.heroSprites[base] || this.app.heroSprites[k];
@@ -340,7 +340,7 @@ export class CutScene {
         for (let i = 0; i < 3; i++) { const half = i === 2 && t > 0.55, shk = i === 2 && t > 0.2 && t < 0.55 ? (Math.floor(t * 30) % 2 ? 1 : -1) : 0; g.drawImage(healthHeart('james', half ? 'half' : 'full'), hx0 + i * 12 + shk, hy0); }
         if (t > 0.55 && t < 2.6) drawText(g, '-1/2', hx0 + 40, hy0 - 2 - Math.round((t - 0.55) * 5), '#fff6e0', { outline: '#1a1220' }); g.globalAlpha = 1; }
       if (a.emote === 'smoke') { fr(g, '#6a4a8a', ox + a.x + a.face * 7 - 1, y + 16, 4, 2); fr(g, '#ff8a3a', ox + a.x + a.face * 7, y + 15, 2, 1); }
-      if (a.npc && NPCS[k] && NPCS[k].inst) this.drawInst(g, NPCS[k].inst, Math.round(ox + a.x), y, a.face, this.playing === k);
+      if (a.npc && NPCS[k] && NPCS[k].inst && !NPCS[k].raven) this.drawInst(g, NPCS[k].inst, Math.round(ox + a.x), y, a.face, this.playing === k);
       if (a.anim === 'shiver' && Math.random() < 0.02) this.fx.add(ox + a.x + 6, y + 4, 4, -4, 0.6, '#c8e0ff', 1);
       this.drawEmote(g, a, ox + a.x, y - 10);
     }

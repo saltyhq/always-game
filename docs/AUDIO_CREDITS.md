@@ -41,6 +41,12 @@ All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC 
 
 Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0.
 
+## The Raven's Song (sing-along, with vocals)
+
+- **"House of the Rising Sun" (traditional American folk song)**, performed by **eric, julie, matt, richard** (bass, vocals, percussion, guitar, mandolin), recorded 2004/2005. Licensed under [Creative Commons Attribution 2.0](https://creativecommons.org/licenses/by/2.0/) (CC BY 2.0, no NC/ND). Source and license verified on the archive.org item page (metadata `licenseurl` = `http://creativecommons.org/licenses/by/2.0/`): https://archive.org/details/ericjuliemattrichardHouseofTheRisingSunPrettyPeggyO (file `1._House_of_the_Rising_Sun.ogg`).
+- Changes: trimmed to verses 1-4 (about 2:48), faded in/out, loudness-normalised and the highs softened (same recipe as the other music), encoded to AAC. Lyrics are the traditional public-domain words as sung on the recording; line timings were set by hand against it.
+- In game: cue `raven` -> `music/raven-song.m4a`; credited on the credits screen.
+
 ## Sound effects and ambience
 
 - **14FPanskaBubik_Lukas** (CC0): Ping pong hit — https://freesound.org/people/14FPanskaBubik_Lukas/

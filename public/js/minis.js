@@ -929,40 +929,125 @@ class SecondLine extends Duo {
   }
 }
 
-// ---------------------------------------------------------------- The Raven's Song: toss coins into the guitar case; hold the lighter up for the choruses
+// ---------------------------------------------------------------- The Raven's Song: a sing-along on the river steps (karaoke lyrics, alternate lines, chorus together, no fail state)
+// Song: "House of the Rising Sun" (traditional) performed by eric, julie, matt, richard, CC BY 2.0, trimmed from the archive.org upload. Line times are seconds into the trimmed clip.
+const RAVEN_LYRICS = [ // [start, end, text, who]  who: 0 = host phone, 1 = guest phone, 2 = together
+  [6.7, 15.3, 'There is a house in New Orleans', 0], [15.5, 24.0, 'They call the Rising Sun', 1], [26.5, 33.0, 'It\'s been the ruin of many', 0], [33.2, 38.0, 'poor girls, and me', 1], [38.3, 44.0, 'Oh God, I\'m one', 2],
+  [46.1, 53.0, 'My mama was a tailor', 1], [54.0, 64.0, 'She sewed my new blue jeans', 0], [66.9, 76.0, 'My daddy was a gambling man', 1], [76.3, 84.0, 'Down, down in New Orleans', 2],
+  [85.7, 94.5, 'Now the only thing a gambling man needs', 0], [95.3, 103.5, 'Is a suitcase and a trunk', 1], [105.0, 113.5, 'And the only time he\'s satisfied', 0], [114.0, 123.0, 'Is when he\'s on a drunk', 2],
+  [124.7, 134.0, 'He fills the glass up to the brim', 1], [134.6, 142.0, 'Then he deals the cards around', 0], [144.1, 153.5, 'And the only satisfaction that he gets out of life', 1], [153.9, 161.5, 'Is rambling from town to town', 2],
+];
+const RAVEN_END = 162.5, RAVEN_DUR = 167.5;
 class Busker extends Duo {
-  init() { this.coins = 0; this.tossT = -1; this.tossOk = false; this.held = [false, false]; this.glow = 0; this.n = 0; this.dur = 40; this.judge = null; }
-  tosser() { return this.pt < this.dur / 2 ? 0 : 1; }
-  chorus() { const k = this.pt % 8; return k > 4.2; }
-  aimK() { return (Math.sin(this.pt * 2.6) + 1) / 2; }
-  local(inp) { const ev = [], me = this.me; let h = false;
-    if (this.tosser() === me) { if (inp.n && this.tossT < 0) { const d = Math.abs(this.aimK() - 0.5); const q = d < 0.09 ? 'p' : d < 0.2 ? 'g' : 'x'; ev.push('t' + q); this.tossT = 0; this.tossOk = q !== 'x'; this.judge = { s: q === 'p' ? 'RIGHT IN THE CASE!' : q === 'g' ? 'CLINK!' : 'IT ROLLED DOWN THE STEPS', t: 0.6 }; Audio.sfx(q === 'x' ? 'whiff' : 'gem'); } }
-    else h = inp.ptrs.length > 0 || Input.keys.has('Space'); this.held[me] = h; return { n: inp.n, ev, h }; }
-  ai() { const ev = []; if (this.tosser() === this.them) { if (Math.abs(this.aimK() - 0.5) < 0.06 && Math.random() < 0.3) ev.push('t' + (Math.random() < 0.7 ? 'p' : 'g')); return { ev, h: false }; } return { ev, h: this.chorus() ? Math.random() > 0.03 : Math.random() < 0.03 }; }
-  sim(dt, ins) { for (const s of [0, 1]) for (const e of ins[s].ev || []) if (e[0] === 't') { if (e[1] !== 'x') this.coins += e[1] === 'p' ? 2 : 1; }
-    const hs = 1 - this.tosser(); this.held = [!!ins[0].h, !!ins[1].h]; const good = this.chorus() === this.held[hs]; this.glow = clamp(this.glow + (good ? 9 : -12) * dt, 0, 100); this.n += good ? dt : 0;
-    if (this.pt > this.dur) { const g = Math.round(this.n / this.dur * 100); this.finish({ title: g > 70 && this.coins > 10 ? 'The Raven played one more, just for you' : 'A soulful song on the river steps', text: this.coins + ' coins in the case, lighters up for ' + g + '% of the song. Corvin bows, black feathers and all: "For the two of you. Keep each other."', score: g, key: this.def.key }); } }
-  after(dt) { if (this.tossT >= 0) { this.tossT += dt; if (this.tossT > 0.7) this.tossT = -1; } if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; } }
-  pack() { return [this.coins, Math.round(this.glow), this.held]; }
-  unpack(d) { if (d.length) { this.coins = d[0]; this.glow = d[1]; this.held = d[2]; } }
+  init() {
+    this.coins = 0; this.sum = 0; this.cov = [0, 0]; this.amt = [0, 0]; this.li = -1; this.harm = 0; this.kc = [0, 0]; this.tapFx = [0, 0]; this.fly = []; this.held = [false, false]; this.pulse = 0; this.lastLi = -1;
+    this.mic = { on: false, level: 0, active: false, err: '', thr: 0.03, floor: 0 }; this.pickT = -1;
+    if (Audio.ctx) Audio.load('music/raven-song.m4a');
+  }
+  start() { this.began = true; Audio.playOnce('raven'); }
+  lineAt(pt) { for (let i = 0; i < RAVEN_LYRICS.length; i++) { const L = RAVEN_LYRICS[i]; if (pt >= L[0] - 0.3 && pt <= L[1] + 0.5) return i; } return -1; }
+  sings(i, who) { return who === 2 || who === i; }
+  micRect() { return { x: 4 + this.safe.l, y: this.safe.t + 15, w: 56, h: 13 }; }
+  onMic(p) { const r = this.micRect(); return p && p.x >= r.x - 3 && p.x <= r.x + r.w + 3 && p.y >= r.y - 3 && p.y <= r.y + r.h + 3; }
+  toggleMic() {
+    const m = this.mic; Audio.sfx('select');
+    if (m.on) { this.stopMic(); return; }
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { m.err = 'no mic here'; return; }
+    m.err = 'asking...'; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(stream => {
+      if (this.mic.on || this.phase === 'done') { stream.getTracks().forEach(t => t.stop()); return; }
+      const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+      Object.assign(this.mic, { on: true, stream, ctx, an, buf: new Float32Array(an.fftSize), err: '', floor: 0, cal: 0 });
+    }).catch(() => { this.mic.err = 'mic blocked: tap to sing'; });
+  }
+  stopMic() { const m = this.mic; try { m.stream && m.stream.getTracks().forEach(t => t.stop()); m.ctx && m.ctx.close(); } catch (e) {} Object.assign(m, { on: false, stream: null, ctx: null, an: null, level: 0, active: false }); }
+  micPoll(dt) { const m = this.mic; if (!m.on || !m.an) return; m.an.getFloatTimeDomainData(m.buf); let s = 0; for (const v of m.buf) s += v * v; const r = Math.sqrt(s / m.buf.length); m.level += (r - m.level) * 0.5;
+    if (m.cal < 0.8) { m.cal += dt; m.floor = Math.max(m.floor, r); m.thr = Math.max(0.02, m.floor * 2.2); } m.active = m.cal >= 0.8 && m.level > m.thr; }
+  local(inp, dt) {
+    const ev = []; let n = 0; for (const p of inp.presses) { if (this.onMic(p)) this.toggleMic(); else { ev.push('k'); n++; } }
+    if (Input.keyPressed('Space', 'KeyZ', 'Enter')) { ev.push('k'); n++; }
+    let h = inp.ptrs.some(p => !this.onMic(p)) || Input.keys.has('Space') || Input.keys.has('KeyZ'); this.micPoll(dt || 0.016); if (this.mic.on && this.mic.active) h = true;
+    if (n) { this.tapFx[this.me] = 0.25; Audio.sfx('twinkle', 0.9 + Math.random() * 0.4); } this.held[this.me] = h; return { n, ev, h };
+  }
+  ai() { const i = this.lineAt(this.pt), L = RAVEN_LYRICS[i]; const on = L && this.sings(this.them, L[3]); const ev = []; if (on && Math.random() < 0.025) ev.push('k'); return { n: ev.length, ev, h: !!on && Math.random() > 0.1 }; }
+  closeLine(i) { const L = RAVEN_LYRICS[i]; if (!L) return; const sg = [0, 1].filter(p => this.sings(p, L[3])); const avg = sg.reduce((a, p) => a + this.cov[p], 0) / sg.length; this.sum += avg; const c = Math.round(avg * 3 + (avg > 0.5 ? 0.5 : 0)); this.coins += c; if (L[3] === 2 && this.cov[0] > 0.55 && this.cov[1] > 0.55) this.harm++; this.spawnCoins(c, L[3] === 1 ? 1 : 0); this.cov = [0, 0]; this.amt = [0, 0]; }
+  spawnCoins(n, who) { for (let i = 0; i < n; i++) this.fly.push({ side: who, t: -i * 0.12, dur: 0.9 }); }
+  sim(dt, ins) {
+    this.held = [!!ins[0].h, !!ins[1].h]; for (const p of [0, 1]) { const k = (ins[p].ev || []).filter(e => e === 'k').length; if (k) { this.kc[p] += k; this.tapFx[p] = 0.25; } }
+    const i = this.lineAt(this.pt);
+    if (i !== this.li) { if (this.li >= 0) this.closeLine(this.li); this.li = i; }
+    if (i >= 0) { const L = RAVEN_LYRICS[i], len = L[1] - L[0]; for (const p of [0, 1]) if (this.sings(p, L[3])) { if (this.held[p]) this.amt[p] += dt; this.amt[p] += (ins[p].ev || []).filter(e => e === 'k').length * 0.4; this.cov[p] = Math.min(1, this.amt[p] / (len * 0.7)); } }
+    if (this.pt > RAVEN_END && this.pickT < 0) { this.pickT = 0; Audio.sfx('artifact'); }
+    if (this.pt > RAVEN_DUR) { const lite = this.sum / RAVEN_LYRICS.length, lights = this.lights(); Audio.fadeOut(1.5);
+      const title = lite >= 0.8 ? 'The whole river heard you' : lite >= 0.5 ? 'A soulful duet' : 'Two voices, one river';
+      this.finish({ title, text: this.coins + ' coins in the case, ' + lights + ' lights up on the steps' + (this.harm ? ', ' + this.harm + ' sweet harmonies' : '') + '. Corvin puts his guitar pick in your hand: "Keep it. Keep each other."', score: Math.round(lite * 100), key: this.def.key }); }
+  }
+  finish(res) { this.stopMic(); super.finish(res); }
+  vis() { return Math.min(1, (this.sum / RAVEN_LYRICS.length) / 0.8 * (0.35 + 0.65 * Math.min(1, this.pt / 150))); }
+  lights() { return Math.round(this.vis() * 16); }
+  after(dt) {
+    this.pulse += dt; for (const k of [0, 1]) if (this.tapFx[k] > 0) this.tapFx[k] -= dt;
+    for (const f of this.fly) f.t += dt; this.fly = this.fly.filter(f => f.t < f.dur);
+    if (this.phase === 'play' && this.mic.on && !this.host) this.micPoll(dt);
+    if (this.app.scene !== this && this.mic.on) this.stopMic();
+  }
+  pack() { return [this.coins, Math.round(this.sum * 100), Math.round(this.cov[0] * 100), Math.round(this.cov[1] * 100), this.li, this.harm, this.kc[0], this.kc[1], this.held[0] ? 1 : 0, this.held[1] ? 1 : 0, this.pickT >= 0 ? 1 : 0]; }
+  unpack(d) { if (!d.length) return; if (d[0] > this.coins) this.spawnCoins(d[0] - this.coins, this.li >= 0 && RAVEN_LYRICS[this.li] && RAVEN_LYRICS[this.li][3] === 1 ? 1 : 0); this.coins = d[0]; this.sum = d[1] / 100; this.cov = [d[2] / 100, d[3] / 100]; this.li = d[4]; this.harm = d[5]; for (const p of [0, 1]) if (d[6 + p] > this.kc[p]) { this.kc[p] = d[6 + p]; this.tapFx[p] = 0.25; } this.held = [!!d[8], !!d[9]]; if (d[10] && this.pickT < 0) this.pickT = 0; }
   drawScene(g) {
-    const VW = this.VW, VH = this.VH, t = this.t, s = this.safe, gy = VH - 30;
-    const gr = g.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, '#1a1438'); gr.addColorStop(1, '#4a3a5a'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
-    g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(VW - 70, 40, 10, 0, 7); g.fill(); g.fillStyle = '#2a3a5a'; g.fillRect(0, gy - 40, VW, 22); g.fillStyle = '#4a5a7a'; for (let x = (t * 6) % 30 - 30; x < VW; x += 30) g.fillRect(x, gy - 32, 12, 1);
-    for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#8a7a6a' : '#9a8a7a'; g.fillRect(0, gy - 18 + i * 6, VW, 6); }
-    const cx = VW / 2, co = this.app.npcSprites.corvin; if (co) { const f = co.talk[Math.floor(t * 4) % 2]; g.drawImage(f, Math.round(cx - f.width / 2), gy - 16 - f.height + 1); }
-    const caseX = cx + 30; g.fillStyle = '#1a1220'; g.fillRect(caseX - 14, gy - 6, 28, 6); g.fillStyle = '#7a2a3a'; g.fillRect(caseX - 13, gy - 5, 26, 4); g.fillStyle = GOLD; for (let i = 0; i < Math.min(30, this.coins); i++) g.fillRect(caseX - 12 + (i * 5) % 24, gy - 4 + (i % 2), 2, 1);
-    const ts = this.phase === 'play' ? this.tosser() : 0, hs = 1 - ts; const tx = cx - 90, hx = cx + 92;
-    this.hero(g, ts, 'idle', tx, gy, false, 4); this.hero(g, hs, this.held[hs] ? 'cheer' : 'idle', hx, gy, true, 4);
-    if (this.held[hs]) { const fx = hx + 3, fy = gy - 36; g.fillStyle = '#c8c8d0'; g.fillRect(fx, fy, 2, 4); g.fillStyle = '#ff8a2a'; g.fillRect(fx, fy - 3 - Math.round(Math.sin(t * 20)), 2, 3); g.fillStyle = '#ffe066'; g.fillRect(fx, fy - 2, 2, 1); g.globalAlpha = 0.15; g.fillStyle = '#ffb85a'; g.beginPath(); g.arc(fx, fy - 2, 14, 0, 7); g.fill(); g.globalAlpha = 1; }
-    if (this.tossT >= 0) { const k = Math.min(1, this.tossT / 0.6), x = tx + (caseX - tx) * k, y = gy - 30 - Math.sin(k * Math.PI) * 30 + (this.tossOk ? 0 : k * 20); g.fillStyle = GOLD; g.fillRect(Math.round(x), Math.round(y), 2, 2); }
-    if (Math.floor(t * 3) % 2 === 0) for (let i = 0; i < 3; i++) drawText(g, '~', cx - 20 + i * 14 + Math.round(Math.sin(t + i) * 3), gy - 70 - i * 6, '#c8b0e0');
-    if (this.judge) drawText(g, this.judge.s, VW / 2, VH / 2 - 40, GOLD, { align: 'center', outline: INK });
+    const VW = this.VW, VH = this.VH, t = this.t, s = this.safe, play = this.phase === 'play' || this.phase === 'done', pt = play ? this.pt : 0, k = Math.min(1, Math.max(0, pt / 150)), vis = this.vis();
+    if (this.pickT >= 0 && this.phase === 'play') this.pickT += 1 / 60;
+    drawBackground(g, this.bg, 0, 0, VW, VH, t);
+    // golden hour slides into night as the song goes on
+    const dusk = Math.pow(k, 1.2); g.fillStyle = '#d88a5a'; g.globalAlpha = 0.14 * (1 - k); g.fillRect(0, 0, VW, VH); g.fillStyle = '#10143a'; g.globalAlpha = 0.66 * dusk; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    if (dusk > 0.35) { g.fillStyle = '#fff6d8'; g.globalAlpha = Math.min(1, (dusk - 0.35) * 2); for (let i = 0; i < 26; i++) g.fillRect((i * 97 + 13) % VW, 6 + (i * 53) % Math.round(VH * 0.38), 1, 1); g.globalAlpha = 1; }
+    const hz = Math.round(108 * (VH / 200)), gy = VH - 66, cx = Math.round(VW / 2);
+    // river sparkle + lantern reflections
+    g.fillStyle = '#fff2d0'; g.globalAlpha = 0.5 * (1 - dusk); for (let i = 0; i < 26; i++) { const x = (i * 71 + Math.floor(t * 8)) % VW, y = hz + 4 + (i * 37) % Math.max(10, gy - hz - 10); if (Math.sin(t * 3 + i) > 0.5) g.fillRect(x, y, 3, 1); } g.globalAlpha = 1;
+    const nL = 6 + Math.round(vis * 10);
+    for (let i = 0; i < nL; i++) { const lx = ((i * 83 + 20) % (VW - 20)) + 10, ly = hz + 12 + ((i * 29) % Math.max(12, gy - hz - 24)), lit = i < 4 + vis * 12, bob = Math.round(Math.sin(t * 1.3 + i) * 1), gl = (lit ? 0.55 + 0.3 * vis : 0.2) * (0.35 + 0.65 * dusk);
+      g.globalAlpha = gl * 0.35; g.fillStyle = '#ffb45a'; g.beginPath(); g.arc(lx + 2, ly + bob, 7, 0, 7); g.fill(); g.globalAlpha = gl; g.fillStyle = '#c8402a'; g.fillRect(lx, ly - 2 + bob, 5, 4); g.fillStyle = lit ? '#ffe28a' : '#8a5a3a'; g.fillRect(lx + 1, ly - 1 + bob, 3, 2); g.fillStyle = '#ffb45a'; g.globalAlpha = gl * 0.45; for (let r = 0; r < 5; r++) g.fillRect(lx + 1 + (r % 2), ly + 3 + r * 2 + bob, 3 - (r % 2), 1); g.globalAlpha = 1; }
+    // stone landing and steps
+    g.fillStyle = '#6a5a64'; g.fillRect(0, gy, VW, VH - gy); for (let r = 0; r < 4; r++) { g.fillStyle = r % 2 ? '#7a6a72' : '#8a7a80'; g.fillRect(0, gy + 3 + r * 13, VW, 10); g.fillStyle = '#4a3c48'; g.fillRect(0, gy + 13 + r * 13, VW, 2); }
+    g.fillStyle = '#12082a'; g.globalAlpha = 0.45 * dusk; g.fillRect(0, gy - 1, VW, VH - gy + 1); g.globalAlpha = 1;
+    // crowd on the steps: dark silhouettes, phone lights and lighters rise as you sing together
+    const nLit = this.lights(), spots = []; for (let i = 0; i < 16; i++) spots.push([(i < 8 ? 14 + i * 22 : VW - 14 - (i - 8) * 22) + ((i * 7) % 5), gy + 4 + (i % 3) * 3]);
+    spots.forEach((p, i) => { g.fillStyle = '#1e1428'; g.fillRect(p[0] - 3, p[1] - 5, 6, 8); g.beginPath(); g.fillStyle = '#2a1c34'; g.arc(p[0], p[1] - 8, 3, 0, 7); g.fill(); g.fillStyle = '#2a1c34'; g.fillRect(p[0] - 3, p[1] - 5, 6, 1);
+      if (i < nLit) { const fl = 0.7 + 0.3 * Math.sin(t * 9 + i * 1.7); const ph = i % 3 === 1; g.globalAlpha = 0.2 * fl; g.fillStyle = ph ? '#bfe4ff' : '#ffb45a'; g.beginPath(); g.arc(p[0] + 4, p[1] - 10, 7, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = ph ? '#e8f6ff' : '#ff9a2a'; g.fillRect(p[0] + 4, p[1] - 12 - (ph ? 0 : Math.round(fl)), ph ? 3 : 2, ph ? 4 : 3); if (!ph) { g.fillStyle = '#ffe066'; g.fillRect(p[0] + 4, p[1] - 11, 2, 1); } g.fillStyle = '#2a1c34'; g.fillRect(p[0] + 3, p[1] - 8, 3, 4); } });
+    // Corvin: back to us, looking out over the Mississippi like in the real photo; turns around for the finale
+    const co = this.app.npcSprites.corvin, fin = this.pickT >= 0;
+    if (co) { const strum = Math.floor(t * 3.2) % 2; let f = fin ? co.happy[0] : co.back[strum]; g.drawImage(f, Math.round(cx - f.width / 2), gy - f.height + 3 - (strum && !fin ? 0 : 0)); if (!fin && this.began && Math.sin(t * 3.2) > 0.9) { g.fillStyle = '#ffe8a0'; g.fillRect(cx + 5, gy - 8, 3, 1); } }
+    // feathers swirling around him, more the better you sing
+    const nf = Math.round(vis * 7) + (this.harm ? 1 : 0); for (let i = 0; i < nf; i++) { const a = t * 0.8 + i * 2.4, fx = cx + Math.cos(a) * (24 + i * 3), fy = gy - 40 + Math.sin(a * 1.3) * 10 - i * 3; g.fillStyle = '#fffaf0'; g.fillRect(Math.round(fx), Math.round(fy), 3, 1); g.fillStyle = '#c0a8e8'; g.fillRect(Math.round(fx) + 1, Math.round(fy) + 1, 2, 1); }
+    // the guitar case with the coins
+    const cax = cx + 26, cay = gy + 2; g.fillStyle = '#1a1220'; g.fillRect(cax - 15, cay - 3, 30, 8); g.fillStyle = '#7a2a3a'; g.fillRect(cax - 14, cay - 2, 28, 5); g.fillStyle = GOLD; for (let i = 0; i < Math.min(40, this.coins); i++) g.fillRect(cax - 12 + (i * 5) % 25, cay - 1 + (i % 3), 2, 1);
+    // the two of them on the steps
+    const sx = [cx - 78, cx + 78]; const pos = { 0: sx[0], 1: sx[1] }; const ph0 = this.me; const side = (pl) => pl === this.me ? 0 : 1; const L = this.li >= 0 ? RAVEN_LYRICS[this.li] : null;
+    for (const pl of [0, 1]) { const x = pos[side(pl)], on = this.phase === 'play' && L && this.sings(pl, L[3]) && this.held[pl]; this.hero(g, pl, fin ? 'cheer' : on ? (L[3] === 2 ? 'cheer' : 'talk') : 'idle', x, gy + 6, side(pl) === 1, on ? 7 : 4);
+      if (this.tapFx[pl] > 0) { const x2 = x + (side(pl) ? -12 : 12); g.fillStyle = '#ffe8a0'; g.fillRect(x2, gy - 20, 1, 3); g.fillRect(x2 - 1, gy - 22, 3, 1); }
+      if (on) for (let n = 0; n < 2; n++) { const px = x + (side(pl) ? -8 : 8) + Math.sin(t * 5 + n * 2) * 3, py = gy - 28 - ((t * 14 + n * 9) % 14); drawText(g, '~', Math.round(px), Math.round(py), '#ffe8a0', { outline: INK }); } }
+    // finale: Corvin's guitar pick floats to the two of them
+    if (fin) { const k2 = Math.min(1, this.pickT / 1.6), px = cx + (1 - k2) * 6, py = gy - 40 + k2 * 4 - Math.sin(k2 * Math.PI) * 14; g.globalAlpha = 0.35; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(px, py, 10 + Math.sin(t * 6) * 1.5, 0, 7); g.fill(); g.globalAlpha = 1; g.drawImage(icon('pick', '#2e2670', '#d8a032'), Math.round(px - 7), Math.round(py - 7), 14, 14); drawText(g, '"Keep it. Keep each other."', cx, gy - 78, CREAM, { align: 'center', outline: INK }); }
+    // flying coins
+    for (const f of this.fly) { if (f.t < 0) continue; const k3 = f.t / f.dur, x0 = sx[f.side], x = x0 + (cax - x0) * k3, y = gy - 24 - Math.sin(k3 * Math.PI) * 26 + k3 * 20; g.fillStyle = GOLD; g.fillRect(Math.round(x), Math.round(y), 3, 3); g.fillStyle = '#fff6c0'; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
     if (this.phase !== 'play') return;
-    const mw = 140, mx = Math.round(VW / 2 - mw / 2), my = s.t + 15; box(g, mx, my, mw, 7, INK); g.fillStyle = '#ffb85a'; g.fillRect(mx + 1, my + 1, Math.round((mw - 2) * this.glow / 100), 5); drawText(g, 'COINS ' + this.coins, mx + mw + 8, my, GOLD, { outline: INK });
-    const ch = this.chorus(); drawText(g, ch ? 'CHORUS! LIGHTERS UP!' : 'verse... lighters down', VW / 2, my + 12, ch ? GOLD : '#c8b0e0', { align: 'center', outline: INK });
-    const iT = this.tosser() === this.me; drawText(g, iT ? 'YOU: TAP WHEN THE ARROW IS OVER THE CASE' : 'YOU: HOLD THE LIGHTER UP ON THE CHORUS', VW / 2, VH - 12, CREAM, { align: 'center', outline: INK });
-    if (iT) { const ax = Math.round(caseX - 50 + this.aimK() * 100); g.fillStyle = GOLD; g.fillRect(ax - 1, gy - 26, 3, 6); g.fillRect(ax - 3, gy - 22, 7, 2); g.fillStyle = 'rgba(122,255,176,0.4)'; g.fillRect(caseX - 9, gy - 28, 18, 2); }
+    // HUD: song progress, mic button, sing bars, karaoke panel
+    const bw = Math.min(200, VW - 140), bx = Math.round(cx - bw / 2), by = s.t + 17; g.fillStyle = INK; g.fillRect(bx - 1, by - 1, bw + 2, 5); g.fillStyle = '#4a3a66'; g.fillRect(bx, by, bw, 3); g.fillStyle = '#ffb85a'; g.fillRect(bx, by, Math.round(bw * Math.min(1, pt / RAVEN_END)), 3); drawText(g, '' + this.coins, bx + bw + 8, by - 3, GOLD, { outline: INK }); g.drawImage(icon('coin', GOLD, '#fff6c0'), bx + bw + 8 + textWidth('' + this.coins) + 3, by - 4, 8, 8);
+    const mr = this.micRect(), mo = this.mic.on; box(g, mr.x, mr.y - 2, mr.w, mr.h, mo ? '#3a2a4a' : '#2a1e3a', mo ? '#7affb0' : '#4a3a66'); drawText(g, mo ? (this.mic.cal < 0.8 ? 'MIC...' : 'MIC ON') : 'MIC', mr.x + mr.w / 2, mr.y + 1, mo ? '#7affb0' : '#c8b8d0', { align: 'center' }); if (mo) { g.fillStyle = '#7affb0'; g.fillRect(mr.x + 2, mr.y + mr.h - 3, Math.round(Math.min(1, this.mic.level * 8) * (mr.w - 4)), 1); } else if (this.mic.err) drawText(g, this.mic.err, mr.x + mr.w + 6, mr.y + 1, '#c8b8d0', { outline: INK });
+    const ph = Math.round(VH - 50), pw = Math.min(VW - 16, 420), px0 = Math.round(cx - pw / 2);
+    if (fin && this.li < 0) return; g.globalAlpha = 0.82; g.fillStyle = '#140c24'; g.fillRect(px0, ph, pw, 44); g.globalAlpha = 1; g.fillStyle = '#4a3a66'; g.fillRect(px0, ph, pw, 1);
+    // who sings this line
+    const nxt = (() => { let j = this.li >= 0 ? this.li + 1 : RAVEN_LYRICS.findIndex(q => q[0] > pt); return j >= 0 && j < RAVEN_LYRICS.length ? j : -1; })(), curI = this.li >= 0 ? this.li : nxt, CL = curI >= 0 ? RAVEN_LYRICS[curI] : null;
+    if (!CL) { drawText(g, '...', cx, ph + 18, '#c8b8d0', { align: 'center', scale: 2 }); return; }
+    const mine = this.sings(this.me, CL[3]), who = CL[3] === 2 ? 'TOGETHER!' : CL[3] === this.me ? 'YOUR LINE' : this.name(CL[3]).toUpperCase() + '\'S LINE', active = this.li >= 0 || (CL[0] - pt) < 1.5;
+    drawText(g, who, px0 + 6, ph + 4, CL[3] === 2 ? '#7affd0' : mine ? GOLD : '#c8b8d0', { outline: INK }); drawText(g, mine ? (this.mic.on ? 'SING OUT LOUD!' : 'HOLD to sing  TAP to strum') : 'listen & hum along', px0 + pw - 6, ph + 4, mine ? CREAM : '#8a7a9a', { align: 'right' });
+    // sing bars (me left, friend right)
+    const sb = (pl, x, w) => { const on = this.sings(pl, CL[3]); g.fillStyle = INK; g.fillRect(x - 1, ph - 7, w + 2, 6); g.fillStyle = '#3a2a4a'; g.fillRect(x, ph - 6, w, 4); g.fillStyle = on ? this.col(pl) : '#5a4a6a'; g.fillRect(x, ph - 6, Math.round(w * (on ? this.cov[pl] : 0)), 4); if (on && this.cov[pl] >= 1) { g.fillStyle = '#fff6c0'; g.fillRect(x + w - 2, ph - 6, 2, 4); } };
+    const hw = Math.min(100, Math.round((pw - 40) / 2)); this.face(g, this.me, px0 + 2, ph - 15); sb(this.me, px0 + 18, hw); this.face(g, this.them, px0 + pw - hw - 32, ph - 15); sb(this.them, px0 + pw - hw - 16, hw);
+    // karaoke text with a bouncing ball
+    const txt = CL[2], sc = textWidth(txt, 2) <= pw - 16 ? 2 : 1, tw = textWidth(txt, sc), tx = Math.round(cx - tw / 2), ty = ph + 17; const prog = this.li === curI ? Math.min(1, Math.max(0, (pt - CL[0]) / Math.max(1, CL[1] - CL[0] - 0.6))) : 0;
+    drawText(g, txt, tx, ty, active ? CREAM : '#9a8aa8', { scale: sc, outline: INK });
+    if (prog > 0) { g.save(); g.beginPath(); g.rect(tx - 2, ty - 3, Math.round(tw * prog) + 2, 22); g.clip(); drawText(g, txt, tx, ty, GOLD, { scale: sc, outline: INK }); g.restore(); }
+    if (active) { const bxp = tx + tw * prog, bph = (pt * 2.2) % 1, byp = ty - 6 - Math.abs(Math.sin(bph * Math.PI)) * 7; g.fillStyle = INK; g.fillRect(Math.round(bxp) - 3, Math.round(byp) - 1, 6, 6); g.fillStyle = '#ff8ab0'; g.fillRect(Math.round(bxp) - 2, Math.round(byp), 4, 4); g.fillStyle = '#fff6e0'; g.fillRect(Math.round(bxp) - 1, Math.round(byp), 1, 1); }
+    const nx = RAVEN_LYRICS[curI + 1]; if (nx) drawText(g, nx[2], cx, ph + 35, '#8a7a9a', { align: 'center' });
   }
 }
 
@@ -1799,7 +1884,7 @@ export const DEFS = {
   stars: { cls: Stars, title: 'STARGAZING', sub: 'The field by the walking path - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the path and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
   vtstars: { cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order, then catch the shooting star together.'] },
   secondline: { cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
-  busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at night', bg: null, key: 'a39', how: ['Corvin, dressed like a dark-circus performer, plays a soulful song on the river steps.', 'TOSSER: tap when the arrow is over his guitar case.', 'LIGHTER: hold your thumb down during the CHORUS, let go on the verses. Swap halfway.'] },
+  busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at golden hour', bg: 'mississippi', ts: 'river', quiet: true, maxT: 200, key: 'a39', how: ['Corvin plays an old river song, "House of the Rising Sun". Sing along as the words light up!', 'YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together.', 'No wrong notes and no losing. The better you sing, the more lights rise on the steps. Tap MIC to sing out loud instead (optional).'] },
   sandwich: { cls: Kitchen, title: 'BACON, EGG & CHEESE', sub: 'New Orleans - the Garden District hotel cafe', bg: null, seed: 'nola-bec', key: 'a49', endTitle: 'Best sandwich of your lives', endText: 'After the green streetcar, the hotel cafe. You both still talk about it.',
     ings: [{ n: 'Roll', c: '#e8c890', d: '#b8904a' }, { n: 'Bacon', c: '#d85a4a', d: '#8a2a1a' }, { n: 'Egg', c: '#fff6e0', d: '#ffd23a' }, { n: 'Cheese', c: '#ffd23a', d: '#d89a1a' }, { n: 'Butter', c: '#fff0a0', d: '#d8c060' }, { n: 'Hot Sauce', c: '#e83a3a', d: '#a81a1a' }, { n: 'Pepper', c: '#5a5a66', d: '#2a2a30' }, { n: 'Coffee', c: '#7a4a2a', d: '#4a2a1a' }],
     dishes: ['B.E.C. Classic', 'The Streetcar', 'Garden District Special', 'Double Bacon', 'Sarah\'s Order', 'James\'s Order', 'Spicy B.E.C.', 'Extra Cheese'], how: ['After the green streetcar through the Garden District: the hotel cafe. One perfect bacon, egg and cheese.', 'Read the ticket and add the ingredients IN ORDER. Each phone has 4 of the 8.'] },

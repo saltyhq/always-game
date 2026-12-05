@@ -40,7 +40,7 @@ export const CUT_KEEPS = {
   vt_night: K('m060', 'A Snowflake That Didn\'t Melt', 'snowflake', '#c8e8ff', '#ffffff', '2:13 AM outside the cabin. It landed on the blanket and stayed perfect for one whole minute. They both counted.'),
   violin_spot: K('m017', 'Chip of Roxy\'s Rosin', 'drop', '#c8703a', '#fff6c0', 'Roxy flicked it to the loudest fan in the crowd. That was Sarah. Obviously.'),
   riverwalk: K('m018', 'Mississippi Skipping Stone', 'pebble', '#8a8a9a', '#c8d8e8', 'Flat, smooth, perfect for skipping. Sarah kept it instead.'),
-  circus: K('m019', 'The Raven\'s Feather', 'feather', '#2a2030', '#8a7ab8', 'Corvin dropped it on the river steps between songs. Nobody saw him pick it back up.'),
+  circus: K('m019', 'The Raven\'s Feather', 'feather', '#fffaf0', '#8a7ab8', 'Corvin dropped it on the river steps between songs. Nobody saw him pick it back up.'),
   sandwich: K('m020', 'Order Slip #23', 'nametag', '#e85a4a', '#3a2018', 'Two B.E.C., extra cheese, "and keep them coming."'),
   sandwich_eat: K('m021', 'Chicory Coffee Cup', 'coffee', '#c8a070', '#fff6e0', 'Cafe au lait with chicory. James pretended to like it. Then he actually liked it.'),
   nola_postcard: K('m022', 'Green Streetcar Token', 'token', '#3a9a5a', '#fff6c0', 'One token they never used. The conductor waved them on.'),
