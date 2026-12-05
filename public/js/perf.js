@@ -9,7 +9,7 @@ export const Perf = {
   level: 0,                            // current quality level from the governor
   ft: new Float32Array(N), ut: new Float32Array(N), rt: new Float32Array(N), n: 0, i: 0, draws: 0, drawsLast: 0,
   frames: 0, rafs: 0, counting: false, lastPresent: 0, lastRaf: 0, rafGap: new Float32Array(N), ri: 0, rn: 0,
-  hitches: 0, lastLevelChange: 0, goodSince: 0, lock: {}, raw: [],
+  hitches: 0, hold: 0, lastLevelChange: 0, goodSince: 0, lock: {}, raw: [],
   maxFx() { return this.level >= 2 ? 90 : this.level >= 1 ? 180 : 400; },
   // called once per rendered frame
   push(presentGap, upd, rend) {
@@ -35,6 +35,7 @@ export const Perf = {
   // Adaptive quality: look at 1-second windows. Overload (not an OS refresh cap) for 2 windows in a row => step down. Calm for 12 s => try stepping back up.
   govern(now, busyMs) {
     if (this.legacy || this.qualityPref !== 'auto') { this.level = this.qualityPref === 'low' ? 2 : 0; return; }
+    if (now < this.hold) { this.wStart = 0; this.bad = 0; return; } // just changed scene: building a level is allowed to hitch
     if (!this.wStart) { this.wStart = now; this.wFrames = 0; this.wBusy = 0; this.bad = 0; return; }
     this.wFrames++; this.wBusy += busyMs;
     const el = now - this.wStart; if (el < 1000) return;
@@ -42,12 +43,12 @@ export const Perf = {
     const rafMed = this.pct(this.rafGap, this.rn, 0.5);
     // A steady ~30 Hz callback with cheap frames is Low Power Mode capping the screen, not the game being slow: do not degrade.
     const osCap = rafMed > 28 && rafMed < 38 && busy < 9 && this.pct(this.rafGap, this.rn, 0.95) < 42;
-    const slow = this.level < 3 ? fps < 50 : fps < 26;
+    const slow = this.level < 3 ? fps < 45 : fps < 26;
     if (slow && !osCap) { this.bad++; this.goodSince = 0; } else { this.bad = 0; if (!this.goodSince) this.goodSince = now; }
-    if (this.bad >= 2 && this.level < 3) { this.setLevel(this.level + 1, now); this.bad = 0; }
-    else if (this.level > 0 && this.goodSince && now - this.goodSince > 12000 && now - this.lastLevelChange > 12000 && !(this.lock[this.level - 1] > now)) { this.setLevel(this.level - 1, now); this.goodSince = 0; }
+    if (this.bad >= 3 && this.level < 3) { this.setLevel(this.level + 1, now); this.bad = 0; }
+    else if (this.level > 0 && this.goodSince && now - this.goodSince > 10000 && now - this.lastLevelChange > 10000 && !(this.lock[this.level - 1] > now)) { this.setLevel(this.level - 1, now); this.goodSince = 0; }
   },
-  setLevel(l, now) { if (l > this.level) this.lock[this.level] = now + 90000; this.level = l; this.lastLevelChange = now; this.reset2(); },
+  setLevel(l, now) { if (l > this.level) this.lock[this.level] = now + 45000; this.level = l; this.lastLevelChange = now; this.reset2(); },
   reset2() { this.n = 0; this.i = 0; },
 };
 // HUD

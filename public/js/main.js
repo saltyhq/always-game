@@ -97,6 +97,7 @@ const app = window.app = {
   back() { this.goto(this.prevDesc && this.prevDesc.s !== 'journal' ? this.prevDesc : { s: 'map' }, true); },
   build(d) {
     this.startTransition(d);
+    Perf.hold = performance.now() + 2500;
     if (d.s !== 'journal' && d.s !== 'settings') this.prevDesc = d;
     Input.padMode = false; this.toasts = []; const mus = (n) => Audio.play(n);
     switch (d.s) {
