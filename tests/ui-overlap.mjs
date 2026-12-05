@@ -56,6 +56,7 @@ const SCREENS = [
   ['credits-mid', async p => p.evaluate(() => { app.scene.t = 30; })],
   ['credits-late', async p => p.evaluate(() => { app.scene.t = 62; })],
   ['level-hud', async p => p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const si = CHAPTERS[0].steps.findIndex(s => s[0] === 'level'); app.startStep(0, si); })],
+  ['boss-guns', async p => { await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); app.mode = 'solo'; const si = CHAPTERS[0].steps.findIndex(s => s[0] === 'boss'); app.startStep(0, si); }); await p.waitForTimeout(2600); await p.evaluate(() => { const sc = app.scene; sc.titleT = 0; app.toasts = []; if (sc.boss) { sc.boss.st = 'land'; sc.boss.y = sc.boss.floor; } if (sc.guns) sc.guns.tipT = 1; }); }],
   ['pause', async p => { await p.keyboard.press('Escape'); }],
   ['pause-settings', async p => p.evaluate(() => { if (app.paused) { app.paused.sub = 'settings'; } })],
   ['dialogue', async p => { await p.evaluate(async () => { app.paused = null; const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === 'cut' && s[1] === 'violin_spot'); if (si >= 0) return app.startStep(ci, si); } }); await p.waitForTimeout(3000); }],

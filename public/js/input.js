@@ -1,6 +1,6 @@
 // Keyboard + multi-touch input. Touch: floating stick on the left, big A/B buttons on the right.
 export const Input = {
-  keys: new Set(), pressedKeys: new Set(), pointers: new Map(), taps: [], downs: [], padMode: false,
+  keys: new Set(), pressedKeys: new Set(), pointers: new Map(), taps: [], downs: [], aims: [], padMode: false,
   layout: { buttons: [], stickZone: 0.45 }, stick: null, toGame: (x, y) => [x, y], btnDown: {}, btnPressed: {},
   anyTouch: false, lastTouchTime: 0, onFirstGesture: null, gestured: false,
   init(canvas) {
@@ -42,6 +42,7 @@ export const Input = {
       else if (x < this.layout.W * this.layout.stickZone) { p.role = 'stick'; this.stick = { id, ox: x, oy: y, x, y }; }
     }
     this.pointers.set(id, p); this.downs.push({ id, x, y }); if (this.downs.length > 8) this.downs.shift();
+    if (this.padMode && !this.overlay && p.role === 'ui') { this.aims.push({ id, x, y }); if (this.aims.length > 6) this.aims.shift(); } // free taps in levels: boss guns aim here
   },
   pmove(id, cx, cy) {
     const p = this.pointers.get(id); if (!p) return; const [x, y] = this.toGame(cx, cy); p.x = x; p.y = y; p.cx = cx; p.cy = cy;

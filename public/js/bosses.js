@@ -80,7 +80,7 @@ class PigeonKing extends Boss {
   hurtboxes() { return this.st === 'land' ? [[this.x - 18, this.y - 22, 36, 22]] : (this.st === 'intro' ? [] : [[this.x - 16, this.y - 30, 32, 28]]); }
   weakpoints() { return this.st === 'land' ? [[this.x - 20, this.y - 40, 40, 16, 'head', 'any']] : []; }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.hint = this.st === 'land' ? 'He landed! Stomp him!' : '';
+    this.smooth(1 / 60); this.hint = this.st === 'land' ? 'He landed! Stomp him or shoot his head!' : '';
     const x = this.x - cx, y = this.y - cy, f = this.face, wing = Math.sin(this.t * (this.st === 'fly' ? 14 : 4)) * 6, peck = this.st === 'land' ? Math.abs(Math.sin(this.t * 6)) * 6 : 0;
     if (this.dead) { g.globalAlpha = Math.max(0, 1 - this.t / 2); }
     const fl = this.flash > 0 && Math.floor(this.t * 30) % 2;

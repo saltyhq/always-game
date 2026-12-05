@@ -18,6 +18,7 @@ import { artifactInfo, NPC_LINES, PV_LINES } from './campaign.js';
 import { makeBoss, DAVID_WORDS } from './bosses.js';
 import { BOSS_LINES } from './story.js';
 import { Companions } from './companions.js';
+import { BossGuns } from './weapons.js';
 import { CrowdFlow } from './crowd.js';
 
 const T = 16, G = 1500, JUMP = 400, TOSS = 610, SPRING = 690, RUN = 105, MAXFALL = 380, PW = 10, PH = 14;
@@ -50,6 +51,7 @@ export class LevelScene {
     this.partnerMode = 'follow';
     this.cam = { x: 0, y: 0 }; this.snapCam();
     this.boss = this.kind === 'boss' ? makeBoss(opts.id, this) : null;
+    this.guns = this.boss ? new BossGuns(this) : null; // A: tap-to-shoot boss weapons
     this.title = cfg.name || (this.boss && this.boss.name) || ''; this.titleT = 5;
     { const na = L.artifacts.length, nk = L.keeps.length, bits = []; if (na) bits.push(na + ' artifact'); if (nk) bits.push(nk + ' keepsake' + (nk > 1 ? 's' : ''));
       this.goal = this.boss ? 'Goal: hit the glowing weak spots - together' : cfg.hub ? 'Explore! Find ' + nk + ' keepsakes, then walk right' : this.kind === 'secret' ? 'Goal: grab the hidden artifact' : this.kind === 'challenge' ? 'Challenge: reach the flag, grab the artifact' : 'Goal: reach the flag together'; this.goal2 = !this.boss && !cfg.hub && this.kind === 'level' && bits.length ? bits.join(' + ') + ' hidden' : ''; }
@@ -369,6 +371,7 @@ export class LevelScene {
       case 'npc': if (this.toastCool <= 0) { const inst = NPCS[m.who] && NPCS[m.who].inst; if (inst) { const mel = ['noteC5', 'noteE5', 'noteG5', 'noteA5', 'noteG5', 'noteE5']; mel.forEach((n, k) => setTimeout(() => Audio.sfx(n), k * 140)); const nn = this.L.npcs.find(q => q.who === m.who); if (nn) this.fx.burst('notes', nn.x, nn.y - 20); } this.app.toast(NPC_LINES[(this.cfg.npcKey && m.who === this.cfg.npc) ? this.cfg.npcKey : m.who] || [], true); this.toastCool = 3; } break;
       case 'secret': if (!this.done) { this.done = true; this.app.enterSecret(m.room, { level: this.id, x: m.x, y: m.y, collected: [...this.collected] }); } break;
       case 'bhit': if (this.boss) this.boss.hit(m.k, m.part); break;
+      case 'gun': if (this.guns && !local) this.guns.remote(m); break;
       case 'pv': this.visitPV(m.id); break;
     }
   }
@@ -422,6 +425,7 @@ export class LevelScene {
     }
     if (this.host) this.hostUpdate(dt, inputs); else this.guestUpdate(dt);
     if (this.boss) this.boss.update(dt, this.host);
+    if (this.guns) this.guns.step(dt);
     this.fx.update(dt);
     if (!this.comp) this.comp = new Companions(this); this.comp.tapCheck();
     this.ambient(dt);
@@ -668,6 +672,7 @@ export class LevelScene {
   }
   onHostEvent(m) {
     const me = this.players[1];
+    if (m.e === 'gun') { if (this.guns) this.guns.remote(m); return; }
     if (m.e && m.e.startsWith('cap')) { this.onCapEvent(m); return; }
     if (m.e === 'revive') { if (me.state === 'bubble') { me.state = 'ok'; me.hp = 2; me.inv = 1.5; me.vy = -200; this.fx.burst('reviveburst', me.x, me.y - 8); Audio.sfx('revive'); } }
     else if (m.e === 'respawn') { me.state = 'ok'; me.hp = me.max; me.x = m.x; me.y = m.y; me.vx = me.vy = 0; me.safe = { x: m.x, y: m.y }; me.inv = 1.5; }
@@ -759,6 +764,7 @@ export class LevelScene {
     // projectiles
     for (const p of this.proj) { const px = Math.round(p.x - cx), py = Math.round(p.y - cy); if (!p.kind) p.kind = 'pellet'; if (p.kind === 'egg') { g.fillStyle = '#fff6e0'; g.fillRect(px - 2, py - 3, 4, 6); g.fillRect(px - 3, py - 2, 6, 4); } else if (p.kind === 'bolt') { g.fillStyle = '#ffffa0'; g.fillRect(px - 1, py - 4, 3, 8); } else if (p.kind === 'rock') { g.fillStyle = this.ts.dark; g.fillRect(px - 4, py - 4, 8, 8); g.fillStyle = this.ts.light; g.fillRect(px - 3, py - 4, 4, 2); } else if (p.kind.startsWith('poster') || p.kind.startsWith('rposter')) { const r = p.kind[0] === 'r', w = DAVID_WORDS[+p.kind.replace(/\D/g, '') || 0] || 'SYNERGY!'; const tw = w.length * 6 + 4; g.fillStyle = '#1a1220'; g.fillRect(px - tw / 2 - 1, py - 6, tw + 2, 12); g.fillStyle = r ? '#7affb0' : '#fff6e0'; g.fillRect(px - tw / 2, py - 5, tw, 10); g.fillStyle = r ? '#2a7a4a' : '#c2453b'; g.fillRect(px - tw / 2, py - 5, 2, 10); drawText(g, w, px - tw / 2 + 3, py - 3, r ? '#1a4a2a' : '#3a2a40'); } else if (p.kind === 'clip') { g.fillStyle = '#1a1220'; g.fillRect(px - 5, py - 6, 10, 12); g.fillStyle = '#b8864a'; g.fillRect(px - 4, py - 5, 8, 10); g.fillStyle = '#fff6e0'; g.fillRect(px - 3, py - 3, 6, 7); g.fillStyle = '#8a8a9a'; g.fillRect(px - 2, py - 6, 4, 2); } else if (p.kind === 'suit') { const st = Math.floor(this.t * 8) % 2; g.fillStyle = '#1a1220'; g.fillRect(px - 4, py - 13, 8, 14); g.fillStyle = '#3a3a4a'; g.fillRect(px - 3, py - 6, 6, 6); g.fillStyle = '#e8c0a0'; g.fillRect(px - 3, py - 12, 6, 5); g.fillStyle = '#c2453b'; g.fillRect(px, py - 6, 1, 4); g.fillStyle = '#1a1220'; g.fillRect(px - 3 + st, py, 2, 2); g.fillRect(px + 1 - st, py, 2, 2); g.fillStyle = '#b8864a'; g.fillRect(px - 7, py - 7, 3, 5); if (Math.floor(this.t * 2 + px) % 6 === 0) this.bubbleHint(g, px, py - 18, 'HUDDLE!'); } else if (p.kind === 'bag') { g.fillStyle = '#6a8a4a'; g.fillRect(px - 4, py - 3, 8, 7); g.fillStyle = '#ffd75e'; g.fillRect(px - 1, py - 1, 2, 2); } else { g.fillStyle = '#ff5a5a'; g.fillRect(px - 2, py - 2, 4, 4); g.fillStyle = '#ffd0d0'; g.fillRect(px - 1, py - 1, 1, 1); } }
     if (this.boss) this.boss.draw(g, cx, cy);
+    if (this.guns) this.guns.draw(g, cx, cy);
     // players
     if (this.crowd) this.crowd.draw(g, cx, cy, this.t);
     if (!this.comp) this.comp = new Companions(this); this.comp.draw(g, cx, cy, this.t);
@@ -879,6 +885,7 @@ export class LevelScene {
       const q = this.players[Net.isHost ? 1 : 0]; if (Net.peer && q) { const sx = q.rx - this.cam.x, sy = q.ry - this.cam.y - 8; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const ax = clamp(sx, safe.l + 14, VW - safe.r - 14), ay = clamp(sy, 40, VH - 40); g.drawImage(this.app.faces[q.char], ax - 6, ay - 6); g.drawImage(icon(sx < 0 ? 'arrowL' : sx > VW ? 'arrowR' : sy < 0 ? 'arrowU' : 'arrowD', '#fff6e0'), ax + (sx < 0 ? -14 : sx > VW ? 6 : -6), ay + (sy < 0 ? -14 : sy > VH ? 6 : -6)); } }
       if (!Net.peer) drawText(g, Net.isHost ? 'Friend disconnected - they can rejoin from the same link' : 'Reconnecting...', VW / 2, VH - safe.b - 50, '#ffd75e', { align: 'center', outline: '#1a1220' });
     }
+    if (this.guns) this.guns.drawHud(g, VW, VH, safe);
     if (this.boss) this.boss.drawHUD(g, VW, VH, safe);
   }
 }
