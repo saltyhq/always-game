@@ -1,0 +1,28 @@
+// Item 26: dog sitting with two leashes each; crossing your partner tangles both, both tap together to spin free.
+import { webkit } from 'playwright';
+const url = process.argv[2] || 'http://127.0.0.1:8787/';
+const b = await webkit.launch(); const ctx = await b.newContext({ viewport: { width: 852, height: 393 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const p = await ctx.newPage(); const errs = []; let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
+p.on('pageerror', e => errs.push(e.message));
+await p.goto(url); await p.waitForTimeout(800);
+await p.evaluate(() => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.miniDone = () => {}; app.scene = app.MiniGames.make('dogs', app); });
+await p.waitForTimeout(400); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
+await p.waitForTimeout(1500); await p.screenshot({ path: 'docs/qa/mini-dogs-walk.png' });
+await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
+let L = await p.evaluate(() => app.scene.L); ok(L[0] === 1 && L[1] === 2, 'lane down ' + L);
+await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
+ok((await p.evaluate(() => app.scene.L))[0] === 1, 'edge + partner below = bump, no move');
+await p.evaluate(() => { const s = app.scene; s.ai = () => ({ ev: [] }); s.L = [0, 1]; });
+await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
+let st = await p.evaluate(() => ({ L: app.scene.L, tang: app.scene.tang }));
+ok(st.L[0] === 2 && st.tang === 1, 'hopping over your partner = TANGLE ' + JSON.stringify(st));
+const d0 = await p.evaluate(() => app.scene.d); await p.waitForTimeout(1000); const d1 = await p.evaluate(() => app.scene.d);
+ok(d1 - d0 < 40, 'tangled = crawling (' + (d1 - d0).toFixed(0) + ' px/s)');
+await p.screenshot({ path: 'docs/qa/mini-dogs-tangle.png' });
+await p.keyboard.press('Space'); await p.waitForTimeout(300);
+ok(await p.evaluate(() => app.scene.tang) === 1, 'one tap alone does not untangle');
+await p.evaluate(() => { const s = app.scene; s.ai = Object.getPrototypeOf(s).ai.bind(s); });
+await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.tang === 0, null, { timeout: 3000 });
+ok(await p.evaluate(() => app.scene.untang === 1 && app.scene.side === 1), 'both tapped: untangled, new order kept');
+ok(!errs.length, 'no page errors ' + errs.join(' | '));
+console.log(fail ? 'FAILED ' + fail : 'ALL PASS'); await b.close(); process.exit(fail ? 1 : 0);

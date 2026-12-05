@@ -649,16 +649,16 @@ export const SCENES = {
     N('They walked home sharing a Bada-Bing out of the box. Somewhere above the deli, Luna was waiting by the window.'),
     N('(Spartaints is now open from the title menu. Come back any night for another shift.)'),
   ] },
-  dogsit: { bg: 'park', ts: 'city', pos: { sarah: 8, james: 5 }, npc: { rosa: 16 }, props: [{ k: 'dog', d: 'fredrick', x: 13, f: -1, from: 3 }, { k: 'dog', d: 'levi', x: 14.6, f: -1, from: 3 }, { k: 'dog', d: 'biscuit', x: 15.6, f: -1, act: 'run', from: 3 }], title: 'TWO WEEKS LATER', lines: [
+  dogsit: { bg: 'park', ts: 'city', pos: { sarah: 8, james: 5 }, npc: { rosa: 16 }, props: [{ k: 'dog', d: 'fredrick', x: 13, f: -1, from: 3 }, { k: 'dog', d: 'levi', x: 14.6, f: -1, from: 3 }, { k: 'dog', d: 'biscuit', x: 15.6, f: -1, act: 'run', from: 3 }, { k: 'dog', d: 'pickles', x: 16.7, f: -1, from: 3 }], title: 'TWO WEEKS LATER', lines: [
     N('Two weeks later. No David. No huddles. Just sunshine.'),
     { who: 'sarah', mood: 'happy', text: 'New business cards! "Sarah\'s Dog Sitting. No egos. No huddles. Only good boys."', anim: { sarah: 'cheer' } },
-    { who: 'rosa', mood: 'happy', text: 'First client! My Biscuit, plus my nephew\'s two. Meet Fredrick and Levi.' },
+    { who: 'rosa', mood: 'happy', text: 'First client! My Biscuit, plus my nephew\'s two. Meet Fredrick and Levi. And Pickles from 4B, if you\'re brave.' },
     { who: 'james', mood: 'shock', text: 'BISCUIT?! That\'s my dream dog name! I said that on our very first night!', emote: { james: '!' } },
     { who: 'sarah', mood: 'happy', text: 'The universe heard you, James. It just gave her to Rosa.' },
-    N('Fredrick: big, scruffy, red bandana, digs holes in anything. Levi: small, fluffy, barks at everything bigger than him. So, everything.'),
+    N('Fredrick: big, scruffy, red bandana, digs holes in anything. Levi: small, fluffy, barks at everything bigger than him. So, everything. Pickles: a dachshund. A loaf of bread with opinions.'),
     { who: 'sarah', mood: 'happy', text: 'LOOK. AT. THEIR. FACES.', emote: { sarah: 'heart' }, anim: { sarah: 'cheer' } },
     { who: 'james', mood: 'smile', text: 'They\'re looking at you like you hung the moon.' },
-    { who: 'sarah', mood: 'happy', text: 'I did hang the moon. Okay. Park. Leashes. Treats. Let\'s go.' },
+    { who: 'sarah', mood: 'happy', text: 'I did hang the moon. Okay. Four dogs, two leashes each. Don\'t cross me, James. Literally. Park. Let\'s go.' },
     { who: 'sarah', mood: 'happy', text: '...', choice: { id: 'dog_pick', by: 'sarah', q: 'If they could tag along on our adventures...', opts: [
       ['Both of them!', 'Both! A four-person team. Two of them are just shorter and furrier.', 'happy', { who: 'james', mood: 'happy', text: 'Fredrick digs, Levi barks. We\'re unstoppable.' }, 'heart'],
       ['Fredrick.', 'Fredrick. He already dug up a quarter and gave it to me.', 'smile', { who: 'james', mood: 'happy', text: 'A dog with a savings plan.' }, 'star'],

@@ -9,6 +9,7 @@ export const DOGS = {
   fredrick: { name: 'Fredrick', body: '#b8743a', dark: '#7a4620', belly: '#f2dcb4', ear: '#6a3a1a', collar: '#d83a3a', big: 1, ability: 'Digs up gems and sniffs out treasure' },
   biscuit: { name: 'Biscuit', body: '#e8b84a', dark: '#b88a2a', belly: '#fff0c8', ear: '#a8721a', collar: '#e85aa8', big: 0, ability: 'Rosa\'s pup, mostly naps' },
   levi: { name: 'Levi', body: '#e8e4dc', dark: '#a8a49c', belly: '#ffffff', ear: '#2a2230', collar: '#3a8ae8', big: 0, ability: 'Barks to stun enemies, fetches hearts' },
+  pickles: { name: 'Pickles', body: '#6a3a22', dark: '#3a1e10', belly: '#c8875a', ear: '#2a1408', collar: '#5ac85a', big: 0, long: 1, ability: 'The dachshund from 4B, a loaf of bread with opinions' },
 };
 export const DOG_PICKS = [[], ['fredrick'], ['levi'], ['fredrick', 'levi']];
 export const DOG_PICK_NAMES = ['NO DOGS', 'FREDRICK', 'LEVI', 'BOTH DOGS'];
@@ -87,7 +88,7 @@ export function drawLuna(g, x, y, t, face = 1, glow = 1) {
 // chunky 8-bit pup. Fredrick: big tan scruffy digger with a red bandana. Levi: small fluffy white, black ears, blue collar, curly tail.
 export function drawDog(g, kind, x, y, t, face = 1, act = 'run', moving = true) {
   const d = DOGS[kind]; x = Math.round(x); y = Math.round(y);
-  const big = d.big, w = big ? 14 : 11, h = big ? 6 : 5, leg = moving ? (Math.floor(t * 10) % 2) : 0;
+  const big = d.big, w = big ? 14 : d.long ? 15 : 11, h = big ? 6 : d.long ? 4 : 5, leg = moving ? (Math.floor(t * 10) % 2) : 0;
   const bx = x - w / 2, by = y - 3 - h;
   g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(bx, y - 1, w, 1);
   if (act === 'dig') { g.fillStyle = '#7a5a3a'; for (let i = 0; i < 4; i++) g.fillRect(x - face * (8 + ((t * 30 + i * 5) % 8)), y - 3 - ((t * 40 + i * 7) % 6), 2, 2); }

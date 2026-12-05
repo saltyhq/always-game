@@ -10,7 +10,7 @@ import { clamp, rng, hashStr } from './util.js';
 import { buildBackground, drawBackground } from './art.js';
 import { icon } from './icons.js';
 import { drawClub, drawFan, drawTable } from './brewhaha.js';
-import { drawDog, drawLuna } from './companions.js';
+import { drawDog } from './companions.js';
 import { HEROES, NPCS, buildHero, buildNPC } from './chars.js';
 import { JEWEL_CHARMS } from './caps.js';
 import { makeStreetcar } from './streetcar.js';
@@ -823,73 +823,89 @@ class Couch extends Duo {
   }
 }
 
-// Dog sitting in the park: WALKER taps to hop the pups over puddles/squirrels/benches; CARETAKER answers each pup's need (treat/fetch/bath). Swap halfway.
-const PUPS = ['fredrick', 'levi', 'biscuit'], NEEDS = ['TREAT', 'FETCH', 'BATH'];
+// 26: dog sitting in the park. Each phone walks two dogs on leashes down a three-lane path (James: Fredrick + Levi, Sarah:
+// Biscuit + Pickles). Tap the top / bottom half to change lanes and dodge puddles, benches and squirrels. Cross over your
+// partner and the leashes TANGLE: you crawl until you BOTH tap together to spin them loose.
+const LEASH = [['fredrick', 'levi'], ['biscuit', 'pickles']], DSPD = 72, DEND = 2900, OBS_TXT = ['SPLASH! MUDDY PUPS', 'BENCH! DOGS GO AROUND, YOU DON\'T', 'SQUIRREL!!!'];
 class Dogs extends Duo {
   init() {
-    this.dur = 44; const R = rng(hashStr('dogsit')); this.obs = []; this.needs = [];
-    for (let t = 2.2; t < this.dur - 0.5; t += 1.5 + R() * 1.1) this.obs.push({ t, k: Math.floor(R() * 3) });
-    for (let t = 1.2; t < this.dur - 2; t += 1.7 + R() * 1.0) this.needs.push({ t, pup: Math.floor(R() * 3), k: Math.floor(R() * 3), life: 4.2 });
-    this.oRes = this.obs.map(() => '.').join(''); this.nRes = this.needs.map(() => '.').join(''); this.hap = 60; this.judge = null; this.hopT = 0; this.serveT = [0, 0, 0];
+    const R = rng(hashStr('dogsit2')); this.rows = []; this.treats = [];
+    for (let d = 320; d < DEND - 120; d += 120 + R() * 80) { const two = R() < 0.3, a = Math.floor(R() * 3), b = (a + 1 + Math.floor(R() * 2)) % 3; this.rows.push({ d, lanes: two ? [a, b] : [a], k: Math.floor(R() * 3) }); if (R() < 0.55) this.treats.push({ d: d + 60, lane: Math.floor(R() * 3) }); }
+    this.L = [0, 2]; this.side = -1; this.tang = 0; this.tangles = 0; this.untang = 0; this.unT = [-9, -9]; this.d = 0; this.hap = 60;
+    this.hit = this.rows.map(() => '..'); this.got = this.treats.map(() => '.'); this.judge = null; this.bump = [0, 0]; this.spin = 0;
   }
-  walker() { return this.pt < this.dur / 2 ? 0 : 1; }
-  active() { return this.needs.map((n, i) => ({ ...n, i })).filter(n => this.nRes[n.i] === '.' && this.pt >= n.t && this.pt < n.t + n.life); }
-  nextObs() { return this.obs.findIndex((o, i) => this.oRes[i] === '.' && Math.abs(o.t - this.pt) < 0.32); }
+  lane(i) { return this.L[i]; }
+  order() { return Math.sign(this.L[0] - this.L[1]); }
+  safeLane(i) { const ahead = this.rows.filter(r => r.d > this.d + 20 && r.d < this.d + 150); const block = l => ahead.some(r => r.lanes.includes(l)); const cur = this.L[i]; if (!block(cur)) return cur; const opts = [cur - 1, cur + 1].filter(l => l >= 0 && l <= 2 && l !== this.L[1 - i] && !block(l)); return opts[0] ?? cur; }
   local(inp) {
-    const ev = [], me = this.me;
-    if (this.walker() === me) { if (inp.n) { const i = this.nextObs(); ev.push(i >= 0 ? 'h' + i : 'hx'); this.hopT = 0.45; } }
-    else { for (const pr of inp.presses) { if (pr.y > this.VH - 46) ev.push('b' + clamp(Math.floor((pr.x - this.VW / 2 + 105) / 70), 0, 2)); } if (inp.n && !inp.presses.length) { const a = this.active()[0]; if (a) ev.push('b' + a.k); } }
+    const ev = [];
+    for (const pr of inp.presses) { if (this.tang) { ev.push('u'); continue; } ev.push(pr.y < this.VH * 0.55 ? 'U' : 'D'); }
+    if (Input.keyPressed('ArrowUp', 'KeyW')) ev.push(this.tang ? 'u' : 'U'); if (Input.keyPressed('ArrowDown', 'KeyS')) ev.push(this.tang ? 'u' : 'D');
+    if (inp.n > inp.presses.length) { if (this.tang) ev.push('u'); else { const l = this.safeLane(this.me); if (l !== this.L[this.me]) ev.push(l < this.L[this.me] ? 'U' : 'D'); } } // keyboard Space: untangle, or dodge to the nearest clear lane
+    if (ev.includes('u')) this.unT[this.me] = this.pt;
     return { n: inp.n, ev };
   }
-  ai() { const ev = []; if (this.walker() === this.them) { const i = this.obs.findIndex((o, i) => this.oRes[i] === '.' && Math.abs(o.t - this.pt) < 0.08); if (i >= 0 && Math.random() < 0.5) ev.push(Math.random() < 0.9 ? 'h' + i : 'hx'); } else { const a = this.active().find(n => this.pt - n.t > 0.8); if (a && Math.random() < 0.06) ev.push('b' + (Math.random() < 0.92 ? a.k : (a.k + 1) % 3)); } return { ev }; }
-  setC(str, i, c) { return str.slice(0, i) + c + str.slice(i + 1); }
+  ai() {
+    const i = this.them, ev = [];
+    if (this.tang) { if ((this.unT[this.me] > 0 && this.pt - this.unT[this.me] > 0.2 && this.pt - this.unT[this.me] < 0.7 && this.unT[i] < this.unT[this.me]) || Math.random() < 0.01) ev.push('u'); return { ev }; }
+    if (Math.random() < 0.25) { const l = this.safeLane(i); if (l !== this.L[i]) ev.push(l < this.L[i] ? 'U' : 'D'); }
+    return { ev };
+  }
   sim(dt, ins) {
     for (const s of [0, 1]) for (const e of ins[s].ev || []) {
-      if (e[0] === 'h') { this.hopT = 0.45; if (e !== 'hx') { const i = +e.slice(1); if (this.oRes[i] === '.') { this.oRes = this.setC(this.oRes, i, '1'); this.hap = Math.min(100, this.hap + 3); this.judge = { s: 'HOP!', t: 0.5, c: '#7affb0' }; Audio.sfx('jump'); } } }
-      else if (e[0] === 'b') { const k = +e[1], a = this.active().filter(n => n.k === k).sort((x, y) => x.t - y.t)[0]; if (a) { this.nRes = this.setC(this.nRes, a.i, '1'); this.hap = Math.min(100, this.hap + 6); this.serveT[a.pup] = 0.8; this.judge = { s: PUPS[a.pup] === 'biscuit' ? 'BISCUIT IS HAPPY!' : (a.pup ? 'LEVI' : 'FREDRICK') + ' LOVES YOU', t: 0.6, c: '#ff8aa8' }; Audio.sfx('heart'); } else { this.hap = Math.max(0, this.hap - 2); this.judge = { s: 'NOT THAT ONE!', t: 0.5, c: '#ffb0a0' }; } }
+      if ((e === 'U' || e === 'D') && !this.tang) { const dir = e === 'U' ? -1 : 1; let to = this.L[s] + dir; if (to === this.L[1 - s]) to += dir; if (to >= 0 && to <= 2) this.L[s] = to; else this.bump[s] = 0.3; }
+      else if (e === 'u' && this.tang) { this.unT[s] = this.pt; if (this.unT[0] > 0 && this.unT[1] > 0 && Math.abs(this.unT[0] - this.unT[1]) < 0.8) { this.tang = 0; this.untang++; this.side = this.order() || this.side; this.spin = 0.8; this.unT = [-9, -9]; this.hap = Math.min(100, this.hap + 4); this.judge = { s: 'UNTANGLED! TEAMWORK', t: 0.9, c: '#7affb0' }; Audio.sfx('heart'); } }
     }
-    this.obs.forEach((o, i) => { if (this.oRes[i] === '.' && this.pt > o.t + 0.32) { this.oRes = this.setC(this.oRes, i, '0'); this.hap = Math.max(0, this.hap - 7); this.shakeT = 0.25; this.judge = { s: ['SPLASH! MUDDY PUPS', 'SQUIRREL!!!', 'TANGLED ON THE BENCH'][o.k], t: 0.7, c: '#ffb0a0' }; Audio.sfx('crate'); } });
-    this.needs.forEach((n, i) => { if (this.nRes[i] === '.' && this.pt > n.t + n.life) { this.nRes = this.setC(this.nRes, i, '0'); this.hap = Math.max(0, this.hap - 6); } });
-    if (this.pt > this.dur) { const h = Math.round(this.hap), hops = [...this.oRes].filter(c => c === '1').length, care = [...this.nRes].filter(c => c === '1').length;
-      this.finish({ title: h >= 80 ? 'Best. Dog sitters. Ever.' : h >= 50 ? 'Happy pups, tired humans' : 'Three muddy dogs and zero regrets', text: 'Happiness ' + h + '%. ' + hops + ' hops, ' + care + ' treats/fetches/baths. Fredrick and Levi have decided you belong to them now.', score: h, key: 'k14' }); }
+    const o = this.order(); if (!this.tang && o && o !== this.side) { this.tang = 1; this.tangles++; this.shakeT = 0.3; this.judge = { s: 'TANGLED! BOTH TAP TOGETHER', t: 1.2, c: '#ffb0a0' }; Audio.sfx('crate'); }
+    this.d += DSPD * (this.tang ? 0.35 : 1) * dt; if (this.tang) this.hap = Math.max(0, this.hap - 3 * dt);
+    const wx = 0; // the dogs reach a row first: check the row at the lead dog
+    this.rows.forEach((r, ri) => { if (r.d > this.d + 34 || r.d < this.d + 20) return; for (const i of [0, 1]) if (this.hit[ri][i] === '.') { const bad = r.lanes.includes(this.L[i]); this.hit[ri] = this.hit[ri].slice(0, i) + (bad ? '0' : '1') + this.hit[ri].slice(i + 1); if (bad) { this.hap = Math.max(0, this.hap - 7); this.bump[i] = 0.5; this.judge = { s: OBS_TXT[r.k], t: 0.8, c: '#ffb0a0' }; Audio.sfx('crate'); } } });
+    this.treats.forEach((t, ti) => { if (this.got[ti] === '.' && t.d < this.d + 34 && t.d > this.d + 18) for (const i of [0, 1]) if (this.L[i] === t.lane && this.got[ti] === '.') { this.got = this.got.slice(0, ti) + (i ? 'b' : 'a') + this.got.slice(ti + 1); this.hap = Math.min(100, this.hap + 3); Audio.sfx('gem'); } });
+    void wx;
+    if (this.d >= DEND || this.pt > 75) { const h = Math.round(this.hap), dodged = this.hit.join('').split('1').length - 1, treats = this.got.split('').filter(c => c !== '.').length;
+      this.finish({ title: h >= 80 ? 'Best. Dog sitters. Ever.' : h >= 50 ? 'Happy pups, tired humans' : 'Four muddy dogs and zero regrets', text: 'Happiness ' + h + '%. ' + dodged + ' dodges, ' + treats + ' treats, ' + (this.tangles ? this.tangles + ' tangle' + (this.tangles > 1 ? 's' : '') + ' (untangled together ' + this.untang + 'x)' : 'not one tangle') + '. Fredrick and Levi have decided you belong to them now. Pickles is still deciding.', score: h, key: 'k14' }); }
   }
-  after(dt) { this.hopT = Math.max(0, this.hopT - dt); this.serveT = this.serveT.map(v => Math.max(0, v - dt)); if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; } }
-  pack() { return [Math.round(this.hap), this.oRes, this.nRes, +this.hopT.toFixed(2)]; }
-  unpack(d) { if (d.length) { if (d[1] !== this.oRes && d[1].includes('0') && d[1].split('0').length > this.oRes.split('0').length) this.shakeT = 0.25; this.hap = d[0]; this.oRes = d[1]; this.nRes = d[2]; if (d[3] > this.hopT) this.hopT = d[3]; } }
-  drawNeed(g, k, x, y) {
-    box(g, x - 9, y - 9, 18, 14, CREAM, INK);
-    if (k === 0) { g.fillStyle = '#c8a070'; g.fillRect(x - 5, y - 3, 10, 3); g.fillRect(x - 6, y - 5, 3, 3); g.fillRect(x - 6, y - 1, 3, 3); g.fillRect(x + 3, y - 5, 3, 3); g.fillRect(x + 3, y - 1, 3, 3); }
-    else if (k === 1) { g.fillStyle = '#d8f040'; g.fillRect(x - 3, y - 5, 6, 7); g.fillRect(x - 4, y - 4, 8, 5); g.fillStyle = '#ffffff'; g.fillRect(x - 3, y - 2, 6, 1); }
-    else { g.fillStyle = '#7ab8ff'; g.fillRect(x - 5, y - 1, 10, 4); g.fillStyle = '#d8ecff'; g.fillRect(x - 4, y - 5, 3, 3); g.fillRect(x, y - 6, 3, 3); g.fillRect(x + 3, y - 4, 2, 2); }
+  after(dt) { this.bump = this.bump.map(v => Math.max(0, v - dt)); this.spin = Math.max(0, this.spin - dt); if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; } }
+  pack() { return [Math.round(this.hap), this.L[0], this.L[1], this.side, this.tang, +this.d.toFixed(1), this.hit.join(','), this.got, this.tangles, this.untang]; }
+  unpack(d) { if (!d.length) return; const was = this.tang, hits = this.hit.join(','); this.hap = d[0]; this.L = [d[1], d[2]]; this.side = d[3]; this.tang = d[4]; this.d = d[5]; this.hit = d[6].split(','); this.got = d[7]; this.tangles = d[8]; if (d[9] > this.untang) { this.spin = 0.8; this.judge = { s: 'UNTANGLED! TEAMWORK', t: 0.9, c: '#7affb0' }; Audio.sfx('heart'); } this.untang = d[9];
+    if (!was && this.tang) { this.shakeT = 0.3; this.judge = { s: 'TANGLED! BOTH TAP TOGETHER', t: 1.2, c: '#ffb0a0' }; }
+    const nh = this.hit.join(','); for (let k = 0; k < nh.length; k++) if (nh[k] === '0' && hits[k] !== '0') { const i = (k % 3) === 1 ? 1 : 0; this.bump[i] = 0.5; } }
+  drawObs(g, k, x, y) {
+    if (k === 0) { g.fillStyle = '#4a7ac8'; g.fillRect(x - 11, y - 2, 22, 4); g.fillRect(x - 8, y - 3, 16, 6); g.fillStyle = '#9ac8ff'; g.fillRect(x - 6, y - 2, 6, 1); }
+    else if (k === 1) { g.fillStyle = '#7a4a2a'; g.fillRect(x - 11, y - 8, 22, 3); g.fillRect(x - 9, y - 5, 2, 5); g.fillRect(x + 7, y - 5, 2, 5); g.fillStyle = '#8a5a34'; g.fillRect(x - 11, y - 14, 22, 3); g.fillStyle = '#5a3420'; g.fillRect(x - 9, y - 11, 2, 3); g.fillRect(x + 7, y - 11, 2, 3); }
+    else { const b = Math.round(Math.abs(Math.sin(this.t * 6)) * 2); g.fillStyle = '#9a6a3a'; g.fillRect(x - 3, y - 6 - b, 6, 5); g.fillRect(x + 2, y - 11 - b, 4, 7); g.fillRect(x - 5, y - 9 - b, 3, 3); g.fillStyle = '#1a1220'; g.fillRect(x - 4, y - 8 - b, 1, 1); g.fillStyle = '#7a4a2a'; g.fillRect(x - 9, y - 2, 3, 2); g.fillRect(x + 7, y - 2, 3, 2); }
   }
   drawScene(g) {
-    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t, gy = VH - 52, pt = this.pt;
-    g.fillStyle = '#9ad8f0'; g.fillRect(0, 0, VW, gy); g.fillStyle = '#c8ecff'; for (let i = 0; i < 4; i++) { const cx = ((i * 140 - pt * 8) % (VW + 80) + VW + 80) % (VW + 80) - 40; g.fillRect(cx, 30 + i * 9, 34, 6); g.fillRect(cx + 6, 26 + i * 9, 20, 4); }
-    for (let i = 0; i < 12; i++) { const tx = ((i * 70 - pt * 30) % (VW + 70) + VW + 70) % (VW + 70) - 35; g.fillStyle = '#6a4a2a'; g.fillRect(tx, gy - 22, 4, 22); g.fillStyle = i % 2 ? '#4aa04a' : '#5ab85a'; g.fillRect(tx - 10, gy - 40, 24, 20); g.fillRect(tx - 6, gy - 46, 16, 8); }
-    g.fillStyle = '#6ac85a'; g.fillRect(0, gy, VW, VH - gy); g.fillStyle = '#d8c090'; g.fillRect(0, gy + 6, VW, 12); g.fillStyle = '#c0a878'; for (let x = -((pt * 90) % 20); x < VW; x += 20) g.fillRect(x, gy + 11, 8, 2);
-    const wx = s.l + 56, py = gy + 14, hop = this.hopT > 0 ? Math.round(Math.sin((0.45 - this.hopT) / 0.45 * Math.PI) * 14) : 0, pupX = [wx + 34, wx + 52, wx + 68];
-    // obstacles scroll in toward the pups
-    this.obs.forEach((o, i) => { const x = pupX[1] + (o.t - pt) * 90; if (x < -30 || x > VW + 30 || this.oRes[i] === '1' && x < pupX[0] - 20) return; const done = this.oRes[i];
-      if (o.k === 0) { g.fillStyle = '#5a8ad8'; g.fillRect(x - 12, py - 1, 24, 4); g.fillStyle = '#9ac8ff'; g.fillRect(x - 8, py, 8, 1); }
-      else if (o.k === 1) { const sy = done === '0' ? py - 30 : py - 7; g.fillStyle = '#9a6a3a'; g.fillRect(x - 3, sy, 6, 5); g.fillRect(x + 2, sy - 5, 4, 7); g.fillRect(x - 5, sy - 3, 3, 3); g.fillStyle = '#1a1220'; g.fillRect(x - 4, sy - 2, 1, 1); }
-      else { g.fillStyle = '#7a4a2a'; g.fillRect(x - 12, py - 9, 24, 3); g.fillRect(x - 10, py - 6, 2, 6); g.fillRect(x + 8, py - 6, 2, 6); g.fillStyle = '#8a5a34'; g.fillRect(x - 12, py - 15, 24, 3); } });
-    const walkSlot = this.phase === 'play' ? this.walker() : 0;
-    for (let k = 0; k < 3; k++) { const x = pupX[k], y = py - (k === 1 ? hop : Math.round(hop * (k ? 0.8 : 0.9))); g.strokeStyle = ['#d83a3a', '#3a8ae8', '#e85aa8'][k]; g.beginPath(); g.moveTo(wx + 6, py - 12); g.lineTo(x - 2, y - 7); g.stroke();
-      drawDog(g, PUPS[k], x, y, t + k, 1, this.serveT[k] > 0 ? 'pant' : 'run', true); if (this.serveT[k] > 0) { g.fillStyle = '#ff5a7a'; g.fillRect(x - 1, y - 22 - (0.8 - this.serveT[k]) * 12, 3, 3); } }
-    this.hero(g, walkSlot, 'run', wx, py, false, 10);
-    const cx2 = VW - s.r - 60; this.hero(g, 1 - walkSlot, 'idle', cx2, py, true, 6); g.fillStyle = '#c8a070'; g.fillRect(cx2 - 12, py - 10, 5, 6);
-    // needs above the pups
-    for (const n of this.active()) { const x = pupX[n.pup], k = 1 - (pt - n.t) / n.life; this.drawNeed(g, n.k, x, py - 30 - n.pup % 2 * 4); g.fillStyle = k < 0.3 ? '#ff6a5a' : '#7affb0'; g.fillRect(x - 8, py - 22 - n.pup % 2 * 4, Math.round(16 * k), 2); }
-    if (this.judge) drawText(g, this.judge.s, VW / 2, VH / 2 - 34, this.judge.c, { align: 'center', scale: 2, outline: INK });
-    // tiny angel visitor near the end
-    if (pt > 30 && pt < 38) drawLuna(g, VW / 2 + Math.sin(t) * 40, 50 + Math.sin(t * 2) * 4, t);
+    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t, d = this.d, gy = Math.round(VH * 0.6);
+    g.fillStyle = '#9ad8f0'; g.fillRect(0, 0, VW, gy); g.fillStyle = '#c8ecff'; for (let i = 0; i < 4; i++) { const cx = ((i * 140 - d * 0.1) % (VW + 80) + VW + 80) % (VW + 80) - 40; g.fillRect(cx, 30 + i * 9, 34, 6); g.fillRect(cx + 6, 26 + i * 9, 20, 4); }
+    for (let i = 0; i < 12; i++) { const tx = ((i * 70 - d * 0.4) % (VW + 70) + VW + 70) % (VW + 70) - 35; g.fillStyle = '#6a4a2a'; g.fillRect(tx, gy - 22, 4, 22); g.fillStyle = i % 2 ? '#4aa04a' : '#5ab85a'; g.fillRect(tx - 10, gy - 40, 24, 20); g.fillRect(tx - 6, gy - 46, 16, 8); }
+    const ly = [gy + 12, gy + 26, gy + 40];
+    g.fillStyle = '#6ac85a'; g.fillRect(0, gy, VW, VH - gy); g.fillStyle = '#d8c090'; g.fillRect(0, gy + 4, VW, 42); g.fillStyle = '#c0a878'; for (const y of [gy + 18, gy + 32]) for (let x = -(d % 20); x < VW; x += 20) g.fillRect(Math.round(x), y, 8, 1);
+    g.fillStyle = '#5ab84a'; for (let x = -(d % 9); x < VW; x += 9) { g.fillRect(Math.round(x), gy + 3, 1, 2); g.fillRect(Math.round(x) + 4, gy + 46, 1, 2); }
+    const wx = s.l + 70, X = dd => wx + (dd - d);
+    // draw lane by lane, far to near, so overlaps read right
+    for (let l = 0; l < 3; l++) {
+      for (const r of this.rows) if (r.lanes.includes(l)) { const x = X(r.d); if (x > -20 && x < VW + 20) this.drawObs(g, r.k, x, ly[l]); }
+      this.treats.forEach((tr, ti) => { if (tr.lane !== l || this.got[ti] !== '.') return; const x = X(tr.d); if (x < -10 || x > VW + 10) return; g.fillStyle = '#e8d0a0'; g.fillRect(x - 4, ly[l] - 6, 8, 2); g.fillRect(x - 5, ly[l] - 7, 2, 4); g.fillRect(x + 3, ly[l] - 7, 2, 4); });
+      for (const i of [0, 1]) { if (this.L[i] !== l) continue; const y = ly[l], hx = wx, bump = this.bump[i] > 0 ? Math.round(Math.sin(this.bump[i] * 30) * 2) : 0;
+        LEASH[i].forEach((dog, k) => { let dx = hx + 26 + k * 15 + bump, dy = y + (k ? 2 : -2); if (this.tang) { const a = t * 5 + k * 3 + i; dx = hx + 32 + Math.cos(a) * 6; dy = (ly[this.L[0]] + ly[this.L[1]]) / 2 + Math.sin(a) * 4; } else if (this.spin > 0) dx += Math.round(Math.sin(this.spin * 20 + k) * 4);
+          g.strokeStyle = DOG_LEASH[dog]; g.beginPath(); g.moveTo(hx + 5, y - 12); if (this.tang) g.lineTo(hx + 22, (ly[this.L[0]] + ly[this.L[1]]) / 2 - 6); g.lineTo(dx - 3, dy - 7); g.stroke();
+          drawDog(g, dog, dx, dy, t + k + i, 1, this.bump[i] > 0 ? 'pant' : 'run', true); });
+        this.hero(g, i, this.tang ? 'idle' : 'run', hx, y, false, 10); }
+    }
+    if (this.tang) { const ky = (ly[this.L[0]] + ly[this.L[1]]) / 2 - 6, kx = wx + 22; g.strokeStyle = '#3a2a40'; g.beginPath(); for (let a = 0; a < 7; a += 0.5) g.lineTo(kx + Math.cos(a * 2) * (3 + a * 0.4), ky + Math.sin(a * 3) * 3); g.stroke(); }
+    if (this.judge) drawText(g, this.judge.s, VW / 2, gy - 58, this.judge.c, { align: 'center', scale: 2, outline: INK });
     if (this.phase !== 'play') return;
     const mw = 150, mx = Math.round(VW / 2 - mw / 2), my = s.t + 15; box(g, mx, my, mw, 7, INK); g.fillStyle = '#ff8aa8'; g.fillRect(mx + 1, my + 1, Math.round((mw - 2) * this.hap / 100), 5); drawText(g, 'HAPPY ' + Math.round(this.hap) + '%', mx + mw + 8, my, CREAM, { align: 'left', outline: INK });
-    const iWalk = this.walker() === this.me; drawText(g, iWalk ? 'YOU WALK: TAP TO HOP THE PUPS OVER STUFF' : 'YOU CARE: TAP THE THING EACH PUP WANTS', VW / 2, my + 12, iWalk ? CREAM : GOLD, { align: 'center', outline: INK });
-    if (Math.abs(this.pt - this.dur / 2) < 1.5) drawText(g, 'SWAP!', VW / 2, VH / 2 - 54, GOLD, { align: 'center', scale: 2, outline: INK });
-    for (let k = 0; k < 3; k++) { const bx = VW / 2 - 105 + k * 70, by = VH - 40; box(g, bx + 3, by, 64, 30, iWalk ? '#3a3448' : '#2a1e3a', iWalk ? '#4a4458' : '#8a6ad8'); this.drawNeed(g, k, bx + 18, by + 16); drawText(g, NEEDS[k], bx + 46, by + 11, iWalk ? '#8a8498' : CREAM, { align: 'center' }); }
+    g.fillStyle = INK; g.fillRect(mx, my + 9, mw, 2); g.fillStyle = '#7affb0'; g.fillRect(mx, my + 9, Math.round(mw * Math.min(1, d / DEND)), 2);
+    if (this.tang) drawText(g, 'TANGLED! BOTH TAP TOGETHER TO SPIN FREE', VW / 2, my + 16, Math.floor(t * 4) % 2 ? GOLD : CREAM, { align: 'center', outline: INK });
+    else { drawText(g, 'TAP TOP / BOTTOM TO CHANGE LANES. DON\'T CROSS ' + this.name(this.them).toUpperCase() + '!', VW / 2, my + 16, CREAM, { align: 'center', outline: INK });
+      const tri = (x, y, up) => { for (let r = 0; r < 5; r++) { g.fillStyle = INK; g.fillRect(x - r - 1, up ? y + r - 1 : y - r - 1, r * 2 + 3, 3); } for (let r = 0; r < 5; r++) { g.fillStyle = CREAM; g.fillRect(x - r, up ? y + r : y - r, r * 2 + 1, 1); } };
+      tri(s.l + 12, Math.round(VH * 0.3), true); tri(s.l + 12, VH - s.b - 10, false); }
+    drawText(g, this.name(this.me) + ': ' + LEASH[this.me].map(n => n[0].toUpperCase() + n.slice(1)).join(' + '), VW - s.r - 8, VH - s.b - 12, this.col(this.me), { align: 'right', outline: INK });
   }
 }
+const DOG_LEASH = { fredrick: '#d83a3a', levi: '#3a8ae8', biscuit: '#e85aa8', pickles: '#5ac85a' };
 
 // ---------------------------------------------------------------- Stargazing: the trunk blanket, two constellations, one shooting star caught together
 const CONST = { stars: [[[0.12, 0.30], [0.20, 0.22], [0.30, 0.20], [0.38, 0.26], [0.33, 0.34], [0.20, 0.36]], [[0.62, 0.36], [0.66, 0.24], [0.74, 0.18], [0.82, 0.22], [0.86, 0.32], [0.78, 0.40]]],
@@ -2095,7 +2111,7 @@ export const DEFS = {
   fire: { cls: Fire, title: 'KEEP THE FIRE GOING', sub: 'Vermont - a primitive cabin, 22 degrees', bg: null, how: ['No heat. One stove. One blanket. The night keeps getting colder.', 'CHOPPER: tap when the swinging axe is over the log to split kindling.', 'TENDER: feed the stove (left) and tuck the blanket (right). Halfway, you swap jobs.'] },
   couch: { cls: Couch, title: 'MOVING DAY', sub: 'Brooklyn Deli - one couch, three flights', bg: null, how: ['Your first home together is on the third floor. The couch from the curb is coming with you.', 'HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb.', 'At each landing: PIVOT! One end goes high, the other goes low.'] },
   roadtrip: { cls: Drive, title: 'ROAD TRIP', sub: 'Life on the road - one van, no plan', bg: null, seed: 'road-trip', ground: '#b08a52', endTitle: 'Another state line!', endText: 'Twelve states, one van, three hundred gas-station snacks. You took the scenic route on purpose.', key: 'k12', how: ['Somewhere between everywhere and nowhere. One of you drives through the dust; the other has the paper map.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
-  dogs: { cls: Dogs, title: 'DOG SITTING', sub: 'Brooklyn Deli - Sarah\'s new gig', bg: null, how: ['Sarah quit David and started dog sitting. Today: Fredrick, Levi, and Rosa\'s pup Biscuit.', 'WALKER: tap to hop the pups over puddles, squirrels and benches.', 'CARETAKER: tap TREAT, FETCH or BATH to match each pup\'s bubble before it runs out.', 'Halfway, you swap. Keep the happiness meter up!'] },
+  dogs: { cls: Dogs, title: 'DOG SITTING', sub: 'Brooklyn Deli - Sarah\'s new gig', bg: null, how: ['Sarah quit David and started dog sitting. Today: Fredrick, Levi, Rosa\'s pup Biscuit, and Pickles from 4B.', 'Each of you walks two dogs. Tap the TOP or BOTTOM of the screen to change lanes and dodge puddles, benches and squirrels.', 'Cross over your partner and the leashes TANGLE. Then you BOTH tap together to spin free.'] },
   stars: { noTogether: true, cls: Stars, title: 'STARGAZING', sub: 'The field by the canal trail - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the canal trail and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
   vtstars: { noTogether: true, cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order. Then join the two skies into one: three bridge stars (the middle one, both of you at once).', 'Then catch the shooting star together.'] },
   secondline: { cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
