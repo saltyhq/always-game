@@ -24,7 +24,9 @@ const started = await host.evaluate(() => {
   // freeze rAF (the interval watchdog should still pump / wallCheck)
   window.__raf = window.requestAnimationFrame;
   window.requestAnimationFrame = (cb) => { window.__frozenRaf = window.__frozenRaf || []; window.__frozenRaf.push(cb); return 0; };
-  s.wall0 = performance.now() - (s.wallLimit() + 1) * 1000;
+  // Safari/WebKit may freeze performance.now() in a background tab; the backstop must use Date.now()
+  const frozen = performance.now(); performance.now = () => frozen;
+  s.born = Date.now() - (s.wallLimit() + 30) * 1000; s.wall0 = s.born + 2000;
   return { ok: true, ph: s.phase, pt: s.pt, hasPump: !!app.pumpId };
 });
 await guest.evaluate(() => { window.requestAnimationFrame = (cb) => 0; });

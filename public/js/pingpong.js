@@ -8,13 +8,13 @@ export class PingPong {
   constructor(app) {
     this.app = app; this.t = 0; const VW = app.VW, VH = app.VH;
     this.w = Math.min(VW - 60, 320); this.h = Math.min(VH - 50, 130); this.ox = Math.round((VW - this.w) / 2); this.oy = Math.round((VH - this.h) / 2) + 8;
-    this.pad = [this.h / 2, this.h / 2]; this.ph = 26; this.score = [0, 0]; this.rally = 0; this.best = 0; this.serve(0); this.netAcc = 0; this.state = 'play'; this.wall0 = performance.now(); this.maxT = 120;
+    this.pad = [this.h / 2, this.h / 2]; this.ph = 26; this.score = [0, 0]; this.rally = 0; this.best = 0; this.serve(0); this.netAcc = 0; this.state = 'play'; this.wall0 = Date.now(); this.maxT = 120;
   }
   wallCheck() {
     const host = this.app.mode !== 'online' || Net.isHost;
     if (!host || this.state !== 'play') return false;
-    if (!this.wall0) this.wall0 = performance.now();
-    if ((performance.now() - this.wall0) / 1000 <= (this.maxT || 120)) return false;
+    if (!this.wall0) this.wall0 = Date.now();
+    if ((Date.now() - this.wall0) / 1000 <= (this.maxT || 120)) return false;
     const [a, b] = this.score; this.state = 'done'; this.winner = this.app.chars[b > a ? 1 : 0]; Audio.sfx('clear');
     return true;
   }

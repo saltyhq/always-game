@@ -50,7 +50,7 @@ class Duo {
     return { n, presses, ptrs: ents.map(e => e[1]), h: ents.length > 0 || Input.keys.has('Space') || Input.keys.has('KeyZ'), x: last ? last.x : null, y: last ? last.y : null };
   }
   update(dt) {
-    if (!this.born) this.born = performance.now();
+    if (!this.born) this.born = Date.now();
     this.t += dt; const inp = this.readInput(); Input.consumeTaps();
     if (this.shakeT > 0) this.shakeT -= dt;
     if (this.phase === 'intro') {
@@ -60,7 +60,7 @@ class Duo {
       if (this.host && this.rdy[0] && this.rdy[1]) { this.phase = 'count'; this.cd = 3; this.lastCd = 4; }
     } else if (this.phase === 'count') {
       this.cd -= dt; const c = Math.ceil(this.cd); if (c !== this.lastCd && c > 0) { this.lastCd = c; Audio.sfx('select'); }
-      if (this.host && this.cd <= 0) { this.phase = 'play'; this.pt = 0; this.wall0 = performance.now(); this._started = true; Audio.sfx('confirm'); this.start(); }
+      if (this.host && this.cd <= 0) { this.phase = 'play'; this.pt = 0; this.wall0 = Date.now(); this._started = true; Audio.sfx('confirm'); this.start(); }
     } else if (this.phase === 'play') {
       this.pt += dt;
       if (this.wallCheck()) return;
@@ -103,7 +103,7 @@ class Duo {
   wallLimit() { const t = this.def.maxT === 0 ? (this.dur || 180) : (this.def.maxT || 180); return t + 25; }
   wallCheck() {
     if (!this.host) return false;
-    const now = performance.now();
+    const now = Date.now();
     if (!this.born) this.born = now;
     const age = (now - this.born) / 1000;
     // intro/count must not wait on a crawling rAF clock or a silent friend: after 20s wall, both are ready and play starts
@@ -1865,7 +1865,7 @@ export const DEFS = {
   popcorn: { cls: Popcorn, title: 'SALTY POPCORN', sub: 'The Saints game - Section 112, Row 39', bg: null, how: ['The loud fan in Row 40 forgave the penalty. Now he\'s tossing popcorn over the row.', 'Hold and drag on YOUR phone to move YOUR hero under the bucket.', 'Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1.'] },
   harvest: { cls: Harvest, title: 'TOMATOES & MASHED POTATOES', sub: 'The cottage - dinner for two', bg: null, key: 'k16', how: ['A small cottage. Not one that\'s spacious and wide. A home full of joy and laughter.', 'PICKER: tap the RED tomatoes. Green ones aren\'t ready yet.', 'MASHER: tap to mash the potatoes. Steady! Too fast and it splats. Halfway, you swap.'] },
   streetcar: { cls: Streetcar, title: 'ST. CHARLES STREETCAR', sub: 'New Orleans - out to the park and back to the Pontchartrain', bg: null, music: 'nola', ts: 'nola', key: 'a38', maxT: 300, how: ['A calm ride on the green streetcar. No hurry, nothing to fail.', 'SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows.', 'At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel.'] },
-  loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
+  loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, maxT: 40, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
 export const MINI_NAMES = { streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
 export const MiniGames = {
