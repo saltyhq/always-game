@@ -123,7 +123,8 @@ class Duo {
       if (!this.wall0) this.wall0 = this.born;
       // cap from play start AND from scene birth, so a long intro cannot eat the whole budget
       if ((now - this.wall0) / 1000 <= this.wallLimit() && age <= this.wallLimit() + 25) return false;
-      this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key });
+      this.finish2({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key }); // forced end skips the high-five beat
+    } else if (this.phase === 'together' && this.tog && now - (this.tog.wall || now) > 8000) { this.finish2(this.tog.res || {}); // the beat never waits on a frozen rAF
     } else if (this.phase === 'done' && !this.fin && this.doneT > 8) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); return true; }
     else return false;
     if (this.online) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: 0, rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
@@ -132,7 +133,7 @@ class Duo {
   // 6: every mini ends on a short "together" beat: both phones tap at the same moment (a high-five). Never a fail: 5 s and it moves on.
   finish(res) {
     if (this.phase === 'done' || this.phase === 'together') return;
-    if (!this.def.noTogether && !this.tog && this.phase === 'play' && this.host !== false) { this.tog = { res, t: 0, tap: [-1, -1], ok: false }; this.phase = 'together'; Audio.sfx('select'); return; }
+    if (!this.def.noTogether && !this.tog && this.phase === 'play' && this.host !== false) { this.tog = { res, t: 0, tap: [-1, -1], ok: false, wall: Date.now() }; this.phase = 'together'; Audio.sfx('select'); return; }
     this.finish2(res);
   }
   togStep(dt, inp) {
@@ -174,8 +175,9 @@ class Duo {
   }
   drawTogether(g) {
     const VW = this.VW, VH = this.VH, gt = this.tog, t = this.t, both = gt.tap[0] >= 0 && gt.tap[1] >= 0;
-    g.globalAlpha = 0.45; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    g.globalAlpha = 0.6; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
     const cy = Math.round(VH / 2 + 6);
+    { const pw = Math.min(VW - 40, 330), px = Math.round(VW / 2 - pw / 2), py = cy - 70; box(g, px, py, pw, 104, '#221830'); } // own card: the beat never sits on top of scene text
     // two hands sliding in from each side; they meet in the middle when both have tapped
     for (const i of [0, 1]) { const side = i === 0 ? -1 : 1, tapped = gt.tap[i] >= 0, x = Math.round(VW / 2 + side * (tapped ? (both ? 9 : 22) : 60)), col = this.col(i);
       g.fillStyle = INK; g.fillRect(x - 8, cy - 12, 16, 22); g.fillStyle = col; g.fillRect(x - 7, cy - 11, 14, 20); g.fillStyle = '#ffe0c8'; g.fillRect(x - 6, cy - 18, 12, 9); for (let f = 0; f < 4; f++) g.fillRect(x - 6 + f * 3, cy - 24, 2, 7);

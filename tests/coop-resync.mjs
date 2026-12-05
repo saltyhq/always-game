@@ -8,7 +8,7 @@ await host.goto(url); await sleep(600); await host.evaluate(() => { localStorage
 const code = await host.evaluate(() => app.Net.code); await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
 const key = (p) => p.evaluate(() => JSON.stringify(app.desc)); const waitFollow = async (ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await key(host) === await key(guest)) return Date.now() - t; await sleep(100); } return -1; };
 const check = (name, v, lim) => { const ok = v >= 0 && v <= lim; res.push({ name, ms: v, ok }); console.log(ok ? 'PASS' : 'FAIL', name, v + 'ms'); };
-await host.evaluate(() => app.startStep(2, 17)); check('normal transition (busker)', await waitFollow(4000), 1500);
+await host.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const ci = CHAPTERS.findIndex(c => c.steps.some(s => s[1] === 'busker')); app.startStep(ci, CHAPTERS[ci].steps.findIndex(s => s[1] === 'busker')); }); check('normal transition (busker)', await waitFollow(4000), 1500);
 // (a) guest misses a transition entirely (simulated lost 'scene'): guest is parked on another scene, host does not move
 await guest.evaluate(() => app.goto({ s: 'step', ci: 0, si: 1 }, true)); check('guest parked elsewhere -> pulled back', await waitFollow(8000), 5000);
 // (b) host force-skips the mini: the guest must follow every subsequent step

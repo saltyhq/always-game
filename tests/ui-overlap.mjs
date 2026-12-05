@@ -63,7 +63,8 @@ const SCREENS = [
   ['dialogue', async p => { await p.evaluate(async () => { app.paused = null; const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === 'cut' && s[1] === 'violin_spot'); if (si >= 0) return app.startStep(ci, si); } }); await p.waitForTimeout(3000); }],
   ['mini-how', async p => p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === 'mini' && s[1] === 'violin'); if (si >= 0) return app.startStep(ci, si); } })],
   ['mini-play', async p => { await p.keyboard.press('Space'); await p.waitForTimeout(600); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene && app.scene.phase === 'play', { timeout: 9000 }); await p.waitForTimeout(1500); }],
-  ['mini-done', async p => p.evaluate(() => app.scene.finish({ title: 'Ecstatic.', text: 'Sarah has not stopped grinning since the drop. Chrome gives you a nod.' }))],
+  ['mini-together', async p => { await p.evaluate(() => app.scene.finish({ title: 'Ecstatic.', text: 'Sarah has not stopped grinning since the drop. Chrome gives you a nod.' })); await p.waitForTimeout(500); }],
+  ['mini-done', async p => { await p.evaluate(() => { const s = app.scene; if (s.phase === 'together' && s.finish2) s.finish2(s.tog && s.tog.res || { title: 'Ecstatic.', text: 'Sarah has not stopped grinning since the drop. Chrome gives you a nod.' }); }); await p.waitForTimeout(500); }],
 ];
 for (const [tag, w, h, ins, insb, dsf] of VPS) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf || 2, hasTouch: true, isMobile: true }); await ctx.addInitScript(PROBE);
