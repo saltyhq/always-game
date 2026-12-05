@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch4",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T08:20:16.161Z",
+ "at": "2026-12-05T08:20:41.995Z",
  "records": [
   {
    "key": "4-0",
@@ -131,6 +131,40 @@
    "id": "couch",
    "forced": false,
    "sec": 54.5
+  },
+  {
+   "key": "4-15",
+   "type": "cut",
+   "id": "deli_home",
+   "forced": false,
+   "sec": 4.1
+  },
+  {
+   "key": "4-16",
+   "type": "cut",
+   "id": "office",
+   "forced": false,
+   "sec": 3.9
+  },
+  {
+   "key": "4-17",
+   "type": "boss",
+   "id": "david",
+   "forced": false,
+   "sec": 13.9
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-18",
+   "type": "cut",
+   "id": "quit",
+   "forced": false,
+   "sec": 2.2
   }
  ],
  "softlocks": [],
@@ -211,6 +245,26 @@
   {
    "key": "4-14",
    "ms": 1
+  },
+  {
+   "key": "4-15",
+   "ms": 2
+  },
+  {
+   "key": "4-16",
+   "ms": 104
+  },
+  {
+   "key": "4-17",
+   "ms": 103
+  },
+  {
+   "key": "results",
+   "ms": 104
+  },
+  {
+   "key": "4-18",
+   "ms": 1
   }
  ],
  "rttS": [
@@ -281,8 +335,20 @@
   {
    "h": 103,
    "g": 116
+  },
+  {
+   "h": 110,
+   "g": 141
+  },
+  {
+   "h": 124,
+   "g": 125
+  },
+  {
+   "h": 104,
+   "g": 120
   }
  ],
- "lastKey": "4-15",
+ "lastKey": "4-19",
  "checkpoint": "chapter-change"
 }
