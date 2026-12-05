@@ -9,7 +9,7 @@
    "type": "cut",
    "id": "rooftop",
    "forced": false,
-   "sec": 2.5
+   "sec": 2.6
   },
   {
    "key": "1-1",
@@ -29,7 +29,7 @@
    "type": "level",
    "id": "2-1",
    "forced": false,
-   "sec": 1.3
+   "sec": 1.4
   },
   {
    "key": "secret:s03:",
@@ -101,15 +101,15 @@
    "key": "1-5",
    "type": "mini",
    "id": "pingpong",
-   "forced": true,
-   "sec": 561.2
+   "forced": false,
+   "sec": 79.6
   },
   {
    "key": "1-6",
    "type": "level",
    "id": "2-3",
    "forced": false,
-   "sec": 13.6
+   "sec": 2.4
   },
   {
    "key": "results::1",
@@ -122,21 +122,21 @@
    "type": "cut",
    "id": "pv_usual",
    "forced": false,
-   "sec": 2.5
+   "sec": 1.8
   },
   {
    "key": "1-8",
    "type": "mini",
    "id": "tug",
    "forced": false,
-   "sec": 22.4
+   "sec": 22.9
   },
   {
    "key": "1-9",
    "type": "boss",
    "id": "paranoia",
    "forced": false,
-   "sec": 4.1
+   "sec": 6.2
   },
   {
    "key": "results::1",
@@ -149,14 +149,14 @@
    "type": "cut",
    "id": "ch2end",
    "forced": false,
-   "sec": 2.1
+   "sec": 1.5
   },
   {
    "key": "1-11",
    "type": "cut",
    "id": "luna_goodbye",
    "forced": false,
-   "sec": 5.4
+   "sec": 3.9
   },
   {
    "key": "2-0",
@@ -166,22 +166,10 @@
    "sec": 0
   }
  ],
- "softlocks": [
-  {
-   "key": "1-5",
-   "type": "mini",
-   "id": "pingpong",
-   "what": "stuck 558s in PingPong phase=undefined",
-   "diag": {
-    "gdesc": "{\"s\":\"step\",\"ci\":1,\"si\":5}",
-    "fpsH": 63,
-    "fpsG": 63
-   }
-  }
- ],
+ "softlocks": [],
  "lunaRevive": null,
  "credits": false,
- "guestScene": "LevelScene",
+ "guestScene": "CutScene",
  "secretsEntered": [
   "s03",
   "s04"
@@ -205,8 +193,8 @@
   "level:paranoia"
  ],
  "dogsSeen": [],
- "artifactsHost": 21,
- "artifactsGuest": 16,
+ "artifactsHost": 24,
+ "artifactsGuest": 24,
  "totalArtifacts": 285,
  "missing": [
   "a01",
@@ -351,8 +339,6 @@
   "m104",
   "m105",
   "m106",
-  "m111",
-  "m112",
   "m113",
   "m114",
   "m115",
@@ -458,7 +444,6 @@
   "t310",
   "j310",
   "k1",
-  "k2",
   "k3",
   "k5",
   "k6",
@@ -477,8 +462,6 @@
  "stepsDone": 12,
  "errors": [
   "host PAGEERR InvalidStateError: Failed to start the audio device @ ",
-  "guest PAGEERR InvalidStateError: Failed to start the audio device @ ",
-  "guest: WebSocket connection to 'wss://always-game.onrender.com/ws' failed: WebSocket is closed before the connection is established.",
   "guest PAGEERR InvalidStateError: Failed to start the audio device @ "
  ],
  "tag": "live2-ch1",
@@ -486,87 +469,46 @@
  "perChapter": {
   "2": {
    "steps": 14,
-   "forced": 1,
-   "desync": 7,
-   "softlock": 1,
-   "pass": false
+   "forced": 0,
+   "desync": 0,
+   "softlock": 0,
+   "pass": true
   },
   "3": {
    "steps": 1,
    "forced": 0,
-   "desync": 1,
+   "desync": 0,
    "softlock": 0,
-   "pass": false
+   "pass": true
   }
  },
- "desyncs": [
-  {
-   "key": "1-6",
-   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":6}"
-  },
-  {
-   "key": "results::1",
-   "what": "guest did not follow host to {\"s\":\"results\",\"sum\":{\"id\":\"2-3\",\"kind\":\"level\",\"time\":24.53333333333322,\"gems\":0,\"gemsTotal\":62,\"gotGems\":0,\"artifact\":\"a06\",\"keeps\":[],\"keepsTotal\":2,\"revives\":0,\"capKnocks\":0,\"capSaves\":0},\"title\":\"2-3 Munchies Run\",\"ci\":1,\"si\":6}"
-  },
-  {
-   "key": "1-7",
-   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":7}"
-  },
-  {
-   "key": "1-8",
-   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":8}"
-  },
-  {
-   "key": "1-8",
-   "what": "mini result host=\"Sarah gets the last chip!\" guest=\"undefined\""
-  },
-  {
-   "key": "1-9",
-   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":9}"
-  },
-  {
-   "key": "results::1",
-   "what": "guest did not follow host to {\"s\":\"results\",\"sum\":{\"id\":\"paranoia\",\"kind\":\"boss\",\"time\":14.550000000000303,\"gems\":0,\"gemsTotal\":0,\"gotGems\":0,\"artifact\":null,\"keeps\":[],\"keepsTotal\":0,\"revives\":0,\"capKnocks\":0,\"capSaves\":0,\"boss\":\"paranoia\",\"key\":\"k4\"},\"title\":\"Paranoia\",\"ci\":1,\"si\":9}"
-  },
-  {
-   "key": "1-10",
-   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":10}"
-  },
-  {
-   "key": "1-11",
-   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":1,\"si\":11}"
-  },
-  {
-   "key": "2-0",
-   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":0}"
-  }
- ],
+ "desyncs": [],
  "guestFollowMs": {
-  "n": 15,
-  "p50": 1,
-  "p95": 106,
-  "max": 106
+  "n": 24,
+  "p50": 2,
+  "p95": 104,
+  "max": 105
  },
  "rtt": {
   "host": {
-   "p50": 96,
-   "p95": 102,
+   "p50": 80,
+   "p95": 99,
    "max": 102
   },
   "guest": {
    "p50": 92,
-   "p95": 125,
+   "p95": 123,
    "max": 125
   }
  },
  "netHost": {
-  "reconnects": 2,
-  "sentKB": 150,
-  "msgs": 668
+  "reconnects": 0,
+  "sentKB": 448,
+  "msgs": 2926
  },
  "netGuest": {
-  "reconnects": 2,
-  "sentKB": 45,
-  "msgs": 758
+  "reconnects": 0,
+  "sentKB": 140,
+  "msgs": 3180
  }
 }
