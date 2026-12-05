@@ -1,6 +1,6 @@
 // Narrative: cutscene scripts. Each panel = one line of dialogue with optional staging.
 // who: james | sarah | <npc id> | narr (narration card). x positions are in tiles from the left of the stage.
-const N = (text) => ({ who: 'narr', text });
+const N = (text, extra) => ({ who: 'narr', text, ...(extra || {}) });
 export const SCENES = {
   intro: { bg: 'park', ts: 'city', lot: true, set: ['police', 18], pos: { james: 28, sarah: 5 }, npc: { ruiz: 15 }, hideUntil: { sarah: 8 },
     props: [{ k: 'stripes', x: 0, n: 9 }, { k: 'pathsign', x: 11 }, { k: 'car', x: 1, c: '#c8604a', driver: 'sarah', driverUntil: 8 }, { k: 'lamp', x: 9 }], title: 'ACT I: TOGETHER', lines: [
@@ -38,7 +38,7 @@ export const SCENES = {
     N('A cool breeze. The first star. Neither of them had said anything for eleven whole steps.'),
     { who: 'james', mood: 'smile', text: 'So... there\'s a pool hall five minutes from here. Shooters. If you want to keep this going.', move: { james: 15.5, sarah: 16.8 } },
     { who: 'sarah', mood: 'happy', text: 'Pool. Yes. I\'m driving. Loser buys the next round.', anim: { sarah: 'cheer' } },
-    N('They turned back toward the lot, walking a little closer together than before.', ),
+    N('They turned back toward the lot, walking a little closer together than before.'),
   ] },
   car_kiss: { interior: 'car', title: '7:58 PM', pos: { james: 9.6, sarah: 12.4 }, dy: { james: 12, sarah: 12 }, lines: [
     { who: 'narr', text: 'The drive to Shooters. Five minutes. One red light.', engine: true, light: 'red' },
@@ -74,7 +74,7 @@ export const SCENES = {
       ['A dog named Biscuit.', 'A dog. Named Biscuit. And a porch to put him on.', 'happy', { who: 'sarah', mood: 'happy', text: 'Biscuit. Okay, that\'s adorable. You\'re adorable. Moving on.' }, 'heart'],
       ['To be less nervous.', 'Honestly? Right now? To be less nervous.', 'shock', { who: 'sarah', mood: 'happy', text: 'Good. Me too. Cheers to that.' }, '!'],
     ] } },
-    N('Drink number two. The room gets warmer. The jukebox gets better. The floor gets a tiny bit wobbly.', ),
+    N('Drink number two. The room gets warmer. The jukebox gets better. The floor gets a tiny bit wobbly.'),
     { who: 'sarah', mood: 'mad', text: 'Nine-ball. Loser buys the next round.', buzz: 1, emote: { sarah: 'drink' } },
     { who: 'james', mood: 'happy', text: 'Better than you.', anim: { james: 'cheer' }, emote: { james: 'hic!' } },
     { who: 'dex', mood: 'smile', text: 'Table four is open, lovebirds.' },
@@ -272,33 +272,48 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'I\'m dancing. I can\'t help it. My feet are making decisions without me.', anim: { sarah: 'cheer', james: 'cheer' }, play: 'earl' },
     { who: 'earl', mood: 'happy', text: 'That\'s the city, baby. Now YOU play it back to me. Second line! Keep it moving!' },
   ] },
-  saints: { music: 'nola_stadium', bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 10 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'bleachers', x: 11 }], title: 'GAME NIGHT', lines: [
-    N('That night: the Saints game. Seventy thousand people in black and gold. Two very real tickets, Section 112, Row 39.'),
-    { who: 'james', mood: 'happy', text: 'WHO DAT! ...What did I just yell? Everyone was yelling it.', anim: { james: 'cheer' } },
+  saints_in: { music: 'nola_stadium', bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 2, sarah: 3.4 }, props: [{ k: 'fans', walk: true }], hands: true, title: 'GAME NIGHT', lines: [
+    N('That night: the Saints game. Seventy thousand people in black and gold, and every single one of them wants a high five.'),
+    { who: 'james', mood: 'happy', text: 'WHO DAT! ...What did I just yell? Everyone was yelling it.', hi5: 'james', move: { james: 6, sarah: 7.4 } },
+    { who: 'sarah', mood: 'happy', text: 'I don\'t know a single one of these people and I love them all.', hi5: 'sarah', move: { james: 9, sarah: 10.4 } },
+    N('High five. High five. Big guy in a gold sequin cape: high five. Section 112, Row 39 is a long way in.'),
+    { who: 'james', mood: 'shock', text: 'My hand is numb. Is that normal? Is this a sport for hands?', hi5: ['james', 'sarah'], move: { james: 12, sarah: 13.4 }, cheer: true },
+    { who: 'sarah', mood: 'happy', text: 'Don\'t let go of me. If I lose you in here I\'m becoming a Saints fan forever and moving into the stadium.', emote: { sarah: 'heart' } },
+  ] },
+  saints: { music: 'nola_stadium', bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 10.4 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'jumbotron', x: 11, y: 50 }, { k: 'bleachers', x: 11 }], lines: [
+    N('Row 39. Two very real seats. The big screen says WHO DAT in letters taller than their car.'),
     { who: 'sarah', mood: 'happy', text: 'I got us popcorn. The big one. It\'s... wow. It is SO salty.', emote: { sarah: '!' } },
     { who: 'james', mood: 'shock', text: 'That\'s not popcorn, that\'s a salt lick with some corn on it. ...Give me another handful.' },
-    { who: 'sarah', mood: 'happy', text: 'I have no idea what\'s happening on the field. I\'m busy with your ear.', move: { sarah: 9.2 }, emote: { sarah: 'heart' } },
-    N('Sarah is all over James\'s ear. Smooch. Nibble. Smooch. James is giggling. The kickoff happens without them.'),
-    { who: 'james', mood: 'happy', text: 'Sarah. Sarah! People can SEE us.', emote: { james: 'heart' } },
-    { who: 'bubba', mood: 'happy', text: 'FLAG ON THE PLAY! TOO MUCH TONGUE! FIVE YARD PENALTY!', flag: true },
-    { who: 'sarah', mood: 'shock', text: '...Oh my god.', emote: { sarah: '!' }, move: { sarah: 10 } },
+    { who: 'sarah', mood: 'smile', text: 'I have no idea what\'s happening on the field.', move: { sarah: 9.9 } },
+    N('Sarah scoots one inch closer. Then another inch. Very casual. Extremely casual.'),
+    { who: 'sarah', mood: 'happy', text: 'Your ear is right there. I\'m just saying hi to it.', move: { sarah: 9.3 }, emote: { sarah: 'heart' } },
+    { who: 'james', mood: 'happy', text: 'Hehe. Stop. Hehehe. Sarah, that tickles.', emote: { james: 'heart' } },
+    N('Smooch. Nibble. Smooch. James is giggling like a kid. The kickoff happens without them.'),
+    { who: 'james', mood: 'happy', text: 'Sarah. Sarah! People can SEE us.', emote: { james: '!' } },
+    N('Then the big screen stops on Row 39. Little pink hearts. Two very familiar faces. Uh oh.'),
+    N('KISS CAM: the jumbotron hunts the crowd. Each phone leans its own seat to dodge it... or stop leaning when it locks on and BOTH tap to kiss. Popcorn rains as a bonus.'),
+  ] },
+  saints_leave: { music: 'nola_stadium', bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 9.1 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'jumbotron', x: 11, y: 50 }, { k: 'bleachers', x: 11 }], lines: [
+    { who: 'narr', text: 'Seventy thousand people go "OOOOOOH." Then they cheer louder than they did for the touchdown.', cam: true, kiss: true },
+    { who: 'bubba', mood: 'happy', text: 'FLAG ON THE PLAY! TOO MUCH TONGUE! FIVE YARD PENALTY!', flag: true, cam: false },
+    { who: 'sarah', mood: 'shock', text: '...Oh my god.', emote: { sarah: '!' }, move: { sarah: 10 }, cam: false },
     { who: 'james', mood: 'happy', text: 'We accept the penalty! Repeat the down!', anim: { james: 'cheer' } },
     { who: 'bubba', mood: 'happy', text: 'Ha! Y\'all are alright. Pass that popcorn back here.' },
-    N('SALTY POPCORN: catch the popcorn Bubba tosses over the row. Fluffy kernels are good. Big salt clumps make you pucker.'),
+    N('Second quarter: the longest bathroom line in Louisiana. Third quarter: two hurricanes in souvenir cups, and somehow a third.', { drunk: 0.4 }),
+    { who: 'sarah', mood: 'chill', text: 'James. My mouth is a desert. And the hotel bed has those fancy pillows.', drunk: 0.6 },
+    { who: 'james', mood: 'happy', text: 'Leave a pro football game early? ...Yeah. Best game I never watched.', anim: { james: 'cheer' }, drunk: 0.7 },
+    { who: 'bubba', mood: 'happy', text: 'Leaving already? Hold hands, lovebirds! Penalty\'s been served!' },
+    N('They had a great time and never really watched the game. Now they just have to get OUT of the stadium. Hand in hand. Mostly upright.', { hands: true }),
   ] },
-  saints_leave: { music: 'nola_stadium', bg: 'stadium', ts: 'city', set: ['stadium', 19], pos: { james: 8, sarah: 10 }, npc: { bubba: 12.5 }, dy: { bubba: 14 }, props: [{ k: 'bleachers', x: 11 }], lines: [
-    N('First quarter: popcorn. Second quarter: the longest bathroom line in Louisiana. Third quarter: ...'),
-    { who: 'sarah', mood: 'chill', text: 'James. My mouth is a desert. And the hotel bed has those fancy pillows.' },
-    { who: 'james', mood: 'happy', text: 'Leave a pro football game early? ...Yeah. Best game I never watched.', anim: { james: 'cheer' } },
-    { who: 'bubba', mood: 'happy', text: 'Leaving already? Drive safe, lovebirds! Penalty\'s been served!' },
-    N('They had a great time and never really watched the game. Now they just have to get OUT of the stadium.'),
-  ] },
-  violin_spot: { music: 'nola_violin', bg: 'stadium', ts: 'city', night: true, nightv: 0.25, set: ['stadium', 21], pos: { james: 3, sarah: 5 }, npc: { roxy: 12 }, props: [{ k: 'lamp', x: 7, on: true }, { k: 'lamp', x: 17, on: true }, { k: 'amp', x: 11 }], play: 'roxy', title: 'OUTSIDE THE DOME', lines: [
-    N('Out of the stadium, salty and happy, a sound stops them on the plaza. Not a brass band. Something heavier.'),
-    { who: 'sarah', mood: 'shock', text: 'Is that... a VIOLIN? Playing a METAL song?!', emote: { sarah: '!' }, play: 'roxy' },
+  violin_spot: { music: 'nola_violin', bg: 'stadium', ts: 'city', night: true, nightv: 0.25, set: ['stadium', 21], pos: { james: 2.6, sarah: 4 }, npc: { roxy: 12 }, props: [{ k: 'lamp', x: 7, on: true }, { k: 'lamp', x: 17, on: true }, { k: 'amp', x: 11 }], play: 'roxy', title: 'OUTSIDE THE DOME', lines: [
+    N('Out of the stadium. Very, very tipsy. Hand in hand, because letting go means somebody falls into a fountain.', { drunk: 1, hands: true, move: { james: 5, sarah: 6.3 } }),
+    { who: 'james', mood: 'happy', text: 'Okay. Okay. The ground is... is the ground doing a wave? The ground is doing a wave.', drunk: 1, hands: true },
+    { who: 'sarah', mood: 'happy', text: 'If one of us goes down, we BOTH go down. That\'s the rule. That\'s love.', drunk: 1, hands: true, emote: { sarah: 'heart' } },
+    N('Then a sound stops them on the plaza. Not a brass band. Something heavier.', { drunk: 0.8, hands: true }),
+    { who: 'sarah', mood: 'shock', text: 'Is that... a VIOLIN? Playing a METAL song?!', emote: { sarah: '!' }, play: 'roxy', hands: true },
     { who: 'roxy', mood: 'happy', text: 'Yeah, you caught the drop. Chrome. Little amp, big beats. This one goes out to everyone who left the game early.', play: 'roxy' },
-    { who: 'sarah', mood: 'happy', text: 'HE\'S AMAZING. James. JAMES. He\'s using it like a synth. I am LOSING it.', anim: { sarah: 'cheer' }, emote: { sarah: 'heart' }, move: { sarah: 10 } },
-    { who: 'james', mood: 'happy', text: 'Go on. Go be the loudest one in the plaza. I\'ll keep up on the riffs.', move: { james: 8 } },
+    { who: 'sarah', mood: 'happy', text: 'HE\'S AMAZING. James. JAMES. He\'s bald and his violin is CHROME. I am LOSING it.', anim: { sarah: 'cheer' }, emote: { sarah: 'heart' }, move: { sarah: 10 }, hands: false },
+    { who: 'james', mood: 'happy', text: 'Go on. Go be the loudest one in the plaza. I\'ll hold the wall up. And keep up on the riffs.', move: { james: 8 }, drunk: 0.6 },
     N('CHROME: one phone hits the violin riffs and the drops. The other works the crowd, times Sarah\'s headbang, and tosses cash in the case. At the drop, you swap. Make her ecstatic!'),
   ] },
   bite: { music: 'nola_club', bg: 'nola', ts: 'city', night: true, pos: { james: 8, sarah: 10.5 }, props: [{ k: 'barfront', x: 15 }, { k: 'lamp', x: 4, on: true }, { k: 'lamp', x: 21, on: true }], title: 'THE BLACKSMITH\'S REST', lines: [
@@ -650,7 +665,7 @@ export const SCENES = {
     N('After the walk, the dogs can come along in levels as helpers. Change who comes from the DOGS button on the map.'),
   ] },
   luna_goodbye: { music: 'deli', interior: 'apartment', ts: 'city', pos: { james: 9.6, sarah: 12.4 }, props: [{ k: 'couch', x: 11 }, { k: 'luna', cat: true, x: 11, dy: -9, act: 'curl', until: 6 }, { k: 'luna', x: 11, dy: -26, rise: true, from: 6 }], title: 'THAT AUTUMN', lines: [
-    N('Third floor, above the deli. Luna got slow that autumn. She still found the sunny spot by the window; it just took longer.', ),
+    N('Third floor, above the deli. Luna got slow that autumn. She still found the sunny spot by the window; it just took longer.'),
     { who: 'james', mood: 'sad', text: 'The vet says it\'s just time. She\'s had a lot of good ones.', anim: { james: 'sit', sarah: 'sit' } },
     { who: 'james', mood: 'sad', text: 'Before you, the bad years... she\'d sit on my chest every morning until I got up.', anim: { james: 'sit', sarah: 'sit' } },
     { who: 'sarah', mood: 'smile', text: 'She got you through. Then she picked me too.', anim: { james: 'sit', sarah: 'sit' }, emote: { sarah: 'heart' } },

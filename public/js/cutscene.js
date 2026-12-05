@@ -29,6 +29,7 @@ export class CutScene {
     for (const [k, v] of Object.entries(S.npc || {})) this.actors[k] = { x: v * 16, face: -1, anim: 'idle', npc: true, dy: (S.dy && S.dy[k]) || 0 };
     this.titleT = S.title ? 2.2 : 0;
     this.buzz = S.buzz || 0; this.haze = S.haze || 0; this.siren = S.siren || 0; this.stink = S.stink || 0; this.snap = null; this.playing = S.play || null; this.flashT = 0; this.shoot = -1; this.choiceRects = [];
+    this.drunk = S.drunk || 0; this.hands = !!S.hands; this.hics = []; this.hi5 = null; this.camT = -1; this.cam = false;
     this.ground = null; this.applyPanel();
   }
   get panel() { return this.lines[this.i]; }
@@ -56,6 +57,11 @@ export class CutScene {
     if (p.rub) { this.rubWho = p.rub; this.rubT = 0; } else this.rubWho = null;
     if (p.artifact && this.app.gotArtifact) this.app.gotArtifact(p.artifact, true);
     if (p.flash) this.flashT = 0.5;
+    if (p.drunk !== undefined) this.drunk = p.drunk;
+    if (p.hands !== undefined) this.hands = !!p.hands;
+    if (p.hi5) { this.hi5 = { who: [].concat(p.hi5), t: 0, hit: false }; for (const k of this.hi5.who) if (this.actors[k]) this.actors[k].anim = 'cheer'; }
+    if (p.cam !== undefined) { if (p.cam && !this.cam) { this.camT = 0; Audio.sfx('cheer'); } this.cam = !!p.cam; }
+    if (p.cheer) Audio.sfx('cheer');
     if (p.play !== undefined) this.playing = p.play;
     // face each other while talking (lying actors keep their pose)
     const m = this.actors.james, j = this.actors.sarah;
@@ -103,6 +109,10 @@ export class CutScene {
     if (this.heartGag) this.heartGag.t += dt;
     if (this.flagT >= 0) { this.flagT += dt; if (this.flagT > 0.9 && !this.flagLanded) { this.flagLanded = true; Audio.sfx('land'); } if (this.flagT > 5.5) this.flagT = -1; }
     if (this.rubWho) this.rubT += dt;
+    if (this.drunk > 0) for (const k of ['james', 'sarah']) { const a = this.actors[k]; if (a && Math.random() < 0.0035 * this.drunk) this.hics.push({ x: ox + a.x + a.face * 6, y: gy - 30 - (a.dy || 0), t: 0 }); }
+    for (const h of this.hics) h.t += dt; this.hics = this.hics.filter(h => h.t < 1.2);
+    if (this.hi5) { const h = this.hi5; h.t += dt; if (!h.hit && h.t > 0.38) { h.hit = true; Audio.sfx('punch', 1.7); for (const k of h.who) { const a = this.actors[k]; if (a) this.fx.burst('stars', ox + a.x + a.face * 9, gy - 30 - (a.dy || 0)); } } if (h.t > 1.4) this.hi5 = null; }
+    if (this.camT >= 0) this.camT += dt;
     if (p.kiss) { const m = this.actors.james, j = this.actors.sarah; const cx = ox + (m.x + j.x) / 2; if (Math.random() < 0.12) this.fx.burst('hearts', cx, gy - 14); if (Math.random() < 0.3) this.fx.add(cx + (Math.random() - 0.5) * 70, gy - 10 - Math.random() * 60, 0, -6, 1.6, Math.random() < 0.5 ? '#fff1a8' : '#ffb0d0', 1, 0, 1); }
     if (this.haze && Math.random() < 0.05 * this.haze) this.fx.burst('haze', Math.random() * this.app.VW, gy - 20 - Math.random() * 40);
     const bgk = this.S.bg;
@@ -194,6 +204,21 @@ export class CutScene {
     // floor
     fr(g, '#5a3a28', 0, gy, VW, VH - gy); for (let x = 0; x < VW; x += 16) fr(g, '#4a2e20', x, gy, 1, VH - gy); fr(g, '#7a5236', 0, gy, VW, 1);
   }
+  // hand in hand: a little linked-hands bridge between them when close; a fan's high-five hand on taps
+  drawHands(g, ox, gy) {
+    const m = this.actors.james, j = this.actors.sarah; if (!m || !j) return;
+    if (this.hands && m.anim !== 'lie' && j.anim !== 'lie' && Math.abs(m.x - j.x) < 30 && Math.abs((m.dy || 0) - (j.dy || 0)) < 3) {
+      const dir = j.x >= m.x ? 1 : -1, ph = this.drunk ? Math.sin(this.t * 2.3) * 1.5 * this.drunk : 0;
+      const x0 = Math.round(ox + m.x + dir * 5), x1 = Math.round(ox + j.x - dir * 5), y = gy - 9 - (m.dy || 0) + Math.round(ph * 0.5);
+      const L = Math.min(x0, x1), W = Math.max(2, Math.abs(x1 - x0));
+      fr(g, '#1a1220', L, y - 1, W, 4); fr(g, '#f0c8a8', L, y, W, 2); fr(g, '#d8a888', L + Math.floor(W / 2) - 1, y - 1, 3, 4); fr(g, '#f0c8a8', L + Math.floor(W / 2) - 1, y, 3, 2);
+      if (Math.random() < 0.01) this.fx.burst('hearts', L + W / 2, y - 6);
+    }
+    if (this.hi5) { const h = this.hi5, k2 = Math.min(1, h.t / 0.38), out = h.t > 1.0 ? Math.min(1, (h.t - 1.0) * 3) : 0;
+      for (const k of h.who) { const a = this.actors[k]; if (!a) continue; const hx = Math.round(ox + a.x + a.face * 12), hy = Math.round(gy - 10 - (a.dy || 0) - (k2 - out) * 22);
+        const al = Math.max(0, gy - 14 - (a.dy || 0) - hy); fr(g, '#1a1220', hx - 2, hy, 5, al); fr(g, k === 'james' ? '#a87050' : '#e8b090', hx - 1, hy + 1, 3, Math.max(0, al - 1)); fr(g, '#1a1220', hx - 3, hy - 4, 7, 5); fr(g, k === 'james' ? '#a87050' : '#e8b090', hx - 2, hy - 3, 5, 3);
+        if (h.hit && h.t < 0.9) drawText(g, 'SLAP!', hx, hy - 12, '#ffd75e', { align: 'center', outline: '#1a1220' }); } }
+  }
   drawProp(g, pr, x, gy) {
     if (pr.from !== undefined && this.i < pr.from) return;
     if (pr.until !== undefined && this.i >= pr.until) return;
@@ -242,6 +267,33 @@ export class CutScene {
       fr(g, '#1a1220', x - 20, gy - 3, 12, 4); fr(g, '#6a2a32', x - 19, gy - 2, 10, 2); fr(g, '#3a8a4a', x - 17, gy - 2, 3, 2);
       return;
     }
+    if (k === 'fans') { // a sea of black-and-gold fans streaming in: three bobbing rows, flags, foam fingers, arms up on cheers
+      const VW = this.app.VW, cheer = this.hi5 || (this.panel && (this.panel.cheer || this.panel.anim)) ? 1 : 0;
+      for (let row = 2; row >= 0; row--) { const sp = 9 + row * 2, base = gy - 2 - row * 9, off = (this.t * (pr.walk ? 6 + row * 3 : 0)) % sp;
+        for (let i = -1; i < VW / sp + 1; i++) { const cx = Math.round(i * sp - off + row * 4), seed = (i * 7 + row * 13) & 15, bob = Math.round(Math.sin(this.t * 5 + i * 1.3 + row) * 1);
+          const shirt = seed % 3 === 0 ? '#d8b04a' : '#1e1a22', skin = ['#e8b090', '#a87050', '#c88a5f', '#7a4a30'][seed & 3], hy = base - 16 + bob;
+          fr(g, shirt, cx - 3, hy + 6, 7, 10); fr(g, skin, cx - 2, hy, 5, 6); if (seed % 4 === 1) fr(g, '#1e1a22', cx - 3, hy - 1, 7, 2); if (seed % 5 === 2) fr(g, '#d8b04a', cx - 2, hy - 1, 5, 1);
+          if ((cheer && seed % 2) || seed % 6 === 0) { const up = Math.round(Math.sin(this.t * 9 + i) * 1); fr(g, skin, cx - 5, hy - 4 + up, 2, 8); fr(g, skin, cx + 4, hy - 4 - up, 2, 8); }
+          if (seed === 9) { fr(g, '#d8b04a', cx + 3, hy - 10, 4, 7); fr(g, '#d8b04a', cx + 4, hy - 13, 2, 3); } // foam finger
+          if (seed === 4 && row === 2) { fr(g, '#5a4a3a', cx + 4, hy - 16, 1, 16); fr(g, '#1e1a22', cx + 5, hy - 16, 10, 7); fr(g, '#d8b04a', cx + 9, hy - 14, 2, 3); } } }
+      g.globalAlpha = 0.2; fr(g, '#1a1220', 0, gy - 3, VW, 3); g.globalAlpha = 1; return; }
+    if (k === 'jumbotron') { // KISS CAM on the big screen: heart frame, their faces, flashing bulbs
+      const W = 112, H = 62, L0 = Math.round(x - W / 2), T0 = pr.y || 46, on = this.cam, k2 = on ? Math.min(1, this.camT * 3) : 0;
+      fr(g, '#3a3a44', x - 3, T0 + H, 6, gy - T0 - H); fr(g, '#1a1220', L0 - 3, T0 - 3, W + 6, H + 6); fr(g, '#2a2a34', L0 - 2, T0 - 2, W + 4, H + 4); fr(g, '#0a0a14', L0, T0, W, H);
+      for (let i = 0; i < 16; i++) { const lit = on ? (Math.floor(this.t * 8) + i) % 2 : 0; fr(g, lit ? '#ffd75e' : '#5a4a2a', L0 + 3 + i * 7, T0 - 2, 2, 1); fr(g, lit ? '#ff6a9a' : '#4a2a3a', L0 + 3 + i * 7, T0 + H + 1, 2, 1); }
+      if (this.flagT > 0.9) { fr(g, '#e8c020', L0, T0, W, H); fr(g, '#1a1220', L0, T0 + 11, W, 1); drawText(g, 'FLAG ON THE PLAY!', x, T0 + 3, '#1a1220', { align: 'center' }); drawText(g, 'TOO MUCH TONGUE', x, T0 + 22, '#1a1220', { align: 'center' }); drawText(g, '5 YARD PENALTY', x, T0 + 36, '#c83a2a', { align: 'center' }); if (Math.floor(this.t * 4) % 2) { fr(g, '#1a1220', x - 4, T0 + 50, 8, 6); fr(g, '#e8c020', x - 3, T0 + 51, 6, 4); } return; }
+      if (!on) { drawText(g, 'WHO DAT', x, T0 + 24, '#d8b04a', { align: 'center' }); for (let i = 0; i < 6; i++) fr(g, '#d8b04a', L0 + 10 + i * 17, T0 + 44 + (Math.floor(this.t * 3 + i) % 2) * 2, 6, 4); return; }
+      g.save(); g.beginPath(); g.rect(L0, T0, W, H); g.clip();
+      fr(g, '#3a1a3a', L0, T0, W, H); g.fillStyle = '#ff6a9a'; g.globalAlpha = 0.12; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(x, T0 + H / 2 + 6, 10 + i * 12 + (this.t * 20) % 12, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1;
+      const hs = this.app.heroSprites || {}; const fj = hs.james && hs.james.idle[0][0], fs = hs.sarah && hs.sarah.idle[0][1];
+      const kiss = this.panel && this.panel.kiss, gap = kiss ? 7 : 12 - Math.round(k2 * 3);
+      if (fj) g.drawImage(fj, Math.round(x - gap - fj.width * 2 / 2 - 4), T0 + 14, fj.width * 2, fj.height * 2);
+      if (fs) g.drawImage(fs, Math.round(x + gap - fs.width * 2 / 2 + 4), T0 + 14, fs.width * 2, fs.height * 2);
+      g.restore();
+      // heart frame + header
+      g.globalAlpha = k2; fr(g, '#ff6a9a', L0, T0, W, 11); drawText(g, 'KISS CAM', x, T0 + 2, '#fff6e0', { align: 'center', outline: '#8a1a4a' });
+      const hb = Math.round(Math.sin(this.t * 6) * 1); for (const [hx, hy] of [[L0 + 8, T0 + 18], [L0 + W - 14, T0 + 18], [L0 + 8, T0 + H - 12], [L0 + W - 14, T0 + H - 12]]) { fr(g, '#ff6a9a', hx, hy + hb, 3, 3); fr(g, '#ff6a9a', hx + 3, hy + hb, 3, 3); fr(g, '#ff6a9a', hx + 1, hy + 3 + hb, 4, 2); fr(g, '#ff6a9a', hx + 2, hy + 5 + hb, 2, 1); }
+      g.globalAlpha = 1; return; }
     if (k === 'bleachers') { // stadium stands behind the heroes: stepped concrete rows + a bobbing crowd in black and gold
       for (let r = 0; r < 4; r++) { const yy = gy - 4 - r * 8, w = 220; fr(g, r % 2 ? '#6a6a78' : '#7a7a88', x - w / 2, yy, w, 8); fr(g, '#4a4a58', x - w / 2, yy + 7, w, 1); }
       for (let i = 0; i < 26; i++) { const r = 2 + (i % 2), cx = x - 104 + i * 8 + (r % 2) * 4, bob = Math.round(Math.sin(this.t * 4 + i * 1.7) * 1); if (Math.abs(cx - x - 24) < 7) continue; fr(g, i % 3 ? '#1e1a22' : '#d8b04a', cx - 2, gy - 4 - r * 8 - 6 + bob, 5, 6); fr(g, ['#e8b090', '#a87050', '#7a4a30', '#f0c8a8'][i % 4], cx - 1, gy - 4 - r * 8 - 10 + bob, 3, 4); }
@@ -403,6 +455,8 @@ export class CutScene {
         const sy = t2 < 0.3 ? 1 - 0.12 * (t2 / 0.3) : t2 < 0.5 ? 1.12 : 1 + 0.12 * Math.max(0, 1 - (t2 - 0.5) / 0.3), sx = 2 - sy;
         g.save(); g.translate(Math.round(x + frm.width / 2 + dir * lean), y + frm.height); g.scale(sx, sy); g.drawImage(frm, -frm.width / 2, -frm.height); g.restore();
         if (t2 > 0.42 && t2 < 1.0) { const k2 = Math.min(1, (t2 - 0.42) * 8), cxp = ox + (m.x + a.x) / 2, cyp = y - 26 - Math.round((t2 - 0.42) * 10); g.globalAlpha = Math.min(1, (1.0 - t2) * 4); drawText(g, 'CHOMP!', cxp, cyp, '#ff8ab8', { align: 'center', outline: '#1a1220', scale: k2 > 0.6 ? 1 : 1 }); g.globalAlpha = 1; }
+      } else if (this.drunk > 0 && (k === 'james' || k === 'sarah') && a.anim !== 'lie' && a.anim !== 'sit') { const ph = k === 'james' ? 0 : 2.1, sw = Math.sin(this.t * 2.3 + ph) * 0.09 * this.drunk, dx2 = Math.round(Math.sin(this.t * 1.7 + ph) * 1.5 * this.drunk);
+        g.save(); g.translate(x + frm.width / 2 + dx2, y + frm.height); g.rotate(sw); g.drawImage(frm, -Math.round(frm.width / 2), -frm.height); g.restore();
       } else g.drawImage(frm, x, y);
       // yellow ponchos in the tunnel (and anywhere a worn poncho is flagged)
       if ((k === 'james' || k === 'sarah') && (S.props || []).some(pr => pr.k === 'poncho' && (pr.who === k || pr.wear))) {
@@ -424,11 +478,13 @@ export class CutScene {
       if (a.anim === 'shiver' && Math.random() < 0.02) this.fx.add(ox + a.x + 6, y + 4, 4, -4, 0.6, '#c8e0ff', 1);
       this.drawEmote(g, a, ox + a.x, y - 10);
     }
+    this.drawHands(g, ox, gy);
     if (S.interior === 'car') this.drawCarFront(g, VW, VH, gy);
     if (S.interior === 'brewhaha') { for (let i = 0; i < 7; i++) { const x = ox + 1 * 16 + i * 46; drawFan(g, x, VH - 4, i, this.t, this.panel && this.panel.laugh ? 'laugh' : 'idle'); if (i < 6) drawTable(g, x + 23, VH - 8); } }
     this.fx.draw(g, 0, 0);
+    for (const h of this.hics) { g.globalAlpha = Math.min(1, (1.2 - h.t) * 3); drawText(g, 'hic!', h.x, h.y - Math.round(h.t * 10), '#fff6c8', { align: 'center', outline: '#1a1220' }); } g.globalAlpha = 1;
     if (this.flagT >= 0) { const m = this.actors.james, j = this.actors.sarah, f = this.actors.bubba || m; const t2 = Math.min(1, this.flagT / 0.9);
-      const sx = ox + f.x, sy = gy - 50, ex = ox + (m.x + j.x) / 2 + 2, ey = gy - 2; const fx2 = sx + (ex - sx) * t2, fy = sy + (ey - sy) * t2 - Math.sin(t2 * Math.PI) * 26;
+      const sx = ox + f.x, sy = gy - 50, ex = ox + m.x + 1, ey = gy - 25 - (m.dy || 0); const fx2 = sx + (ex - sx) * t2, fy = sy + (ey - sy) * t2 - Math.sin(t2 * Math.PI) * 26;
       g.save(); g.translate(Math.round(fx2), Math.round(fy)); g.rotate(t2 < 1 ? Math.sin(this.flagT * 18) * 0.6 : 0.25); const fl = t2 < 1 ? Math.round(Math.sin(this.flagT * 25) * 1.5) : 0;
       fr(g, '#1a1220', -5, -5 + fl, 11, 8); fr(g, '#ffd23a', -4, -4 + fl, 9, 6); fr(g, '#fff0a0', -3, -3 + fl, 3, 1); fr(g, '#e8e0d0', -1, 2, 3, 3); g.restore(); }
     if (this.haze) { g.globalAlpha = 0.12 * this.haze; g.fillStyle = '#b08aff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 0.08 * this.haze; for (let i = 0; i < 5; i++) { const hx = ((i * 97 + this.t * (6 + i * 2)) % (VW + 120)) - 60; g.fillStyle = '#e8d8ff'; g.beginPath(); g.ellipse(hx, gy - 30 - i * 12, 60, 14, 0, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
@@ -440,7 +496,7 @@ export class CutScene {
     if (this.snap) this.drawSnap(g, VW, VH, this.snap);
     if (b) { g.globalAlpha = 0.06 * b; g.fillStyle = '#ff9a7a'; g.fillRect(-4, -4, VW + 8, VH + 8); g.globalAlpha = 1; }
     g.restore();
-    if (this.flagT > 0.9) { const sf = this.app.safe, k = Math.min(1, (this.flagT - 0.9) * 5), out = this.flagT > 4.8 ? Math.min(1, (this.flagT - 4.8) * 2) : 0, bw = 230, bx = Math.round(VW / 2 - bw / 2), by = Math.round(VH * 0.36 - (1 - k + out) * (VH * 0.36 + 40));
+    if (this.flagT > 0.9 && !(this.S.props || []).some(pr => pr.k === 'jumbotron')) { const sf = this.app.safe, k = Math.min(1, (this.flagT - 0.9) * 5), out = this.flagT > 4.8 ? Math.min(1, (this.flagT - 4.8) * 2) : 0, bw = 230, bx = Math.round(VW / 2 - bw / 2), by = Math.round(VH * 0.36 - (1 - k + out) * (VH * 0.36 + 40));
       fr(g, '#1a1220', bx - 2, by - 2, bw + 4, 34); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#fff6e0' : '#1a1220', bx + i, by, 8, 4); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#1a1220' : '#fff6e0', bx + i, by + 26, 8, 4); fr(g, '#2a2a34', bx, by + 4, bw, 22);
       drawText(g, 'FLAG ON THE PLAY!', VW / 2, by + 7, '#ffd23a', { align: 'center', outline: '#1a1220' }); drawText(g, 'TOO MUCH TONGUE - 5 YARD PENALTY', VW / 2, by + 17, '#fff6e0', { align: 'center' }); }
     // dialogue box

@@ -1,0 +1,38 @@
+{
+ "tag": "kisscam",
+ "engine": "webkit",
+ "throttle": 1,
+ "vp": "956x440",
+ "dpr": 3,
+ "legacy": false,
+ "url": "http://127.0.0.1:8787/",
+ "dur": 3,
+ "scenes": {
+  "mini:kisscam@2-9": {
+   "scene": "KissCam",
+   "fps": 61.1,
+   "p50": 16,
+   "p95": 17,
+   "max": 32,
+   "rafP95": 17,
+   "upd": 0,
+   "rend": 0,
+   "updP95": 1,
+   "rendP95": 1,
+   "draws": 443,
+   "fx": 0,
+   "q": 0,
+   "hitches": 0,
+   "buildMs": 2,
+   "attempts": 1
+  }
+ },
+ "summary": {
+  "stallRetries": 0,
+  "scenes": 1,
+  "medianFps": 61.1,
+  "worstP95": 17,
+  "slowScenes": 0,
+  "errors": []
+ }
+}

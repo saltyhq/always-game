@@ -1128,6 +1128,91 @@ class Popcorn extends Duo {
     drawText(g, 'JAMES ' + this.score[0] + '   SARAH ' + this.score[1] + '   TIME ' + Math.max(0, Math.ceil(this.dur - this.pt)), VW / 2, s.t + 27, GOLD, { align: 'center', outline: INK });
   }
 }
+// ---------------------------------------------------------------- Kiss Cam: the jumbotron hunts the crowd. HUNT: each phone holds + drags to lean ITS OWN hero out of frame
+// (getting caught mid-chew is embarrassing). LOCK: it finds Row 39 - sit back and BOTH tap to kiss (closer together = better). CHEER: popcorn rains, tap kernels.
+const KC_R = 13, KC_N = 3, KC_HUNT = 7, KC_LOCK = 11;
+class KissCam extends Duo {
+  init() { this.dur = KC_R * KC_N; this.lean = [0, 0]; this.score = [0, 0]; this.kiss = [[-1, -1], [-1, -1], [-1, -1]]; this.caught = [0, 0]; this.caughtN = [0, 0]; this.inF = [false, false]; this.judge = null; this.dodgeAcc = 0;
+    const r = rng(hashStr('kiss-cam')); this.K = []; for (let k = 0; k < KC_N; k++) for (let i = 0; i < 14; i++) this.K.push({ rd: k, t: k * KC_R + KC_LOCK + r() * 1.7, x: 0.12 + r() * 0.76, v: 55 + r() * 40 });
+    this.grab = this.K.map(() => 0); this.ph = (r() * 6.28); }
+  get gy() { return this.VH - 30; }
+  seat(k) { return this.VW * (k === 0 ? 0.47 : 0.53); }
+  hx(k) { return this.seat(k) + this.lean[k] * 26; }
+  round() { return Math.min(KC_N - 1, Math.floor(this.pt / KC_R)); }
+  stage() { const u = this.pt - this.round() * KC_R; return u < KC_HUNT ? 'hunt' : u < KC_LOCK ? 'lock' : 'cheer'; }
+  cam() { const rd = this.round(), u = this.pt - rd * KC_R, VW = this.VW, mid = (this.seat(0) + this.seat(1)) / 2;
+    if (u >= KC_HUNT) return mid; // locked on Row 39
+    const wild = VW * 0.5 + Math.sin(u * (0.9 + rd * 0.25) + this.ph) * VW * 0.32 + Math.sin(u * 2.3 + rd) * VW * 0.08;
+    const swoop = Math.max(0, Math.sin(u * 1.4 + rd * 2)) ** 3; return wild + (mid - wild) * swoop * (0.5 + rd * 0.2); }
+  kpos(i) { const K = this.K[i], a = this.pt - K.t; if (a < 0) return null; return [K.x * this.VW + Math.sin(a * 3 + i) * 6, -6 + K.v * a]; }
+  local(inp, dt) { const me = this.me, st = this.stage(), ev = [];
+    if (st === 'hunt' && inp.h && inp.x != null) this.lean[me] = clamp((inp.x - this.seat(me)) / 40, -1, 1);
+    else this.lean[me] += (0 - this.lean[me]) * Math.min(1, dt * 8);
+    if (Input.keys.has('ArrowLeft') || Input.keys.has('KeyA')) this.lean[me] = -1; if (Input.keys.has('ArrowRight') || Input.keys.has('KeyD')) this.lean[me] = 1;
+    if (inp.n) { if (st === 'lock') ev.push('k'); else if (st === 'cheer') for (const pr of (inp.presses || [])) { let best = -1, bd = 20; this.K.forEach((K, i) => { if (this.grab[i]) return; const q = this.kpos(i); if (!q) return; const d = Math.hypot(q[0] - pr.x, q[1] - pr.y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) ev.push('p' + best); } }
+    return { n: inp.n, ev, h: inp.h, x: Math.round(this.lean[me] * 100) }; }
+  ai(dt) { const s = this.them, st = this.stage(), ev = [], c = this.cam();
+    if (st === 'hunt') { const near = Math.abs(c - this.seat(s)) < 40; this.lean[s] += ((near ? (c > this.seat(s) ? -1 : 1) : 0) - this.lean[s]) * Math.min(1, dt * 5); } else this.lean[s] *= 0.85;
+    const rd = this.round(), u = this.pt - rd * KC_R; if (st === 'lock' && this.kiss[rd][s] < 0) { const mine = this.kiss[rd][this.me]; if ((mine >= 0 && this.pt - mine > 0.25) || u > KC_LOCK - 0.6) ev.push('k'); }
+    if (st === 'cheer' && Math.random() < dt * 2.2) { const i = this.K.findIndex((K, i) => !this.grab[i] && K.rd === rd && this.kpos(i) && this.kpos(i)[1] > 40); if (i >= 0) ev.push('p' + i); }
+    return { ev, x: Math.round(this.lean[s] * 100) }; }
+  sim(dt, ins) { const th = this.them; if (!this.aiOn && ins[th] && ins[th].x != null) this.lean[th] = ins[th].x / 100;
+    const rd = this.round(), st = this.stage(), c = this.cam();
+    for (const k of [0, 1]) { this.caught[k] = Math.max(0, this.caught[k] - dt);
+      for (const e of (ins[k] && ins[k].ev) || []) {
+        if (e === 'k' && st === 'lock' && this.kiss[rd][k] < 0) { this.kiss[rd][k] = this.pt; Audio.sfx('sparkle'); const o = this.kiss[rd][1 - k];
+          if (o >= 0) { const gap = Math.abs(this.pt - o), perfect = gap < 0.5, pts = perfect ? 10 : 6; this.score[0] += pts / 2; this.score[1] += pts / 2; this.judge = { s: perfect ? 'PERFECT KISS! +' + pts : 'SMOOCH! +' + pts, t: 1.6, c: '#ff8ab8' }; Audio.sfx('cheer'); } }
+        else if (e[0] === 'p' && st === 'cheer') { const i = +e.slice(1); if (this.K[i] && !this.grab[i] && this.kpos(i)) { this.grab[i] = k + 1; this.score[k] += 1; Audio.sfx('popcorn', 1 + Math.random() * 0.3); } } }
+      const inF = st === 'hunt' && Math.abs(c - this.hx(k)) < 15, enter = inF && !this.inF[k]; this.inF[k] = inF;
+      if (inF) { if (enter) { this.caughtN[k]++; this.score[k] = Math.max(0, this.score[k] - 1); Audio.sfx('hurt', 1.5); this.judge = { s: (k === 0 ? this.name(0) : this.name(1)).toUpperCase() + ': CAUGHT MID-CHEW!', t: 0.9, c: '#c8e8ff' }; } this.caught[k] = 0.9; } }
+    if (st === 'hunt') { this.dodgeAcc += dt; if (this.dodgeAcc >= 1) { this.dodgeAcc -= 1; for (const k of [0, 1]) if (this.caught[k] <= 0) this.score[k] += 0.5; } }
+    const u = this.pt - rd * KC_R; if (st === 'cheer' && u - dt < KC_LOCK && this.kiss[rd].some(v => v < 0)) { this.judge = { s: 'NO KISS?! BOOOO... (they share popcorn instead)', t: 1.6, c: '#c8c8d8' }; }
+    if (this.pt > this.dur) { const kisses = this.kiss.filter(k => k[0] >= 0 && k[1] >= 0).length, tot = Math.round(this.score[0] + this.score[1]);
+      this.finish({ title: kisses === 3 ? 'Stadium-wide cheer' : kisses ? 'Kiss Cam stars' : 'Camera shy', text: kisses + ' of 3 kisses on the big screen, ' + (this.caughtN[0] + this.caughtN[1]) + ' popcorn-chewing close-up' + (this.caughtN[0] + this.caughtN[1] === 1 ? '' : 's') + ', ' + this.grab.filter(Boolean).length + ' kernel' + (this.grab.filter(Boolean).length === 1 ? '' : 's') + ' caught. Seventy thousand people know your faces now.', score: Math.min(100, tot * 2 + kisses * 10), key: this.def.key }); } }
+  after(dt) { if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; } }
+  pack() { return [Math.round(this.lean[0] * 100), Math.round(this.lean[1] * 100), +this.score[0].toFixed(1), +this.score[1].toFixed(1), this.kiss.map(k => k.map(v => v < 0 ? -1 : +v.toFixed(2))), this.grab.join(''), +this.caught[0].toFixed(2), +this.caught[1].toFixed(2), this.caughtN, this.judge ? [this.judge.s, this.judge.c] : 0]; }
+  unpack(d) { if (!d.length) return; const me = this.me; if (me !== 0) this.lean[0] = d[0] / 100; if (me !== 1) this.lean[1] = d[1] / 100; this.score = [d[2], d[3]];
+    const pk = this.kiss.map(k => k.slice()); this.kiss = d[4]; for (let r = 0; r < KC_N; r++) if (pk[r].some(v => v < 0) && this.kiss[r].every(v => v >= 0)) Audio.sfx('cheer');
+    this.grab = [...d[5]].map(Number); this.caught = [d[6], d[7]]; this.caughtN = d[8]; if (d[9] && (!this.judge || this.judge.s !== d[9][0])) this.judge = { s: d[9][0], c: d[9][1], t: 1.2 }; }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, t = this.t, s = this.safe, gy = this.gy, st = this.phase === 'play' ? this.stage() : 'hunt', rd = this.round(), c = this.phase === 'play' ? this.cam() : VW / 2;
+    const both = this.phase === 'play' && this.kiss[rd].every(v => v >= 0), u = this.pt - rd * KC_R;
+    const gr = g.createLinearGradient(0, 0, 0, gy); gr.addColorStop(0, '#10142e'); gr.addColorStop(1, '#262650'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
+    for (const lx of [VW * 0.06, VW * 0.94]) { g.globalAlpha = 0.14; g.fillStyle = '#fff6c8'; g.beginPath(); g.arc(lx, 14, 18, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = '#2a2a3a'; g.fillRect(lx - 8, 8, 16, 9); g.fillStyle = '#fff6c8'; for (let i = 0; i < 3; i++) g.fillRect(lx - 7 + i * 5, 10, 4, 2), g.fillRect(lx - 7 + i * 5, 13, 4, 2); }
+    // the jumbotron: what the camera sees
+    const JW = Math.min(170, VW * 0.42), JH = 64, JL = Math.round(VW / 2 - JW / 2), JT = s.t + 38;
+    g.fillStyle = INK; g.fillRect(JL - 3, JT - 3, JW + 6, JH + 6); g.fillStyle = '#2a2a34'; g.fillRect(JL - 2, JT - 2, JW + 4, JH + 4); g.fillStyle = st === 'hunt' ? '#1a2440' : '#3a1a3a'; g.fillRect(JL, JT, JW, JH);
+    g.fillStyle = '#4a4a5a'; g.fillRect(VW / 2 - 3, JT + JH + 3, 6, 70 - JT - JH > 0 ? 70 - JT - JH : 0);
+    g.save(); g.beginPath(); g.rect(JL, JT, JW, JH); g.clip();
+    for (let i = -4; i < 5; i++) { const cx2 = VW / 2 + i * 22 - ((c * 2) % 22), bob = Math.round(Math.sin(t * 5 + i) * 1); g.fillStyle = (Math.floor((c * 2) / 22) + i) % 3 ? '#1e1a22' : '#d8b04a'; g.fillRect(cx2 - 7, JT + 40 + bob, 14, 30); g.fillStyle = ['#e8b090', '#a87050', '#7a4a30', '#f0c8a8'][((i % 4) + 4) % 4]; g.fillRect(cx2 - 5, JT + 26 + bob, 10, 12); }
+    for (const k of [0, 1]) { const dx = (this.hx(k) - c) * 2; if (Math.abs(dx) < JW / 2 + 20) { const set = this.app.heroSprites[this.app.chars[k]], f = (set.idle)[Math.floor(t * 3) % set.idle.length][k === 1 ? 1 : 0]; const kissing = both && st !== 'hunt'; const ox2 = kissing ? (k === 0 ? 7 : -7) : 0;
+      g.fillStyle = 'rgba(0,0,0,0)'; g.drawImage(f, Math.round(VW / 2 + dx + ox2 - f.width), JT + 8, f.width * 2, f.height * 2); if (this.caught[k] > 0 && st === 'hunt') drawText(g, 'chew chew', VW / 2 + dx, JT + 12, '#fff6e0', { align: 'center', outline: INK }); } }
+    g.restore();
+    const lit = Math.floor(t * 8) % 2; for (let i = 0; i < JW; i += 8) { g.fillStyle = st !== 'hunt' && (i / 8 + lit) % 2 ? '#ff6a9a' : '#5a4a2a'; g.fillRect(JL + i + 2, JT - 2, 3, 1); g.fillRect(JL + i + 2, JT + JH + 1, 3, 1); }
+    g.fillStyle = st === 'hunt' ? '#3a5a9a' : '#ff6a9a'; g.fillRect(JL, JT, JW, 11); drawText(g, st === 'hunt' ? 'KISS CAM... searching' : both ? 'KISS CAM  <3  WHO DAT!' : 'KISS CAM!  ROW 39!', VW / 2, JT + 2, CREAM, { align: 'center', outline: INK });
+    // stands
+    const nRows = Math.max(3, Math.floor((gy - 40 - (JT + JH + 8)) / 13)); for (let r = 0; r < nRows; r++) { const yy = JT + JH + 10 + r * 13; g.fillStyle = r % 2 ? '#5a5a6a' : '#6a6a7a'; g.fillRect(0, yy, VW, 13);
+      for (let i = 0; i < VW / 9; i++) { const up = (st === 'cheer' || both) && (i + r) % 2 ? 3 : 0, bob = Math.round(Math.sin(t * 5 + i * 1.3 + r) * 1) - up; g.fillStyle = (i + r) % 3 ? '#1e1a22' : '#d8b04a'; g.fillRect(i * 9 + (r % 2) * 4, yy - 3 + bob, 6, 7); g.fillStyle = ['#e8b090', '#a87050', '#7a4a30', '#f0c8a8'][(i + r) % 4]; g.fillRect(i * 9 + 1 + (r % 2) * 4, yy - 7 + bob, 4, 4); if (up) { g.fillRect(i * 9 + (r % 2) * 4 - 1, yy - 11 + bob, 1, 4); g.fillRect(i * 9 + 6 + (r % 2) * 4, yy - 11 + bob, 1, 4); } } }
+    g.fillStyle = '#3a3a52'; g.fillRect(0, gy - 40, VW, 40); for (let i = 0; i < VW; i += 14) { g.fillStyle = INK; g.fillRect(i + 1, gy - 22, 12, 14); g.fillStyle = '#4a5a8a'; g.fillRect(i + 2, gy - 21, 10, 12); }
+    g.fillStyle = '#7a7a88'; g.fillRect(0, gy, VW, VH - gy); g.fillStyle = '#5a5a68'; g.fillRect(0, gy, VW, 2); drawText(g, 'SECTION 112  ROW 39', 8 + s.l, gy + 8, '#c8c8d8');
+    // the camera's frame sweeping Row 39
+    const fw = 34, fx = Math.round(c - fw / 2), fy = gy - 40, fc = st === 'hunt' ? '#9ad0ff' : '#ff6a9a';
+    g.globalAlpha = st === 'hunt' ? 0.18 : 0.28; g.fillStyle = fc; g.fillRect(fx, fy, fw, 40); g.globalAlpha = 1; g.fillStyle = fc;
+    for (const [ax, ay, w, h] of [[fx, fy, 7, 1], [fx, fy, 1, 7], [fx + fw - 7, fy, 7, 1], [fx + fw - 1, fy, 1, 7], [fx, fy + 39, 7, 1], [fx, fy + 33, 1, 7], [fx + fw - 7, fy + 39, 7, 1], [fx + fw - 1, fy + 33, 1, 7]]) g.fillRect(ax, ay, w, h);
+    if (st === 'hunt' && Math.floor(t * 3) % 2) { g.fillStyle = '#e84a4a'; g.fillRect(fx + 3, fy + 3, 2, 2); }
+    // the two of them (the pink link while kissing)
+    for (const k of [0, 1]) { const x = Math.round(this.hx(k) + (both && st !== 'hunt' ? (k === 0 ? 3 : -3) : 0)); this.hero(g, k, this.caught[k] > 0 ? 'hurt' : both && st !== 'hunt' ? 'cheer' : 'idle', x, gy + 1, k === 1, 4);
+      if (this.online && k === this.me) drawText(g, 'YOU', x, gy - 46, GOLD, { align: 'center', outline: INK }); if (st === 'lock' && this.kiss[rd][k] >= 0 && !both) drawText(g, 'mwah?', x, gy - 36, '#ff8ab8', { align: 'center', outline: INK }); }
+    if (both && st !== 'hunt' && Math.random() < 0.3) this.parts.push({ x: (this.hx(0) + this.hx(1)) / 2 + (Math.random() - 0.5) * 10, y: gy - 30, vx: (Math.random() - 0.5) * 30, vy: -40, life: 0.9, c: '#ff8ab8' });
+    // popcorn rain
+    this.K.forEach((K, i) => { if (this.grab[i] || K.rd !== rd || st !== 'cheer') return; const q = this.kpos(i); if (!q || q[1] > gy) return; const x = Math.round(q[0]), y = Math.round(q[1]); g.fillStyle = INK; g.fillRect(x - 4, y - 3, 9, 7); g.fillRect(x - 3, y - 4, 7, 9); g.fillStyle = '#fff0c0'; g.fillRect(x - 3, y - 2, 7, 5); g.fillRect(x - 2, y - 3, 5, 7); g.fillStyle = '#ffffff'; g.fillRect(x - 1, y - 2, 2, 1); });
+    if (this.judge) drawText(g, this.judge.s, VW / 2, JT + JH + 14, this.judge.c, { align: 'center', outline: INK });
+    if (this.phase !== 'play') return;
+    const tip = st === 'hunt' ? 'HOLD + DRAG TO LEAN OUT OF THE CAMERA. DON\'T GET CAUGHT CHEWING!' : st === 'lock' ? (both ? 'THE WHOLE STADIUM IS CHEERING!' : 'IT FOUND YOU! BOTH TAP TO KISS! (' + Math.max(0, Math.ceil(KC_LOCK - u)) + ')') : 'POPCORN RAIN! TAP THE KERNELS!';
+    drawText(g, tip, VW / 2, s.t + 15, st === 'lock' && !both ? '#ff8ab8' : CREAM, { align: 'center', outline: INK });
+    drawText(g, 'ROUND ' + (rd + 1) + '/3   ' + this.name(0).toUpperCase() + ' ' + Math.round(this.score[0]) + '   ' + this.name(1).toUpperCase() + ' ' + Math.round(this.score[1]), VW / 2, s.t + 27, GOLD, { align: 'center', outline: INK });
+  }
+}
 // ---------------------------------------------------------------- shared: little sprite helpers for the new outdoor minis
 function npcFrame(app, k, flip, t, pose = 'idle') { const S = app.npcSprites && app.npcSprites[k]; if (!S) return null; const A = S[pose] || S.idle; const f = A[Math.floor(t * 3) % A.length]; return Array.isArray(f) ? (flip ? f[1] || f[0] : f[0]) : f; }
 const UW = new Map(); // underwear sprite sets (cartoon boxers / undies; PG)
@@ -1877,12 +1962,13 @@ export const DEFS = {
   secondline: { cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
   busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at golden hour', bg: 'mississippi', ts: 'river', quiet: true, maxT: 200, key: 'a39', how: ['Corvin plays an old river song, "House of the Rising Sun". Sing along as the words light up!', 'YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together.', 'No wrong notes and no losing. Tap MIC to sing out loud (optional). Tap SKIP on both phones to wrap it up early.'] },
   sandwich: { cls: Sandwich, title: 'SILVER WHISTLE B.E.C.', sub: 'New Orleans - the Pontchartrain Hotel cafe', bg: null, key: 'a49', how: ['One breakfast sandwich, built in order: applewood smoked bacon, over-medium egg, cheddar cheese, Tabasco aioli, warm brioche bun.', 'BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it.', 'CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is.'] },
+  kisscam: { cls: KissCam, title: 'KISS CAM', sub: 'The Saints game - Section 112, Row 39', bg: null, music: 'nola_stadium', how: ['The jumbotron is hunting the crowd for couples. Three rounds.', 'HUNT: hold and drag on YOUR phone to lean YOUR hero out of the frame. Getting caught mid-chew is -1.', 'When it LOCKS ON to Row 39: sit back and BOTH tap to kiss. Tap close together for a PERFECT KISS. Then tap the popcorn raining down.'] },
   popcorn: { cls: Popcorn, title: 'SALTY POPCORN', sub: 'The Saints game - Section 112, Row 39', bg: null, how: ['The loud fan in Row 40 forgave the penalty. Now he\'s tossing popcorn over the row.', 'Hold and drag on YOUR phone to move YOUR hero under the bucket.', 'Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1.'] },
   harvest: { cls: Harvest, title: 'TOMATOES & MASHED POTATOES', sub: 'The cottage - dinner for two', bg: null, key: 'k16', how: ['A small cottage. Not one that\'s spacious and wide. A home full of joy and laughter.', 'PICKER: tap the RED tomatoes. Green ones aren\'t ready yet.', 'MASHER: tap to mash the potatoes. Steady! Too fast and it splats. Halfway, you swap.'] },
   streetcar: { cls: Streetcar, title: 'ST. CHARLES STREETCAR', sub: 'New Orleans - out to the park and back to the Pontchartrain', bg: null, music: 'nola', ts: 'nola', key: 'a38', maxT: 300, how: ['A calm ride on the green streetcar. No hurry, nothing to fail.', 'SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows.', 'At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel.'] },
   loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, maxT: 40, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
-export const MINI_NAMES = { streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
+export const MINI_NAMES = { kisscam: 'Kiss Cam', streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
 export const MiniGames = {
   ids: Object.keys(DEFS),
   make(id, app) { const d = DEFS[id]; if (!d) throw new Error('unknown mini ' + id); return new d.cls(app, { id, ...d }); },

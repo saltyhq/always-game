@@ -1,4 +1,4 @@
-// New Orleans beats: Saints (ear smooches, flag on the play, salty popcorn mini, leaving early) and the love bite outside The Blacksmith's Rest.
+// New Orleans beats: Saints (walk-in high fives, ear smooches, Kiss Cam mini, flag on James's cap, leaving early) and the love bite outside The Blacksmith's Rest.
 import { webkit } from 'playwright';
 const url = process.argv[2] || 'http://localhost:8787/';
 const b = await webkit.launch(); const p = await (await b.newContext({ viewport: { width: 956, height: 440 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true })).newPage(); const errs = [];
@@ -9,24 +9,19 @@ const find = (type, id) => p.evaluate(async ([type, id]) => { const { CHAPTERS }
 const order = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); return CHAPTERS[2].steps.map(s => s.join(':')).join(' '); }); console.log('CH3', order);
 const toPanel = async (key) => { await p.evaluate(k => { const sc = app.scene; while (sc.panel && !sc.panel[k]) { sc.chars = 999; sc.advance(); } }, key); };
 const res = {};
-// Saints
-let st = await find('cut', 'saints'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2600);
-await p.evaluate(() => { const sc = app.scene; for (let i = 0; i < 5; i++) { sc.chars = 999; sc.advance(); } }); await p.waitForTimeout(1500); await p.screenshot({ path: 'screenshots/nola-saints-ear.png' });
-await toPanel('flag'); await p.waitForTimeout(600); await p.screenshot({ path: 'screenshots/nola-saints-flag-fly.png' }); await p.waitForTimeout(900); await p.screenshot({ path: 'screenshots/nola-saints-flag-banner.png' });
-res.flag = await p.evaluate(() => ({ flagT: app.scene.flagT, text: app.scene.panel.text }));
-// popcorn mini, played by the AI partner + the local hero following kernels
-st = await find('mini', 'popcorn'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(800); await p.screenshot({ path: 'screenshots/nola-popcorn-how.png' });
-for (let i = 0; i < 3; i++) { await p.mouse.click(478, 300); await p.waitForTimeout(500); }
-await p.waitForTimeout(3800);
-const t0 = Date.now(); let shot = false;
-while (Date.now() - t0 < 45000) { const ph = await p.evaluate(() => { const sc = app.scene; if (sc.phase === 'play') { let best = null, bd = 1e9; sc.P.forEach((P, i) => { if (sc.caught[i] || P.kind === 'salt') return; const q = sc.ppos(i); if (!q || q[1] > sc.gy - 10) return; const d = sc.gy - q[1]; if (d < bd) { bd = d; best = q; } }); if (best) sc.cx[0] += Math.sign(best[0] - sc.cx[0]) * Math.min(Math.abs(best[0] - sc.cx[0]), 6); } return sc.phase; });
-  if (ph === 'play' && !shot && Date.now() - t0 > 6000) { await p.screenshot({ path: 'screenshots/nola-popcorn-play.png' }); shot = true; }
-  if (ph === 'done') break; await p.waitForTimeout(50); }
-await p.waitForTimeout(800); await p.screenshot({ path: 'screenshots/nola-popcorn-result.png' });
-res.popcorn = await p.evaluate(() => ({ phase: app.scene.phase, score: app.scene.score, salt: app.scene.salt, res: app.scene.res && app.scene.res.text }));
-await p.waitForTimeout(8500); res.afterPopcorn = await p.evaluate(() => [app.desc && app.desc.s, app.scene.constructor.name, app.progress.artifacts.includes('m059')]);
-// leaving early
+// Saints: walk-in high fives, the ear, then the Kiss Cam mini (tests/kisscam.mjs covers it in depth), then the flag on James's cap
+let st = await find('cut', 'saints_in'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2600);
+await p.evaluate(() => { const sc = app.scene; sc.chars = 999; sc.advance(); }); await p.waitForTimeout(500); await p.screenshot({ path: 'screenshots/nola-saints-hi5.png' });
+res.hi5 = await p.evaluate(() => !!app.scene.hi5 || app.scene.hics !== undefined);
+st = await find('cut', 'saints'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2600);
+await p.evaluate(() => { const sc = app.scene; for (let i = 0; i < 6; i++) { sc.chars = 999; sc.advance(); } }); await p.waitForTimeout(1500); await p.screenshot({ path: 'screenshots/nola-saints-ear.png' });
+st = await find('mini', 'kisscam'); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, st); await p.waitForTimeout(800); await p.screenshot({ path: 'screenshots/nola-kisscam-how.png' });
+await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); await p.evaluate(() => { app.scene.pt = 38.8; });
+await p.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 8000 }); res.kisscam = await p.evaluate(() => app.scene.res && app.scene.res.title);
+await p.waitForTimeout(8500); res.afterKissCam = await p.evaluate(() => [app.desc && app.desc.s, app.scene.constructor.name, app.progress.artifacts.includes('m059')]);
 st = await find('cut', 'saints_leave'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(1200); await p.screenshot({ path: 'screenshots/nola-saints-leave.png' });
+await toPanel('flag'); await p.waitForTimeout(600); await p.screenshot({ path: 'screenshots/nola-saints-flag-fly.png' }); await p.waitForTimeout(900); await p.screenshot({ path: 'screenshots/nola-saints-flag-cap.png' });
+res.flag = await p.evaluate(() => ({ flagT: app.scene.flagT, text: app.scene.panel.text }));
 // bite
 st = await find('cut', 'bite'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2600); await p.screenshot({ path: 'screenshots/nola-bite-bar.png' });
 await toPanel('chomp'); await p.waitForTimeout(300); await p.screenshot({ path: 'screenshots/nola-bite-chomp-windup.png' }); await p.waitForTimeout(250); await p.screenshot({ path: 'screenshots/nola-bite-chomp.png' }); await p.waitForTimeout(900); await p.screenshot({ path: 'screenshots/nola-bite-heart.png' });

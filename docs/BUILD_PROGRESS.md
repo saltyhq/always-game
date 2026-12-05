@@ -26,8 +26,8 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 - [x] 1 2 3 Luna (walks, no collar, smaller loaf, behaviors)
 - [x] C Raven vote-to-skip + trim (SKIP n/2 under MIC, both phones vote, solo 1 tap; James: "Hey man, that's awesome. Great song! We gotta get goin'."; song trimmed to 2 verses ~90 s; tests busker.mjs + busker-skip.mjs)
 - [x] 13 short Luna goodbye (Deli apartment, 11 lines)
-- [ ] 14 17 B stadium sequence, Chrome, drunk walk
-- [ ] 15 Kiss Cam mini
+- [x] 14 17 B stadium sequence, Chrome, drunk walk (saints_in walk-in with tap high fives; saints ear beat; jumbotron prop + KISS CAM; flag shown on the jumbotron and landing on James's cap; hurricanes; violin_spot opens very tipsy and hand in hand: cutscene `drunk` sway + 'hic!', `hands` linked-hands bridge, `hi5`, `cam`, `cheer` panel fields, `fans`/`jumbotron` props; Chrome mini already bald/chrome/headbang/crowd grows with hype. Tests: nola-beats, scene-shots)
+- [x] 15 Kiss Cam mini (replaces Salty Popcorn; tests/kisscam.mjs online + solo, ALL PASS)
 - [ ] 16 hand-in-hand crowd escape (NO-2)
 - [ ] 18 NOLA pacing
 - [ ] A boss weapons (3 guns)

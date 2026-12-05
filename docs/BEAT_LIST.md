@@ -78,35 +78,29 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 5 | The French Market Ring | mini | Each phone taps a charm: the cat, the star, the moon, or the lucky nine. When you both pick the SAME one and confirm, she sets it. It only counts if you both like it. | The French Market Ring | 3.5 |
 | 6 | Big Earl | cut | Interactive scene, 5 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Big Earl's Practice Mute | 1 |
 | 7 | Second Line | mini | Then answer it note by note. The face under each note says whose phone plays it. Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top. | Second Line Handkerchief | 3.5 |
-| 8 | The Saints Game | cut | Interactive scene, 12 lines, either phone taps to advance, staged character movement. | Saints Game Program | 1 |
-| 9 | Salty Popcorn | mini | Hold and drag on YOUR phone to move YOUR hero under the bucket. Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1. | Too-Salty Popcorn Bucket | 3.5 |
-| 10 | saints_leave | cut | Interactive scene, 5 lines, either phone taps to advance. | The Yellow Penalty Flag | 1 |
-| 11 | NO-2 Stadium Escape | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Foam Finger; Superdome Seat Cushion; Stadium Foam Fleur | 3.5 |
-| 12 | Outside the Dome | cut | Interactive scene, 6 lines, either phone taps to advance, staged character movement. | Chrome's Extra String | 1 |
-| 13 | Chrome at the Dome | mini | One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah's headbang on the beat, and toss cash into the case. At the drop, you swap. Fill the hype meter. Make her ecstatic! | Chrome's Signed Setlist | 3.5 |
-| 14 | bite | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | The Bite Mark | 1 |
-| 15 | By the River | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Mississippi Skipping Stone | 1 |
-| 16 | The Old Camera | mini | First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you. If either of you moves or lets go, the photo blurs. | The Old-Camera Tintype | 3.5 |
-| 17 | The Raven | cut | Interactive scene, 8 lines, either phone taps to advance. | The Raven's Feather | 1 |
-| 18 | The Raven's Song | mini | YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together. No wrong notes and no losing. The better you sing, the more lights rise on the steps. Tap MIC to sing out loud instead (optional). | The Raven's Guitar Pick | 3.5 |
-| 19 | All Aboard (St. Charles Ave) | cut | Interactive scene, 5 lines, either phone taps to advance. | - | 1 |
-| 20 | St. Charles Streetcar | mini | SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows. At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel. | St. Charles Streetcar Pass; Oak Beads; Garden District Postcard; Garden District Iron Leaf; Live Oak Acorn; Brass Bell-Cord Tassel | 3.5 |
-| 21 | The Pontchartrain (exterior, dusk) | cut | Interactive scene, 5 lines, either phone taps to advance. | Postcard: The Pontchartrain | 1 |
-| 22 | Keys with Red Tassels (lobby) | cut | Interactive scene, 4 lines, either phone taps to advance. | Skeleton Key with Red Tassel | 1 |
-| 23 | Hot Tin Rooftop (night) | cut | Interactive scene, 12 lines, either phone taps to advance. | Hot Tin Matchbook | 1 |
-| 24 | Room 1427 | cut | Interactive scene, 6 lines, either phone taps to advance. | Do Not Disturb Tag | 1 |
-| 25 | Silver Whistle Cafe | cut | Interactive scene, 4 lines, either phone taps to advance. | Silver Whistle Order Slip | 1 |
-| 26 | Silver Whistle B.E.C. | mini | BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it. CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is. | Silver Whistle B.E.C. | 3.5 |
-| 27 | Absolutely Delicious | cut | Interactive scene, 5 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
-| 28 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
-
-**Chapter 3 total: ~55 min, 28 beats.**
-
-## Chapter 4: Cold Cabin (Age 30) - ACT I: TOGETHER
-
-| # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
-|---|---|---|---|---|---|
-| 1 | Into the Woods | cut | Interactive scene, 7 lines, either phone taps to advance. | Hank's Cabin Hatchet | 1 |
+| 8 | A Sea of Black and Gold | cut | Walking in hand in hand through 70,000 fans in black and gold; every tap is a high five (fan hand + SLAP). 6 lines. | - | 0.7 |
+| 9 | The Saints Game | cut | Row 39: the too-salty popcorn ("a salt lick with corn on it"), the ear moment (Sarah scoots an inch closer each line, James giggles), then the jumbotron stops on Row 39. | Saints Game Program | 1.5 |
+| 10 | Kiss Cam | mini | 3 rounds. HUNT: each phone holds + drags to lean its own hero out of the jumbotron frame (caught mid-chew = -1). LOCK: it finds Row 39, both tap to kiss (taps within 0.5 s = PERFECT KISS). CHEER: popcorn rains, tap kernels. Synced; solo AI kisses back. | Too-Salty Popcorn Bucket | 3 |
+| 11 | Flag on the Play | cut | The kiss on the big screen, the stadium cheers; Row 40 heckler: "FLAG ON THE PLAY! TOO MUCH TONGUE! FIVE YARD PENALTY!" with a ref whistle, the flag on the jumbotron and a yellow flag landing on James's cap; "We accept the penalty!"; hurricanes; "Best game I never watched." | The Yellow Penalty Flag | 1.5 |
+| 12 | NO-2 Stadium Escape | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Foam Finger; Superdome Seat Cushion; Stadium Foam Fleur | 3.5 |
+| 13 | Outside the Dome | cut | Very, very tipsy, hand in hand (linked hands, sway, hics) out onto the plaza; "If one of us goes down, we BOTH go down." Chrome (bald, chrome violin, synth-metal) stops them; Sarah lets go and runs to the front, ecstatic. | Chrome's Extra String | 1 |
+| 14 | Chrome at the Dome | mini | One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah's headbang on the beat, and toss cash into the case. At the drop, you swap. Fill the hype meter. Make her ecstatic! | Chrome's Signed Setlist | 3.5 |
+| 15 | bite | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | The Bite Mark | 1 |
+| 16 | By the River | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Mississippi Skipping Stone | 1 |
+| 17 | The Old Camera | mini | First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you. If either of you moves or lets go, the photo blurs. | The Old-Camera Tintype | 3.5 |
+| 18 | The Raven | cut | Interactive scene, 8 lines, either phone taps to advance. | The Raven's Feather | 1 |
+| 19 | The Raven's Song | mini | YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together. No wrong notes and no losing. The better you sing, the more lights rise on the steps. Tap MIC to sing out loud instead (optional). | The Raven's Guitar Pick | 3.5 |
+| 20 | All Aboard (St. Charles Ave) | cut | Interactive scene, 5 lines, either phone taps to advance. | - | 1 |
+| 21 | St. Charles Streetcar | mini | SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows. At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel. | St. Charles Streetcar Pass; Oak Beads; Garden District Postcard; Garden District Iron Leaf; Live Oak Acorn; Brass Bell-Cord Tassel | 3.5 |
+| 22 | The Pontchartrain (exterior, dusk) | cut | Interactive scene, 5 lines, either phone taps to advance. | Postcard: The Pontchartrain | 1 |
+| 23 | Keys with Red Tassels (lobby) | cut | Interactive scene, 4 lines, either phone taps to advance. | Skeleton Key with Red Tassel | 1 |
+| 24 | Hot Tin Rooftop (night) | cut | Interactive scene, 12 lines, either phone taps to advance. | Hot Tin Matchbook | 1 |
+| 25 | Room 1427 | cut | Interactive scene, 6 lines, either phone taps to advance. | Do Not Disturb Tag | 1 |
+| 26 | Silver Whistle Cafe | cut | Interactive scene, 4 lines, either phone taps to advance. | Silver Whistle Order Slip | 1 |
+| 27 | Silver Whistle B.E.C. | mini | BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it. CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is. | Silver Whistle B.E.C. | 3.5 |
+| 28 | Absolutely Delicious | cut | Interactive scene, 5 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
+| 29 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
+| 30 | Into the Woods | cut | Interactive scene, 7 lines, either phone taps to advance. | Hank's Cabin Hatchet | 1 |
 | 2 | VT-1 Into the Woods | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC hank; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Perfect Pinecone; Birch Bark Note; Maple Syrup Bucket Tap | 3.5 |
 | 3 | The Cabin | cut | Interactive scene, 7 lines, either phone taps to advance. | Wood-Stove Kettle | 1 |
 | 4 | Explore: The Cabin Clearing | explore | Walkable explore space, no enemies: talk to hank, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Woodpile Splinter; Outhouse Moon Cutout; Snowshoe Strap; Vermont Wool Cap; Red Flannel Scrunchie; Birch-Bark Studs | 3 |
