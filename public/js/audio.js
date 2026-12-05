@@ -46,6 +46,14 @@ export const REAL_SONGS = {
   hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 75 },
 };
 
+// Loudness trims (linear gain) from an EBU R128 pass over every bed and song (tools: ffmpeg loudnorm), target -18 LUFS
+// so the menu theme, chapter beds, boss tracks and Jim's real songs all sit at one level. Filled by tools/loudness.py.
+export const TRACK_GAIN = {'almost-new': 1.109, 'backbay-lounge': 0.968, 'circus-of-freaks': 0.947, 'clash-defiant': 1.036, 'darkest-child': 0.947, 'easy-lemon': 0.957, 'enchanted-valley': 0.918, 'folk-round': 0.856, 'hitman': 0.953, 'hot-swing': 0.887, 'lobby-time': 1.034, 'long-stroll': 0.93, 'majestic-hills': 1.174, 'our-story-begins': 0.846, 'poppers-prosecco': 1.038, 'raven-song': 0.901, 'rynos-theme': 0.897, 'spy-glass': 1.033, 'thatched-villagers': 0.853, 'the-descent': 0.901, 'two-together': 0.883, 'violin-nostalgic-rap': 0.959, 'whiskey-mississippi': 0.926, 'hypotheticals': 0.562, 'over-my-head': 0.385, 'purple-pills': 0.45, 'simple-life': 2.402};
+// cues that duck the music for a beat so they land
+const KEY_SFX = new Set(['pv', 'artifact', 'secret', 'bosshit', 'bossdie', 'clear']);
+// rhythmic cues that are meant to repeat fast (full-auto, typing blips, notes): no repeat attenuation
+const REPEAT_OK = /^(ak|paint|type|talk|voice_|note|step|chop)/;
+
 // Keep SONGS export so asset-count and any cue maps still work.
 export const SONGS = Object.fromEntries(Object.keys(TRACKS).map((k) => [k, { file: TRACKS[k] }]));
 
@@ -134,6 +142,8 @@ export const Audio = {
   ambSrc: null, ambGain: null, ambTimer: null, ambToken: 0, ambCur: null,
   musFilter: null, duckG: null, comp: null, shelf: null, limiter: null,
   lastMusVol: 0.7, lastSfxVol: 0.75, lastAmbVol: 0.45, unlocked: false,
+  // single-owner music channel: every music request (bed, one-shot, real song) takes a new ticket; late loads with an old ticket are dropped
+  musReq: 0, pauseMul: 1, muted: false, voiceVol: 0.85, lastVoiceVol: 0.85, sfxLast: {},
 
   unlock() {
     if (!this.ctx) {
@@ -157,6 +167,17 @@ export const Audio = {
 
       this.sfxG = c.createGain(); this.sfxG.gain.value = this.sfxOn ? this.sfxVol : 0;
       this.sfxG.connect(this.shelf);
+      // voice blips get their own group (dialogue chatter), riding under the SFX volume
+      this.voiceG = c.createGain(); this.voiceG.gain.value = this.voiceVol; this.voiceG.connect(this.sfxG);
+      // key-SFX duck: a short dip on everything musical (beds + real songs) when a big hit lands
+      this.kduck = c.createGain(); this.kduck.gain.value = 1; this.kduck.connect(this.shelf);
+      this.duckG.disconnect(); this.duckG.connect(this.kduck);
+      this.songBus = c.createGain(); this.songBus.gain.value = this.musicOn ? this.musVol : 0; this.songBus.connect(this.kduck);
+      // iOS Safari: the context can be suspended or 'interrupted' (calls, lock, background). Any later tap resumes it;
+      // a hidden page suspends it so nothing keeps playing behind the lock screen.
+      const wake = () => { if (this.ctx && this.ctx.state !== 'running' && !document.hidden) { const pr = this.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); } };
+      for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, wake, { passive: true });
+      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) { const pr = this.ctx.suspend(); if (pr && pr.catch) pr.catch(() => {}); } else wake(); });
       this.ambG = c.createGain(); this.ambG.gain.value = this.ambVol;
       this.ambG.connect(this.shelf);
 
@@ -184,6 +205,7 @@ export const Audio = {
       const buf = await (ctx.decodeAudioData.length === 1
         ? ctx.decodeAudioData(arr.slice(0))
         : new Promise((ok, err) => ctx.decodeAudioData(arr.slice(0), ok, err)));
+      try { buf._slug = rel.replace(/^.*\//, '').replace(/\.\w+$/, ''); } catch (e) {}
       this.buffers.set(rel, buf);
       this.loading.delete(rel);
       this._evict();
@@ -206,10 +228,14 @@ export const Audio = {
   },
 
   _applyVol() {
-    if (this.mus) this.mus.gain.setTargetAtTime(this.musicOn ? this.musVol : 0, this.ctx.currentTime, 0.05);
-    if (this.sfxG) this.sfxG.gain.setTargetAtTime(this.sfxOn ? this.sfxVol : 0, this.ctx.currentTime, 0.03);
-    if (this.ambG) this.ambG.gain.setTargetAtTime(this.ambVol, this.ctx.currentTime, 0.05);
-    if (this.songBus) this.songBus.gain.setTargetAtTime(this.musicOn ? this.musVol : 0, this.ctx.currentTime, 0.05);
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, mv = (this.musicOn ? this.musVol : 0) * this.pauseMul;
+    if (this.mus) this.mus.gain.setTargetAtTime(mv, t, 0.08);
+    if (this.sfxG) this.sfxG.gain.setTargetAtTime(this.sfxOn ? this.sfxVol : 0, t, 0.03);
+    if (this.voiceG) this.voiceG.gain.setTargetAtTime(this.voiceVol, t, 0.03);
+    if (this.ambG) this.ambG.gain.setTargetAtTime(this.ambVol * (this.pauseMul < 1 ? 0.5 : 1), t, 0.08);
+    if (this.songBus) this.songBus.gain.setTargetAtTime(mv, t, 0.08);
+    if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.9, t, 0.04);
   },
 
   setMusic(on) {
@@ -243,30 +269,43 @@ export const Audio = {
   },
   cycleVol(which) {
     const steps = [0, 0.25, 0.5, 0.75, 1];
-    const cur = which === 'mus' ? (this.musicOn ? this.musVol : 0) : which === 'sfx' ? (this.sfxOn ? this.sfxVol : 0) : this.ambVol;
+    const cur = which === 'mus' ? (this.musicOn ? this.musVol : 0) : which === 'sfx' ? (this.sfxOn ? this.sfxVol : 0) : which === 'voice' ? this.voiceVol : this.ambVol;
     let i = steps.reduce((a, v, idx) => Math.abs(v - cur) < Math.abs(steps[a] - cur) ? idx : a, 0);
     const n = steps[(i + 1) % steps.length];
     if (which === 'mus') this.setMusic(n);
     else if (which === 'sfx') this.setSfx(n);
+    else if (which === 'voice') this.setVoice(n);
     else this.setAmb(n);
     return n;
   },
+  // per-track loudness trim (measured, see TRACK_GAIN): every bed and real song sits at the same perceived level
+  tgain(slug) { return (slug && TRACK_GAIN[slug]) || 1; },
+  // pause: music fades right down (ambience halves) and comes back where it was
+  setPauseDim(on) { const m = on ? 0.12 : 1; if (m === this.pauseMul) return; this.pauseMul = m; this._applyVol(); },
+  toggleMute() { this.muted = !this.muted; this._applyVol(); return this.muted; },
+  setVoice(v) { this.voiceVol = Math.max(0, Math.min(1, v)); if (this.voiceVol > 0.01) this.lastVoiceVol = this.voiceVol; this._applyVol(); },
+  // a short dip under a key SFX (boss hit, artifact, level clear) so the moment cuts through; dialogue duck rides on duckG separately
+  duckKey(depth = 0.55, hold = 0.25) { const c = this.ctx, k = this.kduck; if (!c || !k) return; const now = c.currentTime;
+    k.gain.cancelScheduledValues(now); k.gain.setValueAtTime(Math.max(0.05, k.gain.value), now); k.gain.linearRampToValueAtTime(depth, now + 0.03); k.gain.setValueAtTime(depth, now + 0.03 + hold); k.gain.linearRampToValueAtTime(1, now + 0.45 + hold); },
   volLabel(v, on = true) { if (!on || v <= 0.01) return 'OFF'; return Math.round(v * 100) + '%'; },
 
   play(name) {
     // while one of the real songs is playing, scene changes don't cut it off: the cue waits until it ends
-    if (this.songKey && this.songSrc && name !== this.songFallback) {
+    if (this.songKey && this.songSrc) { // (even the song's own fallback cue: a bed never starts under a live song)
       if (REAL_SONGS[this.songKey] && !REAL_SONGS[this.songKey].keep) { this.afterSong = null; this.stopSong(true, 2.5); }
       else { this.afterSong = name; return; }
     }
     const key = TRACKS[name] ? name : (TRACKS[name] === undefined && SONGS[name] ? name : 'title');
     const slug = TRACKS[key] || TRACKS.title;
     if (this.cur === key && this.musSrc) return;
-    this.cur = key;
+    // a real song still decoding loses to a newer cue: it must never start on top of this bed later
+    if (this.songKey && !this.songSrc) { this.songKey = null; this.songState = 'cancelled'; this.songFallback = null; }
+    this.cur = key; this.onceKey = null;
     this.duck(false);
     if (!this.ctx) { this.pending = key; return; }
+    const req = ++this.musReq;
     this.load('music/' + slug + '.m4a').then((buf) => {
-      if (!buf || this.cur !== key) return;
+      if (!buf || this.cur !== key || req !== this.musReq) return;
       // title: slightly longer fade-in and loop overlap so the 96s trap-violin bed eases in and crosses back on itself cleanly
       const fade = key === 'title' ? 1.8 : 1.2, overlap = key === 'title' ? 1.8 : 1.4;
       this._startBed('mus', buf, fade, overlap);
@@ -276,13 +315,15 @@ export const Audio = {
   // One-shot song (no looping) whose position the game can read, for the sing-along. Returns a promise that resolves once it is playing.
   playOnce(name) {
     const key = TRACKS[name] ? name : 'title', slug = TRACKS[key];
+    if (this.songKey) this.stopSong(true, 0.8);
     this.cur = key; this.onceKey = key; this.onceT0 = null; this.duck(false);
     if (!this.ctx) return Promise.resolve(false);
+    const req = ++this.musReq;
     return this.load('music/' + slug + '.m4a').then((buf) => {
-      if (!buf || this.cur !== key || !this.ctx) return false;
+      if (!buf || this.cur !== key || !this.ctx || req !== this.musReq) return false;
       this._stopBed('mus'); this.cur = key;
       const c = this.ctx, g = c.createGain(), now = c.currentTime;
-      g.gain.setValueAtTime(1, now); g.connect(this.mus);
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(slug), now + 0.03); g.connect(this.mus);
       const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.start(now);
       this.musGain = g; this.musSrc = src; this.onceT0 = now; this.onceDur = buf.duration; return true;
     });
@@ -304,20 +345,21 @@ export const Audio = {
     if (!this.ctx) { this.songKey = null; this.songState = 'fallback'; this.play(S.fallback); return Promise.resolve(false); }
     // drop decoded beds first: a full song is the biggest buffer the game ever holds
     for (const k of [...this.buffers.keys()]) if (k.startsWith('music/') && !k.endsWith(TRACKS.title + '.m4a')) this.buffers.delete(k);
-    this._stopBed('mus'); this.cur = null;
+    this._stopBed('mus'); this.cur = null; this.onceKey = null;
+    const req = ++this.musReq;
     return this.loadSong(key).then((buf) => {
-      if (this.songKey !== key) return false;
+      if (this.songKey !== key || req !== this.musReq) return false;
       if (!buf) { this.songState = 'fallback'; this.songKey = null; const f = S.fallback; this.songFallback = null; this.play(f); return false; }
       const c = this.ctx, g = c.createGain(), now = c.currentTime + 0.05;
       // own bus: follows the music slider but skips the dialogue duck (cutscenes duck the score, not their song)
-      if (!this.songBus) { this.songBus = c.createGain(); this.songBus.connect(this.shelf); } this.songBus.gain.value = this.musicOn ? this.musVol : 0;
-      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.8); g.connect(this.songBus);
+      this._applyVol();
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(S.file), now + 0.8); g.connect(this.songBus);
       const lpEnd = S.loop ? Math.min(S.loopTo || buf.duration, buf.duration) : 0; const off = at ? Math.max(0, Math.min(buf.duration - 0.5, at() || 0)) : S.loop ? ((S.resume && this.songResume[key]) || S.loopFrom || 0) : 0; const src = c.createBufferSource(); src.buffer = buf; src.connect(g);
       if (S.loop) { src.loop = true; src.loopStart = S.loopFrom || 0; src.loopEnd = lpEnd; } src.start(now, off);
       this.songBuf = buf; this.songSrc = src; this.songGain = g; this.songT0 = now - off; this.songLoopSpan = S.loop ? [S.loopFrom || 0, lpEnd] : null; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
       src.onended = (ev) => { if (this.songSrc !== ev.target) return;
         // held (ending cut -> credits): the song never runs out under the credits; it loops a soft middle stretch instead
-        if (this.songHold && S.loopFrom != null) { const t = c.currentTime, lg = c.createGain(); lg.gain.setValueAtTime(0.0001, t); lg.gain.linearRampToValueAtTime(S.loopGain || 0.5, t + 2.5); lg.connect(this.songBus);
+        if (this.songHold && S.loopFrom != null) { const t = c.currentTime, lg = c.createGain(); lg.gain.setValueAtTime(0.0001, t); lg.gain.linearRampToValueAtTime((S.loopGain || 0.5) * this.tgain(S.file), t + 2.5); lg.connect(this.songBus);
           const ls = c.createBufferSource(); ls.buffer = buf; ls.loop = true; ls.loopStart = S.loopFrom; ls.loopEnd = Math.min(S.loopTo || buf.duration, buf.duration); ls.connect(lg); ls.start(t, S.loopFrom);
           ls.onended = () => { if (this.songSrc === ls) { this.songSrc = null; this.songGain = null; this.songKey = null; this.songState = 'ended'; } };
           this.songSrc = ls; this.songGain = lg; this.songLooping = true; this.songState = 'looping'; return; }
@@ -333,7 +375,7 @@ export const Audio = {
   // jump the playing song to t seconds (quick crossfade); used when the level clock and the song drift apart
   seekSong(t) { const c = this.ctx, buf = this.songBuf, old = this.songSrc, og = this.songGain; if (!c || !buf || !old || this.songLooping) return; t = Math.max(0, Math.min(buf.duration - 0.3, t));
     const now = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.25); g.connect(this.songBus);
-    const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.onended = old.onended; old.onended = null; src.start(now, t);
+    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(buf._slug), now + 0.25); const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.onended = old.onended; old.onended = null; src.start(now, t);
     og.gain.cancelScheduledValues(now); og.gain.setValueAtTime(Math.max(0.0001, og.gain.value), now); og.gain.linearRampToValueAtTime(0.0001, now + 0.25); setTimeout(() => { try { old.stop(); } catch (e) {} }, 400);
     this.songSrc = src; this.songGain = g; this.songT0 = now - t; },
   songElapsed() { return this.songSrc && this.ctx ? this.ctx.currentTime - this.songT0 : null; },
@@ -367,7 +409,7 @@ export const Audio = {
       const g = c.createGain();
       const now = c.currentTime;
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(1, now + fade);
+      g.gain.linearRampToValueAtTime(kind === 'mus' ? this.tgain(buf._slug) : 1, now + fade);
       g.connect(dest);
       const s = c.createBufferSource();
       s.buffer = buf;
@@ -445,29 +487,37 @@ export const Audio = {
     if (bed) this.ambience(bed); else if (this.ambCur) this._stopBed('amb');
   },
 
-  sfx(name, pitch = 1, vol = 0.9) {
+  sfx(name, pitch = 1, vol = 0.9, pan) {
     if (!this.ctx || !this.sfxOn) return;
     const files = resolveSfx(name);
     if (!files) return;
+    // anti-machine-gun: the same cue twice inside 35 ms is one sound; inside 120 ms the repeat is quieter
+    const nowMs = performance.now(), last = this.sfxLast[name] || -1e9; if (nowMs - last < 35 && !/^(note|voice_)/.test(name)) return; const rep = nowMs - last < 120 && !REPEAT_OK.test(name); this.sfxLast[name] = nowMs;
     const file = files[Math.floor(Math.random() * files.length)];
     let rate = (typeof pitch === 'number' && pitch > 0) ? pitch : 1;
-    if (name.startsWith('note')) rate *= noteRate(name.slice(4));
-    if (name.startsWith('voice_')) {
+    const isVoice = name.startsWith('voice_'), isNote = name.startsWith('note');
+    if (isNote) rate *= noteRate(name.slice(4));
+    if (isVoice) {
       const who = name.slice(6);
       const table = { james: 0.85, sarah: 1.15, nana: 1.2, lupe: 1.05, dex: 0.8, sal: 0.7, narr: 1, kit: 1.1 };
       rate *= table[who] || (0.9 + (who.length % 5) * 0.05);
     }
+    // small random pitch + stereo spread so repeated cues never sound copy-pasted (musical notes stay in tune)
+    if (!isNote) rate *= 1 + (Math.random() - 0.5) * (isVoice ? 0.04 : 0.07);
+    if (KEY_SFX.has(name)) this.duckKey();
     const rel = 'sfx/' + file + '.wav';
     const playBuf = (buf) => {
       if (!buf || !this.ctx) return;
-      const c = this.ctx;
+      const c = this.ctx, now = c.currentTime;
       const s = c.createBufferSource();
       s.buffer = buf;
       s.playbackRate.value = Math.max(0.35, Math.min(2.4, rate));
-      const g = c.createGain();
-      g.gain.setValueAtTime(Math.max(0, Math.min(1, +vol || 0.9)), c.currentTime);
-      s.connect(g); g.connect(this.sfxG);
-      try { s.start(); } catch (e) {}
+      const g = c.createGain(), v = Math.max(0, Math.min(1, +vol || 0.9)) * (rep ? 0.6 : 1);
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(v, now + 0.004); // 4 ms attack: no click
+      let out = g;
+      if (c.createStereoPanner && !isVoice) { const pn = c.createStereoPanner(); pn.pan.value = Math.max(-0.6, Math.min(0.6, typeof pan === 'number' ? pan : (Math.random() - 0.5) * 0.24)); g.connect(pn); out = pn; }
+      s.connect(g); out.connect(isVoice && this.voiceG ? this.voiceG : this.sfxG);
+      try { s.start(now); } catch (e) {}
     };
     const cached = this.buffers.get(rel);
     if (cached) playBuf(cached);

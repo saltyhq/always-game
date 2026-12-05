@@ -35,7 +35,7 @@ const app = window.app = {
     this.enemySprites = buildEnemies();
     this.faces = {}; for (const k of ['james', 'sarah']) { const [c, g] = mkCanvas(12, 12); g.drawImage(this.heroSprites[k].idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this.faces[k] = c; }
     this.flipCache = new Map();
-    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
+    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (typeof st.voiceVol === 'number') Audio.setVoice(st.voiceVol); if (st.muted) Audio.muted = true; if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
     if (Perf.show || new URLSearchParams(location.search).get('perf') === '1') Perf.enableCounting(() => this.bg);
     Input.init(canvas); Input.onFirstGesture = () => Audio.unlock();
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
@@ -201,7 +201,7 @@ const app = window.app = {
     try { localStorage.setItem('always_progress', JSON.stringify(this.progress)); } catch (e) {}
     if (this.mode === 'online') Net.sendCtl({ c: 'save', data: this.progress });
   },
-  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed, showFps: Perf.show, quality: Perf.qualityPref })); } catch (e) {} },
+  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, voiceVol: Audio.voiceVol, muted: Audio.muted, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed, showFps: Perf.show, quality: Perf.qualityPref })); } catch (e) {} },
   // ---------------- online ----------------
   hostOnline() { this.openRoom(false); },
   hostDirect() { this.openRoom(true); },
@@ -261,6 +261,8 @@ const app = window.app = {
     if (this._inFrame) { this._queue(); return; }
     if (this.lastFrameAt && t - this.lastFrameAt < 4) { this._queue(); return; }
     this._inFrame = true; this.lastFrameAt = t;
+    Audio.setPauseDim(!!this.paused); // pause menu: music dips right down and returns where it was
+    if (Input.keyPressed && Input.keyPressed('KeyM')) { Audio.toggleMute(); this.saveSettings(); }
     try {
       if (!this._fromPump) Perf.tickRaf(t);
       const T0 = performance.now();
