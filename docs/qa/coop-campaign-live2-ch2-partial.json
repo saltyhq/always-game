@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch2",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T07:35:12.093Z",
+ "at": "2026-12-05T07:47:22.483Z",
  "records": [
   {
    "key": "2-0",
@@ -104,10 +104,163 @@
    "id": "violin_spot",
    "forced": false,
    "sec": 1.4
+  },
+  {
+   "key": "2-12",
+   "type": "mini",
+   "id": "violin",
+   "forced": false,
+   "sec": 127.5
+  },
+  {
+   "key": "2-13",
+   "type": "cut",
+   "id": "bite",
+   "forced": false,
+   "sec": 3.4
+  },
+  {
+   "key": "2-14",
+   "type": "cut",
+   "id": "riverwalk",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "2-15",
+   "type": "mini",
+   "id": "photo",
+   "forced": false,
+   "sec": 23.5
+  },
+  {
+   "key": "2-16",
+   "type": "cut",
+   "id": "circus",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "2-17",
+   "type": "mini",
+   "id": "busker",
+   "forced": false,
+   "sec": 174.4
+  },
+  {
+   "key": "2-18",
+   "type": "cut",
+   "id": "sc_board",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "2-19",
+   "type": "mini",
+   "id": "streetcar",
+   "forced": false,
+   "sec": 268.5
+  },
+  {
+   "key": "2-20",
+   "type": "cut",
+   "id": "pont_arrive",
+   "forced": false,
+   "sec": 1.5
+  },
+  {
+   "key": "2-21",
+   "type": "cut",
+   "id": "pont_lobby",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "2-22",
+   "type": "cut",
+   "id": "pont_roof",
+   "forced": false,
+   "sec": 4
+  },
+  {
+   "key": "2-23",
+   "type": "cut",
+   "id": "pont_room",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "2-24",
+   "type": "cut",
+   "id": "sandwich",
+   "forced": false,
+   "sec": 1.2
+  },
+  {
+   "key": "2-25",
+   "type": "mini",
+   "id": "sandwich",
+   "forced": false,
+   "sec": 33.6
+  },
+  {
+   "key": "2-26",
+   "type": "cut",
+   "id": "sandwich_eat",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-27",
+   "type": "cut",
+   "id": "nola_postcard",
+   "forced": false,
+   "sec": 0.9
   }
  ],
  "softlocks": [],
- "desyncs": [],
+ "desyncs": [
+  {
+   "key": "2-19",
+   "what": "mini result host=\"The Pontchartrain, at last\" guest=\"null\""
+  },
+  {
+   "key": "2-20",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":20}"
+  },
+  {
+   "key": "2-21",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":21}"
+  },
+  {
+   "key": "2-22",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":22}"
+  },
+  {
+   "key": "2-23",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":23}"
+  },
+  {
+   "key": "2-24",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":24}"
+  },
+  {
+   "key": "2-25",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":25}"
+  },
+  {
+   "key": "2-25",
+   "what": "mini result host=\"Absolutely delicious\" guest=\"null\""
+  },
+  {
+   "key": "2-26",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":26}"
+  },
+  {
+   "key": "2-27",
+   "what": "guest did not follow host to {\"s\":\"step\",\"ci\":2,\"si\":27}"
+  }
+ ],
  "follows": [
   {
    "key": "2-0",
@@ -168,6 +321,70 @@
   {
    "key": "2-11",
    "ms": 2
+  },
+  {
+   "key": "2-12",
+   "ms": 6
+  },
+  {
+   "key": "2-13",
+   "ms": 1
+  },
+  {
+   "key": "2-14",
+   "ms": 206
+  },
+  {
+   "key": "2-15",
+   "ms": 1
+  },
+  {
+   "key": "2-16",
+   "ms": 1
+  },
+  {
+   "key": "2-17",
+   "ms": 1
+  },
+  {
+   "key": "2-18",
+   "ms": 1
+  },
+  {
+   "key": "2-19",
+   "ms": 105
+  },
+  {
+   "key": "2-20",
+   "ms": -1
+  },
+  {
+   "key": "2-21",
+   "ms": -1
+  },
+  {
+   "key": "2-22",
+   "ms": -1
+  },
+  {
+   "key": "2-23",
+   "ms": -1
+  },
+  {
+   "key": "2-24",
+   "ms": -1
+  },
+  {
+   "key": "2-25",
+   "ms": -1
+  },
+  {
+   "key": "2-26",
+   "ms": -1
+  },
+  {
+   "key": "2-27",
+   "ms": -1
   }
  ],
  "rttS": [
@@ -242,8 +459,288 @@
   {
    "h": 95,
    "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 141,
+   "g": 98
+  },
+  {
+   "h": 97,
+   "g": 86
+  },
+  {
+   "h": 94,
+   "g": 85
+  },
+  {
+   "h": 96,
+   "g": 85
+  },
+  {
+   "h": 120,
+   "g": 87
+  },
+  {
+   "h": 124,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 94,
+   "g": 87
+  },
+  {
+   "h": 96,
+   "g": 87
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 123,
+   "g": 86
+  },
+  {
+   "h": 95,
+   "g": 86
+  },
+  {
+   "h": 96,
+   "g": 85
+  },
+  {
+   "h": 97,
+   "g": 84
+  },
+  {
+   "h": 138,
+   "g": 85
+  },
+  {
+   "h": 97,
+   "g": 84
+  },
+  {
+   "h": 97,
+   "g": 86
+  },
+  {
+   "h": 103,
+   "g": 85
+  },
+  {
+   "h": 128,
+   "g": 86
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 86
+  },
+  {
+   "h": 96,
+   "g": 89
+  },
+  {
+   "h": 98,
+   "g": 86
+  },
+  {
+   "h": 95,
+   "g": 95
+  },
+  {
+   "h": 95,
+   "g": 92
+  },
+  {
+   "h": 95,
+   "g": 89
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 86
+  },
+  {
+   "h": 96,
+   "g": 84
+  },
+  {
+   "h": 118,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 97,
+   "g": 84
+  },
+  {
+   "h": 96,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 87
+  },
+  {
+   "h": 94,
+   "g": 86
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 98,
+   "g": 86
+  },
+  {
+   "h": 96,
+   "g": 86
+  },
+  {
+   "h": 99,
+   "g": 84
+  },
+  {
+   "h": 95,
+   "g": 99
+  },
+  {
+   "h": 103,
+   "g": 85
+  },
+  {
+   "h": 104,
+   "g": 87
+  },
+  {
+   "h": 95,
+   "g": 86
+  },
+  {
+   "h": 97,
+   "g": 121
+  },
+  {
+   "h": 95,
+   "g": 88
+  },
+  {
+   "h": 95,
+   "g": 87
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 96,
+   "g": 86
+  },
+  {
+   "h": 131,
+   "g": 98
+  },
+  {
+   "h": 95,
+   "g": 90
+  },
+  {
+   "h": 103,
+   "g": 113
+  },
+  {
+   "h": 91,
+   "g": 83
+  },
+  {
+   "h": 92,
+   "g": 79
+  },
+  {
+   "h": 91,
+   "g": 80
+  },
+  {
+   "h": 102,
+   "g": 82
+  },
+  {
+   "h": 92,
+   "g": 80
+  },
+  {
+   "h": 92,
+   "g": 80
+  },
+  {
+   "h": 100,
+   "g": 84
+  },
+  {
+   "h": 93,
+   "g": 88
+  },
+  {
+   "h": 93,
+   "g": 81
+  },
+  {
+   "h": 92,
+   "g": 79
+  },
+  {
+   "h": 91,
+   "g": 79
+  },
+  {
+   "h": 93,
+   "g": 80
+  },
+  {
+   "h": 92,
+   "g": 83
+  },
+  {
+   "h": 91,
+   "g": 79
+  },
+  {
+   "h": 93,
+   "g": 80
   }
  ],
- "lastKey": "2-12",
+ "lastKey": "3-0",
  "checkpoint": "chapter-change"
 }
