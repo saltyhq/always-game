@@ -50,6 +50,7 @@ class Duo {
     return { n, presses, ptrs: ents.map(e => e[1]), h: ents.length > 0 || Input.keys.has('Space') || Input.keys.has('KeyZ'), x: last ? last.x : null, y: last ? last.y : null };
   }
   update(dt) {
+    if (!this.born) this.born = performance.now();
     this.t += dt; const inp = this.readInput(); Input.consumeTaps();
     if (this.shakeT > 0) this.shakeT -= dt;
     if (this.phase === 'intro') {
@@ -59,7 +60,7 @@ class Duo {
       if (this.host && this.rdy[0] && this.rdy[1]) { this.phase = 'count'; this.cd = 3; this.lastCd = 4; }
     } else if (this.phase === 'count') {
       this.cd -= dt; const c = Math.ceil(this.cd); if (c !== this.lastCd && c > 0) { this.lastCd = c; Audio.sfx('select'); }
-      if (this.host && this.cd <= 0) { this.phase = 'play'; this.pt = 0; this.wall0 = performance.now(); Audio.sfx('confirm'); this.start(); }
+      if (this.host && this.cd <= 0) { this.phase = 'play'; this.pt = 0; this.wall0 = performance.now(); this._started = true; Audio.sfx('confirm'); this.start(); }
     } else if (this.phase === 'play') {
       this.pt += dt;
       if (this.wallCheck()) return;
@@ -102,9 +103,19 @@ class Duo {
   wallLimit() { const t = this.def.maxT === 0 ? (this.dur || 180) : (this.def.maxT || 180); return t + 25; }
   wallCheck() {
     if (!this.host) return false;
+    const now = performance.now();
+    if (!this.born) this.born = now;
+    const age = (now - this.born) / 1000;
+    // intro/count must not wait on a crawling rAF clock or a silent friend: after 20s wall, both are ready and play starts
+    if (this.phase === 'intro' || this.phase === 'count') {
+      if (age > 20) { this.rdy[0] = this.rdy[1] = true; if (this.phase === 'intro') { this.phase = 'count'; this.cd = 0; } }
+      if (age > 24 && this.phase !== 'play') { this.phase = 'play'; this.pt = this.pt || 0; this.wall0 = this.wall0 || now; if (!this._started) { this._started = true; Audio.sfx('confirm'); this.start(); } }
+      return false;
+    }
     if (this.phase === 'play') {
-      if (!this.wall0) this.wall0 = performance.now();
-      if ((performance.now() - this.wall0) / 1000 <= this.wallLimit()) return false;
+      if (!this.wall0) this.wall0 = this.born;
+      // cap from play start AND from scene birth, so a long intro cannot eat the whole budget
+      if ((now - this.wall0) / 1000 <= this.wallLimit() && age <= this.wallLimit() + 25) return false;
       this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key });
     } else if (this.phase === 'done' && !this.fin && this.doneT > 8) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); return true; }
     else return false;

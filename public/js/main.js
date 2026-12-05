@@ -46,7 +46,7 @@ const app = window.app = {
     // rAF stops or drops to a crawl when a phone is locked, the tab is backgrounded, or a browser throttles a hidden WebView.
     // A short interval keeps online games (and mini wall-clock ends) moving whenever the OS still lets timers run; when
     // the phone wakes, visibilitychange pumps a frame immediately so an overdue mini finishes instead of resuming mid-stall.
-    if (!this.pumpId) this.pumpId = setInterval(() => { if (performance.now() - this.lastFrameAt > 200) this.frame(performance.now()); }, 200);
+    if (!this.pumpId) this.pumpId = setInterval(() => { const sc = this.scene; if (sc && sc.wallCheck) sc.wallCheck(); if (performance.now() - this.lastFrameAt > 200) this.frame(performance.now()); }, 200);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.mode && this.mode !== 'online' && this.scene && this.scene.players) this.paused = new PauseOverlay(this);
       if (!document.hidden) this.frame(performance.now());
