@@ -1,0 +1,153 @@
+{
+ "tag": "live2-ch6",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T09:10:17.366Z",
+ "records": [
+  {
+   "key": "6-0",
+   "type": "cut",
+   "id": "thefall",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "forced": false,
+   "sec": 39.2
+  },
+  {
+   "key": "6-2",
+   "type": "level",
+   "id": "4-1",
+   "forced": false,
+   "sec": 3.5
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s07:",
+   "type": "secret",
+   "id": "s07",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-4",
+   "type": "cut",
+   "id": "rockbottom",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "6-5",
+   "type": "level",
+   "id": "HUB-7",
+   "forced": false,
+   "sec": 3.7
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "6-0",
+   "ms": 109
+  },
+  {
+   "key": "6-1",
+   "ms": 2
+  },
+  {
+   "key": "6-2",
+   "ms": 11
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-3",
+   "ms": 1
+  },
+  {
+   "key": "secret",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 102
+  },
+  {
+   "key": "6-3",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 4
+  },
+  {
+   "key": "6-4",
+   "ms": 2
+  },
+  {
+   "key": "6-5",
+   "ms": 1
+  }
+ ],
+ "rttS": [
+  {
+   "h": 95,
+   "g": 83
+  },
+  {
+   "h": 97,
+   "g": 84
+  },
+  {
+   "h": 95,
+   "g": 84
+  },
+  {
+   "h": 95,
+   "g": 84
+  },
+  {
+   "h": 99,
+   "g": 116
+  }
+ ],
+ "lastKey": "results::6",
+ "checkpoint": "chapter-change"
+}
