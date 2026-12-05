@@ -1,6 +1,7 @@
 import { Settings } from './ui.js';
 // Cutscene player: staged characters on a themed backdrop, portraits, typewriter dialogue, emotes,
 // props (cars, blankets, porches), special skies (stars), buzz/haze moods, lying poses and in-scene choices.
+import { drawPontExterior, drawPontLobby, drawPontRoom, drawPontCafe, drawPontRoof } from './pont.js';
 import { SCENES } from './story.js';
 import { TILESETS, drawSolidTile, building, buildBackground, drawBackground } from './art.js';
 import { HEROES, NPCS, portrait } from './chars.js';
@@ -284,6 +285,7 @@ export class CutScene {
     if (S.sky === 'stars') this.drawStars(g, VW, gy);
     else if (S.interior === 'brewhaha') { const ox0 = Math.round((VW - 22 * 16) / 2); drawClub(g, VW, VH, this.t, { floorY: gy, stageX: ox0 + 6 * 16, stageW: 120, neonX: ox0 + 15 * 16, neonY: 68, boardX: ox0 + 19 * 16 }); }
     else if (S.interior === 'cabin') this.drawCabin(g, VW, VH, gy);
+    else if (S.interior && S.interior.startsWith('pont_')) { const ox1 = Math.round((VW - 22 * 16) / 2); const f = { pont_ext: drawPontExterior, pont_lobby: drawPontLobby, pont_room: drawPontRoom, pont_cafe: drawPontCafe, pont_roof: drawPontRoof }[S.interior]; f(g, VW, VH, gy, this.t, ox1, S.nightv || 0); }
     else if (S.interior === 'apartment') this.drawApartment(g, VW, VH, gy);
     else if (S.interior) this.drawInterior(g, VW, VH, gy);
     else drawBackground(g, this.bg, camX, 0, VW, VH, this.t);
@@ -311,7 +313,7 @@ export class CutScene {
         const base = k + (age ? '_old' : ''), swap = (S.capFrom !== undefined && this.i >= S.capFrom) || (S.capUntil !== undefined && this.i < S.capUntil);
         const set = (swap && this.app.heroSprites[base + (k === 'james' ? '_nocap' : '_cap')]) || this.app.heroSprites[base] || this.app.heroSprites[k];
         let an = a.walking ? 'run' : a.anim; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length;
-        if (an === 'lie') { const f2 = (set.idle || set.sit)[0][a.face > 0 ? 1 : 0]; g.save(); g.translate(Math.round(ox + a.x), gy - Math.round(f2.width / 2) + 1); g.rotate(a.face > 0 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(f2, -Math.round(f2.width / 2), -Math.round(f2.height / 2)); g.restore(); this.drawEmote(g, a, ox + a.x + a.face * 8, gy - 22); continue; }
+        if (an === 'lie') { const f2 = (set.idle || set.sit)[0][a.face > 0 ? 1 : 0]; g.save(); g.translate(Math.round(ox + a.x), gy - Math.round(f2.width / 2) + 1 - (a.dy || 0)); g.rotate(a.face > 0 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(f2, -Math.round(f2.width / 2), -Math.round(f2.height / 2)); g.restore(); this.drawEmote(g, a, ox + a.x + a.face * 8, gy - 22); continue; }
         if (an === 'idle' && talking) an = 'talk';
         const frames = set[an] || set.idle; frm = frames[Math.floor(this.t * (an === 'run' ? 10 : 3)) % frames.length][a.face < 0 ? 1 : 0];
       }

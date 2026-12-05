@@ -56,7 +56,7 @@ Two independent checks:
 | Rusted Robot Heart | Challenge: Root & Rust | challenge | PASS | PASS |
 | Powdered Sugar Beignet | Ch3 NO-1 The French Market | level | PASS | PASS |
 | Foam Finger | Ch3 NO-2 Stadium Escape | level | PASS | PASS |
-| Bacon Egg & Cheese Wrapper | Ch3 NO-3 Garden District Trolley | level | PASS | PASS |
+| St. Charles Streetcar Pass | Ch3 St. Charles Streetcar | mini | PASS | PASS |
 | The Raven's Guitar Pick | Ch3 The Raven's Song | mini | n/a (awarded on completion) | PASS |
 | Second Line Handkerchief | Ch3 Second Line | mini | n/a (awarded on completion) | PASS |
 | Perfect Pinecone | Ch4 VT-1 Into the Woods | level | PASS | PASS |
@@ -66,7 +66,9 @@ Two independent checks:
 | Walt's Drumsticks | Ch5 BD-2 Fire Escape Nights | level | PASS | PASS |
 | Fuzzy Dice | Ch9 RD-1 Desert Highway | level | PASS | PASS |
 | Frost Constellation Sketch | Ch4 Too Cold to Sleep | mini | n/a (awarded on completion) | PASS |
-| Hotel Cafe Napkin | Ch3 Bacon, Egg & Cheese | mini | n/a (awarded on completion) | PASS |
+| Silver Whistle B.E.C. | Ch3 Silver Whistle B.E.C. | mini | n/a (awarded on completion) | PASS |
+| Oak Beads | Ch3 St. Charles Streetcar | mini | n/a (awarded on completion) | PASS |
+| Garden District Postcard | Ch3 St. Charles Streetcar | mini | n/a (awarded on completion) | PASS |
 | A Stone from Behind the Falls | Ch5 NF-1 Behind the Falls | level | ? | PASS |
 | Summit Logbook Page | Ch4 VT-3 The Summit Trail | level | PASS | PASS |
 | Redwood Bark Rubbing | Ch9 RD-3 Redwood Giants | level | PASS | PASS |
@@ -107,8 +109,12 @@ Two independent checks:
 | Chip of Roxy's Rosin (keepsake) | Ch3 Roxy Strings | cut | n/a (awarded on completion) | PASS |
 | Mississippi Skipping Stone (keepsake) | Ch3 By the River | cut | n/a (awarded on completion) | PASS |
 | The Raven's Feather (keepsake) | Ch3 The Raven | cut | n/a (awarded on completion) | PASS |
-| Order Slip #23 (keepsake) | Ch3 Breakfast Order | cut | n/a (awarded on completion) | PASS |
-| Chicory Coffee Cup (keepsake) | Ch3 Best Sandwich Ever | cut | n/a (awarded on completion) | PASS |
+| Silver Whistle Order Slip (keepsake) | Ch3 Silver Whistle Cafe | cut | n/a (awarded on completion) | PASS |
+| Postcard: The Pontchartrain (keepsake) | Ch3 The Pontchartrain (exterior, dusk) | cut | n/a (awarded on completion) | PASS |
+| Skeleton Key with Red Tassel (keepsake) | Ch3 Keys with Red Tassels (lobby) | cut | n/a (awarded on completion) | PASS |
+| Hot Tin Matchbook (keepsake) | Ch3 Hot Tin Rooftop (night) | cut | n/a (awarded on completion) | PASS |
+| Do Not Disturb Tag (keepsake) | Ch3 Room 1427 | cut | n/a (awarded on completion) | PASS |
+| Chicory Coffee Cup (keepsake) | Ch3 Absolutely Delicious | cut | n/a (awarded on completion) | PASS |
 | Green Streetcar Token (keepsake) | Ch3 NOLA Postcard | cut | n/a (awarded on completion) | PASS |
 | Hank's Cabin Hatchet (keepsake) | Ch4 Into the Woods | cut | n/a (awarded on completion) | PASS |
 | Wood-Stove Kettle (keepsake) | Ch4 The Cabin | cut | n/a (awarded on completion) | PASS |
@@ -135,6 +141,7 @@ Two independent checks:
 | Marshmallow Stick (keepsake) | Ch10 Campfire | cut | n/a (awarded on completion) | PASS |
 | Sunflower by the Door (keepsake) | Ch10 The Cottage | cut | n/a (awarded on completion) | PASS |
 | The Last Postcard (keepsake) | Ch10 Always | cut | n/a (awarded on completion) | PASS |
+| Brass Bell-Cord Tassel (keepsake) | Ch3 St. Charles Streetcar | mini | n/a (awarded on completion) | PASS |
 | The French Market Ring (key) | Ch3 The French Market Ring | mini | n/a (awarded on completion) | PASS |
 | Two Stamped Passports (keepsake) | Ch5 Two Passports | mini | n/a (awarded on completion) | PASS |
 | Deck Towel, Still Damp (keepsake) | Ch5 The Deck at Night | mini | n/a (awarded on completion) | PASS |
@@ -175,8 +182,8 @@ Two independent checks:
 | Praline in Wax Paper (keepsake) | Ch3 NO-1 The French Market | level | PASS | PASS |
 | Superdome Seat Cushion (keepsake) | Ch3 NO-2 Stadium Escape | level | PASS | PASS |
 | Stadium Foam Fleur (keepsake) | Ch3 NO-2 Stadium Escape | level | PASS | PASS |
-| Garden District Iron Leaf (keepsake) | Ch3 NO-3 Garden District Trolley | level | PASS | PASS |
-| Live Oak Acorn (keepsake) | Ch3 NO-3 Garden District Trolley | level | PASS | PASS |
+| Garden District Iron Leaf (keepsake) | Ch3 St. Charles Streetcar | mini | PASS | PASS |
+| Live Oak Acorn (keepsake) | Ch3 St. Charles Streetcar | mini | PASS | PASS |
 | Birch Bark Note (keepsake) | Ch4 VT-1 Into the Woods | level | PASS | PASS |
 | Maple Syrup Bucket Tap (keepsake) | Ch4 VT-1 Into the Woods | level | PASS | PASS |
 | Frozen Snowflake (keepsake) | Ch4 VT-2 Frosty Morning Trail | level | PASS | PASS |
@@ -298,7 +305,7 @@ Two independent checks:
 | The Resignation Letter (key) | Ch5 David | boss | n/a (awarded on completion) | PASS |
 | The Two-Person Blanket (key) | Ch4 Keep the Fire Going | mini | n/a (awarded on completion) | PASS |
 
-**278 pass, 0 fail of 278.**
+**285 pass, 0 fail of 285.**
 
 ## Secret doors and rooms
 

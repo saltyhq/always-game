@@ -105,3 +105,7 @@ Recorded one-shots, trimmed and softened. Magical pickups layer a real bell/chim
 
 Coverage includes: UI taps, footsteps by surface, jump/land, hat flop, hair-tie snap, ring shimmer, Luna purr/meow, popcorn crunch, pool balls, ping pong, paddles and water splashes, kitchen sizzle/chop, crowd cheers, doors, cars, rain/wind/birds beds, boss hits.
 
+
+## St. Charles streetcar and the Pontchartrain chapter (no new audio assets)
+
+Everything here reuses existing recorded audio: the `nola` track (darxieland) for the outbound ride, the lounge track `nola_club` (backbay-lounge) after the turn-around and on the Hot Tin rooftop, `amb_city` then `amb_evening` then `amb_crickets` as the light fades, the real `metalclick` sample as double rail clacks timed to the car's speed (silent while stopped), the real `bell1` sample for the bell cord (ding, ding), `door_open/close` at stops, and `sizzle` / `flip` / `plop` / `splat` samples in the B.E.C. mini. See docs/AUDIO_CREDITS.md for the licences of the tracks.

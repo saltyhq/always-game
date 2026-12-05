@@ -144,6 +144,7 @@ const app = window.app = {
     if (name === 'jewel' && res && res.charm) { this.progress.jewelCharm = res.charm; this.save(); }
     if (name === 'spartaints') { this.progress.spartUnlocked = true; const SP = this.progress.spart = this.progress.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; SP.shifts = (SP.shifts || 0) + 1; if (res && res.shift) { SP.best[res.shift] = Math.max(SP.best[res.shift] || 0, res.score || 0); SP.stars[res.shift] = Math.max(SP.stars[res.shift] || 0, res.stars || 0); if (res.shift === 'daily') { SP.daily = SP.daily || {}; const dk = 'daily:' + new Date().toDateString(); SP.daily[dk] = Math.max(SP.daily[dk] || 0, res.score || 0); } } this.save(); if (this.desc && this.desc.s === 'spart') { this.goto({ s: 'spartshift' }); return; } }
     if (res && res.key) this.gotArtifact(res.key, true);
+    if (res && Array.isArray(res.keys)) for (const k of res.keys) this.gotArtifact(k, true);
     if (this.desc && this.desc.s === 'step') this.nextStep(); else this.goto({ s: 'map' });
   },
   gemCollected(levelId, gemId) { const L = this.progress.lgems[levelId] = this.progress.lgems[levelId] || []; if (!L.includes(gemId)) { L.push(gemId); this.progress.gems++; } },

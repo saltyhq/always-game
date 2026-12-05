@@ -85,6 +85,9 @@ Thursdays become rooftops, garage ping pong and Puerta Vallarta, where Lupe lear
 | Ping Pong (versus) | Thursday rivalry, comfortable competition |
 | The Last Chip (tug) | The smallest silly fight, always over food |
 | Second Line | New Orleans pulls them into its rhythm |
+| St. Charles Streetcar | A cozy, no-pressure ride under the oaks: sit together, wave at strangers, pull the bell, end at the Pontchartrain Hotel |
+| Hot Tin Rooftop | Quiet, giggly night above the city, a couple of joints and a lot of stars (tasteful, like the front step) |
+| Silver Whistle B.E.C. | Breakfast built in order: applewood smoked bacon, over-medium egg, cheddar cheese, Tabasco aioli, warm brioche bun. Absolutely delicious |
 | Salty Popcorn | Sharing something terrible and loving it |
 | Rock Star Busker | Sarah's pure joy; James hyping her up |
 | The Old Camera | "Hold still" (Sarah's arc plant) |

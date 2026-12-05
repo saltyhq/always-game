@@ -41,7 +41,11 @@ export const CUT_KEEPS = {
   violin_spot: K('m017', 'Chip of Roxy\'s Rosin', 'drop', '#c8703a', '#fff6c0', 'Roxy flicked it to the loudest fan in the crowd. That was Sarah. Obviously.'),
   riverwalk: K('m018', 'Mississippi Skipping Stone', 'pebble', '#8a8a9a', '#c8d8e8', 'Flat, smooth, perfect for skipping. Sarah kept it instead.'),
   circus: K('m019', 'The Raven\'s Feather', 'feather', '#fffaf0', '#8a7ab8', 'Corvin dropped it on the river steps between songs. Nobody saw him pick it back up.'),
-  sandwich: K('m020', 'Order Slip #23', 'nametag', '#e85a4a', '#3a2018', 'Two B.E.C., extra cheese, "and keep them coming."'),
+  sandwich: K('m020', 'Silver Whistle Order Slip', 'nametag', '#e85a4a', '#3a2018', 'Two B.E.C., "applewood, over-medium, cheddar, Tabasco aioli, brioche - and keep them coming."'),
+  pont_arrive: K('m440', 'Postcard: The Pontchartrain', 'postcard', '#e8dcc0', '#3affa0', 'The cream-colored tower on St. Charles Avenue, red awning at the door, a long green neon sign down the side, and two oaks hung with beads out front. "We stayed here."'),
+  pont_lobby: K('m441', 'Skeleton Key with Red Tassel', 'suitekey', '#d8a848', '#c83a3a', 'A real brass key with a red silk tassel from the front desk of the Pontchartrain. Room 1427.'),
+  pont_roof: K('m442', 'Hot Tin Matchbook', 'card', '#2a2a3c', '#d8a848', 'From the rooftop bar on the fourteenth floor. Inside the cover, in pen: "Eleven stars. No, twelve. Start over."'),
+  pont_room: K('m443', 'Do Not Disturb Tag', 'sign', '#b8383a', '#f4efe6', 'Red, tasseled, and hung on the door at ten in the morning. They disturbed nobody and nobody disturbed them.'),
   sandwich_eat: K('m021', 'Chicory Coffee Cup', 'coffee', '#c8a070', '#fff6e0', 'Cafe au lait with chicory. James pretended to like it. Then he actually liked it.'),
   nola_postcard: K('m022', 'Green Streetcar Token', 'token', '#3a9a5a', '#fff6c0', 'One token they never used. The conductor waved them on.'),
   vt_arrive: K('m023', 'Hank\'s Cabin Hatchet', 'axe', '#c8c8d0', '#8a5a32', 'Hank lent it. James chopped wood for an hour and produced four pieces.'),
@@ -72,6 +76,7 @@ export const CUT_KEEPS = {
 };
 // ---- one per mini-game that had none
 export const MINI_KEEPS = {
+  streetcar: K('m444', 'Brass Bell-Cord Tassel', 'bell', '#d8b048', '#c83a3a', 'The red tassel off the bell cord. The conductor let them keep it. "Ding ding. That\'s our stop."'),
   jewel: Object.assign(K('m419', 'The French Market Ring', 'charmring', '#e8c878', '#1a1622', 'A custom ring from a stall at the edge of the French Market. You picked the charm together, on two phones. She has not taken it off since.'), { key: true }),
   passport: K('m420', 'Two Stamped Passports', 'passport', '#3a5a4a', '#c84a4a', 'A shared joke of a border crossing. The officer stamped both on the same second and said "Try not to fall in." They did not fall in.'),
   hottub: K('m425', 'Deck Towel, Still Damp', 'hanky', '#6a8ab0', '#fff6e0', 'They left it on the rail under the summer stars. It smelled like chlorine and a very large amount of water.'),

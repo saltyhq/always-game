@@ -8,7 +8,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 |---|---|---|---|
 | 1 | First Night | 17 | 43 |
 | 2 | Cloud Nine | 12 | 32 |
-| 3 | The Big Easy | 23 | 50 |
+| 3 | The Big Easy | 28 | 55 |
 | 4 | Cold Cabin | 13 | 30 |
 | 5 | Brooklyn Deli | 33 | 71 |
 | 6 | Night Watch | 9 | 29 |
@@ -16,9 +16,9 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 8 | Separate Ways | 9 | 26 |
 | 9 | Life on the Road | 9 | 22 |
 | 10 | Overgrown | 12 | 39 |
-| | **Main path** | **147** | **~370 min (6.2 h)** |
+| | **Main path** | **152** | **~375 min (6.3 h)** |
 | | Extras: 10 secret rooms + 6 challenges + replays | | ~60 min |
-| | **Total** | | **~7.2 h** |
+| | **Total** | | **~7.3 h** |
 
 ## Chapter 1: First Night (Age 27) - ACT I: TOGETHER
 
@@ -84,14 +84,19 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 15 | By the River | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Mississippi Skipping Stone | 1 |
 | 16 | The Old Camera | mini | First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you. If either of you moves or lets go, the photo blurs. | The Old-Camera Tintype | 3.5 |
 | 17 | The Raven | cut | Interactive scene, 8 lines, either phone taps to advance. | The Raven's Feather | 1 |
-| 18 | The Raven's Song | mini | TOSSER: tap when the arrow is over his guitar case. LIGHTER: hold your thumb down during the CHORUS, let go on the verses. Swap halfway. | The Raven's Guitar Pick | 3.5 |
-| 19 | NO-3 Garden District Trolley | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Bacon Egg & Cheese Wrapper; Garden District Iron Leaf; Live Oak Acorn | 3.5 |
-| 20 | Breakfast Order | cut | Interactive scene, 4 lines, either phone taps to advance. | Order Slip #23 | 1 |
-| 21 | Bacon, Egg & Cheese | mini | Read the ticket and add the ingredients IN ORDER. Each phone has 4 of the 8. | Hotel Cafe Napkin | 3.5 |
-| 22 | Best Sandwich Ever | cut | Interactive scene, 3 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
-| 23 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
+| 18 | The Raven's Song | mini | YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together. No wrong notes and no losing. The better you sing, the more lights rise on the steps. Tap MIC to sing out loud instead (optional). | The Raven's Guitar Pick | 3.5 |
+| 19 | All Aboard (St. Charles Ave) | cut | Interactive scene, 5 lines, either phone taps to advance. | - | 1 |
+| 20 | St. Charles Streetcar | mini | SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows. At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel. | St. Charles Streetcar Pass; Oak Beads; Garden District Postcard; Garden District Iron Leaf; Live Oak Acorn; Brass Bell-Cord Tassel | 3.5 |
+| 21 | The Pontchartrain (exterior, dusk) | cut | Interactive scene, 5 lines, either phone taps to advance. | Postcard: The Pontchartrain | 1 |
+| 22 | Keys with Red Tassels (lobby) | cut | Interactive scene, 4 lines, either phone taps to advance. | Skeleton Key with Red Tassel | 1 |
+| 23 | Hot Tin Rooftop (night) | cut | Interactive scene, 12 lines, either phone taps to advance. | Hot Tin Matchbook | 1 |
+| 24 | Room 1427 | cut | Interactive scene, 6 lines, either phone taps to advance. | Do Not Disturb Tag | 1 |
+| 25 | Silver Whistle Cafe | cut | Interactive scene, 4 lines, either phone taps to advance. | Silver Whistle Order Slip | 1 |
+| 26 | Silver Whistle B.E.C. | mini | BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it. CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is. | Silver Whistle B.E.C. | 3.5 |
+| 27 | Absolutely Delicious | cut | Interactive scene, 5 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
+| 28 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
 
-**Chapter 3 total: ~50 min, 23 beats.**
+**Chapter 3 total: ~55 min, 28 beats.**
 
 ## Chapter 4: Cold Cabin (Age 30) - ACT I: TOGETHER
 
