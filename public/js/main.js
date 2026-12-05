@@ -8,6 +8,7 @@ import { icon } from './icons.js';
 import { HEROES, NPCS, buildHero, buildNPC, buildEnemies, portrait, flipCanvas } from './chars.js';
 import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, artifactInfo } from './campaign.js';
 import { LevelScene } from './game.js';
+import { SCENES } from './story.js';
 import { CutScene } from './cutscene.js';
 import { Billiards } from './billiards.js';
 import { PingPong } from './pingpong.js';
@@ -102,7 +103,7 @@ const app = window.app = {
   buildStep(d) {
     const C = CHAPTERS[d.ci]; const [type, id] = C.steps[d.si]; this.cur = { ci: d.ci, si: d.si };
     if (this.mode !== 'online' || Net.isHost) { this.progress.cur = { ci: d.ci, si: d.si }; this.save(); }
-    if (type === 'cut') { this.useOld(false, true); this.scene = new CutScene(this, id, { age: this.oldAt(d.ci) || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : C.music); }
+    if (type === 'cut') { this.useOld(false, true); this.scene = new CutScene(this, id, { age: this.oldAt(d.ci) || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : (SCENES[id] && SCENES[id].music) || C.music); }
     else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; Audio.play(cfg.music || C.music); this.useOld(this.oldAt(d.ci)); }
     else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play('boss'); this.useOld(this.oldAt(d.ci)); }
     else if (type === 'mini') { this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); Audio.play((this.scene.def && this.scene.def.music) || 'mini'); }
@@ -140,6 +141,7 @@ const app = window.app = {
     if (name === 'pingpong') { this.progress.stats.bestRally = Math.max(this.progress.stats.bestRally || 0, res.best || 0); this.gotArtifact('k2', true); }
     if (name === 'comedy') this.progress.stats.bestLaugh = Math.max(this.progress.stats.bestLaugh || 0, res.score || 0);
     if (name === 'dogs') { this.progress.dogs = true; const ans = (this.progress.stats.answers || {}).dog_pick; if (this.progress.dogPick == null) this.progress.dogPick = [3, 1, 2][ans] ?? 3; this.save(); }
+    if (name === 'jewel' && res && res.charm) { this.progress.jewelCharm = res.charm; this.save(); }
     if (name === 'spartaints') { this.progress.spartUnlocked = true; const SP = this.progress.spart = this.progress.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; SP.shifts = (SP.shifts || 0) + 1; if (res && res.shift) { SP.best[res.shift] = Math.max(SP.best[res.shift] || 0, res.score || 0); SP.stars[res.shift] = Math.max(SP.stars[res.shift] || 0, res.stars || 0); if (res.shift === 'daily') { SP.daily = SP.daily || {}; const dk = 'daily:' + new Date().toDateString(); SP.daily[dk] = Math.max(SP.daily[dk] || 0, res.score || 0); } } this.save(); if (this.desc && this.desc.s === 'spart') { this.goto({ s: 'spartshift' }); return; } }
     if (res && res.key) this.gotArtifact(res.key, true);
     if (this.desc && this.desc.s === 'step') this.nextStep(); else this.goto({ s: 'map' });

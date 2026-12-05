@@ -69,4 +69,15 @@ export const MORE_SHAPES = {
   splashphoto: (g, a, b) => { px(g, '#fff6e0', 1, 1, 10, 10); px(g, a, 2, 2, 8, 6); px(g, '#ffffff', 4, 5, 1, 3); px(g, '#ffffff', 6, 4, 1, 4); px(g, '#ffffff', 3, 6, 6, 2); px(g, b, 5, 2, 2, 2); px(g, shade('#fff6e0', -0.2), 1, 10, 10, 1); },
   bitemark: (g, a, b) => { disc(g, a, 6, 6, 5); px(g, shade(a, -0.15), 2, 9, 8, 1); for (const [x, y] of [[3, 4], [5, 3], [7, 3], [9, 4], [3, 8], [5, 9], [7, 9], [9, 8]]) px(g, b, x, y, 1, 1); px(g, shade(b, 0.4), 5, 6, 3, 1); px(g, '#ffffff', 3, 2, 1, 1); },
   heartlock: (g, a, b) => { px(g, b, 3, 0, 6, 1); px(g, b, 3, 0, 1, 4); px(g, b, 8, 0, 1, 4); px(g, a, 1, 4, 4, 3); px(g, a, 7, 4, 4, 3); px(g, a, 2, 7, 8, 2); px(g, a, 4, 9, 4, 2); px(g, a, 5, 11, 2, 1); px(g, '#1a1220', 5, 6, 2, 2); },
+  ring: (g, a, b) => { disc(g, a, 6, 6, 5); disc(g, '#00000000', 6, 6, 3); g.clearRect(4, 4, 4, 4); px(g, shade(a, 0.35), 3, 3, 2, 1); px(g, b, 6, 2, 2, 2); px(g, shade(a, -0.25), 8, 8, 2, 1); },
+  hoop: (g, a, b) => { disc(g, a, 4, 5, 4); disc(g, '#00000000', 4, 5, 2); g.clearRect(3, 4, 2, 2); disc(g, a, 9, 5, 4); disc(g, '#00000000', 9, 5, 2); g.clearRect(8, 4, 2, 2); px(g, b, 4, 1, 1, 1); px(g, b, 9, 1, 1, 1); },
+  earring: (g, a, b) => { px(g, a, 5, 1, 2, 2); px(g, shade(a, -0.3), 5, 3, 2, 1); px(g, a, 4, 4, 4, 5); px(g, shade(a, 0.3), 5, 5, 2, 1); px(g, b, 5, 10, 2, 2); },
+  charmring: (g, a, b) => { disc(g, a, 6, 7, 5); disc(g, '#00000000', 6, 7, 3); g.clearRect(4, 5, 4, 4); px(g, b, 5, 1, 3, 3); px(g, '#1a1622', 6, 2, 1, 1); px(g, shade(a, 0.4), 3, 5, 2, 1); },
+  passport: (g, a, b) => { px(g, a, 1, 1, 10, 10); px(g, shade(a, 0.2), 2, 2, 8, 1); px(g, b, 4, 4, 4, 3); px(g, '#fff6e0', 5, 5, 2, 1); px(g, shade(a, -0.2), 3, 8, 6, 1); px(g, shade(a, -0.2), 3, 10, 6, 1); },
+  stamp: (g, a, b) => { px(g, a, 1, 2, 10, 8); px(g, shade(a, 0.25), 2, 3, 8, 1); for (let i = 0; i < 8; i++) px(g, b, 2 + (i % 4) * 2, 5 + Math.floor(i / 4) * 2, 1, 1); px(g, shade(a, -0.3), 2, 9, 8, 1); },
+  poncho: (g, a, b) => { px(g, a, 2, 3, 8, 7); px(g, a, 1, 5, 10, 5); px(g, b, 5, 3, 2, 2); px(g, shade(a, -0.25), 2, 10, 8, 1); px(g, shade(a, 0.3), 3, 6, 2, 1); px(g, shade(a, 0.3), 7, 6, 2, 1); },
+  suitekey: (g, a, b) => { px(g, a, 2, 2, 5, 5); px(g, '#00000000', 3, 3, 3, 3); g.clearRect(3, 3, 3, 3); px(g, a, 6, 4, 5, 2); px(g, a, 10, 4, 1, 4); px(g, a, 8, 4, 1, 3); px(g, b, 3, 4, 1, 1); },
+  stone: (g, a, b) => { px(g, a, 3, 4, 7, 6); px(g, a, 2, 6, 9, 4); px(g, shade(a, 0.3), 4, 5, 3, 2); px(g, b, 7, 7, 2, 2); px(g, shade(a, -0.3), 3, 9, 7, 1); },
+  ziptag: (g, a, b) => { px(g, a, 2, 3, 8, 7); px(g, shade(a, -0.2), 2, 3, 8, 1); px(g, b, 4, 5, 4, 3); px(g, '#1a1220', 3, 1, 2, 2); px(g, '#1a1220', 4, 0, 1, 2); },
+
 };

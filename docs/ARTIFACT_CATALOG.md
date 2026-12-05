@@ -12,6 +12,8 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Duck Pond Bread Bag | keepsake | packet | #e8c890 / #e85a4a | Explore: The Walking Path | For the ducks by the path. James ate one slice. The ducks were furious. |
 | Pool-Hall Charcoal Cap | keepsake | flatcap | #4a4a52 / #6a6a74 | Explore: The Walking Path | Found behind the walking-path sign. Smells faintly of chalk and courage. |
 | Black Elastic From the Gearshift | keepsake | hairtie | #2a2230 / #e86a9a | Explore: The Walking Path | She always kept three on the gearshift. This one rolled under James's seat the first night. |
+| Tiny Gold Hoops | keepsake | hoop | #e8c878 / #fff6e0 | Explore: The Walking Path | The little hoops she wore to the parking lot. She takes them off to sleep and never remembers where. |
+| The Lamp on the Path | keepsake | streetlamp | #ffe8a0 / #3a3a4a | The Lamp on the Path | The second lamp past the pool hall. It flickered the exact second it happened. Sarah says that's a sign. James says it's a loose bulb. It's both. |
 | The Shooters Nine Ball | keepsake | poolball | #ffd23a / #1a1220 | Shooters | Sarah racked, James broke, nobody sank anything for ten minutes. Best worst game ever. |
 | The First Cue Chalk | key | cube | #3aa06a / #d0ffe0 | Billiards | The chalk from their first game at Shooters, on a nervous first night. Half used by Sarah, a quarter used by James, the rest on James's jeans. |
 | Last-Call Pint Glass | keepsake | beermug | #e8a83a / #c8d8e8 | Last Call | Two drinks. Exactly enough courage for "walk you back?" |
@@ -19,9 +21,8 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Walking Path Mile Marker | keepsake | sign | #3a8a5a / #fff6e0 | 1-1 The Walk Back | Mile 0.5. They walked the whole two miles and did not notice. |
 | Police Station Parking Stub | keepsake | ticket | #c8d8e8 / #2a5aa0 | 1-1 The Walk Back | Sarah parked in the visitor spot. Ruiz let it slide. Twice. |
 | The 8-Ball | artifact | ball | #1a1a1a / #ffffff | 1-1 The Walk Back | Rolled off table four at Shooters, the first table they ever played on. Ask it anything. It always says "Outlook good." |
-| Trunk Blanket Fringe | keepsake | blanket | #c84a5a / #ffd75e | The Trunk Blanket | A thread from the blanket in her trunk. This blanket keeps showing up for the rest of their lives. |
+| Trunk Blanket Fringe | keepsake | blanket | #c84a5a / #ffd75e | The Field Blanket | A thread from the blanket in her trunk. This blanket keeps showing up for the rest of their lives. |
 | The Unspoken Wish | key | wish | #fff6c0 / #8ac8ff | Stargazing | A shooting star over a parking lot. Two people on one blanket wished at the exact same moment. Neither has ever said what for. |
-| The Star They Both Picked | keepsake | star | #fff6c0 / #8ab8ff | Under the Stars | They pointed at the same star at the same time. Then nobody was looking at stars. |
 | Green Front-Step Lighter | keepsake | lighter | #5ac08a / #fff6c0 | The Front Step | Half full, a little sticky. The whole adventure started with one click. |
 | Shooters Coaster | artifact | ticket | #ff7ac0 / #1a0e14 | 1-2 Hazy Downtown | Two tally marks in Dex's handwriting. On the back, in Sarah's: "better than you??" |
 | Shooters Cue Chalk Wrapper | keepsake | cube | #5aa8ff / #fff6e0 | 1-2 Hazy Downtown | Blue chalk, all over James's jeans for a week. |
@@ -46,6 +47,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Neighborhood Cat Treat | keepsake | packet | #c8a0ff / #fff6e0 | Explore: The Old Neighborhood | For the porch cats. One of them looks a lot like Luna. |
 | Rooftop Plaid Cap | keepsake | flatcap | #a83a3a / #c85a5a | Explore: The Old Neighborhood | Left on a clothesline in the old neighborhood. Plaid, because Thursdays. |
 | Sunny Yellow Scrunchie | keepsake | scrunchie | #ffd76a / #fff6e0 | Explore: The Old Neighborhood | Worn to every Thursday ping pong game. Lucky. Allegedly. |
+| Thursday Signet | keepsake | ring | #c8c8d0 / #fff6e0 | Explore: The Old Neighborhood | A cheap silver band from a street cart after ping pong. She twists it when she is thinking. |
 | Rooftop Lawn Chair | artifact | chair | #ff8a8a / #ffffff | 2-1 Rooftop Haze | Rescued from a dumpster. Wobbles left. Has seen more sunrises than any chair deserves. |
 | Rooftop Lawn Flamingo | keepsake | feather | #ff8ab8 / #ffd75e | 2-1 Rooftop Haze | Plastic, pink, and somehow on the roof. Nobody knows how. |
 | Rooftop Radio Dial | keepsake | radio | #5a6a7a / #ffd75e | 2-1 Rooftop Haze | Stuck on the oldies station. They never changed it. |
@@ -63,6 +65,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Lupe's Hot Pepper | keepsake | chili | #e84a3a / #4a8a3a | The Last Chip | The tie-breaker for the last chip. James lost, then cried a little. |
 | The Lucky Lighter | key | lighter | #5ad0a0 / #ffd75e | Paranoia | From the rooftop nights. It never lights on the first try, which became the point. |
 | Thursday Mix Tape | keepsake | cassette | #5a8ad0 / #fff6e0 | Thursdays | Side A: songs for the drive to dinner. Side B: songs for the long way home. |
+| Luna's Collar Tag | keepsake | collar | #ffd75e / #c84a5a | The Last Sunbeam | A little brass tag, LUNA in tiny letters, and a bell that still rings. Sewn into James's cap that night. She stayed in the lining and in the sky. |
 
 ## Chapter 3: The Big Easy
 
@@ -74,9 +77,12 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Beignet Sugar Packet | keepsake | packet | #ffffff / #c8904a | Explore: Jackson Square | Powdered sugar on everything for three days. |
 | Black & Gold Trucker | keepsake | truckercap | #1e1a22 / #d8b04a | Explore: Jackson Square | A souvenir trucker from Jackson Square. Survived a five yard penalty. |
 | Purple & Gold Bead Tie | keepsake | hairtie | #8a4ab0 / #d8b04a | Explore: Jackson Square | Traded for a strand of parade beads on Frenchmen Street. |
+| French Market Hoops | keepsake | hoop | #d8b04a / #9a4ad0 | Explore: Jackson Square | Simple gold hoops from a tray in Jackson Square, an hour before the custom one. She bought both. |
 | Powdered Sugar Beignet | artifact | beignet | #fff6e0 / #e8c88a | NO-1 The French Market | From Miss Mae's stall in the French Market. Sarah wore the powdered sugar like a badge of honor for the rest of the day. |
 | French Market Hot Sauce | keepsake | bottle | #e84a3a / #ffd75e | NO-1 The French Market | Label: "Not for Tourists." They bought two. |
 | Praline in Wax Paper | keepsake | coin | #c8904a / #fff6e0 | NO-1 The French Market | Melted in James's pocket by noon. Still delicious. |
+| Evie's Tray Cloth | keepsake | hanky | #fff6e0 / #d8b04a | Evie's Stall | A square of black velvet from the stall. It still has the shape of a ring pressed into it. |
+| The French Market Ring | key | charmring | #e8c878 / #1a1622 | The French Market Ring | A custom ring from a stall at the edge of the French Market. You picked the charm together, on two phones. She has not taken it off since. |
 | Big Earl's Practice Mute | keepsake | trombone | #e8b040 / #fff6c0 | Big Earl | Earl tossed it into James's cap. "Play loud, live louder." |
 | Second Line Handkerchief | artifact | hanky | #ffd75e / #7a3a8a | Second Line | Big Earl's handkerchief, waved high while dancing down Decatur Street to a trombone that laughed. |
 | Saints Game Program | keepsake | football | #8a5a32 / #fff6e0 | The Saints Game | They left in the third quarter. Neither of them has ever checked the final score. |
@@ -114,6 +120,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Snowshoe Strap | keepsake | rope | #5a3a22 / #c8c8d0 | Explore: The Cabin Clearing | Sarah fell face-first into a drift. James laughed so hard he fell too. |
 | Vermont Wool Cap | keepsake | flatcap | #e8dcc4 / #fff6e0 | Explore: The Cabin Clearing | Hand-knit, slightly itchy, extremely warm. Hank swears it was his grandfather's. |
 | Red Flannel Scrunchie | keepsake | scrunchie | #c2453b / #2a1a2a | Explore: The Cabin Clearing | Made from a scrap of the cabin curtain. Smells like woodsmoke. |
+| Birch-Bark Studs | keepsake | earring | #e8dcc4 / #8a5a3a | Explore: The Cabin Clearing | Hank carved them from a fallen birch. Slightly itchy. Extremely Vermont. |
 | The Two-Person Blanket | key | quilt | #c84a5a / #ffd75e | Keep the Fire Going | One blanket, one freezing Vermont cabin, one friend burrito. Science. |
 | Frost Constellation Sketch | artifact | frost | #c8e8ff / #ffffff | Too Cold to Sleep | Drawn in the frost on the cabin window with a fingertip at 2 AM: The Moose and The Stolen Pinecone. Gone by sunrise. Kept here. |
 | Cabin Guestbook Page | artifact | book | #e8d8b8 / #5a3a22 | Frozen Night | "No heat. Froze. Saw every star in the sky. Best trip ever. 5 stars. - S & J" |
@@ -133,12 +140,26 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 
 | Item | Kind | Silhouette | Palette | Found | Memory caption |
 |---|---|---|---|---|---|
+| Two Stamped Passports | keepsake | passport | #3a5a4a / #c84a4a | Two Passports | A shared joke of a border crossing. The officer stamped both on the same second and said "Try not to fall in." They did not fall in. |
+| The Guest-Suite Key | keepsake | suitekey | #c8c8d0 / #d8b04a | Little Falls Lodge | A brass key on a wooden tag: LITTLE FALLS LODGE, UNIT 3. The listing photos did not do the hot tub justice. |
+| Maple Leaf Magnet | keepsake | leaf | #c84a3a / #fff6e0 | Explore: The Guest Suite Deck | From a rack by the door. It lives on the cottage fridge forever, slightly crooked. |
+| Listing Printout | keepsake | paper | #fff6e0 / #5a7a4a | Explore: The Guest Suite Deck | "Cozy suite, private deck, hot tub, falls in the distance." The photos were terrible. The place was perfect. |
+| Deck Lantern | keepsake | streetlamp | #e8c878 / #3a3a4a | Explore: The Guest Suite Deck | They left it on until the bats came out. Then they left it on some more. |
+| Horseshoe Studs | keepsake | earring | #c8d0e0 / #7ab8e8 | Explore: The Guest Suite Deck | Little silver horseshoes from a rack at the lodge. She said they were lucky. The zip line later agreed. |
+| Deck Towel, Still Damp | keepsake | hanky | #6a8ab0 / #fff6e0 | The Deck at Night | They left it on the rail under the summer stars. It smelled like chlorine and a very large amount of water. |
+| Two Yellow Ponchos | keepsake | poncho | #e8c040 / #1a1622 | Behind the Falls | One-size-fits-nobody. They rustled down every tunnel and came out dripping, laughing, a little bit deaf. |
+| A Stone from Behind the Falls | artifact | stone | #8aa0b0 / #c8e8ff | NF-1 Behind the Falls | Cold, always a little wet. They took one each. Years later, both still feel like the roar. |
+| Tunnel Ticket Stub | keepsake | ticket | #fff6e0 / #3a5a8a | NF-1 Behind the Falls | Torn at the gate in a yellow poncho. The roar starts before you see the light. |
+| A Pocketful of Mist | keepsake | drop | #c8e8ff / #fff6e0 | NF-1 Behind the Falls | It was just water. It felt like a secret. |
+| Zip Line Tag | keepsake | ziptag | #e8c040 / #1a1622 | The Zip Line We Never Took | The zip line they never took, until the game gave it back. Sarah was ecstatic. The tag still says ALWAYS. |
+| Horseshoe Falls Postcard | keepsake | lighthouse | #7ab8e8 / #fff6e0 | Horseshoe Postcard | Written on the deck, never mailed. "We went behind it. We went over it. We still hear it." |
 | The Brooklyn Deli Onion | keepsake | onion | #e8d0a8 / #7ab85a | The Brooklyn Deli | Not in Brooklyn. Not a deli. Definitely onions. |
 | Corner Bodega Bell | keepsake | bell | #c8c8d0 / #e8b040 | Explore: The Deli Block | Dings when the door opens. The bodega cat ignores it. |
 | Neighbor's Spare Umbrella | keepsake | parasol | #5a8ad0 / #fff6e0 | Explore: The Deli Block | Mr. Vic leaves it by the stoop "for whoever needs it." Usually them. |
 | Laundry Quarter Roll | keepsake | coin | #c8c8d0 / #5a8ad0 | Explore: The Deli Block | Four flights to the laundry room. Twelve quarters. Every Sunday. |
 | Deli Delivery Trucker | keepsake | truckercap | #e84a5a / #fff6e0 | Explore: The Deli Block | "BROOKLYN DELI - WE DELIVER (NOT REALLY)". Still smells like onions. |
 | Coiled Phone-Cord Tie | keepsake | hairtie | #e86a9a / #ffffff | Explore: The Deli Block | Spiral, pink, impossible to lose. Found anyway, behind the deli radiator. |
+| Fire-Escape Ring | keepsake | ring | #c8904a / #8a4a2a | Explore: The Deli Block | A thin copper band from the fire escape. Resized with pliers and a lot of hope. |
 | The Onion Doormat | artifact | doormat | #c8a070 / #9ae86a | BD-1 Three Flights Up | WELCOME HOME, it says. It smells like onions. Everything above the Brooklyn Deli smells like onions. You stop noticing after a year. Guests do not. |
 | Third-Floor Mailbox Label | keepsake | nametag | #c8a070 / #3a2018 | BD-1 Three Flights Up | Their names on one strip of tape, slightly crooked. |
 | Stairwell Lightbulb | keepsake | streetlamp | #ffd75e / #3a3040 | BD-1 Three Flights Up | The landing bulb blinked for two years. They named it Gerald. |
@@ -175,6 +196,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Neighborhood Watch Whistle | keepsake | whistle | #e8b040 / #3a3040 | Explore: Precinct Plaza | Blown once. Twelve people came running. Mostly with dogs. |
 | Night Watch Navy Cap | keepsake | flatcap | #22365c / #3a5a8a | Explore: Precinct Plaza | Sgt. Ruiz's spare. "Unofficially deputized," he said, unofficially. |
 | Midnight Claw Clip | keepsake | claw | #3a5a9a / #c8f0ff | Explore: Precinct Plaza | Night-shift hair. Holds through a chase. |
+| Night-Shift Studs | keepsake | earring | #c8d0ff / #3a5a9a | Explore: Precinct Plaza | Small, dark, and they stay in through a chase. Night-shift jewelry. |
 | Thief's Lost Sneaker | keepsake | shoe | #e85a4a / #fff6e0 | Thief on the Roofs | Size 11. He ran the rest of the way in one shoe. |
 | Torn Ski Mask | artifact | mask | #3a3a4a / #e8e0d0 | 3-1 Back Alleys | Dropped by a very surprised burglar. Size: XXL. Smell: regrettable. |
 | Alley Cat Bell | keepsake | bell | #ffd75e / #e85a4a | 3-1 Back Alleys | A stray's bell. It jingled the way Luna's used to. |
@@ -226,6 +248,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Window Fog Heart | keepsake | heart | #c8ecff / #ffffff | Explore: The Station Platform | Drawn on the train window. Gone in a minute. Remembered for years. |
 | Station Tweed Cap | keepsake | flatcap | #8a8478 / #aaa498 | Explore: The Station Platform | Bought on the platform the day his own cap went west with Sarah. Never quite fit. |
 | The One She Mailed Him | keepsake | hairtie | #b49ae0 / #fff6e0 | Explore: The Station Platform | Tucked in a letter with no note. He knew. He wore it on his wrist the whole year. |
+| Platform Drop Earrings | keepsake | earring | #b49ae0 / #fff6e0 | Explore: The Station Platform | She wore them to the station. They caught the light when she turned around one last time. |
 | Platform Clock Hand | artifact | clock | #f4efe6 / #2a2a2a | 5-1 Two Roads | Stopped at 6:14, the minute the train left. Sarah still checks her watch at 6:14. |
 | Station Platform Pigeon Snack | keepsake | seedpack | #c8a070 / #ffd23a | 5-1 Two Roads | Half a pretzel, shared with a pigeon while the train was late. |
 | Departure Board Letter | keepsake | card | #2a2030 / #ffd23a | 5-1 Two Roads | A single flap from the board: the letter "S". Or maybe a "J" upside down. |
@@ -257,6 +280,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Road Trip Sunglasses | keepsake | goggles | #2a2030 / #e85a4a | Explore: The Diner Lot | Gas station sunglasses, $4. Survived four states and one sneeze. |
 | Road-Trip Trucker | keepsake | truckercap | #4a6a9a / #e8dcc4 | Explore: The Diner Lot | From Nell's diner. Mesh back, sun-faded, forty states of dust. |
 | Sky Bandana Tie | keepsake | scrunchie | #6ab0e8 / #ffffff | Explore: The Diner Lot | Road-trip windows down, forty states of tangles. |
+| Road-Trip Pinky Ring | keepsake | ring | #d8a0c8 / #fff6e0 | Explore: The Diner Lot | Picked up at a rest-stop case in Wyoming. Forty states of sun, still shiny. |
 | The Postcard Box | key | shoebox | #ffc06a / #5ab0a0 | Road Trip | A shoebox of postcards from the road, one for every place they parked the van. They never mailed them. They kept them for each other. |
 | State-Line Postcards | keepsake | postcard | #e8703a / #5aa8ff | Miles and Miles | Forty-one postcards, one from every state line, all addressed to "us." |
 | Redwood Bark Rubbing | artifact | bark | #a8603a / #5a3a2a | RD-3 Redwood Giants | Crayon on paper, pressed against a tree older than every city they ever lived in. They hugged it. It did not hug back. |
@@ -294,6 +318,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Luna's Garden Stone | keepsake | paw | #2a2030 / #ffd75e | Explore: The Cottage Garden | A stone painted with a little black cat with a halo, set by the window. |
 | Garden Straw Cap | keepsake | flatcap | #d8b878 / #f0d898 | Explore: The Cottage Garden | Woven from valley straw. Perfect for picking tomatoes. Hangs on the cottage hook. |
 | Daisy Hair Tie | keepsake | hairtie | #ffffff / #ffd76a | Explore: The Cottage Garden | From the cottage garden. Every hair tie lives on James's wrist now. |
+| Cottage Garden Studs | keepsake | earring | #fff6e0 / #ffd76a | Explore: The Cottage Garden | Little daisies. She wears them to pick tomatoes. James pretends not to notice how they catch the sun. |
 | Lupe's Recipe Card | key | recipe | #fff6e0 / #e8402a | Tomatoes & Mashed Potatoes | "Tomatoes from your own garden. Mashed potatoes, extra butter. Serve to the people you love. Don't argue." In Lupe's handwriting, splattered from thirty years of use. |
 | The Last Postcard | keepsake | stamp | #e85a4a / #ffd75e | Always | Addressed to everyone they ever met. It just says: "Always." |
 
@@ -307,3 +332,5 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Bottomless Pit Pebble | pebble | #8a8a9a / #c8c8d8 | Challenge: Freefall Gauntlet | They fell for a full minute before landing. It was very calm, actually. |
 | Two-Way Radio | radio | #4a4a5a / #ff4a4a | Challenge: Two Lanes, One Heart | Channel 27. Static, then: "...you there?" "Always." |
 | Rusted Robot Heart | gear | #a86a3a / #6aaa4a | Challenge: Root & Rust | Still ticking under the moss. Even machines want to belong somewhere. |
+| The Star They Both Picked | star | #fff6c0 / #8ab8ff | ? | They pointed at the same star at the same time. Then nobody was looking at stars. |
+| Angel Feather | feather | #ffffff / #ffe680 | ? | Left behind the first time Luna brought someone back. It weighs nothing. It glows a little when you are down. |

@@ -218,6 +218,35 @@ export class CutScene {
       fr(g, '#1a1220', x - 50, T0 + 2, 100, 14); fr(g, '#2a3a2a', x - 49, T0 + 3, 98, 12); drawText(g, "THE BLACKSMITH'S REST", x, T0 + 6, '#ffd75e', { align: 'center' });
       fr(g, '#1a1220', L0 + W, T0 + 40, 14, 1); fr(g, '#1a1220', L0 + W + 12, T0 + 40, 1, 4); fr(g, '#2a2a30', L0 + W + 6, T0 + 44, 12, 4); fr(g, '#2a2a30', L0 + W + 9, T0 + 48, 6, 3); fr(g, '#2a2a30', L0 + W + 7, T0 + 51, 10, 2); // anvil sign
       g.globalAlpha = 0.18 * flick; fr(g, '#ffc86a', L0 + 4, gy - 3, W - 8, 3); g.globalAlpha = 1; return; }
+    if (k === 'booth') { // border crossing booth
+      fr(g, '#3a4a3a', x - 22, gy - 48, 44, 48); fr(g, '#5a6a4a', x - 20, gy - 46, 40, 14); drawText(g, 'BORDER', x, gy - 42, '#fff6e0', { align: 'center' });
+      fr(g, '#1a2018', x - 16, gy - 30, 32, 16); fr(g, '#c8e0ff', x - 14, gy - 28, 28, 12); fr(g, '#6a5a3a', x - 22, gy - 12, 44, 3);
+      fr(g, '#8a6a3a', x + 18, gy - 36, 8, 4); // stamp pad
+      return;
+    }
+    if (k === 'hottub') {
+      fr(g, '#5a4a38', x - 40, gy - 8, 80, 10); fr(g, '#8a6a48', x - 38, gy - 14, 76, 8);
+      fr(g, '#6a5a40', x - 42, gy - 4, 84, 6);
+      fr(g, '#2a5a78', x - 34, gy - 12, 68, 10); fr(g, '#4a90b8', x - 30, gy - 11, 60, 6); fr(g, '#c8e8f0', x - 18, gy - 10, 16, 2);
+      if (pr.steam !== false) for (let i = 0; i < 9; i++) { const hx = x - 24 + i * 6 + Math.sin(this.t * 1.4 + i) * 3, hy = gy - 18 - (this.t * 10 + i * 7) % 26; g.globalAlpha = 0.3 + 0.15 * Math.sin(this.t * 2 + i); fr(g, '#e8f0f8', hx, hy, 4 + (i % 2), 4); } g.globalAlpha = 1;
+      return;
+    }
+    if (k === 'falls') { // water curtain, layered mist
+      for (let i = 0; i < 18; i++) { const xx = x - 10 + (i * 5 + Math.floor(this.t * 40 + i * 9) % 7) % 54; const h = 50 + (i * 13) % 30; fr(g, i % 3 ? '#c8e0f0' : '#e8f4ff', xx, gy - h, 3, h); }
+      g.globalAlpha = 0.2; fr(g, '#ffffff', x - 8, gy - 58, 48, 16); g.globalAlpha = 1;
+      if (Math.random() < 0.4) this.fx.add(x + (Math.random() - 0.3) * 40, gy - 8, (Math.random() - 0.5) * 10, -8, 0.8, '#e8f4ff', 2);
+      return;
+    }
+    if (k === 'poncho') { // spare yellow poncho on a hook (they also wear them — drawn on the actors)
+      fr(g, '#5a3a22', x, gy - 28, 2, 8); fr(g, '#e8c040', x - 8, gy - 22, 16, 18); fr(g, '#fff6a0', x - 2, gy - 20, 4, 3); fr(g, '#d8a020', x - 8, gy - 6, 16, 2);
+      return;
+    }
+    if (k === 'zipbooth') {
+      fr(g, '#4a3a2a', x - 18, gy - 40, 36, 40); fr(g, '#6a8ab0', x - 14, gy - 36, 28, 14); fr(g, '#c8e8ff', x - 12, gy - 34, 24, 10);
+      const open = pr.openFrom !== undefined && this.i >= pr.openFrom;
+      fr(g, open ? '#3a8a4a' : '#8a3a3a', x - 16, gy - 18, 32, 10); drawText(g, open ? 'OPEN' : 'BACK TOMORROW', x, gy - 15, '#fff6e0', { align: 'center' });
+      return;
+    }
     if (k === 'van') { const bb = building('van'); g.drawImage(bb, Math.round(x - bb.width / 2), gy - bb.height + 2); return; }
     if (k === 'boxes') { for (let i = 0; i < (pr.n || 3); i++) { const bx = x - 12 + (i % 2) * 12, by = gy - 10 - Math.floor(i / 2) * 10; fr(g, '#8a6a42', bx, by, 12, 10); fr(g, '#c8a060', bx + 1, by + 1, 10, 8); fr(g, '#8a6a42', bx + 5, by + 1, 2, 8); } if (pr.label) drawText(g, pr.label, x, gy - 34, '#fff6e0', { align: 'center', outline: '#3a2018' }); return; }
     if (k === 'luna') { if (pr.cat) drawLunaCat(g, x, gy + (pr.dy || 0), this.t, pr.f || 1, pr.act || 'sit', false); else drawLuna(g, x, gy + (pr.dy || 0) + (pr.rise ? -Math.min(40, (this.t - (this.riseT0 || (this.riseT0 = this.t))) * 12) : 0), this.t, pr.f || 1); return; }
@@ -295,6 +324,16 @@ export class CutScene {
         g.save(); g.translate(Math.round(x + frm.width / 2 + dir * lean), y + frm.height); g.scale(sx, sy); g.drawImage(frm, -frm.width / 2, -frm.height); g.restore();
         if (t2 > 0.42 && t2 < 1.0) { const k2 = Math.min(1, (t2 - 0.42) * 8), cxp = ox + (m.x + a.x) / 2, cyp = y - 26 - Math.round((t2 - 0.42) * 10); g.globalAlpha = Math.min(1, (1.0 - t2) * 4); drawText(g, 'CHOMP!', cxp, cyp, '#ff8ab8', { align: 'center', outline: '#1a1220', scale: k2 > 0.6 ? 1 : 1 }); g.globalAlpha = 1; }
       } else g.drawImage(frm, x, y);
+      // yellow ponchos in the tunnel (and anywhere a worn poncho is flagged)
+      if ((k === 'james' || k === 'sarah') && (S.props || []).some(pr => pr.k === 'poncho' && (pr.who === k || pr.wear))) {
+        fr(g, '#e8c040', x + 2, y + 10, frm.width - 4, 10); fr(g, '#fff08a', x + Math.floor(frm.width / 2) - 1, y + 10, 3, 3);
+      }
+      // Sarah's French Market ring + earring glint once she owns them
+      if (k === 'sarah' && this.app.progress) {
+        const A = this.app.progress.artifacts || [];
+        if (A.includes('m419') && Math.floor(this.t * 4) % 4 !== 2) { const hx = x + (a.face > 0 ? frm.width - 3 : 1), hy = y + 16; fr(g, '#e8c878', hx, hy, 2, 1); if (Math.floor(this.t * 6) % 6 === 0) fr(g, '#fff6e0', hx, hy - 1, 1, 1); }
+        if (A.some(id => id.startsWith('j3') && id !== 'm419') && Math.floor(this.t * 5 + 1) % 5 === 0) { const ex = x + (a.face > 0 ? frm.width - 2 : 0), ey = y + 7; fr(g, '#fff6e0', ex, ey, 1, 1); }
+      }
       if (k === 'james' && this.bitten || k === 'james' && this.rubWho === 'james') { const ax = Math.round(ox + a.x + (this.actors.sarah && this.actors.sarah.x > a.x ? 4 : -5)), ay = y + 15; fr(g, '#e8508a', ax, ay, 1, 1); fr(g, '#e8508a', ax + 2, ay, 1, 1); fr(g, '#e8508a', ax, ay + 2, 1, 1); fr(g, '#e8508a', ax + 2, ay + 2, 1, 1);
         if (this.rubWho === 'james') { const wob = Math.round(Math.sin(this.rubT * 14) * 1.5); fr(g, '#1a1220', ax - 1 + wob, ay - 1, 4, 3); fr(g, '#f0c8a8', ax + wob, ay, 2, 1); if (Math.floor(this.rubT * 3) % 2 === 0) { fr(g, '#c8e8ff', ax - 3, ay - 5, 1, 2); fr(g, '#c8e8ff', ax + 4, ay - 6, 1, 2); } } }
       if (k === 'james' && this.heartGag && this.heartGag.t < 4.5) { const t = this.heartGag.t, hx0 = Math.round(ox + a.x - 18), hy0 = y - 30; g.globalAlpha = Math.min(1, (4.5 - t) * 2);

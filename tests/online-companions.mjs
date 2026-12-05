@@ -7,7 +7,9 @@ const host = await mk('host', { width: 956, height: 440 }), guest = await mk('gu
 await host.goto(url); await host.waitForTimeout(500); await host.evaluate(() => { localStorage.clear(); app.hostOnline(); });
 await host.waitForFunction(() => app.Net.code); const code = await host.evaluate(() => app.Net.code);
 await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
-await host.evaluate(() => app.startStep(4, 19)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'dogs');
+const find = (type, id) => host.evaluate(async ([type, id]) => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === type && s[1] === id); if (si >= 0) return [ci, si]; } return null; }, [type, id]);
+const dogsAt = await find('mini', 'dogs');
+await host.evaluate(([ci, si]) => app.startStep(ci, si), dogsAt); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'dogs');
 await host.waitForTimeout(800); await host.keyboard.press('Space'); await guest.keyboard.press('Space');
 await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
 let served = 0;

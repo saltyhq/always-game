@@ -73,6 +73,12 @@
 - Luna, Fredrick and Levi are simulated by the host and appear in the snapshot (`cm`). The DOGS button (none / Fredrick / Levi / both) is on the host's chapter map once the Ch5 dog-sitting mini is done; the guest sees the chosen dogs in levels.
 - Luna has two forms by chapter. **Chapters I-II (cat):** she follows on the ground and pounces on small pests (critter, bee, frog, pigeon, puff, onion, bat, wisp) about every 7 s. **Chapter III on (angel):** when a hero is in a bubble she hovers over them, glows with a pulsing ring and a "TAP LUNA!" label; a tap on her (from either phone; a guest tap is sent to the host as a `lunatap` event; the V key works on desktop) revives the downed hero, then she rests for 14 s (the label shows "Luna rests Ns"). Touching a bubble still revives too. She also hints at artifacts. The first revive awards the Angel Feather keepsake. Fredrick digs up gems; Levi barks to stun enemies and fetches a nearby heart to a hurt hero.
 
+## Jewelry & Niagara (two phones)
+- **The French Market Ring:** each phone taps a charm (cat, star, moon, lucky nine). Both must pick the same one and confirm. Evie makes the ring; the chosen charm is saved on the host (`progress.jewelCharm`) and she still wears it in the cottage ending.
+- **Two Passports:** each phone is a passport. A stamp descends; tap in the gold. Officer Wren stamps both on the same second. Funny lines, short beat.
+- **The Deck at Night:** a short PG hot-tub scene. Tap to splash, hold to lean back and look at the stars. No fail state.
+- **The Zip Line We Never Took:** both ride side by side over the falls. Tilt or tap to keep balance, collect mist sparkles. Sarah is ecstatic at the end. Fourth-wall framing: the ticket booth was closed in real life, so the game opens it.
+
 ## More two-phone minis
 - **Stargazing:** each phone draws its own constellation; both must tap the shooting star within 0.7 s of each other.
 - **Salty Popcorn:** each phone moves its own hero (hold + drag) locally with zero lag and sends its x; the host runs the shared popcorn schedule and judges catches.

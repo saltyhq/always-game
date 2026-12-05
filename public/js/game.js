@@ -56,6 +56,8 @@ export class LevelScene {
     this.startToasts = []; if (this.boss && (app.mode !== 'online' || Net.isHost)) { const bl = BOSS_LINES[opts.id]; if (bl) this.startToasts.push(bl.intro); }
     if (opts.id === '1-1' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Luna the cat trots along behind you, bell jingling. She sometimes pounces on pests before you can.' }]);
     if (opts.id === 'NO-1' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Luna is an angel now. If a friend goes down, TAP her glowing halo to bring them back.' }]);
+    if (opts.id === 'NF-1' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'The boards are slick and the roar is a wall. Stay close. The light at the end of the tunnel is the falls, from the inside.' }]);
+    if (opts.id === 'HUB-NF' && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'The guest suite deck. Walk around, find the little things. The hot tub is already warm.' }]);
     if (cfg && cfg.buzz && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Two drinks in. The path is a little wobblier than you remember. Walk it off, together.' }]);
     if (cfg && cfg.haze && (app.mode !== 'online' || Net.isHost)) this.startToasts.push([{ who: 'narr', text: 'Everything is hazy, floaty and very, very funny. Jump longer, land softer.' }]);
   }
@@ -655,6 +657,8 @@ export class LevelScene {
     if (B.fireflies && Math.random() < 0.15) this.fx.add(cx + Math.random() * VW, cy + Math.random() * VH, (Math.random() - 0.5) * 6, -4, 2.5, '#e8ff8a', 1, 0, 1);
     if (B.rain) for (let i = 0; i < 3; i++) this.fx.add(cx + Math.random() * (VW + 60), cy - 4, -60, 260, 0.9, '#a8b8d8', 1);
     if (B.haze && Math.random() < 0.05) this.fx.add(cx + Math.random() * VW, cy + VH, 0, -10, 6, '#ffffff', 2, 0, 3);
+    if ((B.mist || (this.cfg && this.cfg.falls)) && Math.random() < 0.35) this.fx.add(cx + Math.random() * VW, cy + VH * 0.35 + Math.random() * VH * 0.5, (Math.random() - 0.5) * 20, -8 - Math.random() * 12, 1.6, '#e8f4ff', 2, 0, 2);
+    if ((B.mist || (this.cfg && this.cfg.falls)) && Math.random() < 0.003) Audio.sfx('roar', 0.55);
     if ((this.cfg.ts === 'meadow' || this.cfg.ts === 'ruin' || this.cfg.ts === 'valley') && Math.random() < 0.04) this.fx.add(cx + VW + 4, cy + Math.random() * VH * 0.7, -25 - Math.random() * 15, 6, 8, Math.random() < 0.5 ? '#ffb0c8' : '#a8e070', 1);
     if (B.lightning && Math.random() < 0.002) { this.flash = 0.25; Audio.sfx('thunder'); }
     for (const pv of this.L.pvs) if (Math.random() < 0.03) this.fx.burst('pvsteam', pv.x - 30, pv.y - 80);
@@ -699,7 +703,7 @@ export class LevelScene {
     // secret door
     for (const s of L.secrets) { const px = s.x - cx, py = s.y - cy; g.fillStyle = '#2a1e3a'; g.fillRect(px - 6, py - 18, 12, 18); g.fillStyle = '#c07aff'; g.globalAlpha = 0.5 + Math.sin(t * 3) * 0.3; g.fillRect(px - 5, py - 17, 10, 1); g.fillRect(px - 5, py - 17, 1, 17); g.fillRect(px + 4, py - 17, 1, 17); g.globalAlpha = 1; drawText(g, '?', px, py - 13, '#e8d0ff', { align: 'center' }); }
     // gems, hearts, artifacts
-    for (const gm of L.gems) { if (this.collected.has(gm.id)) continue; const px = gm.x - cx, py = gm.y - cy + Math.round(Math.sin(t * 3 + gm.x * 0.1) * 2); if (px < -8 || px > VW + 8) continue; if (this.cfg.gemSkin === 'beignet') { g.fillStyle = '#1a1220'; g.fillRect(px - 6, py - 4, 12, 9); g.fillStyle = '#e8b878'; g.fillRect(px - 5, py - 3, 10, 7); g.fillStyle = '#fff6e0'; g.fillRect(px - 5, py - 3, 10, 2); g.fillRect(px - 3, py - 1, 2, 1); g.fillRect(px + 2, py, 2, 1); } else if (this.cfg.gemSkin === 'postcard') { g.fillStyle = '#1a1220'; g.fillRect(px - 7, py - 5, 14, 10); g.fillStyle = '#fff6e0'; g.fillRect(px - 6, py - 4, 12, 8); g.fillStyle = ['#c2453b', '#5ab0a0', '#ffc06a'][gm.id % 3 || 0] || '#c2453b'; g.fillRect(px + 2, py - 3, 3, 3); g.fillStyle = '#8a7a6a'; g.fillRect(px - 5, py - 2, 5, 1); g.fillRect(px - 5, py, 6, 1); g.fillRect(px - 5, py + 2, 4, 1); } else g.drawImage(icon('gem', '#5aa8ff', '#c8ecff'), px - 7, py - 7); if (Math.random() < 0.01) this.fx.burst('sparkle', gm.x, gm.y); }
+    for (const gm of L.gems) { if (this.collected.has(gm.id)) continue; const px = gm.x - cx, py = gm.y - cy + Math.round(Math.sin(t * 3 + gm.x * 0.1) * 2); if (px < -8 || px > VW + 8) continue; if (this.cfg.gemSkin === 'beignet') { g.fillStyle = '#1a1220'; g.fillRect(px - 6, py - 4, 12, 9); g.fillStyle = '#e8b878'; g.fillRect(px - 5, py - 3, 10, 7); g.fillStyle = '#fff6e0'; g.fillRect(px - 5, py - 3, 10, 2); g.fillRect(px - 3, py - 1, 2, 1); g.fillRect(px + 2, py, 2, 1); } else if (this.cfg.gemSkin === 'postcard') { g.fillStyle = '#1a1220'; g.fillRect(px - 7, py - 5, 14, 10); g.fillStyle = '#fff6e0'; g.fillRect(px - 6, py - 4, 12, 8); g.fillStyle = ['#c2453b', '#5ab0a0', '#ffc06a'][gm.id % 3 || 0] || '#c2453b'; g.fillRect(px + 2, py - 3, 3, 3); g.fillStyle = '#8a7a6a'; g.fillRect(px - 5, py - 2, 5, 1); g.fillRect(px - 5, py, 6, 1); g.fillRect(px - 5, py + 2, 4, 1); } else if (this.cfg.gemSkin === 'drop') { g.fillStyle = '#1a1220'; g.fillRect(px - 4, py - 6, 8, 11); g.fillStyle = '#c8e8ff'; g.fillRect(px - 3, py - 5, 6, 9); g.fillStyle = '#ffffff'; g.fillRect(px - 2, py - 4, 2, 2); } else g.drawImage(icon('gem', '#5aa8ff', '#c8ecff'), px - 7, py - 7); if (Math.random() < 0.01) this.fx.burst('sparkle', gm.x, gm.y); }
     for (const h of L.hearts) { if (this.collected.has('h' + h.id)) continue; const px = h.x - cx, py = h.y - cy + Math.round(Math.sin(t * 4) * 2); g.drawImage(icon('heart', '#ff5a7a'), px - 7, py - 7); }
     for (const k of L.keeps) { if (this.collected.has('K' + k.id)) continue; const info = artifactInfo(k.id); if (!info) continue; const px = k.x - cx, py = k.y - cy + Math.round(Math.sin(t * 2 + k.x) * 2); if (px < -20 || px > this.app.VW + 20) continue;
       g.globalAlpha = 0.22 + Math.sin(t * 3 + k.x) * 0.08; g.fillStyle = '#fff6c0'; g.fillRect(px - 9, py - 9, 18, 18); g.fillRect(px - 11, py - 6, 22, 12); g.globalAlpha = 1;
@@ -725,6 +729,15 @@ export class LevelScene {
     }
     if (this.cfg && (this.cfg.cold || this.cfg.snow || this.cfg.leaves || this.cfg.crowd || this.cfg.stink || this.cfg.sirens)) this.drawWeather(g, cx, cy, VW, VH);
     if (this.cfg && this.cfg.haze) { g.globalAlpha = 0.1; g.fillStyle = '#b08aff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 0.07; g.fillStyle = '#efe0ff'; for (let i = 0; i < 4; i++) { const hx = ((i * 131 + this.t * (5 + i * 3)) % (VW + 160)) - 80; g.beginPath(); g.ellipse(hx, 40 + i * 30, 80, 16, 0, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
+    if ((this.bg && this.bg.def && this.bg.def.mist) || (this.cfg && (this.cfg.falls || this.cfg.hottub))) { g.globalAlpha = this.cfg && this.cfg.falls ? 0.12 : 0.06; g.fillStyle = '#e8f4ff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 0.08; for (let i = 0; i < 5; i++) { const hx = ((i * 97 + this.t * (8 + i * 2)) % (VW + 120)) - 60; g.beginPath(); g.ellipse(hx, 30 + i * 22, 70, 14, 0, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
+    if (this.cfg && this.cfg.hottub) {
+      // guest-suite hot tub on the deck, near the first NPC or mid-start
+      const n = this.L.npcs[0] || this.L.spawn[0]; const tx = (n ? n.x : 80) + 48, ty = n ? n.y : (this.L.H - 2) * 16;
+      const x = Math.round(tx - cx), y = Math.round(ty - cy);
+      g.fillStyle = '#6a5a48'; g.fillRect(x - 28, y - 10, 56, 10); g.fillStyle = '#8a7a60'; g.fillRect(x - 26, y - 12, 52, 4);
+      g.fillStyle = '#3a6a8a'; g.fillRect(x - 22, y - 8, 44, 6); g.fillStyle = '#5aa0c8'; g.fillRect(x - 20, y - 7, 40, 3);
+      for (let i = 0; i < 6; i++) { const hx = x - 14 + i * 5 + Math.sin(this.t * 1.4 + i) * 2, hy = y - 14 - (this.t * 10 + i * 7) % 20; g.globalAlpha = 0.28; g.fillStyle = '#e8f0f8'; g.fillRect(Math.round(hx), Math.round(hy), 3, 3); } g.globalAlpha = 1;
+    }
     // darkness with lantern light around heroes
     if (this.dark) this.drawDark(g, cx, cy, VW, VH);
     if (this.flash > 0) { this.flash -= 1 / 60; g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
@@ -774,6 +787,12 @@ export class LevelScene {
     g.drawImage(fr, Math.round(x - w / 2), Math.round(y - h + 1), Math.round(w), Math.round(h));
     // marker for which hero is mine (solo: controlled)
     if (p.char !== 'james' && p.skin && p.anim !== 'hurt') { const T2 = HAIR_TIES[p.skin]; if (T2) { const tx = x - p.face * 5 - 1, ty = Math.round(y - h + 7); g.fillStyle = T2.c1; g.fillRect(tx, ty, 3, 2); g.fillStyle = T2.c2; g.fillRect(tx + 1, ty, 1, 1); } }
+    if (p.char === 'sarah' && p.anim !== 'hurt' && this.app.progress) {
+      const A = this.app.progress.artifacts || [];
+      if (A.includes('m419') && Math.floor(this.t * 4) % 4 !== 2) { const hx = x + p.face * 5, hy = Math.round(y - 6); g.fillStyle = '#e8c878'; g.fillRect(hx, hy, 2, 1); if (Math.floor(this.t * 6) % 6 === 0) { g.fillStyle = '#fff6e0'; g.fillRect(hx, hy - 1, 1, 1); } }
+      if (A.some(id => /^j3/.test(id)) && Math.floor(this.t * 5 + p.slot) % 5 === 0) { g.fillStyle = '#fff6e0'; g.fillRect(x + p.face * 3, Math.round(y - h + 6), 1, 1); }
+    }
+    if (this.cfg && this.cfg.poncho && p.anim !== 'hurt' && p.state === 'ok') { g.fillStyle = '#e8c040'; g.fillRect(x - 6, Math.round(y - h + 8), 12, 8); g.fillStyle = '#fff08a'; g.fillRect(x - 1, Math.round(y - h + 8), 3, 3); }
     // cap gag: hands over the head while the cap is off; a gentle line; Sarah's sorry
     if (capMode && p.cap === 2) { const hy = Math.round(y - h + 2 + Math.sin(this.t * 10)); g.fillStyle = '#f2c29b'; g.fillRect(x - 6, hy, 4, 3); g.fillRect(x + 2, hy, 4, 3); g.fillStyle = '#d99a74'; g.fillRect(x - 6, hy + 2, 4, 1); g.fillRect(x + 2, hy + 2, 4, 1); g.fillStyle = '#9ad8ff'; if (Math.floor(this.t * 2) % 2) g.fillRect(x + 7, hy + 4, 1, 2); }
     if (p.gag > 0 && p.gagLine) this.bubbleHint(g, x, y - h - 6, p.gagLine);

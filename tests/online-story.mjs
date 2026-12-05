@@ -8,6 +8,7 @@ await host.goto(url); await host.waitForTimeout(500); await host.evaluate(() => 
 await host.waitForFunction(() => app.Net.code); const code = await host.evaluate(() => app.Net.code);
 await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
 console.log('chars host/guest', await host.evaluate(() => app.chars.join(',')), await guest.evaluate(() => app.chars.join(',')));
+const find = (type, id) => host.evaluate(async ([type, id]) => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === type && s[1] === id); if (si >= 0) return [ci, si]; } return null; }, [type, id]);
 const readyBoth = async () => { await host.waitForTimeout(800); await host.keyboard.press('Space'); await guest.keyboard.press('Space'); await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); await guest.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); };
 const res = {};
 // 1) cutscene choice sync at Shooters: Sarah's question is picked on Sarah's phone
@@ -28,13 +29,13 @@ for (let i = 0; i < 30; i++) { await guest.keyboard.press('Space'); await guest.
 res.comedy = { hostHecklers: await host.evaluate(() => app.scene.hr.join('')), guestHecklers: await guest.evaluate(() => app.scene.hr.join('')), hostJokes: await host.evaluate(() => app.scene.jr.join('')), meterHost: await host.evaluate(() => app.scene.meter()), meterGuest: await guest.evaluate(() => app.scene.meter()) };
 await guest.screenshot({ path: 'screenshots/online-brewhaha-guest.png' }); await host.screenshot({ path: 'screenshots/online-brewhaha-host.png' });
 // 3) Violin busker (ch3 step 6)
-await host.evaluate(() => app.startStep(2, 10)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'violin');
+const violinAt = await find('mini', 'violin'); await host.evaluate(([ci, si]) => app.startStep(ci, si), violinAt); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'violin');
 await readyBoth(); await host.waitForTimeout(1500);
 for (let i = 0; i < 24; i++) { await guest.keyboard.press('Space'); await host.keyboard.press('Space'); await guest.waitForTimeout(200); }
 res.violin = { fiddler: await host.evaluate(() => app.scene.fiddler()), hostHearts: await host.evaluate(() => app.scene.hh.join('')), hostNotes: await host.evaluate(() => app.scene.hits.join('').slice(0, 30)), energyHost: await host.evaluate(() => app.scene.energy()), energyGuest: await guest.evaluate(() => app.scene.energy()) };
 await guest.screenshot({ path: 'screenshots/online-violin-guest.png' });
 // 4) Old camera (ch3 step 8): both hold still
-await host.evaluate(() => app.startStep(2, 13)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'photo');
+const photoAt = await find('mini', 'photo'); await host.evaluate(([ci, si]) => app.startStep(ci, si), photoAt); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'photo');
 await readyBoth(); await host.waitForTimeout(6300); await host.keyboard.down('Space'); await guest.keyboard.down('Space'); await host.waitForTimeout(2000);
 res.photo1 = { expoHost: await host.evaluate(() => app.scene.expo), expoGuest: await guest.evaluate(() => app.scene.expo), held: await host.evaluate(() => app.scene.held) };
 await guest.keyboard.up('Space'); await host.waitForTimeout(800); res.photo2 = { heldAfterGuestLetGo: await host.evaluate(() => app.scene.held), expo: await host.evaluate(() => app.scene.expo) };

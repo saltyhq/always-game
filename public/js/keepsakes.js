@@ -1,10 +1,14 @@
-import { CAP_SKINS, HAIR_TIES } from './caps.js';
+import { CAP_SKINS, HAIR_TIES, JEWELS } from './caps.js';
 // Keepsakes: one small, themed memory in every section of the game (cutscene, mini-game, level pocket, explore hub).
 // Low cognitive load: 1 per scene/mini, 3 per level (the main artifact + 2 in explore pockets), 3 per hub.
 // [id, name, shape, mainColor, accentColor, memory caption]
 const K = (id, name, shape, c1, c2, cap) => ({ id, name, shape, c1, c2, lore: cap });
 // ---- one per cutscene (awarded when the memory plays out)
 export const CUT_KEEPS = {
+  jewel_stall: K('m421', "Evie's Tray Cloth", 'hanky', '#fff6e0', '#d8b04a', 'A square of black velvet from the stall. It still has the shape of a ring pressed into it.'),
+  niagara_arrive: K('m422', 'The Guest-Suite Key', 'suitekey', '#c8c8d0', '#d8b04a', 'A brass key on a wooden tag: LITTLE FALLS LODGE, UNIT 3. The listing photos did not do the hot tub justice.'),
+  falls_in: K('m423', 'Two Yellow Ponchos', 'poncho', '#e8c040', '#1a1622', 'One-size-fits-nobody. They rustled down every tunnel and came out dripping, laughing, a little bit deaf.'),
+  niagara_postcard: K('m426', 'Horseshoe Falls Postcard', 'lighthouse', '#7ab8e8', '#fff6e0', 'Written on the deck, never mailed. "We went behind it. We went over it. We still hear it."'),
   walk_kiss: K('m416', 'The Lamp on the Path', 'streetlamp', '#ffe8a0', '#3a3a4a', 'The second lamp past the pool hall. It flickered the exact second it happened. Sarah says that\'s a sign. James says it\'s a loose bulb. It\'s both.'),
   luna_goodbye: K('m417', 'Luna\'s Collar Tag', 'collar', '#ffd75e', '#c84a5a', 'A little brass tag, LUNA in tiny letters, and a bell that still rings. Sewn into James\'s cap that night. She stayed in the lining and in the sky.'),
   vt_summit: K('m401', 'Red Trail Blaze', 'sign', '#d84a4a', '#fff6e0', 'Painted on a birch: SUMMIT 1.2 MI. Sarah read it as "basically there." It was not basically there.'),
@@ -68,6 +72,10 @@ export const CUT_KEEPS = {
 };
 // ---- one per mini-game that had none
 export const MINI_KEEPS = {
+  jewel: Object.assign(K('m419', 'The French Market Ring', 'charmring', '#e8c878', '#1a1622', 'A custom ring from a stall at the edge of the French Market. You picked the charm together, on two phones. She has not taken it off since.'), { key: true }),
+  passport: K('m420', 'Two Stamped Passports', 'passport', '#3a5a4a', '#c84a4a', 'A shared joke of a border crossing. The officer stamped both on the same second and said "Try not to fall in." They did not fall in.'),
+  hottub: K('m425', 'Deck Towel, Still Damp', 'hanky', '#6a8ab0', '#fff6e0', 'They left it on the rail under the summer stars. It smelled like chlorine and a very large amount of water.'),
+  zipline: K('m424', 'Zip Line Tag', 'ziptag', '#e8c040', '#1a1622', 'The zip line they never took, until the game gave it back. Sarah was ecstatic. The tag still says ALWAYS.'),
   luna_angel: K('m418', 'Angel Feather', 'feather', '#ffffff', '#ffe680', 'Left behind the first time Luna brought someone back. It weighs nothing. It glows a little when you are down.'),
   spartaints: K('m415', 'Gus\'s Pizza Peel', 'paddle', '#c8904a', '#c84a3a', 'Gus handed it over at closing: "For the Saturday double. You two run my kitchen better than me."'),
   hammock: K('m407', 'The Orange Hammock', 'hammock', '#ff8a3a', '#5a3a28', 'Two-person, orange, a little sun-faded. Tied between two trees on every good day since that summit.'),
@@ -87,6 +95,7 @@ export const MINI_KEEPS = {
 };
 // ---- two per level, hidden in explore pockets (lofts, hollows, overlooks)
 export const LEVEL_KEEPS = {
+  'NF-1': [K('m433', 'Tunnel Ticket Stub', 'ticket', '#fff6e0', '#3a5a8a', 'Torn at the gate in a yellow poncho. The roar starts before you see the light.'), K('m434', 'A Pocketful of Mist', 'drop', '#c8e8ff', '#fff6e0', 'It was just water. It felt like a secret.')],
   'VT-3': [K('m411', 'Summit Pinecone', 'pinecone', '#8a5a3a', '#c8a070', 'From the last tree before the top. Sarah wanted a souvenir that was free.'), K('m412', 'Wild Blueberries', 'packet', '#4a5ab0', '#c8d0ff', 'Picked off the trail in a flat cap. The cap was purple for a week.')],
   '1-1': [K('m101', 'Walking Path Mile Marker', 'sign', '#3a8a5a', '#fff6e0', 'Mile 0.5. They walked the whole two miles and did not notice.'), K('m102', 'Police Station Parking Stub', 'ticket', '#c8d8e8', '#2a5aa0', 'Sarah parked in the visitor spot. Ruiz let it slide. Twice.')],
   '1-2': [K('m103', 'Shooters Cue Chalk Wrapper', 'cube', '#5aa8ff', '#fff6e0', 'Blue chalk, all over James\'s jeans for a week.'), K('m104', 'Downtown Bar Matchbook', 'card', '#e85a4a', '#ffd75e', 'From the bar next to Shooters. One match left, saved for something.')],
@@ -129,6 +138,7 @@ export const HUBS = {
   'HUB-7': { landmark: 'pv', ch: 6, after: 'rockbottom', name: 'Lupe\'s Street', ts: 'city', bg: 'munchies', npc: 'lupe', npcKey: 'hub7', music: 'ch7', keeps: [K('m219', 'Help Wanted Sign', 'sign', '#e85a4a', '#fff6e0', 'Taped in Lupe\'s window the week they needed it. She swears it was a coincidence.'), K('m220', 'Community Board Flyer', 'paper', '#ffd23a', '#3a2018', '"Two friends, will work hard, very good at billiards."'), K('m221', 'Bus Pass, Monthly', 'card', '#5aa8ff', '#ffd23a', 'Getting back up looks like a lot of bus rides.')] },
   'HUB-8': { landmark: 'station', ch: 7, after: 'goodbye', name: 'The Station Platform', ts: 'highland', bg: 'station', npc: 'conductor', npcKey: 'hub8', music: 'ch8', keeps: [K('m222', 'Platform Penny, Flattened', 'coin', '#c8703a', '#e8c890', 'Left on the rails and squashed flat by the train that took her away.'), K('m223', 'Station Clock Key', 'key', '#c8904a', '#3a3040', 'The conductor winds the clock every day. "Time keeps going. So do people."'), K('m224', 'Window Fog Heart', 'heart', '#c8ecff', '#ffffff', 'Drawn on the train window. Gone in a minute. Remembered for years.')] },
   'HUB-9': { landmark: 'diner', ch: 8, after: 'road_diner', name: 'The Diner Lot', ts: 'desert', bg: 'desert', npc: 'nell', npcKey: 'hub9', music: 'ch9', keeps: [K('m225', 'Neon Diner Letter', 'bolt', '#ff5a8a', '#ffd23a', 'The "E" from EAT. It had been flickering since 1987.'), K('m226', 'Jukebox Song Card', 'cassette', '#e8703a', '#fff6e0', 'B-7: their song. Nell plays it whenever the van pulls in.'), K('m227', 'Road Trip Sunglasses', 'goggles', '#2a2030', '#e85a4a', 'Gas station sunglasses, $4. Survived four states and one sneeze.')] },
+  'HUB-NF': { landmark: 'lodge', ch: 4, after: 'niagara_arrive', name: 'The Guest Suite Deck', ts: 'meadow', bg: 'fallsdusk', npc: 'wren', npcKey: 'hubnf', music: 'falls', steam: true, hottub: true, keeps: [K('m430', 'Maple Leaf Magnet', 'leaf', '#c84a3a', '#fff6e0', 'From a rack by the door. It lives on the cottage fridge forever, slightly crooked.'), K('m431', 'Listing Printout', 'paper', '#fff6e0', '#5a7a4a', '"Cozy suite, private deck, hot tub, falls in the distance." The photos were terrible. The place was perfect.'), K('m432', 'Deck Lantern', 'streetlamp', '#e8c878', '#3a3a4a', 'They left it on until the bats came out. Then they left it on some more.')] },
   'HUB-10': { landmark: 'cottage', ch: 9, after: 'cottage', name: 'The Cottage Garden', ts: 'valley', bg: 'valley', npc: 'lupe', npcKey: 'hub10', music: 'ending', keeps: [K('m228', 'Garden Trowel', 'spoon', '#7a8a6a', '#8a5a32', 'For the tomato patch. And the potato patch. And, eventually, a third patch.'), K('m229', 'Watering Can Rose', 'drop', '#5aa8ff', '#c8c8d0', 'Sprinkles like a tiny rainstorm. Fredrick hates it. Levi loves it.'), K('m230', 'Luna\'s Garden Stone', 'paw', '#2a2030', '#ffd75e', 'A stone painted with a little black cat with a halo, set by the window.')] },
 };
 export const HUB_LINES = {
@@ -142,11 +152,19 @@ export const HUB_LINES = {
   hub8: [['conductor', 'Train leaves when it leaves. Walk the platform. People leave things here. Memories, mostly.']],
   hub9: [['nell', 'Pie\'s in the oven. Stretch your legs, check the lot. Folks leave all kinds of things out here.']],
   hub10: [['lupe', 'Your garden! Look at it. Go on, see what grew. Dinner at six.']],
+  hubnf: [['wren', 'Unit 3 is yours. Deck, hot tub, the falls are louder after dark. Watch your step on the wet boards.'], ['wren', 'And if anyone asks, I never told you the path behind the falls is the good one.']],
 };
 // James's caps and Sarah's hair ties: one of each in every chapter hub (cap on the boost pillar, hair tie in the nook)
-for (const h of Object.values(HUBS)) {
-  const c = CAP_SKINS.find(x => x.ch === h.ch + 1), t = HAIR_TIES.find(x => x.ch === h.ch + 1);
-  if (c && !h.keeps.some(k => k.id === c.id)) h.keeps.push({ ...K(c.id, c.name, c.trucker ? 'truckercap' : 'flatcap', c.def.cap, c.def.capF || c.def.capL, c.lore), cap: true });
-  if (t && !h.keeps.some(k => k.id === t.id)) h.keeps.push({ ...K(t.id, t.name, t.shape, t.c1, t.c2, t.lore), tie: true });
+for (const [hid, h] of Object.entries(HUBS)) {
+  // chapter collectibles live on the numbered chapter hub (HUB-5), not the Niagara detour hub
+  if (hid !== 'HUB-NF') {
+    const c = CAP_SKINS.find(x => x.ch === h.ch + 1), t = HAIR_TIES.find(x => x.ch === h.ch + 1), jw = JEWELS.find(x => x.ch === h.ch + 1);
+    if (c && !h.keeps.some(k => k.id === c.id)) h.keeps.push({ ...K(c.id, c.name, c.trucker ? 'truckercap' : 'flatcap', c.def.cap, c.def.capF || c.def.capL, c.lore), cap: true });
+    if (t && !h.keeps.some(k => k.id === t.id)) h.keeps.push({ ...K(t.id, t.name, t.shape, t.c1, t.c2, t.lore), tie: true });
+    if (jw && !h.keeps.some(k => k.id === jw.id)) h.keeps.push({ ...K(jw.id, jw.name, jw.shape, jw.c1, jw.c2, jw.lore), jewel: true });
+  } else {
+    const jw = JEWELS.find(x => x.ch === 'NF');
+    if (jw && !h.keeps.some(k => k.id === jw.id)) h.keeps.push({ ...K(jw.id, jw.name, jw.shape, jw.c1, jw.c2, jw.lore), jewel: true });
+  }
 }
 export const ALL_KEEPS = [...Object.values(CUT_KEEPS), ...Object.values(MINI_KEEPS), ...Object.values(LEVEL_KEEPS).flat(), ...Object.values(HUBS).flatMap(h => h.keeps)];

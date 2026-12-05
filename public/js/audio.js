@@ -15,6 +15,7 @@ export const SONGS = {
   sunset: { bpm: 70, root: 57, scale: 'major', prog: [0, 5, 3, 4, 0, 5, 1, 4], seed: 141, drums: 'soft', lead: 0.25 },
   kitchen: { bpm: 148, root: 60, scale: 'mixo', prog: [0, 3, 4, 0, 5, 3, 4, 4], seed: 167, drums: 'drive', lead: 0.5 },
   river:  { bpm: 112, root: 62, scale: 'mixo', prog: [0, 4, 6, 3, 0, 4, 3, 4], seed: 153, drums: 'lazy', lead: 0.5 },
+  falls:  { bpm: 88, root: 55, scale: 'mixo', prog: [0, 4, 3, 5, 0, 4, 6, 4], seed: 181, drums: 'soft', lead: 0.25, swing: 0.12 },
 };
 function buildSong(def) {
   const r = rng(def.seed * 7919);
@@ -192,6 +193,8 @@ const SFX = {
   splash: [{ n: 1, d: 0.3, v: 0.2, hp: 400, lp: 3000 }],
   fall: [{ f: 600, d: 0.5, s: 0.25, w: 'triangle', v: 0.12 }],
   wind: [{ n: 1, d: 1.0, v: 0.05, hp: 200, lp: 900 }],
+  stamp: [{ f: 90, d: 0.08, w: 'square', v: 0.18 }, { n: 1, d: 0.12, v: 0.12, hp: 80, lp: 500 }, { f: 140, d: 0.06, at: 0.08, w: 'sine', v: 0.08 }],
+  zipwhiz: [{ n: 1, d: 0.8, v: 0.08, hp: 400, lp: 4000 }, { f: 620, d: 0.5, s: 1.8, w: 'sawtooth', v: 0.06 }],
   ladder: [{ f: 300, d: 0.03, w: 'square', v: 0.03 }],
   pause: [{ f: 880, d: 0.05 }, { f: 660, d: 0.05, at: 0.06 }],
   error: [{ f: 200, d: 0.15, w: 'square', v: 0.1 }, { f: 150, d: 0.2, at: 0.15, w: 'square', v: 0.1 }],

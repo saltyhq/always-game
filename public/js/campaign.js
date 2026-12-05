@@ -8,11 +8,11 @@ export const CHAPTERS = [
   { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
     steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end'], ['cut', 'luna_goodbye']] },
   { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'ch2', color: '#ffb05a',
-    steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints'], ['mini', 'popcorn'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'riverwalk'], ['mini', 'photo'], ['cut', 'circus'], ['mini', 'busker'], ['level', 'NO-3'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
+    steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'jewel_stall'], ['mini', 'jewel'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints'], ['mini', 'popcorn'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'riverwalk'], ['mini', 'photo'], ['cut', 'circus'], ['mini', 'busker'], ['level', 'NO-3'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
   { id: 4, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'ch4', color: '#c8603a',
     steps: [['cut', 'vt_arrive'], ['level', 'VT-1'], ['cut', 'vt_cabin'], ['mini', 'fire'], ['mini', 'vtstars'], ['cut', 'vt_night'], ['level', 'VT-2'], ['cut', 'vt_summit'], ['level', 'VT-3'], ['mini', 'hammock'], ['cut', 'vt_sunset'], ['cut', 'vt_postcard']] },
   { id: 5, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'ch3', color: '#9ae86a',
-    steps: [['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'deli_night']] },
+    steps: [['cut', 'niagara_border'], ['mini', 'passport'], ['cut', 'niagara_arrive'], ['cut', 'hottub'], ['mini', 'hottub'], ['cut', 'falls_in'], ['level', 'NF-1'], ['cut', 'zipline_wish'], ['mini', 'zipline'], ['cut', 'niagara_postcard'], ['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'deli_night']] },
   { id: 6, act: 0, title: 'Night Watch', age: 'Age 32', music: 'ch3', color: '#7ab0ff',
     steps: [['mini', 'loading'], ['cut', 'robbery'], ['mini', 'rooftops'], ['level', '3-1'], ['level', '3-2'], ['level', '3-3'], ['boss', 'kingpin'], ['cut', 'ch3end']] },
   { id: 7, act: 1, title: 'The Fall', age: 'Age 35', music: 'ch4', color: '#c09070',
@@ -41,6 +41,7 @@ export const LEVELS = {
   'VT-3': { name: 'The Summit Trail', ts: 'autumn', bg: 'summit', en: ['critter', 'crow', 'beetle', 'frog'], len: 16, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['towerclimb', 'tosstower', 'boostwall'], leaves: true, artifact: 'a51', music: 'ch4' },
   'VT-2': { name: 'Frosty Morning Trail', ts: 'snow', bg: 'vtsnow', en: ['critter', 'crow', 'frog', 'beetle'], len: 17, mix: { flow: 5, coop: 3, hard: 1 }, sig: ['bridge', 'doubleplate', 'crumble'], cold: true, snow: true, artifact: 'a42', music: 'ch4' },
   'BD-1': { name: 'Three Flights Up', ts: 'city', bg: 'stairwell', en: ['onion', 'critter', 'onion', 'pigeon'], len: 16, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['towerclimb', 'vmover', 'cratestep'], npc: 'vic', landmark: 'deli', stink: true, artifact: 'a44', music: 'ch3' },
+  'NF-1': { name: 'Behind the Falls', ts: 'cave', bg: 'fallstunnel', en: ['frog', 'bat', 'snail', 'critter'], len: 16, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['bridge', 'cratestep', 'plategate'], npc: 'wren', wet: true, falls: true, poncho: true, dark: true, artifact: 'a52', music: 'falls', gemSkin: 'drop' },
   'BD-2': { name: 'Fire Escape Nights', ts: 'night', bg: 'delinight', en: ['thug', 'onion', 'critter', 'thug'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['moverchain', 'tosstower', 'split'], npc: 'walt', stink: true, sirens: true, artifact: 'a45', music: 'ch3' },
   'RD-1': { name: 'Desert Highway', ts: 'desert', bg: 'desert', en: ['critter', 'snail', 'crow', 'frog'], len: 17, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['boostwall', 'mover', 'heavycrate'], npc: 'nell', landmark: 'diner', gemSkin: 'postcard', artifact: 'a46', music: 'ch2' },
   'RD-3': { name: 'Redwood Giants', ts: 'highland', bg: 'wild', en: ['crow', 'bat', 'critter', 'beetle'], len: 19, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['towerclimb', 'tosstower', 'vmover'], landmark: 'van', gemSkin: 'postcard', artifact: 'a50', music: 'ch2' },
@@ -145,6 +146,7 @@ Object.assign(ARTIFACTS, {
   a46: ['Fuzzy Dice', 'dice', '#ff8ab0', '#ffffff', 'Hung from the van mirror for twelve states. Lost one in a car wash in Ohio. Kept the other.'],
   a48: ['Frost Constellation Sketch', 'frost', '#c8e8ff', '#ffffff', 'Drawn in the frost on the cabin window with a fingertip at 2 AM: The Moose and The Stolen Pinecone. Gone by sunrise. Kept here.'],
   a49: ['Hotel Cafe Napkin', 'napkin', '#fff6e0', '#e8a040', 'The cook let them behind the counter. On the napkin, in grease pencil: "B.E.C. - roll, bacon, egg, cheese, a LOT of hot sauce (Sarah)."'],
+  a52: ['A Stone from Behind the Falls', 'stone', '#8aa0b0', '#c8e8ff', 'Cold, always a little wet. They took one each. Years later, both still feel like the roar.'],
   a51: ['Summit Logbook Page', 'book', '#e8dcc4', '#8a5a3a', 'They signed the register at the top: "S + J were here. Always." Someone below them had written "me too."'],
   a50: ['Redwood Bark Rubbing', 'bark', '#a8603a', '#5a3a2a', 'Crayon on paper, pressed against a tree older than every city they ever lived in. They hugged it. It did not hug back.'],
   a47: ['The Lighthouse Postcard', 'lighthouse', '#5aa8e8', '#c2453b', 'Written, stamped, never mailed. Who would they send it to? Everyone they love was in the van.'],
@@ -169,7 +171,7 @@ export const KEY_ARTIFACTS = {
   k10: ['The Two-Person Blanket', 'quilt', '#c84a5a', '#ffd75e', 'Key story artifact. One blanket, one freezing Vermont cabin, one friend burrito. Science.'],
 };
 const KEEP_BY_ID = Object.fromEntries(ALL_KEEPS.map(k => [k.id, k]));
-export function artifactInfo(id) { const k = KEEP_BY_ID[id]; if (k) return { id, name: k.name, shape: k.shape, c1: k.c1, c2: k.c2, lore: k.lore, key: false, keep: true }; const a = ARTIFACTS[id] || KEY_ARTIFACTS[id]; return a ? { id, name: a[0], shape: a[1], c1: a[2], c2: a[3], lore: a[4], key: !!KEY_ARTIFACTS[id] } : null; }
+export function artifactInfo(id) { const k = KEEP_BY_ID[id]; if (k) return { id, name: k.name, shape: k.shape, c1: k.c1, c2: k.c2, lore: k.lore, key: !!k.key, keep: true }; const a = ARTIFACTS[id] || KEY_ARTIFACTS[id]; return a ? { id, name: a[0], shape: a[1], c1: a[2], c2: a[3], lore: a[4], key: !!KEY_ARTIFACTS[id] } : null; }
 export const ALL_ARTIFACT_IDS = [...Object.keys(ARTIFACTS), ...ALL_KEEPS.map(k => k.id), ...Object.keys(KEY_ARTIFACTS)];
 export { CUT_KEEPS, MINI_KEEPS };
 
@@ -205,7 +207,7 @@ export const PV_LINES = [
 // ---- keepsakes wiring: 2 per level (explore pockets), one walkable explore hub per chapter (3 keepsakes, no enemies)
 for (const [id, ks] of Object.entries(LEVEL_KEEPS)) if (LEVELS[id]) LEVELS[id].keeps = ks.map(k => k.id);
 for (const [id, h] of Object.entries(HUBS)) {
-  LEVELS[id] = { name: h.name, landmark: h.landmark, ts: h.ts, bg: h.bg, npc: h.npc, npcKey: h.npcKey, music: h.music, police: h.police, hub: true, en: [], keeps: h.keeps.map(k => k.id),
+  LEVELS[id] = { name: h.name, landmark: h.landmark, ts: h.ts, bg: h.bg, npc: h.npc, npcKey: h.npcKey, music: h.music, police: h.police, hottub: h.hottub, steam: h.steam, falls: h.falls, wet: h.wet, poncho: h.poncho, hub: true, en: [], keeps: h.keeps.map(k => k.id),
     chunks: ['plaza', 'loft', 'meadow', 'capperch', 'hollow', 'steps', 'tienook', 'overlook', 'plaza2'] };
   const steps = CHAPTERS[h.ch].steps; const at = steps.findIndex(st => st[0] === 'cut' && st[1] === h.after);
   if (!steps.some(st => st[1] === id)) steps.splice(at + 1, 0, ['level', id]);

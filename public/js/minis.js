@@ -11,6 +11,7 @@ import { icon } from './icons.js';
 import { drawClub, drawFan, drawTable } from './brewhaha.js';
 import { drawDog, drawLuna } from './companions.js';
 import { HEROES, NPCS, buildHero, buildNPC } from './chars.js';
+import { JEWEL_CHARMS } from './caps.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
 function box(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = edge; g.fillRect(x, y, w, 1); }
@@ -1492,7 +1493,291 @@ class Spartaints extends Duo {
   }
 }
 
+
+class Jewel extends Duo {
+  init() {
+    this.pick = [null, null]; this.ok = [false, false]; this.flash = null; this.charm = null;
+    this.charms = JEWEL_CHARMS;
+  }
+  hit(inp) {
+    const VW = this.VW, VH = this.VH, s = this.safe;
+    const y = VH * 0.46, w = 54, h = 48, gap = 8; const total = this.charms.length * w + (this.charms.length - 1) * gap;
+    const x0 = Math.round((VW - total) / 2);
+    if (!inp.presses || !inp.presses.length) {
+      if (inp.n) { // Space / keyboard: cycle then confirm
+        if (this.pick[this.me] == null) return { ev: ['pick:0'] };
+        if (!this.ok[this.me]) return { ev: ['ok'] };
+      }
+      return { n: 0, ev: [] };
+    }
+    const ev = [];
+    for (const p of inp.presses) {
+      for (let i = 0; i < this.charms.length; i++) {
+        const x = x0 + i * (w + gap);
+        if (p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h) ev.push('pick:' + i);
+      }
+      const cy = VH - s.b - 28;
+      if (p.y >= cy - 4 && p.y <= cy + 18 && this.pick[this.me] != null) ev.push('ok');
+    }
+    if (!ev.length && inp.n) ev.push(this.pick[this.me] == null ? 'pick:0' : 'ok');
+    return { n: ev.length, ev };
+  }
+  local(inp) { return this.hit(inp); }
+  ai() {
+    // Copy the player's pick as soon as they have one, then confirm.
+    const them = this.pick[0];
+    const ev = [];
+    if (this.pick[1] == null && them != null) ev.push('pick:' + them);
+    else if (this.pick[1] != null && !this.ok[1] && this.ok[0]) ev.push('ok');
+    else if (this.pick[1] != null && !this.ok[1] && this.pt > 1.2) ev.push('ok');
+    else if (this.pick[1] == null && this.pt > 2.5) ev.push('pick:1');
+    return { n: ev.length, ev };
+  }
+  sim(dt, ins) {
+    for (let i = 0; i < 2; i++) for (const e of (ins[i] && ins[i].ev) || []) {
+      if (e.startsWith('pick:')) { const n = +e.slice(5); if (n >= 0 && n < this.charms.length) { this.pick[i] = n; this.ok[i] = false; Audio.sfx('select'); } }
+      if (e === 'ok' && this.pick[i] != null && !this.ok[i]) { this.ok[i] = true; Audio.sfx('confirm'); }
+    }
+    if (this.ok[0] && this.ok[1]) {
+      if (this.pick[0] === this.pick[1]) {
+        const C = this.charms[this.pick[0]];
+        this.charm = C.id;
+        this.finish({ title: 'She has not taken it off since', text: 'Evie sets ' + C.ring + '. ' + C.wish, score: 100, key: this.def.key, charm: C.id });
+      } else {
+        this.ok = [false, false]; this.flash = { t: 1.6, s: 'Same charm, both phones!' }; Audio.sfx('error');
+      }
+    }
+  }
+  after(dt) { if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; } }
+  pack() { return [this.pick[0], this.pick[1], +this.ok[0], +this.ok[1], this.flash ? this.flash.s : '']; }
+  unpack(d) { if (!d.length) return; this.pick[0] = d[0]; this.pick[1] = d[1]; this.ok[0] = !!d[2]; this.ok[1] = !!d[3]; if (d[4] && (!this.flash || this.flash.s !== d[4])) this.flash = { s: d[4], t: 1.4 }; }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe;
+    if (!this.bg) this.bg = buildBackground('nola', VH);
+    drawBackground(g, this.bg, 40, 0, VW, VH, this.t);
+    g.globalAlpha = 0.28; g.fillStyle = '#1a1220'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    drawText(g, "EVIE'S TRAY", VW / 2, s.t + 18, CREAM, { align: 'center', outline: INK });
+    drawText(g, 'Pick a charm together. It only counts if you both like it.', VW / 2, s.t + 30, '#c8b8d0', { align: 'center', outline: INK });
+    const w = 54, h = 48, gap = 8, total = this.charms.length * w + (this.charms.length - 1) * gap, x0 = Math.round((VW - total) / 2), y = VH * 0.46;
+    const glyphs = { cat: 'CAT', star: 'STAR', moon: 'MOON', nine: 'NINE' };
+    this.charms.forEach((C, i) => {
+      const x = x0 + i * (w + gap); const mine = this.pick[this.me] === i, theirs = this.pick[this.them] === i;
+      box(g, x, y, w, h, mine && theirs ? '#3a4a28' : mine ? '#2a3a4a' : '#2a1e3a', mine ? GOLD : '#4a3a66');
+      g.drawImage(icon('charmring', C.id === 'moon' ? '#c8c8d0' : '#e8c878', '#1a1622'), x + 21, y + 6);
+      drawText(g, glyphs[C.id], x + w / 2, y + 24, CREAM, { align: 'center' });
+      if (mine) drawText(g, 'YOU', x + w / 2, y + 36, GOLD, { align: 'center' });
+      if (theirs) drawText(g, this.name(this.them).toUpperCase(), x + w / 2, y + (mine ? 36 : 36), '#7affd0', { align: 'center' });
+    });
+    const ready = this.pick[this.me] != null;
+    const cy = VH - s.b - 28;
+    box(g, VW / 2 - 50, cy - 4, 100, 18, ready && this.ok[this.me] ? '#2a4a32' : '#2a1e3a', ready ? GOLD : '#4a3a66');
+    drawText(g, this.ok[this.me] ? 'LOCKED IN' : (ready ? 'TAP TO CONFIRM' : 'TAP A CHARM'), VW / 2, cy, ready ? GOLD : '#c8b8d0', { align: 'center' });
+    if (this.ok[this.them]) drawText(g, this.name(this.them) + ' is ready', VW / 2, cy + 16, '#7affd0', { align: 'center', outline: INK });
+    if (this.flash) drawText(g, this.flash.s, VW / 2, y - 16, '#ff8ab8', { align: 'center', outline: INK });
+    this.hero(g, 0, 'idle', 36, VH - s.b - 8, false);
+    this.hero(g, 1, 'idle', VW - 36, VH - s.b - 8, true);
+  }
+}
+
+class Passport extends Duo {
+  init() {
+    this.stamped = [false, false]; this.mark = 0; this.win = 0; this.wave = 0; this.miss = 0; this.line = ''; this.lineT = 0; this.stampY = -20;
+    this.lines = [
+      'Hold still. Both of you. Same second, if you can.',
+      'Purpose of visit: a very large amount of water. Honest!',
+      'Try not to fall in.',
+      'Welcome to the other side of the roar.',
+    ];
+  }
+  local(inp) { return { n: inp.n || 0, ev: (inp.n ? ['tap'] : []) }; }
+  ai() {
+    const inWin = this.win > 0 && this.win < 0.55 && !this.stamped[1];
+    return { n: inWin ? 1 : 0, ev: inWin ? ['tap'] : [] };
+  }
+  sim(dt, ins) {
+    if (this.stamped[0] && this.stamped[1]) {
+      this.finish({ title: 'Stamped, both of you', text: 'Officer Wren hits both passports on the same second. "Try not to fall in." They do not fall in. (The zip line is another story.)', score: 100, key: this.def.key });
+      return;
+    }
+    this.mark += dt;
+    // every ~2.4s a stamp descends; gold window is when stampY is over the box
+    if (this.win <= 0 && this.mark > 1.1) {
+      this.mark = 0; this.win = 0.9; this.stampY = -16; this.wave++;
+      this.line = this.lines[this.wave % this.lines.length]; this.lineT = 2.2; Audio.sfx('select');
+    }
+    if (this.win > 0) {
+      this.win -= dt;
+      this.stampY = -16 + (0.9 - this.win) / 0.9 * 70;
+      const good = this.stampY > 28 && this.stampY < 52;
+      for (let i = 0; i < 2; i++) {
+        if (this.stamped[i]) continue;
+        if ((ins[i] && ins[i].ev || []).includes('tap')) {
+          if (good) { this.stamped[i] = true; Audio.sfx('stamp'); this.line = i === 0 ? 'Clean. Next.' : 'And... got it.'; this.lineT = 1.4; }
+          else { this.miss++; Audio.sfx('error'); this.line = 'Too soon. Wait for the gold.'; this.lineT = 1.2; }
+        }
+      }
+    }
+    if (this.pt > 18 || this.wave >= 5) {
+      for (let i = 0; i < 2; i++) if (!this.stamped[i]) { this.stamped[i] = true; Audio.sfx('stamp'); }
+      this.line = 'Close enough. Wren waves you through.'; this.lineT = 1.2;
+    }
+  }
+  after(dt) { if (this.lineT > 0) this.lineT -= dt; }
+  pack() { return [+this.stamped[0], +this.stamped[1], +this.stampY.toFixed(1), +this.win.toFixed(2), this.line, this.miss]; }
+  unpack(d) { if (!d.length) return; const prev = this.stamped.slice(); this.stamped[0] = !!d[0]; this.stamped[1] = !!d[1]; this.stampY = d[2]; this.win = d[3]; this.line = d[4] || ''; this.miss = d[5] || 0; if ((this.stamped[0] && !prev[0]) || (this.stamped[1] && !prev[1])) Audio.sfx('stamp'); }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe;
+    if (!this.bg) this.bg = buildBackground('station', VH);
+    drawBackground(g, this.bg, 20, 0, VW, VH, this.t);
+    g.globalAlpha = 0.35; g.fillStyle = '#102018'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    // two passport books, yours is larger / centered, theirs is a small inset
+    const drawBook = (x, y, stamped, mine) => {
+      const w = mine ? 110 : 70, h = mine ? 80 : 50;
+      box(g, x, y, w, h, '#2a4a3a', '#5a7a4a');
+      drawText(g, mine ? 'YOUR PASSPORT' : this.name(this.them).toUpperCase(), x + w / 2, y + 4, CREAM, { align: 'center' });
+      g.fillStyle = '#fff6e0'; g.fillRect(x + 8, y + 16, w - 16, h - 24);
+      g.fillStyle = '#3a5a4a'; g.fillRect(x + 12, y + 20, 18, 14);
+      if (stamped) { g.fillStyle = '#c84a4a'; g.fillRect(x + w - 36, y + h - 28, 22, 14); drawText(g, 'OK', x + w - 25, y + h - 24, '#fff6e0', { align: 'center' }); }
+      else if (mine && this.win > 0) {
+        const gold = this.stampY > 28 && this.stampY < 52;
+        g.fillStyle = gold ? GOLD : '#c8b8d0'; g.fillRect(x + w / 2 - 16, y + 36, 32, 16);
+        // descending stamp
+        g.fillStyle = '#6a3a2a'; g.fillRect(x + w / 2 - 14, y + 8 + this.stampY * 0.5, 28, 12);
+        g.fillStyle = gold ? '#c84a4a' : '#8a5a4a'; g.fillRect(x + w / 2 - 12, y + 10 + this.stampY * 0.5, 24, 8);
+      }
+    };
+    drawBook(Math.round(VW * 0.18), Math.round(VH * 0.28), this.stamped[this.me], true);
+    drawBook(Math.round(VW * 0.68), Math.round(VH * 0.34), this.stamped[this.them], false);
+    if (this.line && this.lineT > 0) drawText(g, this.line, VW / 2, s.t + 20, GOLD, { align: 'center', outline: INK });
+    else drawText(g, 'Tap when the stamp hits the gold.', VW / 2, s.t + 20, CREAM, { align: 'center', outline: INK });
+    drawText(g, (this.stamped[0] ? 'JAMES  OK    ' : 'JAMES  --    ') + (this.stamped[1] ? 'SARAH  OK' : 'SARAH  --'), VW / 2, VH - s.b - 12, CREAM, { align: 'center', outline: INK });
+  }
+}
+
+class HotTub extends Duo {
+  init() { this.splash = 0; this.lean = [0, 0]; this.stars = 0; this.held = [0, 0]; this.said = false; }
+  local(inp) { return { n: inp.n || 0, h: !!inp.h, ev: inp.n ? ['splash'] : [] }; }
+  ai(dt) {
+    const ev = [];
+    if (Math.random() < 0.04) ev.push('splash');
+    return { n: ev.length, ev, h: this.pt > 4 && this.pt < 14 };
+  }
+  sim(dt, ins) {
+    for (let i = 0; i < 2; i++) {
+      const ev = (ins[i] && ins[i].ev) || [];
+      if (ev.includes('splash')) { this.splash++; Audio.sfx('splash'); this.parts.push({ x: this.VW * 0.5 + (i ? 20 : -20) + (Math.random() - 0.5) * 20, y: this.VH * 0.62, vx: (Math.random() - 0.5) * 40, vy: -50 - Math.random() * 30, g: 80, life: 0.7, c: '#c8e8ff' }); }
+      this.held[i] = (ins[i] && ins[i].h) ? this.held[i] + dt : 0;
+      if (ins[i] && ins[i].h) this.lean[i] = Math.min(1, this.lean[i] + dt * 0.6); else this.lean[i] = Math.max(0, this.lean[i] - dt * 0.8);
+    }
+    if (this.lean[0] > 0.5 && this.lean[1] > 0.5) this.stars = Math.min(1, this.stars + dt * 0.25);
+    if (!this.said && this.pt > 16) {
+      this.said = true;
+      this.finish({ title: 'Steam, stars, the roar', text: 'They wrinkle a little. The falls keep going. Same stars as the field by the path, just louder. "Always," she says, and means the tub, and the trip, and him.', score: 80 + Math.min(20, this.splash * 2), key: this.def.key });
+    }
+  }
+  pack() { return [this.splash, +this.lean[0].toFixed(2), +this.lean[1].toFixed(2), +this.stars.toFixed(2)]; }
+  unpack(d) { if (!d.length) return; this.splash = d[0]; this.lean[0] = d[1]; this.lean[1] = d[2]; this.stars = d[3]; }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe, k = this.stars;
+    if (!this.bg) this.bg = buildBackground('fallsnight', VH);
+    drawBackground(g, this.bg, 30, 0, VW, VH, this.t);
+    // extra stars as they lean back
+    if (k > 0) { g.globalAlpha = k * 0.8; g.fillStyle = '#fff6e0'; for (let i = 0; i < 24; i++) g.fillRect((i * 37 + 20) % VW, 12 + (i * 13) % 50, i % 5 === 0 ? 2 : 1, 1); g.globalAlpha = 1; }
+    // deck
+    g.fillStyle = '#5a3a28'; g.fillRect(0, VH * 0.7, VW, VH * 0.3); g.fillStyle = '#8a6a48'; for (let i = 0; i < VW; i += 10) g.fillRect(i, VH * 0.7, 8, 4);
+    // tub
+    const cx = VW / 2, ty = VH * 0.62;
+    g.fillStyle = '#6a5a48'; g.fillRect(cx - 70, ty - 8, 140, 36); g.fillStyle = '#3a6a8a'; g.fillRect(cx - 60, ty - 4, 120, 24); g.fillStyle = '#5aa0c8'; g.fillRect(cx - 56, ty - 2, 112, 16);
+    for (let i = 0; i < 10; i++) { const hx = cx - 50 + i * 11 + Math.sin(this.t * 1.3 + i) * 2, hy = ty - 10 - (this.t * 12 + i * 8) % 28; g.globalAlpha = 0.3; g.fillStyle = '#e8f0f8'; g.fillRect(hx, hy, 4, 4); } g.globalAlpha = 1;
+    const pose = (i) => this.lean[i] > 0.45 ? 'sit' : 'idle';
+    this.hero(g, 0, pose(0), cx - 22, ty + 6 + Math.round(this.lean[0] * 4), false);
+    this.hero(g, 1, pose(1), cx + 22, ty + 6 + Math.round(this.lean[1] * 4), true);
+    drawText(g, 'Tap to splash. Hold to lean back and look at the stars.', VW / 2, s.t + 18, CREAM, { align: 'center', outline: INK });
+    if (k > 0.3) drawText(g, 'Same stars as the field by the path.', VW / 2, s.t + 30, GOLD, { align: 'center', outline: INK });
+  }
+}
+
+class Zipline extends Duo {
+  init() {
+    this.x = 0; this.bal = [0, 0]; this.spark = 0; this.bits = []; this.yell = 0; this.whoa = 0;
+    for (let i = 0; i < 18; i++) this.bits.push({ x: 40 + i * 28 + (i % 3) * 8, y: 0.35 + (i % 4) * 0.08, got: false });
+  }
+  local(inp, dt) {
+    let dir = 0;
+    if (inp.h && inp.x != null) dir = inp.x < this.VW / 2 ? -1 : 1;
+    else if (inp.n) dir = (this.bal[this.me] > 0 ? -1 : 1); // tap nudges toward center
+    return { n: inp.n || 0, ev: dir ? ['d:' + dir] : [], h: !!inp.h, x: dir };
+  }
+  ai() {
+    const b = this.bal[1];
+    const dir = Math.abs(b) > 0.12 ? (b > 0 ? -1 : 1) : 0;
+    return { n: dir ? 1 : 0, ev: dir ? ['d:' + dir] : [], h: !!dir, x: dir };
+  }
+  sim(dt, ins) {
+    this.x += 20 * dt;
+    for (let i = 0; i < 2; i++) {
+      let dir = 0;
+      for (const e of (ins[i] && ins[i].ev) || []) if (e.startsWith('d:')) dir = +e.slice(2);
+      if (ins[i] && ins[i].x) dir = ins[i].x;
+      this.bal[i] += (Math.sin(this.t * 1.7 + i) * 0.55 + dir * 1.6) * dt;
+      this.bal[i] *= (1 - 0.8 * dt);
+      this.bal[i] = clamp(this.bal[i], -1.2, 1.2);
+    }
+    // collect sparkles near either rider if reasonably balanced
+    const px = 30 + this.x;
+    for (const b of this.bits) {
+      if (b.got) continue;
+      if (Math.abs(b.x - px) < 16 && Math.abs(this.bal[0]) < 0.7 && Math.abs(this.bal[1]) < 0.7) { b.got = true; this.spark++; Audio.sfx('gem'); }
+    }
+    if (this.x > 80 && this.x < 110 && !this.whoa) { this.whoa = 1; this.yell = 2.2; Audio.sfx('zipwhiz'); }
+    if (this.x >= 360) {
+      this.finish({ title: 'The zip line we never took', text: 'Sarah is ecstatic. Hair streaming, yelling the whole way, and laughing at the landing. "We did it anyway," she says, looking right at you. "The zip line we never took. This one is ours."', score: 70 + Math.min(30, this.spark * 3), key: this.def.key });
+    }
+  }
+  after(dt) { if (this.yell > 0) this.yell -= dt; }
+  pack() { return [+this.x.toFixed(2), +this.bal[0].toFixed(2), +this.bal[1].toFixed(2), this.spark, this.bits.map(b => +b.got).join('')]; }
+  unpack(d) { if (!d.length) return; this.x = d[0]; this.bal[0] = d[1]; this.bal[1] = d[2]; this.spark = d[3]; if (d[4]) for (let i = 0; i < this.bits.length; i++) this.bits[i].got = d[4][i] === '1'; }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe;
+    if (!this.bg) this.bg = buildBackground('falls', VH);
+    drawBackground(g, this.bg, this.x * 1.2, 0, VW, VH, this.t);
+    // extra water curtain parallax
+    g.globalAlpha = 0.35; g.fillStyle = '#e8f4ff';
+    for (let i = 0; i < 16; i++) { const xx = ((i * 28 - this.x * 0.9) % (VW + 40) + VW + 40) % (VW + 40) - 20; g.fillRect(xx, 40, 5, VH - 70); }
+    g.globalAlpha = 0.15; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    // cable
+    g.fillStyle = '#c8c8d0'; g.fillRect(0, VH * 0.28, VW, 2);
+    const rx = VW * 0.38, ry = VH * 0.28;
+    const drawRider = (i, ox) => {
+      const wob = this.bal[i] * 18;
+      g.fillStyle = '#3a3a44'; g.fillRect(rx + ox - 2, ry, 4, 10);
+      this.hero(g, i, 'idle', rx + ox + wob, ry + 28, i === 1);
+    };
+    drawRider(0, -16); drawRider(1, 16);
+    // sparkles
+    for (const b of this.bits) {
+      if (b.got) continue;
+      const sx = b.x - this.x + 80, sy = VH * (0.4 + b.y);
+      if (sx < -4 || sx > VW + 4) continue;
+      g.fillStyle = '#fff6e0'; g.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+      g.fillStyle = '#c8e8ff'; g.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 1, 1);
+    }
+    drawText(g, 'THE ZIP LINE WE NEVER TOOK', VW / 2, s.t + 16, GOLD, { align: 'center', outline: INK });
+    drawText(g, 'Tilt or tap left / right to keep your balance. Catch the mist.', VW / 2, s.t + 28, CREAM, { align: 'center', outline: INK });
+    drawText(g, 'MIST  ' + this.spark, s.l + 8, s.t + 16, '#c8e8ff', { outline: INK });
+    if (this.yell > 0) drawText(g, this.me === 1 || this.aiOn ? 'JAMES: I AM BEING SUPPORTIVE' : 'SARAH: WE ARE FLYING', VW / 2, VH * 0.62, '#ffd76a', { align: 'center', outline: INK });
+    // balance bars
+    const bar = (i, x) => { g.fillStyle = '#1a1220'; g.fillRect(x, VH - s.b - 16, 50, 6); g.fillStyle = '#4a3a66'; g.fillRect(x + 1, VH - s.b - 15, 48, 4); const mid = x + 25 + this.bal[i] * 20; g.fillStyle = Math.abs(this.bal[i]) > 0.7 ? '#ff8ab8' : GOLD; g.fillRect(Math.round(mid) - 2, VH - s.b - 17, 4, 8); drawText(g, this.name(i), x + 25, VH - s.b - 26, CREAM, { align: 'center', outline: INK }); };
+    bar(0, s.l + 10); bar(1, VW - s.r - 60);
+  }
+}
+
+
 export const DEFS = {
+  jewel: { cls: Jewel, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - pick a charm together', bg: 'nola', music: 'ch2', maxT: 40, how: ['Miss Evie will make a custom ring while you wait.', 'Each phone taps a charm: the cat, the star, the moon, or the lucky nine.', 'When you both pick the SAME one and confirm, she sets it. It only counts if you both like it.'] },
+  passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
+  hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
+  zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Tilt or tap left and right to keep your balance.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
   spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'kitchen', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
   hammock: { cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 240, how: ['Two trees. One orange hammock. One end each.', 'TIE: each phone ties its own end. Tap when the marker hits the gold. 4 knots.', 'PULL: both hold the screen together to pull it taut. Then take turns tapping to swing, and watch the sun go down.'] },
   kayak: { cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
@@ -1522,7 +1807,7 @@ export const DEFS = {
   harvest: { cls: Harvest, title: 'TOMATOES & MASHED POTATOES', sub: 'The cottage - dinner for two', bg: null, key: 'k16', how: ['A small cottage. Not one that\'s spacious and wide. A home full of joy and laughter.', 'PICKER: tap the RED tomatoes. Green ones aren\'t ready yet.', 'MASHER: tap to mash the potatoes. Steady! Too fast and it splats. Halfway, you swap.'] },
   loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
-export const MINI_NAMES = { spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Rock Star Busker', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Bacon, Egg & Cheese', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
+export const MINI_NAMES = { jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Rock Star Busker', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Bacon, Egg & Cheese', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
 export const MiniGames = {
   ids: Object.keys(DEFS),
   make(id, app) { const d = DEFS[id]; if (!d) throw new Error('unknown mini ' + id); return new d.cls(app, { id, ...d }); },

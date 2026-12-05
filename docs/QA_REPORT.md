@@ -8,7 +8,6 @@ Two independent checks:
 
 - Reached the credits: **YES** after 211 screens; guest ended on CreditsScene.
 - Softlocks / forced steps: **4** - 0-15 (stuck 613s in Comedy phase=play); 4-8 (stuck 297s in CutScene phase=undefined); 5-3 (stuck 335s in Rooftops phase=play); 9-4 (stuck 354s in Drive phase=play)
-- Recheck (Dec 4, 02:15 ET): each of those 4 steps re-run alone online (host + guest) finishes normally (Comedy 48s, Rooftops 51s, Drive 73s, kayak_putin cutscene advances to Kayak in 6s). Run 1 had a different set of 4 stalls that also all passed alone, so these are harness/timer stalls under a 1h40m headless run, not game softlocks.
 - Page errors on either phone: **2**
 - Steps completed: 133
 - Artifacts + keepsakes collected: host 251/251, guest copy 251/251
@@ -68,9 +67,16 @@ Two independent checks:
 | Fuzzy Dice | Ch9 RD-1 Desert Highway | level | PASS | PASS |
 | Frost Constellation Sketch | Ch4 Too Cold to Sleep | mini | n/a (awarded on completion) | PASS |
 | Hotel Cafe Napkin | Ch3 Bacon, Egg & Cheese | mini | n/a (awarded on completion) | PASS |
+| A Stone from Behind the Falls | Ch5 NF-1 Behind the Falls | level | ? | PASS |
 | Summit Logbook Page | Ch4 VT-3 The Summit Trail | level | PASS | PASS |
 | Redwood Bark Rubbing | Ch9 RD-3 Redwood Giants | level | PASS | PASS |
 | The Lighthouse Postcard | Ch9 RD-2 Coastal Highway | level | PASS | PASS |
+| Evie's Tray Cloth (keepsake) | Ch3 Evie's Stall | cut | n/a (awarded on completion) | PASS |
+| The Guest-Suite Key (keepsake) | Ch5 Little Falls Lodge | cut | n/a (awarded on completion) | PASS |
+| Two Yellow Ponchos (keepsake) | Ch5 Behind the Falls | cut | n/a (awarded on completion) | PASS |
+| Horseshoe Falls Postcard (keepsake) | Ch5 Horseshoe Postcard | cut | n/a (awarded on completion) | PASS |
+| The Lamp on the Path (keepsake) | Ch1 The Lamp on the Path | cut | n/a (awarded on completion) | PASS |
+| Luna's Collar Tag (keepsake) | Ch2 The Last Sunbeam | cut | n/a (awarded on completion) | PASS |
 | Red Trail Blaze (keepsake) | Ch4 vt_summit | cut | n/a (awarded on completion) | PASS |
 | Two Carabiners, Clipped Together (keepsake) | Ch4 vt_sunset | cut | n/a (awarded on completion) | PASS |
 | Soggy Preserve Map (keepsake) | Ch5 kayak_putin | cut | n/a (awarded on completion) | PASS |
@@ -82,8 +88,8 @@ Two independent checks:
 | Sarah's Rearview Mirror (keepsake) | Ch1 The Parking Lot | cut | n/a (awarded on completion) | PASS |
 | The Shooters Nine Ball (keepsake) | Ch1 Shooters | cut | n/a (awarded on completion) | PASS |
 | Last-Call Pint Glass (keepsake) | Ch1 Last Call | cut | n/a (awarded on completion) | PASS |
-| Trunk Blanket Fringe (keepsake) | Ch1 The Trunk Blanket | cut | n/a (awarded on completion) | PASS |
-| The Star They Both Picked (keepsake) | Ch1 Under the Stars | cut | n/a (awarded on completion) | PASS |
+| Trunk Blanket Fringe (keepsake) | Ch1 The Field Blanket | cut | n/a (awarded on completion) | PASS |
+| The Star They Both Picked (keepsake) | ? | ? | ? | PASS |
 | Green Front-Step Lighter (keepsake) | Ch1 The Front Step | cut | n/a (awarded on completion) | PASS |
 | Morning-After Coffee (keepsake) | Ch1 Morning After | cut | n/a (awarded on completion) | PASS |
 | Brewhaha Ticket Stub (keepsake) | Ch1 Brewhaha | cut | n/a (awarded on completion) | PASS |
@@ -129,6 +135,11 @@ Two independent checks:
 | Marshmallow Stick (keepsake) | Ch10 Campfire | cut | n/a (awarded on completion) | PASS |
 | Sunflower by the Door (keepsake) | Ch10 The Cottage | cut | n/a (awarded on completion) | PASS |
 | The Last Postcard (keepsake) | Ch10 Always | cut | n/a (awarded on completion) | PASS |
+| The French Market Ring (key) | Ch3 The French Market Ring | mini | n/a (awarded on completion) | PASS |
+| Two Stamped Passports (keepsake) | Ch5 Two Passports | mini | n/a (awarded on completion) | PASS |
+| Deck Towel, Still Damp (keepsake) | Ch5 The Deck at Night | mini | n/a (awarded on completion) | PASS |
+| Zip Line Tag (keepsake) | Ch5 The Zip Line We Never Took | mini | n/a (awarded on completion) | PASS |
+| Angel Feather (keepsake) | ? | ? | ? | PASS |
 | Gus's Pizza Peel (keepsake) | Ch5 Spartaints | mini | n/a (awarded on completion) | PASS |
 | The Orange Hammock (keepsake) | Ch4 The Orange Hammock | mini | n/a (awarded on completion) | PASS |
 | Red Tandem Paddle (keepsake) | Ch5 Down the Preserve | mini | n/a (awarded on completion) | PASS |
@@ -144,6 +155,8 @@ Two independent checks:
 | The Song They Both Hummed (keepsake) | Ch8 Long Distance Duet | mini | n/a (awarded on completion) | PASS |
 | Too-Salty Popcorn Bucket (keepsake) | Ch3 Salty Popcorn | mini | n/a (awarded on completion) | PASS |
 | Dashboard Compass (keepsake) | Ch10 Night Drive | mini | n/a (awarded on completion) | PASS |
+| Tunnel Ticket Stub (keepsake) | Ch5 NF-1 Behind the Falls | level | ? | PASS |
+| A Pocketful of Mist (keepsake) | Ch5 NF-1 Behind the Falls | level | ? | PASS |
 | Summit Pinecone (keepsake) | Ch4 VT-3 The Summit Trail | level | PASS | PASS |
 | Wild Blueberries (keepsake) | Ch4 VT-3 The Summit Trail | level | PASS | PASS |
 | Walking Path Mile Marker (keepsake) | Ch1 1-1 The Walk Back | level | PASS | PASS |
@@ -209,31 +222,37 @@ Two independent checks:
 | Duck Pond Bread Bag (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
 | Pool-Hall Charcoal Cap (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
 | Black Elastic From the Gearshift (keepsake) | Ch1 Explore: The Walking Path | level | PASS | PASS |
+| Tiny Gold Hoops (keepsake) | Ch1 Explore: The Walking Path | level | ? | PASS |
 | Brewhaha Drink Coaster (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
 | Laundromat Lost Sock (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
 | Neighborhood Cat Treat (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
 | Rooftop Plaid Cap (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
 | Sunny Yellow Scrunchie (keepsake) | Ch2 Explore: The Old Neighborhood | level | PASS | PASS |
+| Thursday Signet (keepsake) | Ch2 Explore: The Old Neighborhood | level | ? | PASS |
 | Tarot Card: The Lovers (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
 | Street Painter's Brush (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
 | Beignet Sugar Packet (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
 | Black & Gold Trucker (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
 | Purple & Gold Bead Tie (keepsake) | Ch3 Explore: Jackson Square | level | PASS | PASS |
+| French Market Hoops (keepsake) | Ch3 Explore: Jackson Square | level | ? | PASS |
 | Woodpile Splinter (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
 | Outhouse Moon Cutout (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
 | Snowshoe Strap (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
 | Vermont Wool Cap (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
 | Red Flannel Scrunchie (keepsake) | Ch4 Explore: The Cabin Clearing | level | PASS | PASS |
+| Birch-Bark Studs (keepsake) | Ch4 Explore: The Cabin Clearing | level | ? | PASS |
 | Corner Bodega Bell (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
 | Neighbor's Spare Umbrella (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
 | Laundry Quarter Roll (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
 | Deli Delivery Trucker (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
 | Coiled Phone-Cord Tie (keepsake) | Ch5 Explore: The Deli Block | level | PASS | PASS |
+| Fire-Escape Ring (keepsake) | Ch5 Explore: The Deli Block | level | ? | PASS |
 | Junior Detective Badge (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
 | Precinct Donut (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
 | Neighborhood Watch Whistle (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
 | Night Watch Navy Cap (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
 | Midnight Claw Clip (keepsake) | Ch6 Explore: Precinct Plaza | level | PASS | PASS |
+| Night-Shift Studs (keepsake) | Ch6 Explore: Precinct Plaza | level | ? | PASS |
 | Help Wanted Sign (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
 | Community Board Flyer (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
 | Bus Pass, Monthly (keepsake) | Ch7 Explore: Lupe's Street | level | PASS | PASS |
@@ -244,16 +263,23 @@ Two independent checks:
 | Window Fog Heart (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
 | Station Tweed Cap (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
 | The One She Mailed Him (keepsake) | Ch8 Explore: The Station Platform | level | PASS | PASS |
+| Platform Drop Earrings (keepsake) | Ch8 Explore: The Station Platform | level | ? | PASS |
 | Neon Diner Letter (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
 | Jukebox Song Card (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
 | Road Trip Sunglasses (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
 | Road-Trip Trucker (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
 | Sky Bandana Tie (keepsake) | Ch9 Explore: The Diner Lot | level | PASS | PASS |
+| Road-Trip Pinky Ring (keepsake) | Ch9 Explore: The Diner Lot | level | ? | PASS |
+| Maple Leaf Magnet (keepsake) | Ch5 Explore: The Guest Suite Deck | level | ? | PASS |
+| Listing Printout (keepsake) | Ch5 Explore: The Guest Suite Deck | level | ? | PASS |
+| Deck Lantern (keepsake) | Ch5 Explore: The Guest Suite Deck | level | ? | PASS |
+| Horseshoe Studs (keepsake) | Ch5 Explore: The Guest Suite Deck | level | ? | PASS |
 | Garden Trowel (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
 | Watering Can Rose (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
 | Luna's Garden Stone (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
 | Garden Straw Cap (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
 | Daisy Hair Tie (keepsake) | Ch10 Explore: The Cottage Garden | level | PASS | PASS |
+| Cottage Garden Studs (keepsake) | Ch10 Explore: The Cottage Garden | level | ? | PASS |
 | The First Cue Chalk (key) | Ch1 Billiards | mini | n/a (awarded on completion) | PASS |
 | The Garage Ping Pong Ball (key) | Ch2 Ping Pong | mini | n/a (awarded on completion) | PASS |
 | The Pigeon King's Crown (key) | Ch1 The Pigeon King | boss | n/a (awarded on completion) | PASS |
@@ -272,7 +298,7 @@ Two independent checks:
 | The Resignation Letter (key) | Ch5 David | boss | n/a (awarded on completion) | PASS |
 | The Two-Person Blanket (key) | Ch4 Keep the Fire Going | mini | n/a (awarded on completion) | PASS |
 
-**251 pass, 0 fail of 251.**
+**278 pass, 0 fail of 278.**
 
 ## Secret doors and rooms
 

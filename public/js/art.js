@@ -134,6 +134,16 @@ export const PROP_NAMES = Object.keys(PROPS);
 
 // ---- big set pieces (buildings), drawn into a canvas ----
 export function building(kind) {
+  if (kind === 'lodge') {
+    const [c, g] = mkCanvas(128, 80);
+    px(g, '#c8a878', 8, 28, 112, 52); px(g, '#e8c898', 8, 28, 112, 3);
+    px(g, '#6a3a28', 0, 20, 128, 10); for (let x = 0; x < 128; x += 8) { px(g, '#8a5232', x, 20, 6, 9); px(g, '#4a2818', x + 6, 20, 2, 10); }
+    px(g, '#3a5a4a', 18, 4, 92, 16); px(g, '#4a7a5a', 19, 5, 90, 2); drawText(g, 'LITTLE FALLS', 64, 6, '#fff6e0', { align: 'center' });
+    for (const wx of [16, 86]) { px(g, '#7a4a28', wx, 36, 22, 18); px(g, '#ffd890', wx + 2, 38, 18, 14); px(g, '#7a4a28', wx + 10, 38, 2, 14); }
+    px(g, '#5a3220', 52, 44, 24, 36); px(g, '#8a5a38', 54, 46, 9, 34); px(g, '#8a5a38', 65, 46, 9, 34); px(g, '#ffd75e', 62, 64, 2, 2);
+    px(g, '#8a6a48', 4, 76, 120, 4); px(g, '#c8a070', 6, 74, 116, 2);
+    return c;
+  }
   if (kind === 'police') {
     const [c, g] = mkCanvas(112, 76);
     px(g, '#7a4a3e', 0, 14, 112, 62); for (let y = 16; y < 76; y += 4) { px(g, '#5e3830', 0, y, 112, 1); for (let x = (y / 4 % 2) * 4; x < 112; x += 8) px(g, '#5e3830', x, y - 3, 1, 3); }
@@ -308,6 +318,10 @@ export const BGS = {
   delinight:{ sky: ['#0c0e1e', '#1e2036', '#2e3a3a'], stars: true, clouds: '#22283a', layers: [['skylineLit', '#262438', 70, 0.1], ['skylineLit', '#1c1a2c', 100, 0.24], ['fireescape', '#14121c', 132, 0.45]] },
   desert:   { sky: ['#f08a5a', '#ffc88a', '#fff0c0'], sun: '#fff6d0', clouds: '#ffe8c8', layers: [['cliffs', '#d88a5a', 75, 0.06], ['cliffs', '#b8683e', 108, 0.18], ['rocks', '#8a4a2e', 145, 0.4]], birds: true },
   coast:    { sky: ['#5aa8e8', '#a8dcf4', '#f0f8f0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['cliffs', '#9aa8a0', 80, 0.08], ['sea', '#3a88c8', 130, 0.16], ['hills', '#7ab070', 138, 0.3]], birds: true },
+  falls:    { sky: ['#6ab4e8', '#c8e8f8', '#fff4d0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['mountains', '#8aa8c8', 55, 0.05], ['falls', '#c8e0f0', 70, 0.1], ['sea', '#4a90c0', 128, 0.18], ['hills', '#7ab070', 140, 0.3], ['trees', '#4a8a58', 150, 0.45]], birds: true, mist: true },
+  fallsdusk:{ sky: ['#4a4a98', '#e8888a', '#ffd08a'], sun: '#fff0b0', clouds: '#ffc0b0', layers: [['mountains', '#7a6a9a', 55, 0.05], ['falls', '#b8c8e0', 70, 0.1], ['sea', '#3a6a98', 128, 0.18], ['hills', '#4a6a58', 140, 0.3], ['trees', '#2e5a40', 150, 0.45]], mist: true },
+  fallsnight:{ sky: ['#0c1028', '#1a2458', '#3a4a7a'], moon: true, stars: true, clouds: '#2a3060', layers: [['mountains', '#1e2448', 60, 0.05], ['falls', '#3a5068', 75, 0.1], ['sea', '#1a3a58', 132, 0.2], ['trees', '#101828', 150, 0.45]], mist: true },
+  fallstunnel:{ sky: ['#0e1420', '#1a2838', '#2a4050'], cave: true, dark: true, layers: [['stalactites', '#2a3848', 0, 0.12], ['falls', '#8ab0c8', 40, 0.2], ['caverocks', '#1a242e', 120, 0.35], ['stalactites', '#12181e', 0, 0.5]], mist: true },
   valley:   { sky: ['#7ac0f0', '#bfe4f8', '#fff4d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['mountains', '#a8c0e0', 70, 0.06], ['sea', '#6ab0d8', 120, 0.12], ['hills', '#88c878', 120, 0.22], ['trees', '#5aa060', 145, 0.45]], birds: true },
 };
 const BW = 512;
@@ -324,6 +338,14 @@ function layerCanvas(type, col, baseY, H, seed) {
     let x = 0; while (x < BW + 40) { const w = r.int(60, 120), h = r.int(16, 34);
       for (let i = 0; i < w; i++) { const t = i / w; const hh = Math.round(Math.sin(t * Math.PI) * h); g.fillStyle = col; wrapRect(g, (x + i) % BW, baseY - hh, 1, H); g.fillStyle = type === 'cloudbank' ? '#ffffff' : hi; if (t < 0.5) wrapRect(g, (x + i) % BW, baseY - hh, 1, 2); }
       x += w * 0.6; }
+  } else if (type === 'falls') {
+    g.fillStyle = shade(col, -0.15); g.fillRect(0, baseY + 8, BW, H);
+    for (let i = 0; i < 28; i++) {
+      const x = (r.int(0, BW) + i * 19) % BW, w = r.int(6, 16), h = r.int(50, 90);
+      g.fillStyle = i % 3 ? col : hi;
+      for (let y = 0; y < h; y++) wrapRect(g, x + (y % 3 === 0 ? 1 : 0), baseY - 8 + y, w - (y % 5 === 0 ? 1 : 0), 1);
+    }
+    g.fillStyle = shade(col, 0.35); for (let x = 0; x < BW; x += 3) wrapRect(g, x, baseY - 10 - (x * 3) % 5, 2, 3);
   } else if (type === 'pines' || type === 'trees' || type === 'palms') {
     g.fillRect(0, baseY, BW, H);
     let x = 0; while (x < BW) {

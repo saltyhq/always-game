@@ -6,34 +6,34 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 
 | Ch | Title | Beats | Est. min |
 |---|---|---|---|
-| 1 | First Night | 17 | 41 |
-| 2 | Cloud Nine | 11 | 31 |
-| 3 | The Big Easy | 21 | 46 |
+| 1 | First Night | 17 | 43 |
+| 2 | Cloud Nine | 12 | 32 |
+| 3 | The Big Easy | 23 | 50 |
 | 4 | Cold Cabin | 13 | 30 |
-| 5 | Brooklyn Deli | 22 | 48 |
+| 5 | Brooklyn Deli | 33 | 71 |
 | 6 | Night Watch | 9 | 29 |
 | 7 | The Fall | 10 | 29 |
 | 8 | Separate Ways | 9 | 26 |
 | 9 | Life on the Road | 9 | 22 |
-| 10 | Overgrown | 12 | 38 |
-| | **Main path** | **133** | **~339 min (5.6 h)** |
+| 10 | Overgrown | 12 | 39 |
+| | **Main path** | **147** | **~370 min (6.2 h)** |
 | | Extras: 10 secret rooms + 6 challenges + replays | | ~60 min |
-| | **Total** | | **~6.6 h** |
+| | **Total** | | **~7.2 h** |
 
 ## Chapter 1: First Night (Age 27) - ACT I: TOGETHER
 
 | # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
 |---|---|---|---|---|---|
 | 1 | The Parking Lot | cut | Interactive scene, 18 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later), staged character movement. | Sarah's Rearview Mirror | 2 |
-| 2 | Explore: The Walking Path | explore | Walkable explore space, no enemies: talk to ruiz, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Sarah's Car Air Freshener; Path Map Brochure; Duck Pond Bread Bag; Pool-Hall Charcoal Cap; Black Elastic From the Gearshift | 3 |
-| 3 | Shooters | cut | Interactive scene, 15 lines, either phone taps to advance, 2 shared choices (answers remembered and called back later). | The Shooters Nine Ball | 1 |
-| 4 | Billiards | mini | Versus 8-ball on two phones: drag to aim and set power, turns alternate, physics synced from the host. | The First Cue Chalk | 5 |
-| 5 | Last Call | cut | Interactive scene, 10 lines, either phone taps to advance. | Last-Call Pint Glass | 1 |
-| 6 | 1-1 The Walk Back | level | Co-op platformer (13 sections): boost walls, plates/doors, tosses, NPC ruiz, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Lost Dog Flyer; Walking Path Mile Marker; Police Station Parking Stub; The 8-Ball | 3 |
-| 7 | The Trunk Blanket | cut | Interactive scene, 10 lines, either phone taps to advance, staged character movement. | Trunk Blanket Fringe | 1 |
-| 8 | Stargazing | mini | Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next). Then a shooting star. BOTH tap while it crosses the sky to make a wish together. | The Unspoken Wish | 3.5 |
-| 9 | Under the Stars | cut | Interactive scene, 9 lines, either phone taps to advance. | The Star They Both Picked | 1 |
-| 10 | The Front Step | cut | Interactive scene, 21 lines, either phone taps to advance, staged character movement. | Green Front-Step Lighter | 2 |
+| 2 | Explore: The Walking Path | explore | Walkable explore space, no enemies: talk to ruiz, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Sarah's Car Air Freshener; Path Map Brochure; Duck Pond Bread Bag; Pool-Hall Charcoal Cap; Black Elastic From the Gearshift; Tiny Gold Hoops | 3 |
+| 3 | The Lamp on the Path | cut | Interactive scene, 21 lines, either phone taps to advance, staged character movement. | The Lamp on the Path | 2 |
+| 4 | Shooters | cut | Interactive scene, 17 lines, either phone taps to advance, 2 shared choices (answers remembered and called back later). | The Shooters Nine Ball | 1 |
+| 5 | Billiards | mini | Versus 8-ball on two phones: drag to aim and set power, turns alternate, physics synced from the host. | The First Cue Chalk | 5 |
+| 6 | Last Call | cut | Interactive scene, 15 lines, either phone taps to advance. | Last-Call Pint Glass | 1 |
+| 7 | 1-1 The Walk Back | level | Co-op platformer (13 sections): boost walls, plates/doors, tosses, NPC ruiz, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Lost Dog Flyer; Walking Path Mile Marker; Police Station Parking Stub; The 8-Ball | 3 |
+| 8 | The Field Blanket | cut | Interactive scene, 18 lines, either phone taps to advance, staged character movement. | Trunk Blanket Fringe | 2 |
+| 9 | Stargazing | mini | Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next). Then a shooting star. BOTH tap while it crosses the sky to make a wish together. | The Unspoken Wish | 3.5 |
+| 10 | The Front Step | cut | Interactive scene, 22 lines, either phone taps to advance, staged character movement. | Green Front-Step Lighter | 2 |
 | 11 | 1-2 Hazy Downtown | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC dex, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Shooters Coaster; Shooters Cue Chalk Wrapper; Downtown Bar Matchbook; Chalk Cube (Blue) | 3.5 |
 | 12 | 1-3 Park After Dark | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC nana; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Firefly Jar; Park Bench Plaque; Swing-Set Chain Link | 3.5 |
 | 13 | The Pigeon King | boss | Arena boss: dodge bread-crumb volleys, one hero lures the King low while the other stomps his crown. 3 phases. | The Pigeon King's Crown | 5 |
@@ -42,14 +42,14 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 16 | Brewhaha Open Mic | mini | ON THE MIC: tap when the marker hits the GOLD zone to land the punchline. WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them. | Kit's Open-Mic Microphone | 3.5 |
 | 17 | After the Show | cut | Interactive scene, 8 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Open Mic Sign-Up Sheet | 1 |
 
-**Chapter 1 total: ~41 min, 17 beats.**
+**Chapter 1 total: ~43 min, 17 beats.**
 
 ## Chapter 2: Cloud Nine (Age 28) - ACT I: TOGETHER
 
 | # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
 |---|---|---|---|---|---|
 | 1 | The Rooftop | cut | Interactive scene, 11 lines, either phone taps to advance. | Rooftop String Bulb | 1 |
-| 2 | Explore: The Old Neighborhood | explore | Walkable explore space, no enemies: talk to kit, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Brewhaha Drink Coaster; Laundromat Lost Sock; Neighborhood Cat Treat; Rooftop Plaid Cap; Sunny Yellow Scrunchie | 3 |
+| 2 | Explore: The Old Neighborhood | explore | Walkable explore space, no enemies: talk to kit, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Brewhaha Drink Coaster; Laundromat Lost Sock; Neighborhood Cat Treat; Rooftop Plaid Cap; Sunny Yellow Scrunchie; Thursday Signet | 3 |
 | 3 | 2-1 Rooftop Haze | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC kit, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Rooftop Lawn Chair; Rooftop Lawn Flamingo; Rooftop Radio Dial; Chimney Seedling | 3.5 |
 | 4 | 2-2 Cloud Nine | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Cloud in a Bottle; Cloud Nine Snow Globe; Daydream Paper Plane; Rainbow Shard | 3.5 |
 | 5 | The Garage | cut | Interactive scene, 6 lines, either phone taps to advance. | Dented Ping Pong Ball | 1 |
@@ -59,36 +59,39 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 9 | The Last Chip | mini | TAP your screen as fast as you can to pull it to your side. 16 seconds. | Lupe's Hot Pepper | 3.5 |
 | 10 | Paranoia | boss | Arena boss: a shadow that only takes hits while both heroes stand in light; split up to light both lamps, then strike. | The Lucky Lighter | 5 |
 | 11 | Thursdays | cut | Interactive scene, 7 lines, either phone taps to advance. | Thursday Mix Tape | 1 |
+| 12 | The Last Sunbeam | cut | Interactive scene, 17 lines, either phone taps to advance. | Luna's Collar Tag | 1 |
 
-**Chapter 2 total: ~31 min, 11 beats.**
+**Chapter 2 total: ~32 min, 12 beats.**
 
 ## Chapter 3: The Big Easy (Age 29) - ACT I: TOGETHER
 
 | # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
 |---|---|---|---|---|---|
-| 1 | Arriving in NOLA | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Balcony Beads | 1 |
-| 2 | Explore: Jackson Square | explore | Walkable explore space, no enemies: talk to mae, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Tarot Card: The Lovers; Street Painter's Brush; Beignet Sugar Packet; Black & Gold Trucker; Purple & Gold Bead Tie | 3 |
+| 1 | Arriving in NOLA | cut | Interactive scene, 8 lines, either phone taps to advance, staged character movement. | Balcony Beads | 1 |
+| 2 | Explore: Jackson Square | explore | Walkable explore space, no enemies: talk to mae, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Tarot Card: The Lovers; Street Painter's Brush; Beignet Sugar Packet; Black & Gold Trucker; Purple & Gold Bead Tie; French Market Hoops | 3 |
 | 3 | NO-1 The French Market | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC earl; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Powdered Sugar Beignet; French Market Hot Sauce; Praline in Wax Paper | 3.5 |
-| 4 | Big Earl | cut | Interactive scene, 5 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Big Earl's Practice Mute | 1 |
-| 5 | Second Line | mini | Then answer it note by note. The face under each note says whose phone plays it. Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top. | Second Line Handkerchief | 3.5 |
-| 6 | The Saints Game | cut | Interactive scene, 12 lines, either phone taps to advance, staged character movement. | Saints Game Program | 1 |
-| 7 | Salty Popcorn | mini | Hold and drag on YOUR phone to move YOUR hero under the bucket. Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1. | Too-Salty Popcorn Bucket | 3.5 |
-| 8 | saints_leave | cut | Interactive scene, 5 lines, either phone taps to advance. | The Yellow Penalty Flag | 1 |
-| 9 | NO-2 Stadium Escape | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Foam Finger; Superdome Seat Cushion; Stadium Foam Fleur | 3.5 |
-| 10 | Roxy Strings | cut | Interactive scene, 6 lines, either phone taps to advance, staged character movement. | Chip of Roxy's Rosin | 1 |
-| 11 | Rock Star Busker | mini | James's phone plays along: tap as the notes hit the ring. Sarah's phone hypes the crowd: tap the hearts before they fade. Make her ecstatic! | Roxy's Signed Setlist | 3.5 |
-| 12 | bite | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | The Bite Mark | 1 |
-| 13 | By the River | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Mississippi Skipping Stone | 1 |
-| 14 | The Old Camera | mini | First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you. If either of you moves or lets go, the photo blurs. | The Old-Camera Tintype | 3.5 |
-| 15 | The Raven | cut | Interactive scene, 8 lines, either phone taps to advance. | The Raven's Feather | 1 |
-| 16 | The Raven's Song | mini | TOSSER: tap when the arrow is over his guitar case. LIGHTER: hold your thumb down during the CHORUS, let go on the verses. Swap halfway. | The Raven's Guitar Pick | 3.5 |
-| 17 | NO-3 Garden District Trolley | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Bacon Egg & Cheese Wrapper; Garden District Iron Leaf; Live Oak Acorn | 3.5 |
-| 18 | Breakfast Order | cut | Interactive scene, 4 lines, either phone taps to advance. | Order Slip #23 | 1 |
-| 19 | Bacon, Egg & Cheese | mini | Read the ticket and add the ingredients IN ORDER. Each phone has 4 of the 8. | Hotel Cafe Napkin | 3.5 |
-| 20 | Best Sandwich Ever | cut | Interactive scene, 3 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
-| 21 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
+| 4 | Evie's Stall | cut | Interactive scene, 9 lines, either phone taps to advance, staged character movement. | Evie's Tray Cloth | 1 |
+| 5 | The French Market Ring | mini | Each phone taps a charm: the cat, the star, the moon, or the lucky nine. When you both pick the SAME one and confirm, she sets it. It only counts if you both like it. | The French Market Ring | 3.5 |
+| 6 | Big Earl | cut | Interactive scene, 5 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Big Earl's Practice Mute | 1 |
+| 7 | Second Line | mini | Then answer it note by note. The face under each note says whose phone plays it. Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top. | Second Line Handkerchief | 3.5 |
+| 8 | The Saints Game | cut | Interactive scene, 12 lines, either phone taps to advance, staged character movement. | Saints Game Program | 1 |
+| 9 | Salty Popcorn | mini | Hold and drag on YOUR phone to move YOUR hero under the bucket. Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1. | Too-Salty Popcorn Bucket | 3.5 |
+| 10 | saints_leave | cut | Interactive scene, 5 lines, either phone taps to advance. | The Yellow Penalty Flag | 1 |
+| 11 | NO-2 Stadium Escape | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Foam Finger; Superdome Seat Cushion; Stadium Foam Fleur | 3.5 |
+| 12 | Roxy Strings | cut | Interactive scene, 6 lines, either phone taps to advance, staged character movement. | Chip of Roxy's Rosin | 1 |
+| 13 | Rock Star Busker | mini | James's phone plays along: tap as the notes hit the ring. Sarah's phone hypes the crowd: tap the hearts before they fade. Make her ecstatic! | Roxy's Signed Setlist | 3.5 |
+| 14 | bite | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | The Bite Mark | 1 |
+| 15 | By the River | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Mississippi Skipping Stone | 1 |
+| 16 | The Old Camera | mini | First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you. If either of you moves or lets go, the photo blurs. | The Old-Camera Tintype | 3.5 |
+| 17 | The Raven | cut | Interactive scene, 8 lines, either phone taps to advance. | The Raven's Feather | 1 |
+| 18 | The Raven's Song | mini | TOSSER: tap when the arrow is over his guitar case. LIGHTER: hold your thumb down during the CHORUS, let go on the verses. Swap halfway. | The Raven's Guitar Pick | 3.5 |
+| 19 | NO-3 Garden District Trolley | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Bacon Egg & Cheese Wrapper; Garden District Iron Leaf; Live Oak Acorn | 3.5 |
+| 20 | Breakfast Order | cut | Interactive scene, 4 lines, either phone taps to advance. | Order Slip #23 | 1 |
+| 21 | Bacon, Egg & Cheese | mini | Read the ticket and add the ingredients IN ORDER. Each phone has 4 of the 8. | Hotel Cafe Napkin | 3.5 |
+| 22 | Best Sandwich Ever | cut | Interactive scene, 3 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
+| 23 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
 
-**Chapter 3 total: ~46 min, 21 beats.**
+**Chapter 3 total: ~50 min, 23 beats.**
 
 ## Chapter 4: Cold Cabin (Age 30) - ACT I: TOGETHER
 
@@ -97,7 +100,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 1 | Into the Woods | cut | Interactive scene, 7 lines, either phone taps to advance. | Hank's Cabin Hatchet | 1 |
 | 2 | VT-1 Into the Woods | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC hank; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Perfect Pinecone; Birch Bark Note; Maple Syrup Bucket Tap | 3.5 |
 | 3 | The Cabin | cut | Interactive scene, 7 lines, either phone taps to advance. | Wood-Stove Kettle | 1 |
-| 4 | Explore: The Cabin Clearing | explore | Walkable explore space, no enemies: talk to hank, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Woodpile Splinter; Outhouse Moon Cutout; Snowshoe Strap; Vermont Wool Cap; Red Flannel Scrunchie | 3 |
+| 4 | Explore: The Cabin Clearing | explore | Walkable explore space, no enemies: talk to hank, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Woodpile Splinter; Outhouse Moon Cutout; Snowshoe Strap; Vermont Wool Cap; Red Flannel Scrunchie; Birch-Bark Studs | 3 |
 | 5 | Keep the Fire Going | mini | CHOPPER: tap when the swinging axe is over the log to split kindling. TENDER: feed the stove (left) and tuck the blanket (right). Halfway, you swap jobs. | The Two-Person Blanket | 3.5 |
 | 6 | Too Cold to Sleep | mini | Tap your constellation in order, then catch the shooting star together. | Frost Constellation Sketch | 3.5 |
 | 7 | Frozen Night | cut | Interactive scene, 8 lines, either phone taps to advance. | Cabin Guestbook Page; A Snowflake That Didn't Melt | 1 |
@@ -114,30 +117,41 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 
 | # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
 |---|---|---|---|---|---|
-| 1 | The Brooklyn Deli | cut | Interactive scene, 14 lines, either phone taps to advance. | The Brooklyn Deli Onion | 1 |
-| 2 | Explore: The Deli Block | explore | Walkable explore space, no enemies: talk to rosa, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Corner Bodega Bell; Neighbor's Spare Umbrella; Laundry Quarter Roll; Deli Delivery Trucker; Coiled Phone-Cord Tie | 3 |
-| 3 | BD-1 Three Flights Up | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC vic; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | The Onion Doormat; Third-Floor Mailbox Label; Stairwell Lightbulb | 3.5 |
-| 4 | Moving Day | mini | HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb. At each landing: PIVOT! One end goes high, the other goes low. | The Brooklyn Deli Key | 3.5 |
-| 5 | Third Floor | cut | Interactive scene, 16 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Apartment 3F Key | 1 |
-| 6 | Brookstone Team Realty | cut | Interactive scene, 17 lines, either phone taps to advance, staged character movement. | Brookstone Name Badge | 1 |
-| 7 | David | boss | Arena boss: David preaches "TEAMWORK"; punch his motivational posters back at him, topple the trophy shelf, pop both sides of his ego balloon together. | The Resignation Letter | 5 |
-| 8 | Two Weeks Notice | cut | Interactive scene, 10 lines, either phone taps to advance, staged character movement. | Two Weeks Notice | 1 |
-| 9 | kayak_putin | cut | Interactive scene, 9 lines, either phone taps to advance. | Soggy Preserve Map | 1 |
-| 10 | Down the Preserve | mini | Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat. Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles. | Red Tandem Paddle | 3.5 |
-| 11 | bridge | cut | Interactive scene, 8 lines, either phone taps to advance. | Austin's Waterproof Speaker | 1 |
-| 12 | The Bridge Jump | mini | On your turn: tap at the TOP of the bounce to jump high. Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins. | The Bridge-Jump Photo | 3.5 |
-| 13 | fishing_spot | cut | Interactive scene, 6 lines, either phone taps to advance. | Lucky Red Bobber | 1 |
-| 14 | Gone Fishing | mini | Tap to cast. When the bobber dips (!), tap to hook it. Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low. | Sunfish Polaroid | 3.5 |
-| 15 | kayak_after | cut | Interactive scene, 8 lines, either phone taps to advance. | Heart-Line River Stone | 1 |
-| 16 | spartaints_in | cut | Interactive scene, 6 lines, either phone taps to advance. | Spartaints Apron | 1 |
-| 17 | Spartaints | mini | PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter. LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher. | Gus's Pizza Peel | 3.5 |
-| 18 | spartaints_out | cut | Interactive scene, 6 lines, either phone taps to advance. | Order Ticket #86 | 1 |
-| 19 | Rosa's Dogs | cut | Interactive scene, 11 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Rosa's Dog Whistle | 1 |
-| 20 | Dog Sitting | mini | WALKER: tap to hop the pups over puddles, squirrels and benches. CARETAKER: tap TREAT, FETCH or BATH to match each pup's bubble before it runs out. | Fredrick & Levi's Leashes | 3.5 |
-| 21 | BD-2 Fire Escape Nights | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC walt; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Walt's Drumsticks; Fire Escape Flowerpot; Walt's Guitar Pick | 3.5 |
-| 22 | Onions and Sirens | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | Siren Earplugs | 1 |
+| 1 | The Crossing | cut | Interactive scene, 8 lines, either phone taps to advance. | - | 1 |
+| 2 | Two Passports | mini | A stamp comes down. Tap when it hits the gold box. Both of you have to get stamped. Officer Wren is surprisingly funny about it. | Two Stamped Passports | 3.5 |
+| 3 | Little Falls Lodge | cut | Interactive scene, 5 lines, either phone taps to advance, staged character movement. | The Guest-Suite Key | 1 |
+| 4 | Explore: The Guest Suite Deck | explore | Walkable explore space, no enemies: talk to wren, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Maple Leaf Magnet; Listing Printout; Deck Lantern; Horseshoe Studs | 3 |
+| 5 | The Deck at Night | cut | Interactive scene, 5 lines, either phone taps to advance. | - | 1 |
+| 6 | The Deck at Night | mini | Tap to splash. Hold the screen to lean back and look up. No score to chase. Just a few quiet minutes, together. | Deck Towel, Still Damp | 3.5 |
+| 7 | Behind the Falls | cut | Interactive scene, 7 lines, either phone taps to advance. | Two Yellow Ponchos | 1 |
+| 8 | NF-1 Behind the Falls | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC wren; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | A Stone from Behind the Falls; Tunnel Ticket Stub; A Pocketful of Mist | 3.5 |
+| 9 | The Zip Line We Never Took | cut | Interactive scene, 8 lines, either phone taps to advance. | - | 1 |
+| 10 | The Zip Line We Never Took | mini | Both of you ride side by side. Tilt or tap left and right to keep your balance. Collect mist sparkles. Sarah has been waiting for this one. | Zip Line Tag | 3.5 |
+| 11 | Horseshoe Postcard | cut | Interactive scene, 7 lines, either phone taps to advance. | Horseshoe Falls Postcard | 1 |
+| 12 | The Brooklyn Deli | cut | Interactive scene, 14 lines, either phone taps to advance. | The Brooklyn Deli Onion | 1 |
+| 13 | Explore: The Deli Block | explore | Walkable explore space, no enemies: talk to rosa, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Corner Bodega Bell; Neighbor's Spare Umbrella; Laundry Quarter Roll; Deli Delivery Trucker; Coiled Phone-Cord Tie; Fire-Escape Ring | 3 |
+| 14 | BD-1 Three Flights Up | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC vic; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | The Onion Doormat; Third-Floor Mailbox Label; Stairwell Lightbulb | 3.5 |
+| 15 | Moving Day | mini | HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb. At each landing: PIVOT! One end goes high, the other goes low. | The Brooklyn Deli Key | 3.5 |
+| 16 | Third Floor | cut | Interactive scene, 16 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Apartment 3F Key | 1 |
+| 17 | Brookstone Team Realty | cut | Interactive scene, 17 lines, either phone taps to advance, staged character movement. | Brookstone Name Badge | 1 |
+| 18 | David | boss | Arena boss: David preaches "TEAMWORK"; punch his motivational posters back at him, topple the trophy shelf, pop both sides of his ego balloon together. | The Resignation Letter | 5 |
+| 19 | Two Weeks Notice | cut | Interactive scene, 10 lines, either phone taps to advance, staged character movement. | Two Weeks Notice | 1 |
+| 20 | kayak_putin | cut | Interactive scene, 9 lines, either phone taps to advance. | Soggy Preserve Map | 1 |
+| 21 | Down the Preserve | mini | Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat. Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles. | Red Tandem Paddle | 3.5 |
+| 22 | bridge | cut | Interactive scene, 8 lines, either phone taps to advance. | Austin's Waterproof Speaker | 1 |
+| 23 | The Bridge Jump | mini | On your turn: tap at the TOP of the bounce to jump high. Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins. | The Bridge-Jump Photo | 3.5 |
+| 24 | fishing_spot | cut | Interactive scene, 6 lines, either phone taps to advance. | Lucky Red Bobber | 1 |
+| 25 | Gone Fishing | mini | Tap to cast. When the bobber dips (!), tap to hook it. Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low. | Sunfish Polaroid | 3.5 |
+| 26 | kayak_after | cut | Interactive scene, 8 lines, either phone taps to advance. | Heart-Line River Stone | 1 |
+| 27 | spartaints_in | cut | Interactive scene, 6 lines, either phone taps to advance. | Spartaints Apron | 1 |
+| 28 | Spartaints | mini | PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter. LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher. | Gus's Pizza Peel | 3.5 |
+| 29 | spartaints_out | cut | Interactive scene, 6 lines, either phone taps to advance. | Order Ticket #86 | 1 |
+| 30 | Rosa's Dogs | cut | Interactive scene, 11 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Rosa's Dog Whistle | 1 |
+| 31 | Dog Sitting | mini | WALKER: tap to hop the pups over puddles, squirrels and benches. CARETAKER: tap TREAT, FETCH or BATH to match each pup's bubble before it runs out. | Fredrick & Levi's Leashes | 3.5 |
+| 32 | BD-2 Fire Escape Nights | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC walt; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Walt's Drumsticks; Fire Escape Flowerpot; Walt's Guitar Pick | 3.5 |
+| 33 | Onions and Sirens | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | Siren Earplugs | 1 |
 
-**Chapter 5 total: ~48 min, 22 beats.**
+**Chapter 5 total: ~71 min, 33 beats.**
 
 ## Chapter 6: Night Watch (Age 32) - ACT I: TOGETHER
 
@@ -145,7 +159,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 |---|---|---|---|---|---|
 | 1 | Please Wait | mini | Probably nothing will go wrong. | The 99% Hourglass | 3.5 |
 | 2 | Trouble Downstairs | cut | Interactive scene, 8 lines, either phone taps to advance. | Officer Ruiz's Card | 1 |
-| 3 | Explore: Precinct Plaza | explore | Walkable explore space, no enemies: talk to ruiz, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Junior Detective Badge; Precinct Donut; Neighborhood Watch Whistle; Night Watch Navy Cap; Midnight Claw Clip | 3 |
+| 3 | Explore: Precinct Plaza | explore | Walkable explore space, no enemies: talk to ruiz, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Junior Detective Badge; Precinct Donut; Neighborhood Watch Whistle; Night Watch Navy Cap; Midnight Claw Clip; Night-Shift Studs | 3 |
 | 4 | Thief on the Roofs | mini | TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster. | Thief's Lost Sneaker | 3.5 |
 | 5 | 3-1 Back Alleys | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC ruiz, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Torn Ski Mask; Alley Cat Bell; Spray Can Cap; Case File #27 | 3.5 |
 | 6 | 3-2 Rooftop Chase | level | Co-op platformer (19 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Rooftop Antenna Bit; Rooftop Pigeon Band; Water Tower Bolt | 4 |
@@ -177,7 +191,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
 |---|---|---|---|---|---|
 | 1 | The Goodbye | cut | Interactive scene, 16 lines, either phone taps to advance. | One-Way Train Ticket | 1 |
-| 2 | Explore: The Station Platform | explore | Walkable explore space, no enemies: talk to conductor, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Platform Penny, Flattened; Station Clock Key; Window Fog Heart; Station Tweed Cap; The One She Mailed Him | 3 |
+| 2 | Explore: The Station Platform | explore | Walkable explore space, no enemies: talk to conductor, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Platform Penny, Flattened; Station Clock Key; Window Fog Heart; Station Tweed Cap; The One She Mailed Him; Platform Drop Earrings | 3 |
 | 3 | 5-1 Two Roads | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC conductor, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Platform Clock Hand; Station Platform Pigeon Snack; Departure Board Letter; Lost Glove | 3.5 |
 | 4 | The Phone Call | cut | Interactive scene, 10 lines, either phone taps to advance. | Lucky Phone Quarter | 1 |
 | 5 | Long Distance Duet | mini | First you take turns. At the end, the pink notes need both of you at once. | The Song They Both Hummed | 3.5 |
@@ -195,7 +209,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 1 | Hit the Road | cut | Interactive scene, 13 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later), staged character movement. | Tiny Van Keychain | 1 |
 | 2 | RD-1 Desert Highway | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC nell; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Fuzzy Dice; Desert Roadrunner Feather; Little Cactus in a Can | 3.5 |
 | 3 | Roadside Diner | cut | Interactive scene, 9 lines, either phone taps to advance. | Nell's Cherry Pie Slice | 1 |
-| 4 | Explore: The Diner Lot | explore | Walkable explore space, no enemies: talk to nell, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Neon Diner Letter; Jukebox Song Card; Road Trip Sunglasses; Road-Trip Trucker; Sky Bandana Tie | 3 |
+| 4 | Explore: The Diner Lot | explore | Walkable explore space, no enemies: talk to nell, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Neon Diner Letter; Jukebox Song Card; Road Trip Sunglasses; Road-Trip Trucker; Sky Bandana Tie; Road-Trip Pinky Ring | 3 |
 | 5 | Road Trip | mini | Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats. | The Postcard Box | 3.5 |
 | 6 | Miles and Miles | cut | Interactive scene, 13 lines, either phone taps to advance. | State-Line Postcards | 1 |
 | 7 | RD-3 Redwood Giants | level | Co-op platformer (19 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Redwood Bark Rubbing; Redwood Cone; Fern Fossil | 4 |
@@ -217,9 +231,9 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 7 | 6-4 The Last Mile | level | Co-op platformer (20 sections): boost walls, plates/doors, tosses; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Valley Map; Valley Fence Post Nail; Luna's Paw Print | 4.5 |
 | 8 | The Collapse | boss | Arena boss: the crumbling old world; climb falling platforms together, hit the cracked core when both are up. | The Seed Packet | 5 |
 | 9 | The Cottage | cut | Interactive scene, 8 lines, either phone taps to advance. | Sunflower by the Door | 1 |
-| 10 | Explore: The Cottage Garden | explore | Walkable explore space, no enemies: talk to lupe, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Garden Trowel; Watering Can Rose; Luna's Garden Stone; Garden Straw Cap; Daisy Hair Tie | 3 |
+| 10 | Explore: The Cottage Garden | explore | Walkable explore space, no enemies: talk to lupe, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Garden Trowel; Watering Can Rose; Luna's Garden Stone; Garden Straw Cap; Daisy Hair Tie; Cottage Garden Studs | 3 |
 | 11 | Tomatoes & Mashed Potatoes | mini | PICKER: tap the RED tomatoes. Green ones aren't ready yet. MASHER: tap to mash the potatoes. Steady! Too fast and it splats. Halfway, you swap. | Lupe's Recipe Card | 3.5 |
-| 12 | Always | cut | Interactive scene, 41 lines, either phone taps to advance, staged character movement. | The Last Postcard | 3 |
+| 12 | Always | cut | Interactive scene, 45 lines, either phone taps to advance, staged character movement. | The Last Postcard | 4 |
 
-**Chapter 10 total: ~38 min, 12 beats.**
+**Chapter 10 total: ~39 min, 12 beats.**
 

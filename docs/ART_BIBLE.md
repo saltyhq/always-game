@@ -25,9 +25,9 @@
 |---|---|---|---|---|
 | 1 First Night | coral #ff9a7a | meadow, city | dusk, rooftop, park at night | police station, Shooters pool hall; hub The Walking Path |
 | 2 Cloud Nine | lilac #c8a0ff | city, night, haze | rooftop, cloud nine, munchies | Puerta Vallarta; hub The Old Neighborhood |
-| 3 The Big Easy | apricot #ffb05a | city, meadow | NOLA, stadium, Garden District | French Market, stadium, green streetcar; hub Jackson Square |
+| 3 The Big Easy | apricot #ffb05a | city, meadow | NOLA, stadium, Garden District; later: falls / fallsdusk / fallsnight / fallstunnel | French Market, stadium, green streetcar; hub Jackson Square |
 | 4 Cold Cabin | rust #c8603a | autumn, snow | Vermont woods, Vermont snow | primitive cabin; hub The Cabin Clearing |
-| 5 Brooklyn Deli | mint #9ae86a | city, night | deli night, stairwell | "Brooklyn Deli" storefront; hub The Deli Block |
+| 5 Brooklyn Deli + Niagara summer | mint #9ae86a | city, night | deli night, stairwell | "Brooklyn Deli" storefront; hub The Deli Block |
 | 6 Night Watch | night blue #7ab0ff | night, city | alley, rooftop, docks | police plaza; hub Precinct Plaza |
 | 7 The Fall | dust #c09070 | meadow, cave, city, highland | quarry, cave, munchies, climb | Lupe's; hub Lupe's Street |
 | 8 Separate Ways | slate #90a8c8 | highland, meadow | station, storm, dawn road | train station; hub The Station Platform |

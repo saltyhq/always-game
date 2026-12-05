@@ -35,3 +35,25 @@ export const HAIR_TIES = [
   { id: 't310', name: 'Daisy Hair Tie', ch: 10, shape: 'hairtie', c1: '#ffffff', c2: '#ffd76a', lore: 'From the cottage garden. Every hair tie lives on James\'s wrist now.' },
 ];
 export function ownedTies(progress) { const a = new Set(progress.artifacts || []); return HAIR_TIES.map((c, i) => (!c.id || a.has(c.id)) ? i : -1).filter(i => i >= 0); }
+
+// Sarah's rings and earrings: one hidden in most chapter hubs, plus the custom French Market ring from Evie's stall.
+// Orange and green stay reserved for health hearts, so jewelry uses gold, silver, rose, cream and jewel tones.
+export const JEWELS = [
+  { id: 'j301', name: 'Tiny Gold Hoops', ch: 1, kind: 'earring', shape: 'hoop', c1: '#e8c878', c2: '#fff6e0', lore: 'The little hoops she wore to the parking lot. She takes them off to sleep and never remembers where.' },
+  { id: 'j302', name: 'Thursday Signet', ch: 2, kind: 'ring', shape: 'ring', c1: '#c8c8d0', c2: '#fff6e0', lore: 'A cheap silver band from a street cart after ping pong. She twists it when she is thinking.' },
+  { id: 'j303', name: 'French Market Hoops', ch: 3, kind: 'earring', shape: 'hoop', c1: '#d8b04a', c2: '#9a4ad0', lore: 'Simple gold hoops from a tray in Jackson Square, an hour before the custom one. She bought both.' },
+  { id: 'j304', name: 'Birch-Bark Studs', ch: 4, kind: 'earring', shape: 'earring', c1: '#e8dcc4', c2: '#8a5a3a', lore: 'Hank carved them from a fallen birch. Slightly itchy. Extremely Vermont.' },
+  { id: 'j311', name: 'Horseshoe Studs', ch: 'NF', kind: 'earring', shape: 'earring', c1: '#c8d0e0', c2: '#7ab8e8', lore: 'Little silver horseshoes from a rack at the lodge. She said they were lucky. The zip line later agreed.' },
+  { id: 'j305', name: 'Fire-Escape Ring', ch: 5, kind: 'ring', shape: 'ring', c1: '#c8904a', c2: '#8a4a2a', lore: 'A thin copper band from the fire escape. Resized with pliers and a lot of hope.' },
+  { id: 'j306', name: 'Night-Shift Studs', ch: 6, kind: 'earring', shape: 'earring', c1: '#c8d0ff', c2: '#3a5a9a', lore: 'Small, dark, and they stay in through a chase. Night-shift jewelry.' },
+  { id: 'j308', name: 'Platform Drop Earrings', ch: 8, kind: 'earring', shape: 'earring', c1: '#b49ae0', c2: '#fff6e0', lore: 'She wore them to the station. They caught the light when she turned around one last time.' },
+  { id: 'j309', name: 'Road-Trip Pinky Ring', ch: 9, kind: 'ring', shape: 'ring', c1: '#d8a0c8', c2: '#fff6e0', lore: 'Picked up at a rest-stop case in Wyoming. Forty states of sun, still shiny.' },
+  { id: 'j310', name: 'Cottage Garden Studs', ch: 10, kind: 'earring', shape: 'earring', c1: '#fff6e0', c2: '#ffd76a', lore: 'Little daisies. She wears them to pick tomatoes. James pretends not to notice how they catch the sun.' },
+];
+export function ownedJewels(progress) { const a = new Set(progress.artifacts || []); return JEWELS.filter(j => a.has(j.id)); }
+export const JEWEL_CHARMS = [
+  { id: 'cat', name: 'the little black cat', ring: 'a slim gold band with a tiny black cat charm', wish: 'Luna would have approved. She is judging it from the next sunbeam.' },
+  { id: 'star', name: 'the shooting star', ring: 'a slim gold band with a tiny star charm', wish: 'The same star as the field by the path. She never took it off.' },
+  { id: 'moon', name: 'the crescent moon', ring: 'a slim silver band with a little moon charm', wish: 'It catches every streetlight. James notices. Every time.' },
+  { id: 'nine', name: 'the lucky nine', ring: 'a slim gold band with a tiny nine-ball charm', wish: 'Loser buys the next round, forever. The charm says so.' },
+];
