@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch9",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T09:18:56.735Z",
+ "at": "2026-12-05T09:26:04.995Z",
  "records": [
   {
    "key": "9-0",
@@ -42,12 +42,82 @@
    "id": "campfire",
    "forced": false,
    "sec": 2.1
+  },
+  {
+   "key": "9-4",
+   "type": "mini",
+   "id": "drive",
+   "forced": false,
+   "sec": 194.8
+  },
+  {
+   "key": "9-5",
+   "type": "level",
+   "id": "6-3",
+   "forced": false,
+   "sec": 6.4
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "9-6",
+   "type": "level",
+   "id": "6-4",
+   "forced": false,
+   "sec": 6.3
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "9-7",
+   "type": "boss",
+   "id": "collapse",
+   "forced": false,
+   "sec": 31.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "9-8",
+   "type": "cut",
+   "id": "cottage",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "9-9",
+   "type": "level",
+   "id": "HUB-10",
+   "forced": true,
+   "sec": 179
   }
  ],
  "softlocks": [
   {
    "key": "9-2",
    "what": "secret door s10 did not open"
+  },
+  {
+   "key": "9-9",
+   "type": "level",
+   "id": "HUB-10",
+   "what": "stuck 178s in LevelScene phase=undefined",
+   "diag": {
+    "gdesc": "{\"s\":\"step\",\"ci\":9,\"si\":9}",
+    "gsc": "LevelScene"
+   }
   }
  ],
  "desyncs": [],
@@ -75,6 +145,42 @@
   {
    "key": "9-3",
    "ms": 2
+  },
+  {
+   "key": "9-4",
+   "ms": 1
+  },
+  {
+   "key": "9-5",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "9-6",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "9-7",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "9-8",
+   "ms": 1
+  },
+  {
+   "key": "9-9",
+   "ms": 1
   }
  ],
  "rttS": [
@@ -85,8 +191,116 @@
   {
    "h": 81,
    "g": 100
+  },
+  {
+   "h": 81,
+   "g": 102
+  },
+  {
+   "h": 81,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 83,
+   "g": 101
+  },
+  {
+   "h": 85,
+   "g": 101
+  },
+  {
+   "h": 80,
+   "g": 101
+  },
+  {
+   "h": 80,
+   "g": 101
+  },
+  {
+   "h": 81,
+   "g": 102
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 102
+  },
+  {
+   "h": 80,
+   "g": 101
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 103
+  },
+  {
+   "h": 80,
+   "g": 101
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 81,
+   "g": 101
+  },
+  {
+   "h": 82,
+   "g": 101
+  },
+  {
+   "h": 82,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 101
+  },
+  {
+   "h": 79,
+   "g": 100
+  },
+  {
+   "h": 81,
+   "g": 109
+  },
+  {
+   "h": 81,
+   "g": 100
+  },
+  {
+   "h": 80,
+   "g": 104
+  },
+  {
+   "h": 81,
+   "g": 101
   }
  ],
- "lastKey": "9-4",
+ "lastKey": "results::9",
  "checkpoint": "chapter-change"
 }
