@@ -26,27 +26,27 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 |---|---|---|---|---|---|
 | 1 | The Parking Lot | cut | Farmington Canal Heritage Trail lot, Sarah waiting in her car, Officer Ruiz by the station. 1 shared choice. Ends with "Quick walk?" | Sarah's Rearview Mirror | 2 |
 | 2 | Explore: Farmington Canal Trail | explore | Walkable trailhead, no enemies: talk to Ruiz, find 3 keepsakes, walk on when ready. (No Luna yet.) | Sarah's Car Air Freshener; Path Map Brochure; Duck Pond Bread Bag; Pool-Hall Charcoal Cap | 3 |
-| 3 | 1-1 The Canal Trail | level | The quick walk, dusk. Co-op platformer (13 sections), Ruiz cameo, secret door. (No Luna yet.) | Lost Dog Flyer; Canal Trail Mile Marker; Police Station Parking Stub | 3.5 |
-| 4 | The Canal Trail (decide on pool) | cut | ~10 short lines: banter, "matching set", James suggests Shooters, Sarah drives. | - | 1 |
-| 5 | The Longest Red Light | cut | FIRST KISS in Sarah's car at a red light. Windshield view; the light turns green, nobody notices, HONNNK, "Best red light of my life." Camera respectfully looks away. | The Longest Red Light | 1 |
-| 6 | Shooters | cut | Interactive scene, 2 shared choices. "Not a word about the red light." | The Shooters Nine Ball | 1.5 |
-| 7 | Billiards | mini | Versus 8-ball on two phones. | The First Cue Chalk | 5 |
-| 8 | Last Call | cut | 5 lines: waters on the house, two drinks over three games. | Last-Call Pint Glass | 0.5 |
-| 9 | Back at the Lot | cut | Short careful drive back to the trail lot; the cruiser is gone. Blanket in the trunk. Kept light and implied, no driving mechanic. | - | 1 |
-| 10 | The Field Blanket | cut | Night, stars, calm. Blanket in the field right next to the trail. The gentle closing beat of the first night. | Trunk Blanket Fringe | 2 |
-| 11 | Stargazing | mini | Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next). Then a shooting star. BOTH tap while it crosses the sky to make a wish together. | The Unspoken Wish | 3.5 |
-| 12 | Small World | cut | They split up for ten minutes: James runs 5 min to HIS sister's for an overnight bag, work boots. | - | 0.5 |
-| 13 | The White Stoop | cut | Sarah waits on the steps of her sister's condo: the end unit, far right, of a row of 7 connected white condos, a chimney on each, smoking. James walks up with his bag; "small world"; their first smoke together on the stoop. | Green Front-Step Lighter | 2 |
-| 14 | 1-2 Hazy Downtown | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC dex, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Shooters Coaster; Shooters Cue Chalk Wrapper; Downtown Bar Matchbook; Chalk Cube (Blue) | 3.5 |
-| 15 | 1-3 Park After Dark | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC nana; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Firefly Jar; Park Bench Plaque; Swing-Set Chain Link | 3.5 |
-| 16 | The Pigeon King | boss | Arena boss: dodge bread-crumb volleys, one hero lures the King low while the other stomps his crown. 3 phases. | The Pigeon King's Crown | 5 |
+| 3 | 1-1 The Canal Trail | level | The start of the quick walk, golden early evening. Co-op platformer (13 sections), Ruiz cameo, secret door. (No Luna yet.) | Lost Dog Flyer; Canal Trail Mile Marker; Police Station Parking Stub | 3.5 |
+| 4 | 1-2 Old Lock 12 | level | The walk continues at sunset past the old canal lock: co-op platformer (12 sections), Nana on her evening walk ("Are we holding hands yet?"), hidden secret door (Under the Old Rail Bridge). | Lock 12 Postcard; Smooth Canal Stone; Lock Keeper's Brochure | 4 |
+| 5 | 1-3 Fireflies on the Towpath | level | Dusk into twilight, fireflies and first stars: co-op platformer (13 sections), 2 keepsakes in side pockets. | Firefly Jar; Trail Bench Plaque; Cattail | 4 |
+| 6 | The Pigeon King | boss | A crowned pigeon has claimed the only bench on the trail (dusk): dodge crumb volleys, lure him low, stomp the crown. 3 phases, quicker (7 HP). | The Pigeon King's Crown | 4 |
+| 7 | The Canal Trail (decide on pool) | cut | ~10 short lines: banter, "matching set", James suggests Shooters, Sarah drives. | - | 1 |
+| 8 | The Longest Red Light | cut | FIRST KISS in Sarah's car at a red light. Windshield view; the light turns green, nobody notices, HONNNK, "Best red light of my life." Camera respectfully looks away. | The Longest Red Light | 1 |
+| 9 | Shooters | cut | Interactive scene, 2 shared choices. "Not a word about the red light." | The Shooters Nine Ball | 1.5 |
+| 10 | Billiards | mini | Versus 8-ball on two phones. | The First Cue Chalk | 5 |
+| 11 | Last Call | cut | 5 lines: waters on the house, two drinks over three games. | Last-Call Pint Glass | 0.5 |
+| 12 | Back at the Lot | cut | Short careful drive back to the trail lot; the cruiser is gone. Blanket in the trunk. Kept light and implied, no driving mechanic. | - | 1 |
+| 13 | The Field Blanket | cut | Night, stars, calm. Blanket in the field right next to the trail. The gentle closing beat of the first night. | Trunk Blanket Fringe | 2 |
+| 14 | Stargazing | mini | Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next). Then a shooting star. BOTH tap while it crosses the sky to make a wish together. | The Unspoken Wish | 3.5 |
+| 15 | Small World | cut | They split up for ten minutes: James runs 5 min to HIS sister's for an overnight bag, work boots. | - | 0.5 |
+| 16 | The White Stoop | cut | Sarah waits on the steps of her sister's condo: the end unit, far right, of a row of 7 connected white condos, a chimney on each, smoking. James walks up with his bag; "small world"; their first smoke together on the stoop. | Green Front-Step Lighter | 2 |
 | 17 | Lights Out | cut | Back up the white steps; the fireplace still glowing; a window goes dark; "the camera respectfully looks away." | - | 0.5 |
 | 18 | Off to Work | cut | 6:40 AM on the stoop: James heads off to his landscaping job on zero sleep; Sarah asks for a real date. | Morning-After Coffee | 1 |
 | 19 | Brewhaha | cut | Interactive scene, 11 lines, either phone taps to advance. | Brewhaha Ticket Stub | 1 |
 | 20 | Brewhaha Open Mic | mini | ON THE MIC: tap when the marker hits the GOLD zone to land the punchline. WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them. | Kit's Open-Mic Microphone | 3.5 |
 | 21 | After the Show | cut | Interactive scene, 8 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Open Mic Sign-Up Sheet | 1 |
 
-**Chapter 1 total: ~45 min, 21 beats.** (Opening reordered Dec 5 per Jim: trail walk, pool decision, red-light first kiss, billiards, drive back, blanket under the stars; then the split run, the white stoop, a hazy lap of the park, lights out, and off to landscaping in the morning.)
+**Chapter 1 total: ~42 min, 21 beats.** (Dec 5, Jim: levels 1-2, 1-3 and the Pigeon King ARE the canal trail walk, golden hour > sunset > dusk, before the pool decision; no late lap between the stoop and the sleepover.) (Opening reordered Dec 5 per Jim: trail walk, pool decision, red-light first kiss, billiards, drive back, blanket under the stars; then the split run, the white stoop, a hazy lap of the park, lights out, and off to landscaping in the morning.)
 
 ## Chapter 2: Cloud Nine (Age 28) - ACT I: TOGETHER
 

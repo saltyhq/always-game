@@ -39,9 +39,9 @@ ok('E5', 'Please Wait: the stuck loading screen that needs both players', await 
 const bis = await p.evaluate(async () => { const { SCENES } = await import('./js/story.js'); const s = JSON.stringify(SCENES.dogsit || {}); return /biscuit/i.test(s); });
 const pups = await p.evaluate(async () => (await import('./js/minis.js')).DEFS.dogs ? true : false);
 ok('E6', 'Biscuit cameo (dog-sitting scene + mini)', bis && pups, 'Ch5 dog sitting');
-// E7: Luna's arc - alive cat in chapters I-II, tap-to-revive angel from chapter III on (every stage)
-const luna = await p.evaluate(async () => { const { lunaForm, LUNA_ANGEL_CH } = await import('./js/companions.js'); return [lunaForm(0), lunaForm(1), lunaForm(2), lunaForm(9), LUNA_ANGEL_CH]; });
-ok('E7', 'Luna arc: ' + luna.slice(0, 4).join(' > ') + ' (angel from ch ' + (luna[4] + 1) + ')', luna[0] === 'cat' && luna[1] === 'cat' && luna[2] === 'angel' && luna[3] === 'angel', 'companions.lunaForm');
+// E7: Luna's arc - alive cat (at home only) through the Deli chapter (V), angel from chapter VI on
+const luna = await p.evaluate(async () => { const { lunaForm, LUNA_ANGEL_CH } = await import('./js/companions.js'); return [lunaForm(0), lunaForm(4), lunaForm(5), lunaForm(9), LUNA_ANGEL_CH]; });
+ok('E7', 'Luna arc: ' + luna.slice(0, 4).join(' > ') + ' (angel from ch ' + (luna[4] + 1) + ')', luna[0] === 'cat' && luna[1] === 'cat' && luna[2] === 'angel' && luna[3] === 'angel' && luna[4] === 5, 'companions.lunaForm');
 // E8: credits thank the players ("Now go text your friend.")
 await p.evaluate(() => app.goto({ s: 'credits' })); await p.waitForTimeout(600);
 const cr = await p.evaluate(async () => { const src = await (await fetch('js/ui.js')).text(); return src.includes('Now go text your friend.') && app.scene.constructor.name === 'CreditsScene'; });

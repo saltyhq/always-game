@@ -289,6 +289,9 @@ export function building(kind) {
 export const BGS = {
   park:     { sky: ['#ffd9b8', '#ffc7c2', '#c9b8f0'], sun: '#fff1c8', clouds: '#fff6ee', layers: [['mountains', '#b8a8d8', 70, 0.08], ['hills', '#94c0a0', 100, 0.18], ['pines', '#5e9a72', 120, 0.32], ['trees', '#4a8a5e', 140, 0.5]] },
   dusk:     { sky: ['#5a4a8a', '#e88a8a', '#ffd08a'], sun: '#ffe8a8', clouds: '#ffc0b0', layers: [['skyline', '#7a5a8a', 70, 0.1], ['skylineLit', '#4e3a68', 100, 0.22], ['trees', '#3e5a5e', 140, 0.45]] },
+  canal:    { sky: ['#7a8ac8', '#f0b08a', '#ffe0a0'], sun: '#fff0b8', clouds: '#ffd8c0', layers: [['hills', '#8a7a9a', 85, 0.1], ['pines', '#5a7a5a', 112, 0.28], ['trees', '#3e6a4e', 140, 0.5]] },
+  sunset:   { sky: ['#6a5a9a', '#e8889a', '#ffc88a'], sun: '#ffe0a0', clouds: '#ffb8b0', layers: [['hills', '#8a6a8a', 88, 0.1], ['pines', '#5a5a72', 114, 0.28], ['trees', '#3e5052', 140, 0.5]] },
+  twilight: { sky: ['#2a2458', '#6a4a8a', '#e08898'], stars: true, clouds: '#a8708a', layers: [['hills', '#4a3a6a', 90, 0.12], ['pines', '#2e3456', 115, 0.3], ['trees', '#22304a', 140, 0.5]], fireflies: true },
   parknight:{ sky: ['#1e1a40', '#3a3070', '#6a5aa0'], moon: true, stars: true, clouds: '#5a5090', layers: [['hills', '#2e2a58', 90, 0.12], ['pines', '#22284a', 115, 0.3], ['trees', '#1a2038', 140, 0.5]], fireflies: true },
   rooftop:  { sky: ['#14123a', '#2e2a6a', '#7a5aa0'], moon: true, stars: true, clouds: '#6a5a9a', layers: [['skylineLit', '#3a3068', 80, 0.1], ['skylineLit', '#262048', 110, 0.25], ['rooftops', '#1c1834', 140, 0.45]] },
   cloud9:   { sky: ['#a8d8ff', '#f0c8ff', '#ffe0f0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['cloudbank', '#ffffff', 90, 0.1], ['cloudbank', '#f8e8ff', 120, 0.25], ['cloudbank', '#f0d8f8', 150, 0.45]], haze: true },

@@ -8,6 +8,8 @@ await p.evaluate(() => { localStorage.removeItem('always_progress'); app.mode = 
 const find = (type, id) => p.evaluate(async ([type, id]) => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === type && s[1] === id); if (si >= 0) return [ci, si]; } return null; }, [type, id]);
 const res = {};
 res.ch1 = await p.evaluate(async () => (await import('./js/campaign.js')).CHAPTERS[0].steps.slice(0, 10).map(s => s[1]).join(' > '));
+res.ch1full = await p.evaluate(async () => (await import('./js/campaign.js')).CHAPTERS[0].steps.map(s => s[1]).join(' > '));
+res.ch1ok = res.ch1full.startsWith('intro > HUB-1 > 1-1 > 1-2 > 1-3 > pigeon > trail_walk > car_kiss > shooters > billiards > afterpool > lot_back > stars > stars > his_bag > frontstep > sleepover > ch1end') ? 'ok' : 'FAIL';
 res.ch2tail = await p.evaluate(async () => (await import('./js/campaign.js')).CHAPTERS[1].steps.slice(-3).map(s => s[1]).join(' > '));
 for (const [id, shots, keep] of [['trail_walk', [[3, 'walk']], null], ['car_kiss', [[1, 'red'], [6, 'kiss'], [8, 'green'], [10, 'honk']], 'm416'], ['afterpool', [], null], ['lot_back', [[2, 'lot']], null], ['luna_meet', [[3, 'aloof']], null], ['deli_home', [[13, 'sunny'], [15, 'lap']], null], ['stars', [[3, 'trunk'], [8, 'lie'], [13, 'wish']], null], ['his_bag', [[2, 'bag']], null], ['frontstep', [[1, 'wait'], [3, 'arrive'], [10, 'smoke']], null], ['sleepover', [[4, 'fade']], null], ['ch1end', [[4, 'morning']], null], ['luna_goodbye', [[4, 'vigil'], [7, 'angel']], 'm417']]) {
   const st = await find('cut', id); if (!st) { res[id] = 'MISSING STEP'; continue; }

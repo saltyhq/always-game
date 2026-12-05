@@ -26,7 +26,7 @@ const cut = await find('cut', 'shooters'); await p.evaluate(([ci, si]) => { app.
 const tug = await find('mini', 'tug'); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.desc = { s: 'step', ci, si }; app.miniDone('tug', {}); }, tug); await p.waitForTimeout(300);
 res.cutMini = await p.evaluate(() => ['m002', 'm051'].map(id => [id, app.progress.artifacts.includes(id)]));
 // results with keepsakes, map pips, album
-await p.evaluate(() => app.goto({ s: 'results', sum: { gotGems: 40, gemsTotal: 62, time: 301, revives: 1, artifact: 'a02', keeps: ['m103'], keepsTotal: 2 }, title: '1-2 Hazy Downtown', ci: 0, si: 9 })); await p.waitForTimeout(2000); await shot('results-keepsakes');
+await p.evaluate(() => app.goto({ s: 'results', sum: { gotGems: 40, gemsTotal: 62, time: 301, revives: 1, artifact: 'a02', keeps: ['m103'], keepsTotal: 2 }, title: '1-2 Old Lock 12', ci: 0, si: 9 })); await p.waitForTimeout(2000); await shot('results-keepsakes');
 await p.evaluate(() => app.goto({ s: 'map', ci: 0 })); await p.waitForTimeout(800); await shot('map-pips');
 await p.evaluate(() => app.goto({ s: 'journal' })); await p.waitForTimeout(600); await p.evaluate(() => { app.scene.page = 0; app.scene.sel = 'm002'; }); await p.waitForTimeout(500); await shot('album-ch1-keepsake');
 await p.evaluate(() => { app.scene.page = 2; app.scene.sel = null; }); await p.waitForTimeout(500); await shot('album-ch3-grid');

@@ -4,7 +4,7 @@ export const ACTS = ['ACT I: TOGETHER', 'ACT II: APART', 'ACT III: HOME'];
 
 export const CHAPTERS = [
   { id: 1, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
-    steps: [['cut', 'intro'], ['level', '1-1'], ['cut', 'trail_walk'], ['cut', 'car_kiss'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['cut', 'lot_back'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'his_bag'], ['cut', 'frontstep'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'sleepover'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
+    steps: [['cut', 'intro'], ['level', '1-1'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'trail_walk'], ['cut', 'car_kiss'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['cut', 'lot_back'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'his_bag'], ['cut', 'frontstep'], ['cut', 'sleepover'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
   { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
     steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'luna_meet'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end']] },
   { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'nola', color: '#ffb05a',
@@ -27,10 +27,10 @@ export const CHAPTERS = [
 
 // Enemy slots per level: [e, f, j, k]
 export const LEVELS = {
-  '1-1': { name: 'The Canal Trail', ts: 'meadow', bg: 'dusk', noLuna: true, npcKey: 'ruiz_trail', en: ['critter', 'bee', 'frog', 'pigeon'], len: 13, mix: { flow: 6, coop: 3 }, tutorial: true,
+  '1-1': { name: 'The Canal Trail', ts: 'meadow', bg: 'canal', noLuna: true, npcKey: 'ruiz_trail', en: ['critter', 'bee', 'frog', 'pigeon'], len: 13, mix: { flow: 6, coop: 3 }, tutorial: true,
     sig: ['boostwall', 'plategate', 'tosstower'], police: true, npc: 'ruiz', artifact: 'a01', secret: 's01', music: 'ch1' },
-  '1-2': { name: 'Hazy Downtown', ts: 'city', bg: 'rooftop', haze: 1, grav: 0.88, en: ['pigeon', 'bee', 'frog', 'critter'], len: 16, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['heavycrate', 'split'], npc: 'dex', artifact: 'a02', secret: 's02', music: 'ch1', pv: true },
-  '1-3': { name: 'Park After Dark', ts: 'meadow', bg: 'parknight', en: ['critter', 'bee', 'frog', 'snail'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridgebutton', 'cratestep'], npc: 'nana', artifact: 'a03', music: 'ch1' },
+  '1-2': { name: 'Old Lock 12', ts: 'meadow', bg: 'sunset', noLuna: true, en: ['pigeon', 'bee', 'frog', 'critter'], len: 12, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['heavycrate', 'split'], npc: 'nana', npcKey: 'nana_trail', artifact: 'a02', secret: 's02', music: 'ch1' },
+  '1-3': { name: 'Fireflies on the Towpath', ts: 'meadow', bg: 'twilight', noLuna: true, en: ['critter', 'bee', 'frog', 'snail'], len: 13, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['bridgebutton', 'cratestep'], artifact: 'a03', music: 'ch1' },
   '2-1': { name: 'Rooftop Haze', ts: 'night', bg: 'rooftop', en: ['puff', 'bee', 'frog', 'puff'], len: 16, grav: 0.8, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['tosstower', 'doubleplate'], npc: 'kit', artifact: 'a04', secret: 's03', music: 'ch2' },
   '2-2': { name: 'Cloud Nine', ts: 'haze', bg: 'cloud9', en: ['puff', 'bee', 'frog', 'wisp'], len: 17, grav: 0.62, mix: { flow: 6, coop: 2, solo: 1, hard: 1 }, sig: ['spring', 'mover', 'split2'], artifact: 'a05', secret: 's04', music: 'ch2' },
   '2-3': { name: 'Munchies Run', ts: 'city', bg: 'munchies', en: ['critter', 'pigeon', 'frog', 'snail'], len: 17, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['heavycrate', 'bridgebutton'], pvEnd: true, npc: 'lupe', artifact: 'a06', music: 'ch2' },
@@ -61,7 +61,7 @@ export const LEVELS = {
 };
 
 export const BOSSES = {
-  pigeon: { name: 'The Pigeon King', sub: 'Lord of the Park Benches (3 AM)', ts: 'meadow', bg: 'parknight', hp: 9, music: 'boss_pigeon', key: 'k3' },
+  pigeon: { name: 'The Pigeon King', sub: 'Lord of the Trail Benches (Dusk)', ts: 'meadow', bg: 'twilight', hp: 7, music: 'boss_pigeon', key: 'k3' },
   paranoia: { name: 'Paranoia', sub: 'It Comes at 3 AM', ts: 'haze', bg: 'cloud9', hp: 8, music: 'boss_paranoia', key: 'k4' },
   kingpin: { name: 'Big Sal, the Kingpin', sub: 'Owns Half the Docks', ts: 'night', bg: 'docks', hp: 10, music: 'boss_crime', key: 'k5' },
   weight: { name: 'The Weight', sub: 'Everything That Holds You Down', ts: 'cave', bg: 'cave', hp: 9, music: 'boss_weight', key: 'k6', dark: true },
@@ -73,7 +73,7 @@ export const BOSSES = {
 // Secret co-op puzzle rooms (entered through hidden doors). Each is a chain of puzzle chunks.
 export const SECRETS = {
   s01: { name: 'The Lost Ball Room', ts: 'meadow', bg: 'park', chunks: ['boostwall', 'cratestep'], artifact: 'a20' },
-  s02: { name: 'Back of the Pool Hall', ts: 'city', bg: 'dusk', chunks: ['heavycrate', 'plategate'], artifact: 'a21' },
+  s02: { name: 'Under the Old Rail Bridge', ts: 'meadow', bg: 'sunset', chunks: ['heavycrate', 'plategate'], artifact: 'a21' },
   s03: { name: 'Chimney Garden', ts: 'night', bg: 'rooftop', chunks: ['tosstower', 'bridgebutton'], artifact: 'a22' },
   s04: { name: 'Above the Clouds', ts: 'haze', bg: 'cloud9', chunks: ['spring', 'doubleplate', 'mover'], artifact: 'a23', grav: 0.62 },
   s05: { name: 'Evidence Locker', ts: 'night', bg: 'alley', chunks: ['plategate', 'split'], artifact: 'a24' },
@@ -96,8 +96,8 @@ export const CHALLENGES = {
 // Artifacts: [name, icon shape, main color, accent, lore]
 export const ARTIFACTS = {
   a01: ['Lost Dog Flyer', 'paper', '#f4efe6', '#e85a4a', 'Taped to the lamp post by the station: "Biscuit, answers to snacks." Sarah called the number. Biscuit was home by 9.'],
-  a02: ['Shooters Coaster', 'ticket', '#ff7ac0', '#1a0e14', 'Two tally marks in Dex\'s handwriting. On the back, in Sarah\'s: "better than you??"'],
-  a03: ['Firefly Jar', 'jar', '#ffe08a', '#7ac08a', 'Caught in the park at 2 AM on the first night. They let them all go at sunrise. Sarah says that is the whole point of a jar.'],
+  a02: ['Lock 12 Postcard', 'ticket', '#e8a86a', '#2a4a5a', 'From the little box by the old canal lock. The lock keeper\'s house, 1830-something. On the back, in Sarah\'s handwriting: "quick walk???"'],
+  a03: ['Firefly Jar', 'jar', '#ffe08a', '#7ac08a', 'Caught on the towpath at dusk on the first night. They let them all go before the walk back. Sarah says that is the whole point of a jar.'],
   a04: ['Rooftop Lawn Chair', 'chair', '#ff8a8a', '#ffffff', 'Rescued from a dumpster. Wobbles left. Has seen more sunrises than any chair deserves.'],
   a05: ['Cloud in a Bottle', 'bottle', '#e8f0ff', '#c0a0ff', 'Uncork it and it smells like rain and laughing too hard at nothing.'],
   a06: ['Hot Sauce Packet', 'packet', '#e85a3a', '#ffd75e', 'From Puerta Vallarta. "Extra Fuego." James keeps one in every jacket, just in case.'],
@@ -183,6 +183,7 @@ export const NPC_LINES = {
   ruiz_buzz: [['ruiz', 'Evening again, you two. Walking a nice straight line there, I see.'], ['james', 'Officer, this is the straightest line in the whole county.'], ['ruiz', 'Son, you just walked a full circle around me.'], ['sarah', 'He\'s artistic.'], ['ruiz', 'Mm-hm. Drink some water. Parking lot\'s that way. Stay off the swings.']],
   dex: [['dex', 'Hey! My table-four lovebirds! I\'m off shift. You two are STILL out?'], ['sarah', 'We are NOT lovebirds. We\'re... figuring it out.'], ['dex', 'Tip from an old shark: lean on each other\'s strengths. Also chalk.'], ['sarah', 'He means me. I\'m the strengths.']],
   nana: [['nana', 'Oh! Young people in the park at two in the morning. Holding hands?'], ['sarah', 'We\'re... figuring it out, Nana.'], ['nana', 'Friends who figure it out last the longest. Here, take a gem, I found it in my purse.']],
+  nana_trail: [['nana', 'Oh! Young people on the canal trail at sunset. Are we holding hands yet?'], ['sarah', 'It\'s a quick walk, Nana. A normal, quick walk.'], ['nana', 'That\'s how mine started. Fifty-one years ago, right by this lock. Here, take a gem, I found it in my purse.']],
   kit: [['kit', 'Duuude. The stars are, like... so close tonight.'], ['james', 'Kit, you\'re standing on a chair.'], ['kit', 'Exactly.']],
   lupe: [['lupe', 'Hola, mis amigos! The usual table is waiting.'], ['lupe', 'Chips are fresh. Salsa is spicy. Go save the world, then eat.']],
   otto: [['otto', 'Shipping container numbers don\'t add up. Big Sal\'s hiding something on Pier 9.'], ['sarah', 'Thanks, Otto. Stay out of sight.']],
