@@ -27,10 +27,12 @@ const LIMIT = { cut: 150, mini: 270, level: 80, boss: 150, results: 25 };
 await host.evaluate(() => app.startStep(0, 0));
 let lastKey = '', since = Date.now(), lvState = {}, iter = 0, done = false;
 while (!done) {
-  iter++; const H = await st(host); const key = H.s === 'step' ? `${H.ci}-${H.si}` : H.s + ':' + (H.id || '') + ':' + (H.ci ?? '');
+  iter++; let H;
+  try { H = await st(host); } catch (e) { softlocks.push({ key: lastKey, what: 'st() ' + e.message }); await sleep(400); continue; }
+  try { const key = H.s === 'step' ? `${H.ci}-${H.si}` : H.s + ':' + (H.id || '') + ':' + (H.ci ?? '');
   if (iter % 40 === 0) { rttS.push({ h: await host.evaluate(() => app.Net.ping), g: await guest.evaluate(() => app.Net.ping) }); }
   if (key !== lastKey) { if (cur) { cur.sec = Math.round((Date.now() - t0) / 100) / 10; if (cur.type === 'mini') { cur.miniHost = await host.evaluate(() => app.scene && app.scene.res && app.scene.res.title).catch(() => null); } records.push(cur); }
-    if (H.s === 'step' || H.s === 'secret' || H.s === 'results') { const want = await host.evaluate(() => JSON.stringify(app.desc)); const tf = Date.now(); let follow = -1; for (let k = 0; k < 100; k++) { const gd = await guest.evaluate(() => JSON.stringify(app.desc)).catch(() => ''); if (gd === want) { follow = Date.now() - tf; break; } await host.waitForTimeout(100); } follows.push({ key: H.s === 'step' ? `${H.ci}-${H.si}` : H.s, ms: follow }); if (follow < 0) desyncs.push({ key, what: 'guest did not follow host to ' + want }); }
+    if (H.s === 'step' || H.s === 'secret' || H.s === 'results') { const want = await host.evaluate(() => JSON.stringify(app.desc)); const tf = Date.now(); let follow = -1; for (let k = 0; k < 100; k++) { const gd = await guest.evaluate(() => JSON.stringify(app.desc)).catch(() => ''); if (gd === want) { follow = Date.now() - tf; break; } await host.waitForTimeout(100); } follows.push({ key: H.s === 'step' ? `${H.ci}-${H.si}` : H.s, ms: follow }); if (follow < 0) desyncs.push({ key, what: 'guest did not follow host to ' + want }); Object.assign(H, await st(host)); }
     const stp = H.s === 'step' ? steps[H.ci][H.si] : null; cur = { key, type: stp ? stp[0] : H.s, id: stp ? stp[1] : H.id, forced: false }; t0 = Date.now(); lastKey = key; since = Date.now(); lvState = {};
     if (stp) process.stdout.write(`[${records.length}] ${H.ci + 1}.${H.si} ${stp[0]} ${stp[1]}\n`); }
   const age = (Date.now() - since) / 1000; const type = cur.type;
@@ -48,7 +50,8 @@ while (!done) {
   } else if (H.sc === 'ResultsScene') { await sleep(700); await tapBtn(host, 'next'); await sleep(700); }
   else if (H.sc === 'LevelScene') {
     await keepAlive(host); await keepAlive(guest);
-    const info = await host.evaluate(() => { const s = app.scene, L = s.L; return { kind: s.kind, id: s.id, items: [...L.artifacts.map(a => ['a', a.x, a.y, a.id]), ...L.keeps.map(k => ['K' + k.id, k.x, k.y, k.id])], secrets: L.secrets.map(d => [d.room, d.x, d.y]), exit: L.exits[0] && [L.exits[0].x, L.exits[0].y], col: [...s.collected].filter(x => typeof x === 'string'), boss: !!s.boss, done: s.done, luna: !!(s.comp && s.comp.luna), dogs: s.comp ? s.comp.dogs.map(d => d.k) : [] }; });
+    const info = await host.evaluate(() => { const s = app.scene, L = s && s.L; if (!L) return null; return { kind: s.kind, id: s.id, items: [...(L.artifacts || []).map(a => ['a', a.x, a.y, a.id]), ...(L.keeps || []).map(k => ['K' + k.id, k.x, k.y, k.id])], secrets: (L.secrets || []).map(d => [d.room, d.x, d.y]), exit: L.exits && L.exits[0] && [L.exits[0].x, L.exits[0].y], col: [...(s.collected || [])].filter(x => typeof x === 'string'), boss: !!s.boss, done: s.done, luna: !!(s.comp && s.comp.luna), dogs: s.comp ? s.comp.dogs.map(d => d.k) : [] }; }).catch(() => null);
+    if (!info) { await sleep(250); continue; }
     if (info.id === 'NO-1' && !lvState.lunaRev) { lvState.lunaRev = 1; await host.evaluate(() => { app.scene.players[1].reviveCool = 1e6; }); await guest.evaluate(() => { const s = app.scene; s.toBubble(s.players[1]); s.players[1].hp = 0; s.players[1].reviveCool = 1e6; }); await sleep(1800); await guest.keyboard.press('KeyV'); await sleep(2600); lunaRevive = await host.evaluate(() => ({ state: app.scene.players[1].state, feather: app.progress.artifacts.includes('m418'), form: app.scene.comp.form })); await sleep(300); continue; }
     if (info.luna) lunaSeen.add('level:' + info.id); if (info.dogs.length) dogsSeen.add(info.id + ':' + info.dogs.join('+'));
     if (info.boss) { await host.evaluate(() => { const B = app.scene.boss; if (!B || B.dead || B.st === 'intro') return; const sc = app.scene; if (sc.plateOn) sc.plateOn = sc.plateOn.map(() => 1); if (B.toppled !== undefined && B.toppled && B.st === 'preach') B.cracks = 2; for (const wp of B.weakpoints()) for (const k of ['punch', 'stomp', 'reflect']) { B.inv = 0; B.hit(k, wp[4]); } }); await sleep(250); continue; }
@@ -76,6 +79,7 @@ while (!done) {
       await sleep(120 + Math.random() * 150);
     }
   }
+  } catch (e) { softlocks.push({ key: lastKey, what: 'loop ' + (e.message || e).toString().slice(0, 180) }); await sleep(400); }
 }
 if (cur) { cur.sec = Math.round((Date.now() - t0) / 100) / 10; records.push(cur); }
 console.log('REACHED CREDITS after', records.length, 'screens');
@@ -85,7 +89,8 @@ const chal = {};
 for (const id of await host.evaluate(async () => Object.keys((await import('./js/campaign.js')).CHALLENGES))) {
   await host.evaluate((id) => app.goto({ s: 'challenge', id }), id); await sleep(1200); let ok = false;
   for (let k = 0; k < 60 && !ok; k++) { const n = await st(host); if (n.sc === 'ResultsScene') { ok = true; break; } await keepAlive(host); await keepAlive(guest);
-    const info = await host.evaluate(() => { const s = app.scene, L = s.L; return { items: L.artifacts.map(a => [a.x, a.y]), got: s.collected.has('a'), exit: [L.exits[0].x, L.exits[0].y] }; });
+    const info = await host.evaluate(() => { const s = app.scene, L = s && s.L; if (!L) return null; return { items: (L.artifacts || []).map(a => [a.x, a.y]), got: !!(s.collected && s.collected.has('a')), exit: L.exits && L.exits[0] && [L.exits[0].x, L.exits[0].y] }; }).catch(() => null);
+    if (!info || !info.exit) { await sleep(250); continue; }
     if (!info.got && info.items[0]) await warp(guest, info.items[0][0], info.items[0][1] + 7); else { await warp(host, info.exit[0], info.exit[1]); await warp(guest, info.exit[0] - 4, info.exit[1]); } await sleep(350); }
   chal[id] = ok; if (ok) { await tapBtn(host, 'next'); await sleep(600); }
 }
