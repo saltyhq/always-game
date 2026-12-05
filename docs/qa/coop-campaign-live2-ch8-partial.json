@@ -1,0 +1,73 @@
+{
+ "tag": "live2-ch8",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T09:16:50.891Z",
+ "records": [
+  {
+   "key": "8-0",
+   "type": "cut",
+   "id": "road_start",
+   "forced": false,
+   "sec": 3.7
+  },
+  {
+   "key": "8-1",
+   "type": "level",
+   "id": "RD-1",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-2",
+   "type": "cut",
+   "id": "road_diner",
+   "forced": false,
+   "sec": 2.3
+  },
+  {
+   "key": "8-3",
+   "type": "level",
+   "id": "HUB-9",
+   "forced": false,
+   "sec": 4.2
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "8-0",
+   "ms": 112
+  },
+  {
+   "key": "8-1",
+   "ms": 12
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "8-2",
+   "ms": 3
+  },
+  {
+   "key": "8-3",
+   "ms": 107
+  }
+ ],
+ "rttS": [
+  {
+   "h": 87,
+   "g": 80
+  }
+ ],
+ "lastKey": "results::8",
+ "checkpoint": "chapter-change"
+}

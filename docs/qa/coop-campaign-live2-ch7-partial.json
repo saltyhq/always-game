@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch7",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T09:15:44.939Z",
+ "at": "2026-12-05T09:16:31.001Z",
  "records": [
   {
    "key": "7-0",
@@ -76,6 +76,65 @@
    "id": "5-2",
    "forced": false,
    "sec": 3.3
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-6",
+   "type": "boss",
+   "id": "storm",
+   "forced": false,
+   "sec": 31.8
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-7",
+   "type": "level",
+   "id": "5-3",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s09:",
+   "type": "secret",
+   "id": "s09",
+   "forced": false,
+   "sec": 2.2
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-7",
+   "type": "level",
+   "id": "5-3",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-8",
+   "type": "cut",
+   "id": "reunion",
+   "forced": false,
+   "sec": 3.2
   }
  ],
  "softlocks": [],
@@ -124,6 +183,42 @@
   {
    "key": "7-5",
    "ms": 5139
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "7-6",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "7-7",
+   "ms": 1
+  },
+  {
+   "key": "secret",
+   "ms": 3
+  },
+  {
+   "key": "results",
+   "ms": 103
+  },
+  {
+   "key": "7-7",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "7-8",
+   "ms": 0
   }
  ],
  "rttS": [
@@ -158,8 +253,24 @@
   {
    "h": 82,
    "g": 87
+  },
+  {
+   "h": 85,
+   "g": 89
+  },
+  {
+   "h": 75,
+   "g": 131
+  },
+  {
+   "h": 73,
+   "g": 113
+  },
+  {
+   "h": 108,
+   "g": 90
   }
  ],
- "lastKey": "results::7",
+ "lastKey": "8-0",
  "checkpoint": "chapter-change"
 }
