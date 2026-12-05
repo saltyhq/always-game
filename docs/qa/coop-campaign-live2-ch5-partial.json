@@ -1,0 +1,78 @@
+{
+ "tag": "live2-ch5",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T09:07:32.926Z",
+ "records": [
+  {
+   "key": "5-0",
+   "type": "mini",
+   "id": "loading",
+   "forced": true,
+   "sec": 463.6
+  },
+  {
+   "key": "5-1",
+   "type": "cut",
+   "id": "robbery",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "5-2",
+   "type": "level",
+   "id": "HUB-6",
+   "forced": false,
+   "sec": 4.2
+  }
+ ],
+ "softlocks": [
+  {
+   "key": "5-0",
+   "type": "mini",
+   "id": "loading",
+   "what": "stuck 463s in Loading phase=play",
+   "diag": {
+    "pt": 17.816666666666936,
+    "gpt": 17.625428222656204,
+    "gph": "play",
+    "gdesc": "{\"s\":\"step\",\"ci\":5,\"si\":0}",
+    "gsc": "Loading"
+   }
+  }
+ ],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "5-0",
+   "ms": 103
+  },
+  {
+   "key": "5-1",
+   "ms": 4923
+  },
+  {
+   "key": "5-2",
+   "ms": 108
+  }
+ ],
+ "rttS": [
+  {
+   "h": 76,
+   "g": 75
+  },
+  {
+   "h": 76,
+   "g": 75
+  },
+  {
+   "h": 84,
+   "g": 75
+  },
+  {
+   "h": 76,
+   "g": 78
+  }
+ ],
+ "lastKey": "results::5",
+ "checkpoint": "chapter-change"
+}
