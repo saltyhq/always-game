@@ -9,14 +9,14 @@
    "type": "cut",
    "id": "nola_arrive",
    "forced": false,
-   "sec": 1.9
+   "sec": 2.1
   },
   {
    "key": "2-1",
    "type": "level",
    "id": "HUB-3",
    "forced": false,
-   "sec": 3
+   "sec": 4
   },
   {
    "key": "results::2",
@@ -29,7 +29,7 @@
    "type": "level",
    "id": "NO-1",
    "forced": false,
-   "sec": 7.1
+   "sec": 8.2
   },
   {
    "key": "results::2",
@@ -42,28 +42,28 @@
    "type": "cut",
    "id": "jewel_stall",
    "forced": false,
-   "sec": 2.1
+   "sec": 2.2
   },
   {
    "key": "2-4",
    "type": "mini",
    "id": "jewel",
    "forced": false,
-   "sec": 9.5
+   "sec": 10.3
   },
   {
    "key": "2-5",
    "type": "cut",
    "id": "trombone",
    "forced": false,
-   "sec": 1.6
+   "sec": 1.7
   },
   {
    "key": "2-6",
    "type": "mini",
    "id": "secondline",
    "forced": false,
-   "sec": 76.9
+   "sec": 237.1
   },
   {
    "key": "2-7",
@@ -76,22 +76,22 @@
    "key": "2-8",
    "type": "mini",
    "id": "popcorn",
-   "forced": true,
-   "sec": 483.2
+   "forced": false,
+   "sec": 406.7
   },
   {
    "key": "2-9",
    "type": "cut",
    "id": "saints_leave",
    "forced": false,
-   "sec": 1
+   "sec": 1.3
   },
   {
    "key": "2-10",
    "type": "level",
    "id": "NO-2",
    "forced": false,
-   "sec": 2.4
+   "sec": 2.8
   },
   {
    "key": "results::2",
@@ -104,63 +104,63 @@
    "type": "cut",
    "id": "violin_spot",
    "forced": false,
-   "sec": 1.4
+   "sec": 1.5
   },
   {
    "key": "2-12",
    "type": "mini",
    "id": "violin",
    "forced": false,
-   "sec": 127.4
+   "sec": 174.2
   },
   {
    "key": "2-13",
    "type": "cut",
    "id": "bite",
    "forced": false,
-   "sec": 3.4
+   "sec": 3.5
   },
   {
    "key": "2-14",
    "type": "cut",
    "id": "riverwalk",
    "forced": false,
-   "sec": 1.7
+   "sec": 1.6
   },
   {
    "key": "2-15",
    "type": "mini",
    "id": "photo",
    "forced": false,
-   "sec": 23.4
+   "sec": 29.9
   },
   {
    "key": "2-16",
    "type": "cut",
    "id": "circus",
    "forced": false,
-   "sec": 1.9
+   "sec": 1.7
   },
   {
    "key": "2-17",
    "type": "mini",
    "id": "busker",
-   "forced": false,
-   "sec": 174.4
+   "forced": true,
+   "sec": 523.2
   },
   {
    "key": "2-18",
    "type": "cut",
    "id": "sc_board",
    "forced": false,
-   "sec": 1.1
+   "sec": 1.4
   },
   {
    "key": "2-19",
    "type": "mini",
    "id": "streetcar",
-   "forced": true,
-   "sec": 422.6
+   "forced": false,
+   "sec": 280.6
   },
   {
    "key": "2-20",
@@ -174,21 +174,21 @@
    "type": "cut",
    "id": "pont_lobby",
    "forced": false,
-   "sec": 0.9
+   "sec": 0.8
   },
   {
    "key": "2-22",
    "type": "cut",
    "id": "pont_roof",
    "forced": false,
-   "sec": 2.8
+   "sec": 2.9
   },
   {
    "key": "2-23",
    "type": "cut",
    "id": "pont_room",
    "forced": false,
-   "sec": 1.4
+   "sec": 1.5
   },
   {
    "key": "2-24",
@@ -202,14 +202,14 @@
    "type": "mini",
    "id": "sandwich",
    "forced": false,
-   "sec": 32.3
+   "sec": 41.1
   },
   {
    "key": "2-26",
    "type": "cut",
    "id": "sandwich_eat",
    "forced": false,
-   "sec": 1.1
+   "sec": 1.2
   },
   {
    "key": "2-27",
@@ -228,33 +228,16 @@
  ],
  "softlocks": [
   {
-   "key": "2-8",
+   "key": "2-17",
    "type": "mini",
-   "id": "popcorn",
-   "what": "stuck 480s in Popcorn phase=play",
+   "id": "busker",
+   "what": "stuck 518s in Busker phase=play",
    "diag": {
-    "pt": 19.066666666666865,
-    "score": [
-     9,
-     8
-    ],
-    "gpt": 19.102849853515693,
+    "pt": 78.88333333333014,
+    "gpt": 78.91883675130191,
     "gph": "play",
-    "gdesc": "{\"s\":\"step\",\"ci\":2,\"si\":8}",
-    "gsc": "Popcorn"
-   }
-  },
-  {
-   "key": "2-19",
-   "type": "mini",
-   "id": "streetcar",
-   "what": "stuck 419s in Streetcar phase=play",
-   "diag": {
-    "pt": 27.449999999999722,
-    "gpt": 27.590208658853882,
-    "gph": "play",
-    "gdesc": "{\"s\":\"step\",\"ci\":2,\"si\":19}",
-    "gsc": "Streetcar"
+    "gdesc": "{\"s\":\"step\",\"ci\":2,\"si\":17}",
+    "gsc": "Busker"
    }
   }
  ],
@@ -275,8 +258,8 @@
   "level:NO-2"
  ],
  "dogsSeen": [],
- "artifactsHost": 36,
- "artifactsGuest": 36,
+ "artifactsHost": 40,
+ "artifactsGuest": 40,
  "totalArtifacts": 285,
  "missing": [
   "a01",
@@ -314,7 +297,7 @@
   "a33",
   "a34",
   "a35",
-  "a38",
+  "a39",
   "a41",
   "a42",
   "a43",
@@ -322,8 +305,6 @@
   "a45",
   "a46",
   "a48",
-  "a53",
-  "a54",
   "a52",
   "a51",
   "a50",
@@ -412,8 +393,6 @@
   "m110",
   "m111",
   "m112",
-  "m117",
-  "m118",
   "m119",
   "m120",
   "m121",
@@ -539,9 +518,9 @@
  "perChapter": {
   "3": {
    "steps": 28,
-   "forced": 2,
-   "desync": 2,
-   "softlock": 2,
+   "forced": 1,
+   "desync": 1,
+   "softlock": 1,
    "pass": false
   },
   "4": {
@@ -554,40 +533,36 @@
  },
  "desyncs": [
   {
-   "key": "2-8",
-   "what": "mini result host=\"bot\" guest=\"null\""
-  },
-  {
-   "key": "2-19",
+   "key": "2-17",
    "what": "mini result host=\"bot\" guest=\"null\""
   }
  ],
  "guestFollowMs": {
   "n": 32,
-  "p50": 1,
-  "p95": 2670,
-  "max": 4217
+  "p50": 2,
+  "p95": 107,
+  "max": 1448
  },
  "rtt": {
   "host": {
-   "p50": 82,
-   "p95": 113,
-   "max": 123
+   "p50": 88,
+   "p95": 100,
+   "max": 126
   },
   "guest": {
-   "p50": 100,
+   "p50": 95,
    "p95": 107,
-   "max": 133
+   "max": 116
   }
  },
  "netHost": {
-  "reconnects": 3,
-  "sentKB": 2509,
-  "msgs": 11263
+  "reconnects": 4,
+  "sentKB": 3113,
+  "msgs": 13148
  },
  "netGuest": {
-  "reconnects": 4,
-  "sentKB": 125,
-  "msgs": 2700
+  "reconnects": 5,
+  "sentKB": 190,
+  "msgs": 4017
  }
 }
