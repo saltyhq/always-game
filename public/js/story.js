@@ -585,10 +585,9 @@ export const SCENES = {
   ] },
   quit: { music: 'deli', bg: 'office', ts: 'city', pos: { sarah: 9, james: 6 }, npc: { david: 15 }, lines: [
     { who: 'david', mood: 'hurt', text: 'Okay! Okay. Let\'s circle back. Let\'s take this offline. Let\'s SYNERGIZE.' },
-    { who: 'sarah', mood: 'smile', text: 'David.' },
-    { who: 'david', mood: 'shock', text: '...Yes?' },
-    { who: 'sarah', mood: 'happy', text: 'I quit, David.', anim: { sarah: 'cheer' }, emote: { sarah: 'star' } },
-    N('The whole office went quiet. Somewhere, a motivational poster slowly slid off the wall.'),
+    N('Sarah walked up to his desk and set her badge down on it. Click.'),
+    { who: 'sarah', mood: 'happy', text: 'Here\'s some teamwork: I quit.', anim: { sarah: 'cheer' }, emote: { sarah: 'star' } },
+    N('James started a slow clap. Then someone in accounting. Then the whole office.', { cheer: true }),
     { who: 'david', mood: 'shock', text: 'You can\'t quit! Who\'s going to do all the... the work?' },
     { who: 'james', mood: 'smile', text: 'Sounds like a job for the TEAM, David.' },
     { who: 'sarah', mood: 'happy', text: 'Per my last email: bye.', move: { sarah: -3, james: -2 } },
@@ -928,7 +927,7 @@ export const SCENES = {
 };
 // boss intro/outro lines
 export const BOSS_LINES = {
-  david: { intro: [{ who: 'david', mood: 'mad', text: 'Nobody quits Brooke Team! We\'re a FAMILY! A family that I run!' }, { who: 'sarah', mood: 'mad', text: 'James, punch his posters back at him! I\'ll topple his trophy shelf!' }], outro: [{ who: 'david', mood: 'hurt', text: 'Fine! FINE! Two weeks\' notice is... optional, I guess.' }] },
+  david: { intro: [{ who: 'david', mood: 'mad', text: 'Nobody quits Brooke Team! We\'re a FAMILY! A family that I run!' }, { who: 'sarah', mood: 'mad', text: 'James, keep his paper off me. This one\'s mine.' }, { who: 'james', mood: 'smile', text: 'Clipboard up. Coffee\'s on me.' }], outro: [{ who: 'david', mood: 'hurt', text: 'My ego... it was load-bearing...' }, N('SEND. The balloon popped, and David deflated into his chair.')] },
   pigeon: { intro: [{ who: 'james', mood: 'shock', text: 'Why is that pigeon wearing a crown?' }, { who: 'sarah', mood: 'mad', text: 'He took the only bench on the whole trail! Stomp him when he lands!' }], outro: [{ who: 'sarah', mood: 'happy', text: 'The bench is ours! ...We should probably head back before it gets dark.' }] },
   paranoia: { intro: [{ who: 'sarah', mood: 'sad', text: 'It\'s the 3 AM feeling. It\'s huge.' }, { who: 'james', mood: 'mad', text: 'Stand on both lamp plates at once. Light beats fog!' }], outro: [{ who: 'james', mood: 'happy', text: 'Turns out it was mostly fog.' }] },
   kingpin: { intro: [{ who: 'sal', mood: 'mad', text: 'You two? The bench heroes? Get outta my docks!' }, { who: 'sarah', mood: 'mad', text: 'Make him crash into a wall, then punch!' }], outro: [{ who: 'sal', mood: 'hurt', text: 'Okay okay! I\'ll go quietly!' }] },

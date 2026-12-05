@@ -75,7 +75,7 @@ export class BossGuns {
   aimPoint(openOnly) { const b = this.sc.boss; if (!b) return null; const w = b.weakpoints().find(q => q[5] === 'any'); if (w) return [w[0] + w[2] / 2, w[1] + w[3] / 2]; if (openOnly) return null; const h = b.hurtboxes()[0]; return h ? [h[0] + h[2] / 2, h[1] + h[3] / 2] : [b.x, b.y - 20]; }
   damage(slot, part) {
     const G = GUNS[this.gun[slot]]; this.chip[slot] += G.dmg;
-    if (this.chip[slot] >= 1) { const b = this.sc.boss; if (b.inv > 0) { this.chip[slot] = 0.99; return; } this.chip[slot] -= 1; b.report('shot', part); }
+    if (this.chip[slot] >= 1) { const b = this.sc.boss; if (b.inv > 0) { this.chip[slot] = 0.99; return; } this.chip[slot] -= 1; b._who = this.sc.players[slot].char; b.report('shot', part); }
   }
   pop(s, good) { const sc = this.sc; if (s.gun === 'bubble') sc.fx.burst('bubblepop', s.x, s.y); else if (s.gun === 'seed') sc.fx.burst(good ? 'confetti' : 'sparkle', s.x, s.y); else sc.fx.burst(good ? 'hearts' : 'sparkle', s.x, s.y); if (good && s.mine) Audio.sfx('popcorn', 1.4); }
   deflect(s, how) { const sc = this.sc; sc.fx.burst('hitspark', s.x, s.y); if (s.mine) { Audio.sfx('clack', 1.6); if (how && !this.deflTip) { this.deflTip = how; this.deflT = 2.2; } } }

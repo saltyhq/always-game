@@ -272,79 +272,127 @@ class Collapse extends Boss {
   }
 }
 
-// 7) David, "Team" Leader at Brooke Team (a parody): preaches teamwork, practices none of it.
-// Co-op rule: one friend punches his buzzword posters back at him (cracks his smug shield), the other topples
-// his trophy shelf. Only with BOTH done does he melt down. Final phase: his ego balloon - hit BOTH sides to pop it.
+// 7) David, "Team" Leader at Brooke Team (a parody): preaches teamwork, practices none of it. 26a: this is SARAH's fight.
+// Sarah does the heavy lifting; James supports (in solo you play Sarah and James is the helper).
+//  P1 "TEAMWORK!": posters fly at Sarah. Only SARAH punches them back (each one that lands = 1 hit). James blocks:
+//     stay close to her and his clipboard eats the reply-all paper storm; his punch swats posters away; every so often
+//     he brings her a coffee (+1 heart).
+//  P2 "EXCELLENCE!": he climbs his trophy podium. James gives her a BOOST (Sarah stands on his head, boost = A) and
+//     Sarah kicks the three Employee-of-the-Month trophies off (1 hit each). James punches the interns he sends.
+//  P3 "Per my last email": his ego balloon inflates. Sarah types her resignation on the giant keyboard (stand on the
+//     glowing key + A): I-Q-U-I-T, then SEND. James swats his paper planes. SEND pops the balloon.
 const WORDS = ['SYNERGY!', 'EXCELLENCE!', 'TEAMWORK!', 'HUSTLE!', 'CIRCLE BACK!', 'PER MY EMAIL', 'BE A LEADER!'];
 export { WORDS as DAVID_WORDS };
+const KEYS = ['I', 'Q', 'U', 'I', 'T'];
 class David extends Boss {
-  constructor(sc) { super('david', sc, 7); this.x = this.W * 0.72; this.y = this.floor; this.firstState = 'preach'; this.cracks = 0; this.crackT = 0; this.shelfHits = 0; this.toppled = false; this.hits = 0; this.huddled = {}; this.bal = { l: -9, r: -9 }; this.balloonDone = false; this.say = ''; this.sayT = 0; this.wi = 0; }
-  get shelfX() { return 4 * T; } get shelfY() { return 10 * T; }
-  speak(t) { this.say = t; this.sayT = 2.2; }
+  constructor(sc) {
+    super('david', sc, 7); this.x = this.W * 0.74; this.y = this.floor; this.firstState = 'p1'; this.say = ''; this.sayT = 0; this.wi = 0;
+    this.cf = 0; this.coffeeT = 6; this.cg = 0; this.lastCg = 0; this.tr = [1, 1, 1]; this.typed = 0; this.ego = 0; this.nagT = 0; this.boardT = 0;
+    this.sSlot = Math.max(0, sc.players.findIndex(p => p.char && p.char.startsWith('sarah'))); this.jSlot = 1 - this.sSlot;
+    if (sc.app.mode === 'solo') sc.ctrl = this.sSlot; // solo: you play Sarah
+  }
+  get podX() { return Math.round(this.W * 0.64); } get podH() { return 64; } trX(i) { return this.podX - 28 + i * 20; } // trophies on the left; David stands at the back right
+  get sarah() { return this.sc.players[this.sSlot]; } get james() { return this.sc.players[this.jSlot]; }
+  target() { const s = this.sarah; return s && s.state === 'ok' ? s : super.target(); }
+  keyX(i) { return Math.round(this.W * 0.42 + (i - 2) * 34); } get sendX() { return this.keyX(2); }
+  speak(t) { this.say = t; this.sayT = 2.4; }
+  // who did it travels with the part ("tr1|s"), from punches, stomps and gun shots alike
+  playerContact(p, inp) { this._who = p.char; super.playerContact(p, inp); }
+  report(kind, part) { super.report(kind, String(part) + '|' + ((this._who || 'x')[0])); }
+  hit(kind, part0) {
+    if (this.dead) return;
+    const [part, who] = String(part0).split('|'), isS = who === 's';
+    if (kind === 'reflect') { // "x,y,c": c = s (Sarah sends it back) / j (James swats it away)
+      const [x, y, c] = part.split(','); const best = this.nearest(+x, +y, 'poster', 30); if (!best) return; best.life = 0;
+      if (c === 's') { const w = +best.kind.slice(6) || 0, dx = this.x - +x, dy = this.y - 30 - +y, d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x: +x, y: +y, vx: dx / d * 210, vy: dy / d * 210, life: 3, kind: 'rposter' + w }); Audio.sfx('punch'); }
+      else { this.sc.fx.burst('hitspark', +x, +y); Audio.sfx('clack'); if (Math.random() < 0.4) this.speak('Blocking is NOT a team behavior!'); }
+      return;
+    }
+    if (kind === 'intern') { const [x, y] = part.split(','); const q = this.nearest(+x, +y, null, 30, ['suit', 'clip']); if (q) { q.life = 0; this.sc.fx.burst('poof', q.x, q.y); Audio.sfx('punch'); if (q.kind === 'suit' && Math.random() < 0.5) this.speak(['HR will hear about this!', 'That intern was UNPAID!', 'Interns! Regroup!'][Math.floor(Math.random() * 3)]); } return; }
+    const sarahOnly = part[0] === 't' || part[0] === 'k' || part === 'send';
+    if (sarahOnly && !isS) { if (this.nagT <= 0) { this.speak(who === 'j' ? 'Nice try, James. This one has to be SARAH.' : 'Only Sarah can do that!'); this.nagT = 2; } return; }
+    if (part[0] === 't' && part[1] === 'r' && this.st === 'p2') { const i = +part[2]; if (!this.tr[i]) return; this.tr[i] = 0; this.sc.fx.burst('debris', this.trX(i), this.floor - this.podH - 8, { col: '#ffd75e' }); Audio.sfx('crate'); this.dmg(); this.speak(['Not my Employee of the Month!', 'That was ME in March!', 'Those are load-bearing trophies!'][2 - this.tr.reduce((a, b) => a + b, 0)] || ''); if (!this.tr.some(Boolean)) this.toP3(); return; }
+    if (part[0] === 'k' && this.st === 'p3') { if (+part.slice(1) !== this.typed || this.typed >= KEYS.length) return; this.typed++; Audio.sfx('stamp'); this.sc.fx.burst('sparkle', this.keyX(this.typed - 1), this.floor - 8); if (this.typed === KEYS.length) this.speak('Wait. What are you TYPING?'); return; }
+    if (part === 'send' && this.st === 'p3' && this.typed >= KEYS.length) { this.typed++; this.hp = 0; this.flash = 0.5; this.sc.app.shake(8); Audio.sfx('bosshit'); this.sc.fx.burst('confetti', this.x, this.y - 110); this.speak('My EGO! It was... load-bearing!'); this.die(); return; }
+  }
+  nearest(x, y, prefix, r, kinds) { let best = null, bd = r; for (const q of this.sc.proj) { /* may already be dead locally: the puncher's phone removes it first */ if (prefix && !(q.kind || '').startsWith(prefix)) continue; if (kinds && !kinds.includes(q.kind)) continue; const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } } return best; }
+  dmg() { this.hp = Math.max(1, this.hp - 1); this.flash = 0.3; this.inv = 0.4; Audio.setPhase(1 - this.hp / this.max); Audio.sfx('bosshit'); this.sc.app.shake(5); this.sc.fx.burst('bossflash', this.x, this.y - 20); this.sc.hitstop = 0.08; }
+  toP2() { this.st = 'p2'; this.t = 0; this.tr = [1, 1, 1]; this.speak('EXCELLENCE! Behold my trophies!'); Audio.sfx('roar'); }
+  toP3() { this.st = 'p3'; this.t = 0; this.typed = 0; this.ego = 0; this.speak('Do you know who I AM?'); Audio.sfx('zap'); }
+  update(dt, host) {
+    super.update(dt, host); this.nagT -= dt; this.sayT = Math.max(0, this.sayT - (host ? 0 : dt));
+    // coffee lands on Sarah's own phone (cf goes 1 -> 0 on the host when James reaches her)
+    if (this.cg !== this.lastCg) { if (this.sc.owns(this.sSlot)) { const s = this.sarah; if (s && s.state === 'ok' && s.hp < s.max) { s.hp = Math.min(s.max, s.hp + 1); this.sc.fx.burst('hearts', s.x, s.y - 18); Audio.sfx('heart'); } } this.lastCg = this.cg; }
+  }
   think(dt) {
-    const ph = this.phase(); this.sayT = Math.max(0, this.sayT - dt);
-    if (this.crackT > 0) { this.crackT -= dt; if (this.crackT <= 0 && this.st === 'preach') this.cracks = 0; }
-    // reflected posters hitting him
-    for (const pr of this.sc.proj) if (pr.kind.startsWith('rposter') && Math.abs(pr.x - this.x) < 16 && pr.y > this.y - 50 && pr.y < this.y) { pr.life = 0; if (this.st === 'preach' || this.st === 'huddle' || this.st === 'ego') { this.cracks = Math.min(2, this.cracks + 1); this.crackT = 8; this.flash = 0.2; Audio.sfx('hit_thug'); this.speak(['Did my own poster just...', 'That is NOT on brand!', 'Ow. Synergy. OW.'][this.cracks % 3]); } }
-    if (this.st === 'preach' || this.st === 'ego') {
-      const lo = this.W * 0.55, hi = this.W * 0.86; this.x += Math.sin(this.t * 0.8) * 30 * dt; this.x = clamp(this.x, lo, hi); this.face = this.target().rx < this.x ? -1 : 1;
-      const rate = this.st === 'ego' ? 2.4 : 1.9 - ph * 0.3;
-      if (this.t % rate < dt) { const tg = this.target(); const dx = tg.rx - this.x, dy = tg.ry - 10 - (this.y - 34), d = Math.hypot(dx, dy) || 1; this.wi = (this.wi + 1) % WORDS.length; this.sc.proj.push({ x: this.x + this.face * 10, y: this.y - 34, vx: dx / d * 68, vy: dy / d * 68, life: 6, kind: 'poster' + this.wi }); Audio.sfx('shoot'); if (Math.random() < 0.5) this.speak(WORDS[this.wi]); }
-      if (this.t % 3.3 < dt && this.t > 1) { const tg = this.target(); this.sc.proj.push({ x: this.x, y: this.y - 40, vx: clamp((tg.rx - this.x) * 0.9, -170, 170), vy: -170, g: 300, life: 4, kind: 'clip' }); Audio.sfx('whiff'); }
-      for (const th of [5, 3]) if (this.hp <= th && this.hp > th - 2 && !this.huddled[th] && this.st === 'preach') { this.huddled[th] = 1; this.st = 'huddle'; this.t = 0; this.speak('MANDATORY TEAM HUDDLE!'); Audio.sfx('roar'); }
-      if (this.st === 'preach' && this.hp <= 3 && !this.balloonDone && this.huddled[3]) { this.st = 'ego'; this.t = 0; this.bal = { l: -9, r: -9 }; this.speak('Do you know who I AM?'); }
-      if (this.st === 'preach' && this.cracks >= 2 && this.toppled) { this.st = 'meltdown'; this.t = 0; this.hits = 0; this.speak('My trophies! My... BRAND!'); Audio.sfx('zap'); }
-    } else if (this.st === 'huddle') {
-      if (this.t % 0.8 < dt && this.t < 3) { this.sc.proj.push({ x: this.x - 20, y: this.floor - 7, vx: -55 - Math.random() * 25, vy: 0, life: 9, kind: 'suit' }); Audio.sfx('hit_critter'); }
-      if (this.t > 3.4) { this.st = 'preach'; this.t = 0; }
-    } else if (this.st === 'meltdown') {
-      if (this.t > 4.5) this.recover();
+    this.sayT = Math.max(0, this.sayT - dt); const s = this.sarah, j = this.james, P = this.sc.proj;
+    const near = s && j && s.state === 'ok' && j.state === 'ok' && Math.abs(j.rx - s.rx) < 34 && Math.abs(j.ry - s.ry) < 40;
+    // James's clipboard: close to Sarah, it eats paper falling over them both
+    if (near) for (const q of P) if (q.kind === 'clip' && q.vy > 0 && Math.abs(q.x - j.rx) < 26 && q.y < j.ry - 12 && q.y > j.ry - 60) { q.life = 0; this.sc.fx.burst('hitspark', q.x, q.y); }
+    // reflected posters
+    for (const pr of P) if (pr.kind.startsWith('rposter') && Math.abs(pr.x - this.x) < 18 && pr.y > this.y - 56 && pr.y < this.y + 4) { pr.life = 0; if (this.st === 'p1') { this.dmg(); this.speak(['Did my own poster just...', 'That is NOT on brand!', 'Ow! Synergy!'][Math.floor(Math.random() * 3)]); if (this.hp <= 5) this.toP2(); } }
+    // coffee run
+    if (!this.cf) { this.coffeeT -= dt; if (this.coffeeT <= 0) this.cf = 1; } else if (near && Math.abs(j.rx - s.rx) < 20) { this.cf = 0; this.coffeeT = 13; this.cg++; }
+    // solo: AI James swats interns and planes that get close to him
+    if (this.sc.app.mode === 'solo' && j && j.state === 'ok' && this.sc.ctrl === this.sSlot) for (const q of P) if ((q.kind === 'suit' || (q.kind === 'clip' && this.st === 'p3')) && q.life > 0 && Math.abs(q.x - j.rx) < 22 && Math.abs(q.y - (j.ry - 8)) < 20) { q.life = 0; this.sc.fx.burst('poof', q.x, q.y); j.punch = 0.18; Audio.sfx('punch'); }
+    const tg = this.target();
+    if (this.st === 'p1') {
+      const lo = this.W * 0.6, hi = this.W * 0.86; this.x = clamp(this.x + Math.sin(this.t * 0.8) * 30 * dt, lo, hi); this.y = this.floor; this.face = tg.rx < this.x ? -1 : 1;
+      if (this.t % 2.0 < dt && this.t > 0.6) { const dx = tg.rx - this.x, dy = tg.ry - 10 - (this.y - 34), d = Math.hypot(dx, dy) || 1; this.wi = (this.wi + 1) % WORDS.length; P.push({ x: this.x + this.face * 10, y: this.y - 34, vx: dx / d * 70, vy: dy / d * 70, life: 6, kind: 'poster' + this.wi }); Audio.sfx('shoot'); if (Math.random() < 0.5) this.speak(WORDS[this.wi]); }
+      if (this.t % 3.4 < dt && this.t > 1.5) { this.speak('REPLY ALL!'); for (let k = -1; k <= 1; k++) P.push({ x: tg.rx + k * 22 + (Math.random() - 0.5) * 10, y: this.floor - 190 - Math.abs(k) * 20, vx: 0, vy: 70, g: 120, life: 5, kind: 'clip' }); Audio.sfx('whiff'); }
+    } else if (this.st === 'p2') {
+      this.x += (this.podX + 28 - this.x) * Math.min(1, dt * 3); this.y += (this.floor - this.podH - this.y) * Math.min(1, dt * 3); this.face = tg.rx < this.x ? -1 : 1;
+      if (this.t % 2.3 < dt && this.t > 1) { P.push({ x: this.podX - 30, y: this.floor - 7, vx: -55 - Math.random() * 20, vy: 0, life: 9, kind: 'suit' }); Audio.sfx('hit_critter'); }
+    } else if (this.st === 'p3') {
+      this.x += (this.W * 0.8 - this.x) * Math.min(1, dt * 3); this.y += (this.floor - this.y) * Math.min(1, dt * 4); this.face = -1; this.ego = Math.min(1, this.ego + dt * 0.08);
+      if (this.t % 1.7 < dt && this.t > 1) { const dx = tg.rx - this.x, dy = tg.ry - 12 - (this.y - 40), d = Math.hypot(dx, dy) || 1; P.push({ x: this.x - 10, y: this.y - 40, vx: dx / d * 80, vy: dy / d * 80, life: 6, kind: 'clip' }); Audio.sfx('whiff'); if (Math.random() < 0.3) this.speak('PER MY LAST EMAIL!'); }
     }
   }
-  recover() { this.st = 'preach'; this.t = 0; this.cracks = 0; this.toppled = false; this.shelfHits = 0; this.speak('Facilities restocked my trophies. Back to EXCELLENCE.'); }
-  hit(kind, part) {
-    if (this.dead) return;
-    if (kind === 'reflect') { const [x, y] = String(part).split(',').map(Number); let best = null, bd = 30; for (const pr of this.sc.proj) if (pr.kind.startsWith('poster')) { const d = Math.hypot(pr.x - x, pr.y - y); if (d < bd) { bd = d; best = pr; } } let w = 0; if (best) { best.life = 0; w = +best.kind.slice(6) || 0; } const dx = this.x - x, dy = this.y - 30 - y, d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x, y, vx: dx / d * 200, vy: dy / d * 200, life: 3, kind: 'rposter' + w }); Audio.sfx('punch'); return; }
-    if (part === 'shelf') { if (this.toppled || this.st === 'meltdown') return; this.shelfHits++; this.sc.app.shake(3); Audio.sfx('crate'); if (this.shelfHits >= 3) { this.toppled = true; Audio.sfx('slam'); this.sc.fx.burst('debris', this.shelfX, this.shelfY - 20, { col: '#ffd75e' }); this.speak('NOT THE TROPHIES! Those are for "Top Performer"!'); } return; }
-    if (part === 'balL' || part === 'balR') { if (this.st !== 'ego') return; this.bal[part === 'balL' ? 'l' : 'r'] = this.t; Audio.sfx('stomp'); const win = this.sc.app.mode === 'online' ? 1.4 : 2.6; if (Math.abs(this.bal.l - this.bal.r) < win) { this.balloonDone = true; this.hp = Math.max(1, this.hp - 2); this.flash = 0.4; this.sc.app.shake(8); Audio.sfx('bossdie'); this.sc.fx.burst('confetti', this.x, this.y - 110); this.st = 'meltdown'; this.t = 0; this.hits = 0; this.speak('My EGO! It was... load-bearing!'); } return; }
-    super.hit(kind, part);
+  vulnerable() { return false; } // all damage is routed through hit() above
+  balXY() { return [this.x - 8, this.y - 86 - this.ego * 8 + Math.sin(this.t * 1.5) * 4]; }
+  hurtboxes() { return this.st === 'intro' || this.dead ? [] : [[this.x - 10, this.y - 44, 20, 44]]; }
+  weakpoints() {
+    const w = [];
+    if (this.st === 'p2') this.tr.forEach((on, i) => { if (on) w.push([this.trX(i) - 7, this.floor - this.podH - 28, 14, 18, 'tr' + i, 'punch']); }); /* trophies sit on stands: out of reach of a plain jump, so Sarah needs James's boost */
+    if (this.st === 'p3') { if (this.typed < KEYS.length) w.push([this.keyX(this.typed) - 14, this.floor - 14, 28, 14, 'k' + this.typed, 'punch']); else if (this.typed === KEYS.length) w.push([this.sendX - 24, this.floor - 14, 48, 14, 'send', 'punch']); }
+    return w;
   }
-  onHit() { this.hits++; if (this.hits >= 2 && this.hp > 0) this.recover(); }
-  vulnerable() { return this.st === 'meltdown'; }
-  balXY() { return [this.x, this.y - 118 + Math.sin(this.t * 1.5) * 8]; }
-  hurtboxes() { return this.st === 'meltdown' || this.st === 'intro' ? [] : [[this.x - 10, this.y - 44, 20, 44]]; }
-  weakpoints() { const w = []; if (!this.toppled && this.st !== 'meltdown') w.push([this.shelfX - 14, this.shelfY - 40, 28, 40, 'shelf', 'punch']); if (this.st === 'meltdown') w.push([this.x - 14, this.y - 52, 28, 30, 'david', 'any']); if (this.st === 'ego') { const [bx, by] = this.balXY(); w.push([bx - 36, by - 14, 22, 30, 'balL', 'any'], [bx + 14, by - 14, 22, 30, 'balR', 'any']); } return w; }
-  extra() { return { c: this.cracks, sh: this.shelfHits, tp: this.toppled ? 1 : 0, s: this.sayT > 0 ? this.say : '', bl: [+this.bal.l.toFixed(2), +this.bal.r.toFixed(2)], bd: this.balloonDone ? 1 : 0 }; }
-  unextra(b) { this.cracks = b.c; this.shelfHits = b.sh; this.toppled = !!b.tp; if (b.s && b.s !== this.say) { this.say = b.s; this.sayT = 2; } if (!b.s) this.sayT = 0; this.bal = { l: b.bl[0], r: b.bl[1] }; this.balloonDone = !!b.bd; }
+  extra() { return { s: this.sayT > 0 ? this.say : '', cf: this.cf, cg: this.cg, tr: this.tr.join(''), ty: this.typed, eg: +this.ego.toFixed(2) }; }
+  unextra(b) { if (b.s && b.s !== this.say) { this.say = b.s; this.sayT = 2; } if (!b.s) this.sayT = 0; this.cf = b.cf; if (b.cg !== undefined) { if (this.lastCg === 0 && this.cg === 0 && b.cg > 0 && !this._cgInit) this.lastCg = b.cg; this.cg = b.cg; } this._cgInit = true; this.tr = String(b.tr || '111').split('').map(Number); this.typed = b.ty | 0; this.ego = b.eg || 0; }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.sayT = Math.max(0, this.sayT - 1 / 60);
-    const need = []; if (this.cracks < 2) need.push('PUNCH his posters back (' + this.cracks + '/2)'); if (!this.toppled) need.push('TOPPLE the trophy shelf (' + this.shelfHits + '/3)');
-    this.hint = this.st === 'meltdown' ? 'He\'s melting down! HIT HIM!' : this.st === 'ego' ? 'EGO BALLOON! Hit BOTH sides together!' : this.st === 'huddle' ? 'Mandatory huddle! Jump the middle managers!' : need.join(' + ');
-    // motivational posters on the wall and the trophy shelf
+    this.smooth(1 / 60);
+    const sname = 'Sarah', hasS = this.sc.app.mode !== 'online' || this.sc.owns(this.sSlot);
+    this.hint = this.st === 'p1' ? (hasS ? 'PUNCH his posters back at him!' : 'Stay close: your clipboard blocks the paper. Swat posters!') : this.st === 'p2' ? (hasS ? 'Stand on James, BOOST (A), kick the trophies!' : 'Let ' + sname + ' stand on you, press A to BOOST her!') : '';
     const wallY = 40 - cy; const posters = [['TEAMWORK', '#5a8ac8'], ['EXCELLENCE', '#c8a040'], ['SYNERGY', '#8a5ac8'], ['HUSTLE', '#c84a4a']];
     posters.forEach(([w, c], i) => { const x = Math.round(this.W * (0.2 + i * 0.2) - cx); px(g, '#1a1220', x - 23, wallY - 1, 46, 26); px(g, c, x - 22, wallY, 44, 24); px(g, '#fff6e0', x - 18, wallY + 3, 36, 10); drawText(g, w, x, wallY + 15, '#fff6e0', { align: 'center' }); px(g, '#ffd75e', x - 4, wallY + 5, 8, 6); });
-    const sx = this.shelfX - cx, sy = this.shelfY - cy, wob = this.shelfHits && !this.toppled ? Math.round(Math.sin(this.t * 30) * this.shelfHits) : 0;
-    if (!this.toppled) { px(g, '#3a2418', sx - 14 + wob, sy - 42, 28, 42); px(g, '#6a4228', sx - 12 + wob, sy - 40, 24, 38); for (let r = 0; r < 3; r++) { px(g, '#3a2418', sx - 12 + wob, sy - 28 + r * 12, 24, 2); for (let k = 0; k < 3; k++) { px(g, '#ffd75e', sx - 9 + k * 7 + wob, sy - 38 + r * 12, 4, 6); px(g, '#c8a040', sx - 10 + k * 7 + wob, sy - 32 + r * 12, 6, 2); } } drawText(g, '#1 BOSS', sx + wob, sy - 50, '#ffd75e', { align: 'center', outline: '#1a1220' }); }
-    else { px(g, '#3a2418', sx - 22, sy - 12, 42, 12); px(g, '#6a4228', sx - 20, sy - 10, 38, 8); for (let k = 0; k < 7; k++) px(g, '#ffd75e', sx - 26 + k * 9, sy - 4 - (k % 2) * 2, 4, 4); }
+    const fy = this.floor - cy;
+    // trophy podium (phase 2 onward it is out on the floor)
+    if (this.st !== 'p1' || this.t > 0) { const pxx = this.podX - cx, top = fy - this.podH, show = this.st === 'p2'; if (show) { px(g, '#1a1220', pxx - 38, top - 1, 76, this.podH + 1); px(g, '#3a3a4e', pxx - 37, top, 74, this.podH); px(g, '#ffd75e', pxx - 37, top, 74, 3); for (let r = 1; r < 4; r++) px(g, '#2a2a3a', pxx - 37, top + r * 22, 74, 2); drawText(g, '#1 BOSS', pxx, top + 40, '#ffd75e', { align: 'center' });
+      this.tr.forEach((on, i) => { const tx = this.trX(i) - cx; px(g, '#1a1220', tx - 3, top - 9, 6, 9); px(g, '#5a5a6e', tx - 2, top - 8, 4, 8); if (on) { const ty = top - 8; px(g, '#1a1220', tx - 6, ty - 19, 12, 19); px(g, '#ffd75e', tx - 5, ty - 18, 10, 9); px(g, '#c8a040', tx - 2, ty - 9, 4, 5); px(g, '#c8a040', tx - 4, ty - 4, 8, 3); px(g, '#e8c0a0', tx - 3, ty - 16, 6, 5); px(g, '#6a4a2a', tx - 3, ty - 17, 6, 2); if (Math.floor(this.t * 3 + i) % 3 === 0) drawText(g, 'KICK!', tx, ty - 29, '#ffd75e', { align: 'center', outline: '#1a1220' }); } }); } }
+    // giant keyboard (phase 3)
+    if (this.st === 'p3' && this.t < 1.2) { const pxx = this.podX - cx; for (let k = 0; k < 6; k++) px(g, '#3a3a4e', pxx - 30 + k * 11, fy - 6 - (k % 2) * 3, 9, 6 + (k % 2) * 3); }
+    if (this.st === 'p3' || (this.dead && this.typed)) { if (this.typed < KEYS.length) for (let i = 0; i < KEYS.length; i++) { const kx = this.keyX(i) - cx, lit = i === this.typed && this.st === 'p3', done = i < this.typed; px(g, '#1a1220', kx - 14, fy - 9, 28, 9); px(g, done ? '#7affb0' : lit ? (Math.floor(this.t * 6) % 2 ? '#ffd75e' : '#fff6e0') : '#c8c0d8', kx - 13, fy - 8, 26, 7); drawText(g, KEYS[i], kx, fy - 7, '#3a2a40', { align: 'center' }); }
+      if (this.typed >= KEYS.length) { const sx = this.sendX - cx, on = this.typed === KEYS.length; px(g, '#1a1220', sx - 25, fy - 11, 50, 11); px(g, on ? (Math.floor(this.t * 5) % 2 ? '#5aa8ff' : '#9ad0ff') : '#7affb0', sx - 24, fy - 10, 48, 9); drawText(g, 'SEND', sx, fy - 9, '#fff6e0', { align: 'center', outline: '#1a3a6a' }); }
+      if (this.st === 'p3') { const typedTxt = ['', 'I', 'I Q', 'I QU', 'I QUI', 'I QUIT'][Math.min(5, this.typed)]; drawText(g, 'Dear David, ' + typedTxt + (Math.floor(this.t * 2) % 2 ? '_' : ''), this.keyX(2) - cx, fy - 46, '#fff6e0', { align: 'center', outline: '#1a1220' }); drawText(g, this.typed >= KEYS.length ? (hasS ? 'Now hit SEND!' : 'She is about to hit SEND!') : (hasS ? 'Stand on the glowing key + A' : 'Swat his paper planes away from her!'), this.keyX(2) - cx, fy - 34, '#ffd75e', { align: 'center', outline: '#1a1220' }); } }
+    // James's clipboard + coffee
+    const j = this.james, s = this.sarah;
+    if (j && s && j.state === 'ok' && !this.dead && this.st !== 'intro') { const jx = Math.round(j.rx - cx), jy = Math.round(j.ry - cy); const close = Math.abs(j.rx - s.rx) < 34 && Math.abs(j.ry - s.ry) < 40;
+      if (close) { px(g, '#1a1220', jx - 9, jy - 34, 18, 4); px(g, '#c8a070', jx - 8, jy - 33, 16, 2); px(g, '#fff6e0', jx - 6, jy - 36, 12, 2); }
+      if (this.cf) { const bob = Math.round(Math.sin(this.t * 4) * 1.5); px(g, '#1a1220', jx + 7, jy - 26 + bob, 7, 8); px(g, '#fff6e0', jx + 8, jy - 25 + bob, 5, 6); px(g, '#8a5a2a', jx + 8, jy - 25 + bob, 5, 2); px(g, '#fff6e0', jx + 13, jy - 23 + bob, 1, 3); if (Math.floor(this.t * 2) % 2) drawText(g, 'COFFEE', jx + 10, jy - 36 + bob, '#ffd75e', { align: 'center', outline: '#1a1220' }); } }
+    // David
     const x = this.x - cx, y = this.y - cy, f = this.face; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2.5);
-    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const melt = this.st === 'meltdown';
-    // podium
-    px(g, '#2a2a3a', x - f * 26 - 12, y - 22, 24, 22); px(g, '#3a3a4e', x - f * 26 - 12, y - 22, 24, 3); drawText(g, 'BTR', x - f * 26, y - 14, '#ffd75e', { align: 'center' });
-    // David: navy suit, gold tie, very confident hair
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2, melt = this.dead;
     const suit = fl ? '#ffffff' : '#2a3a6a', bob = melt ? Math.round(Math.sin(this.t * 20)) : 0;
     px(g, '#1a1220', x - 9, y - 4, 7, 4); px(g, '#1a1220', x + 2, y - 4, 7, 4); px(g, suit, x - 8, y - 18, 16, 14); px(g, suit, x - 10, y - 34 + bob, 20, 18); px(g, '#fff6e0', x - 3, y - 34 + bob, 6, 12); px(g, '#e8b030', x - 1, y - 33 + bob, 2, 11);
-    px(g, suit, x + f * 9 - 2, y - 32 + bob, 4, 12 - (melt ? 0 : 6)); if (!melt) { px(g, '#e8c0a0', x + f * 12 - 2, y - 38, 4, 4); px(g, suit, x + f * 10 - 2, y - 36, 4, 6); }
+    px(g, suit, x + f * 9 - 2, y - 32 + bob, 4, 6); px(g, '#e8c0a0', x + f * 12 - 2, y - 38, 4, 4); px(g, suit, x + f * 10 - 2, y - 36, 4, 6);
     px(g, '#e8c0a0', x - 8, y - 50 + bob, 16, 16); px(g, '#6a4a2a', x - 9, y - 54 + bob, 18, 6); px(g, '#6a4a2a', x - 9, y - 50 + bob, 3, 5); px(g, '#ffffff', x + 2, y - 54 + bob, 5, 1);
-    px(g, '#1a1220', x - 4, y - 44 + bob, 2, 2); px(g, '#1a1220', x + 2, y - 44 + bob, 2, 2); px(g, '#2a2a30', x + 7, y - 46 + bob, 4, 1);
-    if (melt) { px(g, '#7ad0ff', x - 4, y - 42 + bob, 1, 3 + Math.floor(this.t * 6) % 3); px(g, '#7ad0ff', x + 3, y - 42 + bob, 1, 3 + Math.floor(this.t * 6 + 1) % 3); px(g, '#1a1220', x - 3, y - 38 + bob, 6, 2); } else { px(g, '#ffffff', x - 4, y - 39, 8, 2); px(g, '#1a1220', x - 4, y - 37, 8, 1); }
-    // the ego balloon
-    if (this.st === 'ego' || (this.balloonDone && this.st === 'meltdown' && this.t < 0.3)) { const [bx0, by0] = this.balXY(), bx = bx0 - cx, by = by0 - cy; g.strokeStyle = '#1a1220'; g.beginPath(); g.moveTo(x, y - 54); g.lineTo(bx, by + 30); g.stroke(); g.fillStyle = '#1a1220'; g.beginPath(); g.ellipse(bx, by, 37, 31, 0, 0, 7); g.fill(); g.fillStyle = '#ff8ab0'; g.beginPath(); g.ellipse(bx, by, 36, 30, 0, 0, 7); g.fill(); px(g, '#ffd0e0', bx - 22, by - 20, 10, 6); drawText(g, 'EGO', bx, by - 4, '#fff6e0', { align: 'center', scale: 2, outline: '#a83a6a' });
-      const now = this.t; for (const [side, k] of [[-1, 'l'], [1, 'r']]) { const lit = now - this.bal[k] < (this.sc.app.mode === 'online' ? 1.4 : 2.6); px(g, lit ? '#7affb0' : '#ffd75e', bx + side * 26 - 3, by - 3, 6, 6); if (Math.floor(now * 4) % 2) drawText(g, side < 0 ? 'HIT!' : 'HIT!', bx + side * 26, by + 14, '#ffd75e', { align: 'center', outline: '#1a1220' }); } }
-    if (melt && Math.floor(this.t * 3) % 2) drawText(g, 'MELTDOWN!', x, y - 72, '#ff8a7a', { align: 'center', outline: '#1a1220' });
-    // smug shield
-    if (!melt && this.st !== 'intro' && !this.dead) { g.globalAlpha = 0.18 + (2 - this.cracks) * 0.08; g.strokeStyle = '#ffd75e'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 28, 20, 32, 0, 0, 7); g.stroke(); g.lineWidth = 1; g.globalAlpha = this.dead ? Math.max(0, 1 - this.t / 2.5) : 1; if (this.cracks > 0) { px(g, '#ffffff', x - 12, y - 46, 1, 8); px(g, '#ffffff', x - 11, y - 38, 3, 1); } if (this.cracks > 1) { px(g, '#ffffff', x + 11, y - 30, 1, 10); px(g, '#ffffff', x + 8, y - 22, 3, 1); } }
+    px(g, '#1a1220', x - 4, y - 44 + bob, 2, 2); px(g, '#1a1220', x + 2, y - 44 + bob, 2, 2);
+    if (melt) { px(g, '#7ad0ff', x - 4, y - 42 + bob, 1, 3 + Math.floor(this.t * 6) % 3); px(g, '#1a1220', x - 3, y - 38 + bob, 6, 2); } else { px(g, '#ffffff', x - 4, y - 39, 8, 2); px(g, '#1a1220', x - 4, y - 37, 8, 1); }
+    // ego balloon
+    if (this.st === 'p3') { const [bx0, by0] = this.balXY(), bx = bx0 - cx, by = by0 - cy, R = 20 + this.ego * 18; g.strokeStyle = '#1a1220'; g.beginPath(); g.moveTo(x, y - 54); g.lineTo(bx, by + R); g.stroke(); g.fillStyle = '#1a1220'; g.beginPath(); g.ellipse(bx, by, R + 1, R * 0.85 + 1, 0, 0, 7); g.fill(); g.fillStyle = '#ff8ab0'; g.beginPath(); g.ellipse(bx, by, R, R * 0.85, 0, 0, 7); g.fill(); px(g, '#ffd0e0', bx - R * 0.6, by - R * 0.55, 8, 5); drawText(g, 'EGO', bx, by - 4, '#fff6e0', { align: 'center', scale: R > 30 ? 2 : 1, outline: '#a83a6a' }); }
+    if (this.st === 'p1' && !this.dead) { g.globalAlpha = 0.2; g.strokeStyle = '#ffd75e'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 28, 20, 32, 0, 0, 7); g.stroke(); g.lineWidth = 1; }
     g.globalAlpha = 1;
-    if (this.sayT > 0 && this.say) { const w = this.say.length * 6 + 8; const bxx = Math.round(clamp(x - w / 2, 4, this.sc.app.VW - w - 4)), byy = Math.round(y - 84); px(g, '#1a1220', bxx - 1, byy - 1, w + 2, 13); px(g, '#fff6e0', bxx, byy, w, 11); drawText(g, this.say, bxx + 4, byy + 2, '#3a2a40'); }
+    if (this.sayT > 0 && this.say) { const w = this.say.length * 6 + 8; const bxx = Math.round(clamp(x - w / 2, 4, this.sc.app.VW - w - 4)), byy = Math.round(clamp(y - 84, 30, 999)); px(g, '#1a1220', bxx - 1, byy - 1, w + 2, 13); px(g, '#fff6e0', bxx, byy, w, 11); drawText(g, this.say, bxx + 4, byy + 2, '#3a2a40'); }
   }
 }
 export function makeBoss(id, sc) {

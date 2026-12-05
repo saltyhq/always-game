@@ -473,7 +473,9 @@ export class LevelScene {
     for (const pr of this.proj) {
       if (pr.life <= 0 || (pr.kind && pr.kind.startsWith('rposter'))) continue;
       // punch a buzzword poster right back at the boss who threw it
-      if (pr.kind && pr.kind.startsWith('poster') && p.punch > 0.03 && this.boss && Math.abs(pr.x - (p.x + p.face * 9)) < 15 && Math.abs(pr.y - (p.y - 8)) < 15) { pr.life = 0; this.boss.report('reflect', Math.round(pr.x) + ',' + Math.round(pr.y)); this.fx.burst('hitspark', pr.x, pr.y); if (this.app.progress && this.app.progress.stats) this.app.progress.stats.reflects = (this.app.progress.stats.reflects || 0) + 1; continue; }
+      if (pr.kind && pr.kind.startsWith('poster') && p.punch > 0.03 && this.boss && Math.abs(pr.x - (p.x + p.face * 9)) < 15 && Math.abs(pr.y - (p.y - 8)) < 15) { pr.life = 0; this.boss.report('reflect', Math.round(pr.x) + ',' + Math.round(pr.y) + ',' + (p.char || 'x')[0]); this.fx.burst('hitspark', pr.x, pr.y); if (this.app.progress && this.app.progress.stats) this.app.progress.stats.reflects = (this.app.progress.stats.reflects || 0) + 1; continue; }
+      // David's interns and paper planes: a punch swats them (James's job, but anyone can)
+      if ((pr.kind === 'suit' || pr.kind === 'clip') && this.boss && this.boss.id === 'david' && p.punch > 0.03 && Math.abs(pr.x - (p.x + p.face * 9)) < 16 && Math.abs(pr.y - (p.y - 8)) < 16) { pr.life = 0; this.boss.report('intern', Math.round(pr.x) + ',' + Math.round(pr.y)); this.fx.burst('hitspark', pr.x, pr.y); continue; }
       const px = pr.x, py = pr.y; if (Math.abs(p.x - px) < 7 && p.y - PH < py + 3 && p.y > py - 3) { this.hurt(p, 1, p.x < px ? -1 : 1); pr.life = 0; }
     }
     // pickups
