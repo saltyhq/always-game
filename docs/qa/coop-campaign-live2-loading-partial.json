@@ -1,0 +1,161 @@
+{
+ "tag": "live2-loading",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T09:54:13.648Z",
+ "records": [
+  {
+   "key": "5-0",
+   "type": "mini",
+   "id": "loading",
+   "forced": false,
+   "sec": 61.7
+  },
+  {
+   "key": "5-1",
+   "type": "cut",
+   "id": "robbery",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "5-2",
+   "type": "level",
+   "id": "HUB-6",
+   "forced": false,
+   "sec": 7.2
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-3",
+   "type": "mini",
+   "id": "rooftops",
+   "forced": false,
+   "sec": 87.4
+  },
+  {
+   "key": "5-4",
+   "type": "level",
+   "id": "3-1",
+   "forced": false,
+   "sec": 9.2
+  }
+ ],
+ "softlocks": [
+  {
+   "key": "5-4",
+   "what": "secret door s05 did not open"
+  }
+ ],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "5-0",
+   "ms": 103
+  },
+  {
+   "key": "5-1",
+   "ms": 2
+  },
+  {
+   "key": "5-2",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "5-3",
+   "ms": 1
+  },
+  {
+   "key": "5-4",
+   "ms": 1
+  }
+ ],
+ "rttS": [
+  {
+   "h": 83,
+   "g": 75
+  },
+  {
+   "h": 80,
+   "g": 77
+  },
+  {
+   "h": 81,
+   "g": 75
+  },
+  {
+   "h": 80,
+   "g": 74
+  },
+  {
+   "h": 81,
+   "g": 75
+  },
+  {
+   "h": 80,
+   "g": 77
+  },
+  {
+   "h": 80,
+   "g": 74
+  },
+  {
+   "h": 80,
+   "g": 75
+  },
+  {
+   "h": 79,
+   "g": 74
+  },
+  {
+   "h": 80,
+   "g": 75
+  },
+  {
+   "h": 82,
+   "g": 86
+  },
+  {
+   "h": 81,
+   "g": 75
+  },
+  {
+   "h": 80,
+   "g": 75
+  },
+  {
+   "h": 87,
+   "g": 75
+  },
+  {
+   "h": 81,
+   "g": 75
+  },
+  {
+   "h": 80,
+   "g": 75
+  },
+  {
+   "h": 83,
+   "g": 75
+  },
+  {
+   "h": 81,
+   "g": 76
+  },
+  {
+   "h": 80,
+   "g": 77
+  }
+ ],
+ "lastKey": "results::5",
+ "checkpoint": "chapter-change"
+}
