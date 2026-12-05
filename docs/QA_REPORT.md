@@ -121,7 +121,7 @@ Two independent checks:
 | Pressed Maple Leaf (keepsake) | Ch4 Vermont Postcard | cut | n/a (awarded on completion) | PASS |
 | The Brooklyn Deli Onion (keepsake) | Ch5 The Brooklyn Deli | cut | n/a (awarded on completion) | PASS |
 | Apartment 3F Key (keepsake) | Ch5 Third Floor | cut | n/a (awarded on completion) | PASS |
-| Brookstone Name Badge (keepsake) | Ch5 Brookstone Team Realty | cut | n/a (awarded on completion) | PASS |
+| Brooke Team Name Badge (keepsake) | Ch5 Brooke Team | cut | n/a (awarded on completion) | PASS |
 | Two Weeks Notice (keepsake) | Ch5 Two Weeks Notice | cut | n/a (awarded on completion) | PASS |
 | Rosa's Dog Whistle (keepsake) | Ch5 Rosa's Dogs | cut | n/a (awarded on completion) | PASS |
 | Siren Earplugs (keepsake) | Ch5 Onions and Sirens | cut | n/a (awarded on completion) | PASS |

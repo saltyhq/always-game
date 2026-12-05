@@ -4,7 +4,7 @@ export const ACTS = ['ACT I: TOGETHER', 'ACT II: APART', 'ACT III: HOME'];
 
 export const CHAPTERS = [
   { id: 1, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
-    steps: [['cut', 'intro'], ['cut', 'walk_kiss'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['level', '1-1'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'frontstep'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
+    steps: [['cut', 'intro'], ['level', '1-1'], ['cut', 'trail_walk'], ['cut', 'car_kiss'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['cut', 'lot_luna'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'his_bag'], ['cut', 'frontstep'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'sleepover'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
   { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
     steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end'], ['cut', 'luna_goodbye']] },
   { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'nola', color: '#ffb05a',
@@ -27,7 +27,7 @@ export const CHAPTERS = [
 
 // Enemy slots per level: [e, f, j, k]
 export const LEVELS = {
-  '1-1': { name: 'The Walk Back', ts: 'meadow', bg: 'dusk', buzz: 1, npcKey: 'ruiz_buzz', en: ['critter', 'bee', 'frog', 'pigeon'], len: 13, mix: { flow: 6, coop: 3 }, tutorial: true,
+  '1-1': { name: 'The Canal Trail', ts: 'meadow', bg: 'dusk', noLuna: true, npcKey: 'ruiz_trail', en: ['critter', 'bee', 'frog', 'pigeon'], len: 13, mix: { flow: 6, coop: 3 }, tutorial: true,
     sig: ['boostwall', 'plategate', 'tosstower'], police: true, npc: 'ruiz', artifact: 'a01', secret: 's01', music: 'ch1' },
   '1-2': { name: 'Hazy Downtown', ts: 'city', bg: 'rooftop', haze: 1, grav: 0.88, en: ['pigeon', 'bee', 'frog', 'critter'], len: 16, mix: { flow: 5, coop: 3, solo: 1 }, sig: ['heavycrate', 'split'], npc: 'dex', artifact: 'a02', secret: 's02', music: 'ch1', pv: true },
   '1-3': { name: 'Park After Dark', ts: 'meadow', bg: 'parknight', en: ['critter', 'bee', 'frog', 'snail'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridgebutton', 'cratestep'], npc: 'nana', artifact: 'a03', music: 'ch1' },
@@ -66,7 +66,7 @@ export const BOSSES = {
   kingpin: { name: 'Big Sal, the Kingpin', sub: 'Owns Half the Docks', ts: 'night', bg: 'docks', hp: 10, music: 'boss_crime', key: 'k5' },
   weight: { name: 'The Weight', sub: 'Everything That Holds You Down', ts: 'cave', bg: 'cave', hp: 9, music: 'boss_weight', key: 'k6', dark: true },
   storm: { name: 'The Storm', sub: 'The Distance Between Us', ts: 'highland', bg: 'storm', hp: 9, music: 'boss_storm', key: 'k7' },
-  david: { name: 'David', sub: 'Brookstone Team Realty - "Team" Leader', ts: 'city', bg: 'office', hp: 7, music: 'boss_david', key: 'k13' },
+  david: { name: 'David', sub: 'Brooke Team - "Team" Leader', ts: 'city', bg: 'office', hp: 7, music: 'boss_david', key: 'k13' },
   collapse: { name: 'The Collapse', sub: 'Last Guardian of the Old World', ts: 'ruin', bg: 'ruins', hp: 12, music: 'boss_collapse', key: 'k8' },
 };
 
@@ -179,6 +179,7 @@ export { CUT_KEEPS, MINI_KEEPS };
 // NPC lines spoken in levels (tap ACT near them)
 export const NPC_LINES = {
   ruiz: [['ruiz', 'Evening, you two. Streets are quiet tonight. Mostly.'], ['ruiz', 'If you see anything weird, the station\'s right there.'], ['james', 'Define "weird".'], ['ruiz', 'Squirrels with attitude. Keep moving.']],
+  ruiz_trail: [['ruiz', 'Evening again, you two. Canal\'s pretty this time of night.'], ['james', 'We\'re doing a quick walk. Very quick. Normal amount of quick.'], ['ruiz', 'Mm-hm. Ducks bite, by the way. Stay on the trail.']],
   ruiz_buzz: [['ruiz', 'Evening again, you two. Walking a nice straight line there, I see.'], ['james', 'Officer, this is the straightest line in the whole county.'], ['ruiz', 'Son, you just walked a full circle around me.'], ['sarah', 'He\'s artistic.'], ['ruiz', 'Mm-hm. Drink some water. Parking lot\'s that way. Stay off the swings.']],
   dex: [['dex', 'Hey! My table-four lovebirds! I\'m off shift. You two are STILL out?'], ['sarah', 'We are NOT lovebirds. We\'re... figuring it out.'], ['dex', 'Tip from an old shark: lean on each other\'s strengths. Also chalk.'], ['sarah', 'He means me. I\'m the strengths.']],
   nana: [['nana', 'Oh! Young people in the park at two in the morning. Holding hands?'], ['sarah', 'We\'re... figuring it out, Nana.'], ['nana', 'Friends who figure it out last the longest. Here, take a gem, I found it in my purse.']],
@@ -208,7 +209,7 @@ export const PV_LINES = [
 // ---- keepsakes wiring: 2 per level (explore pockets), one walkable explore hub per chapter (3 keepsakes, no enemies)
 for (const [id, ks] of Object.entries(LEVEL_KEEPS)) if (LEVELS[id]) LEVELS[id].keeps = ks.map(k => k.id);
 for (const [id, h] of Object.entries(HUBS)) {
-  LEVELS[id] = { name: h.name, landmark: h.landmark, ts: h.ts, bg: h.bg, npc: h.npc, npcKey: h.npcKey, music: h.music, police: h.police, hottub: h.hottub, steam: h.steam, falls: h.falls, wet: h.wet, poncho: h.poncho, hub: true, en: [], keeps: h.keeps.map(k => k.id),
+  LEVELS[id] = { name: h.name, landmark: h.landmark, ts: h.ts, bg: h.bg, npc: h.npc, npcKey: h.npcKey, music: h.music, police: h.police, hottub: h.hottub, steam: h.steam, falls: h.falls, wet: h.wet, poncho: h.poncho, noLuna: h.noLuna, hub: true, en: [], keeps: h.keeps.map(k => k.id),
     chunks: ['plaza', 'loft', 'meadow', 'capperch', 'hollow', 'steps', 'tienook', 'overlook', 'plaza2'] };
   const steps = CHAPTERS[h.ch].steps; const at = steps.findIndex(st => st[0] === 'cut' && st[1] === h.after);
   if (!steps.some(st => st[1] === id)) steps.splice(at + 1, 0, ['level', id]);

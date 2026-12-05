@@ -91,7 +91,7 @@ Daily and Endless open after 1 star on Happy Hour. Best score and stars are save
 
 **Access.** After the story shift: SPARTAINTS KITCHEN on the title menu (practice with a cook partner bot, or COOK TOGETHER ONLINE), and in the map's GAMES tab when playing online (the host picks the shift and the guest's phone follows).
 
-**Comedy.** Customers include Two Cops on Break, Sgt. Ruiz (off duty), Austin ("Austin style"), Alex (allergic to nothing), Guy Who Knows the Owner, Table 6 (Still Waiting), Lupe (Here to Judge), A Man Named Grinder, a Bachelorette Party, David from Brookstone, Big Sal, a Guy in a Saints Jersey and Table of 12, 1 Check. Quips: "BADA-BING, BADA-BOOM." / "Five stars. Six if you had napkins." / walkout: "I'll go to the other Spartaints." (There is no other.) Fire: "THIS! IS! SPARTAINTS!"
+**Comedy.** Customers include Two Cops on Break, Sgt. Ruiz (off duty), Austin ("Austin style"), Alex (allergic to nothing), Guy Who Knows the Owner, Table 6 (Still Waiting), Lupe (Here to Judge), A Man Named Grinder, a Bachelorette Party, David from Brooke Team, Big Sal, a Guy in a Saints Jersey and Table of 12, 1 Check. Quips: "BADA-BING, BADA-BOOM." / "Five stars. Six if you had napkins." / walkout: "I'll go to the other Spartaints." (There is no other.) Fire: "THIS! IS! SPARTAINTS!"
 
 **Practice partner.** The bot cook handles the other half (it also drives both halves in tests/spartaints.mjs). Star goals are set so 3 stars needs about 85% of the bot's perfect-coordination score.
 
@@ -101,7 +101,7 @@ Daily and Endless open after 1 star on Happy Hour. Best score and stars are save
 | The Pigeon King | 1 | lure low, stomp the crown |
 | Paranoia | 2 | both stand on the two lamp plates to light it up, then hit the big eye |
 | Big Sal, the Kingpin | 6 | bait his car charge into a wall, punch/stomp while he's dizzy |
-| David (Brookstone Team Realty) | 5 | punch his motivational posters back, topple the trophy shelf, pop both sides of the ego balloon together |
+| David (Brooke Team) | 5 | punch his motivational posters back, topple the trophy shelf, pop both sides of the ego balloon together |
 | The Weight | 7 | rock golem; toss your friend up to the crystal on its head, or use the high ledges |
 | The Storm | 8 | dodge telegraphed lightning columns and gusts; stomp its eye from the high ledges when it dips |
 | The Collapse | 10 | overgrown machine: stomp each slamming hand; with both down the core opens |

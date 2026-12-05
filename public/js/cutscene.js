@@ -48,6 +48,9 @@ export class CutScene {
     if (p.snap !== undefined) { this.snap = p.snap; if (p.snap) Audio.sfx('select'); }
     if (p.shoot) this.shoot = 0;
     if (p.kiss) { Audio.sfx('sparkle'); }
+    if (p.light) this.light = p.light;
+    if (p.honk) { Audio.sfx('honk'); this.honkT = 1.6; }
+    if (p.engine) Audio.sfx('car');
     if (p.flag) { this.flagT = 0; Audio.sfx('whistle'); }
     if (p.chomp) { this.chompT = 0; this.chompHit = false; this.chomper = p.chomp; }
     if (p.rub) { this.rubWho = p.rub; this.rubT = 0; } else this.rubWho = null;
@@ -79,7 +82,7 @@ export class CutScene {
     this.applyPanel();
   }
   update(dt) {
-    this.t += dt; this.titleT -= dt; this.fx.update(dt);
+    this.t += dt; this.titleT -= dt; this.fx.update(dt); if (this.honkT > 0) this.honkT -= dt;
     // never hang on a choice only the other phone can make: if that friend is gone (or silent for 90 s) the host picks the first option for both
     if (this.pendingChoice && this.app.mode === 'online' && Net.isHost && !this.canPick()) { this.pickWait = (this.pickWait || 0) + dt; if (this.pickWait > (Net.peer ? 90 : 12)) { this.pickWait = 0; this.choose(0); Net.send({ t: 'cutchoice', i: this.i, k: 0 }, true); } } else this.pickWait = 0;
     const p = this.panel; if (!p) return;
@@ -129,6 +132,42 @@ export class CutScene {
     // distant tree line
     for (let x = 0; x < VW; x += 6) { const h = 8 + Math.round(Math.abs(Math.sin(x * 0.13)) * 9 + Math.abs(Math.sin(x * 0.051)) * 6); fr(g, '#0e0c24', x, gy - h, 6, h); }
   }
+  // FIRST KISS staging: the car at a red light, seen through the windshield. Sarah drives (right of frame), James rides shotgun.
+  // panel.light = 'red' | 'green' recolours the signal and the glow on the glass; panel.honk = the car behind them.
+  drawCarScene(g, VW, VH, gy) {
+    const L = this.light || 'red', cx = Math.round(VW / 2);
+    const sky = g.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, '#0e0c22'); sky.addColorStop(1, '#2a2048'); g.fillStyle = sky; g.fillRect(0, 0, VW, VH);
+    for (let i = 0; i < 26; i++) fr(g, '#fff6e0', (i * 61 + 13) % VW, (i * 23) % Math.round(gy * 0.4), 1, 1);
+    // town silhouettes + warm windows
+    for (let i = 0, x = -6; x < VW; i++) { const w = 22 + (i * 37) % 26, h = 30 + (i * 53) % 46; fr(g, i % 2 ? '#1a1630' : '#221c3a', x, gy - 22 - h, w, h + 22); for (let wy = gy - 18 - h; wy < gy - 26; wy += 9) for (let wx = x + 3; wx < x + w - 4; wx += 7) if (((wx * 7 + wy * 3 + i) % 5) === 0) fr(g, '#ffd98a', wx, wy, 3, 4); x += w + 2; }
+    fr(g, '#2a2834', 0, gy - 22, VW, VH); fr(g, '#3a3846', 0, gy - 22, VW, 1);
+    for (let x = (Math.floor(this.t * 0) % 40) - 20; x < VW; x += 40) fr(g, '#d8d0a0', x, gy - 8, 18, 2); // lane dashes (stopped)
+    // the signal, hanging over the intersection
+    const sx = Math.min(VW - 26, cx + 112), sy = Math.max(46, gy - 100); fr(g, '#1a1a22', 0, sy + 2, VW, 1); fr(g, '#14141a', sx - 6, sy, 13, 34); fr(g, '#2a2a34', sx - 5, sy + 1, 11, 32);
+    const lamp = (yy, col, on) => { fr(g, on ? col : '#3a3440', sx - 3, yy, 7, 7); if (on) { g.globalAlpha = 0.28; g.fillStyle = col; g.beginPath(); g.arc(sx + 0.5, yy + 3.5, 11, 0, 7); g.fill(); g.globalAlpha = 1; } };
+    lamp(sy + 3, '#ff4a4a', L === 'red'); lamp(sy + 13, '#ffc84a', L === 'yellow'); lamp(sy + 23, '#4aff8a', L === 'green');
+    // cabin interior behind them: seats + rear window (the honking car's headlights show up here)
+    fr(g, '#120e18', cx - 66, gy - 40, 132, 28); fr(g, '#1e1a2a', cx - 48, gy - 38, 96, 9);
+    if (this.honkT > 0) { const fl = Math.floor(this.honkT * 10) % 2; g.globalAlpha = fl ? 0.95 : 0.6; fr(g, '#fff6c8', cx - 30, gy - 36, 7, 4); fr(g, '#fff6c8', cx + 23, gy - 36, 7, 4); g.globalAlpha = 0.18; g.fillStyle = '#fff6c8'; g.fillRect(cx - 48, gy - 38, 96, 9); g.globalAlpha = 1; }
+    fr(g, '#3a2a3a', cx - 34, gy - 30, 24, 16); fr(g, '#3a2a3a', cx + 10, gy - 30, 24, 16); fr(g, '#4a3648', cx - 33, gy - 30, 22, 2); fr(g, '#4a3648', cx + 11, gy - 30, 22, 2); // headrests / seat backs
+  }
+  drawCarFront(g, VW, VH, gy) {
+    const L = this.light || 'red', cx = Math.round(VW / 2), body = '#c8604a', dark = '#8a3a2c', hi = '#e88a6a';
+    // windshield glass tint + the signal's glow washing over them
+    g.globalAlpha = 0.12; g.fillStyle = '#9ac8ff'; g.fillRect(cx - 66, gy - 40, 132, 28); g.globalAlpha = 0.14; g.fillStyle = L === 'red' ? '#ff3a4a' : L === 'green' ? '#3aff8a' : '#ffc84a'; g.fillRect(cx - 66, gy - 40, 132, 28); g.globalAlpha = 1;
+    fr(g, '#ffffff', cx - 56, gy - 38, 1, 8); fr(g, '#ffffff', cx - 54, gy - 38, 1, 4); // glare
+    // frame: roof, pillars, mirror, then hood/dash covering their laps
+    fr(g, body, cx - 74, gy - 48, 148, 8); fr(g, hi, cx - 70, gy - 48, 140, 1); fr(g, body, cx - 74, gy - 48, 8, 36); fr(g, body, cx + 66, gy - 48, 8, 36);
+    fr(g, '#1a1620', cx - 6, gy - 40, 12, 3); fr(g, '#5a6a8a', cx - 5, gy - 39, 10, 1); fr(g, '#ffd75e', cx - 1, gy - 37, 2, 3); // mirror + a little air freshener tree
+    fr(g, '#2a1a24', cx - 66, gy - 16, 132, 4); // dash
+    const wx = cx + 22; g.strokeStyle = '#1a1620'; g.lineWidth = 2; g.beginPath(); g.ellipse(wx, gy - 14, 7, 3, 0, Math.PI, 0); g.stroke(); // steering wheel top
+    fr(g, body, cx - 80, gy - 12, 160, VH); fr(g, hi, cx - 80, gy - 12, 160, 1); fr(g, dark, cx - 80, gy + 6, 160, 2);
+    for (const hx of [cx - 70, cx + 52]) { fr(g, '#fff4c8', hx, gy - 4, 18, 6); g.globalAlpha = 0.2; g.fillStyle = '#fff4c8'; g.beginPath(); g.ellipse(hx + 9, gy + 6, 30, 8, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    fr(g, '#1a1620', cx - 22, gy + 2, 44, 6); for (let i = 0; i < 6; i++) fr(g, '#3a3440', cx - 20 + i * 7, gy + 3, 5, 4); // grille
+    fr(g, '#f2e8c8', cx - 9, gy + 10, 18, 5); drawText(g, 'CT', cx, gy + 10, '#2a4a8a', { align: 'center' }); // plate
+    if (this.honkT > 0) { const k = Math.min(1, (1.6 - this.honkT) * 5); drawText(g, 'HONNNK!', Math.round(cx - 96 - (1 - k) * 20), gy - 56 + Math.round(Math.sin(this.t * 40)), '#ffe680', { align: 'center', outline: '#1a1220' }); }
+    if (L === 'green' && this.honkT <= 0 && Math.floor(this.t * 2) % 2) drawText(g, 'GREEN', Math.min(VW - 26, cx + 112), Math.max(46, gy - 100) + 38, '#4aff8a', { align: 'center', outline: '#1a1220' });
+  }
   drawInterior(g, VW, VH, gy) {
     // Shooters: wood-panel pool hall with neon sign, bar and hanging lamp
     fr(g, '#2a1a1e', 0, 0, VW, gy); for (let x = 0; x < VW; x += 12) { fr(g, '#33201f', x, 0, 1, gy); }
@@ -175,7 +214,7 @@ export class CutScene {
       return;
     }
     if (k === 'lamp') { fr(g, '#3a3a4a', x, gy - 54, 2, 54); fr(g, '#3a3a4a', x - 3, gy - 56, 8, 3); fr(g, pr.on ? '#ffe8a0' : '#6a6a7a', x - 2, gy - 53, 6, 2); if (pr.on) { g.globalAlpha = 0.12 + Math.sin(this.t * 2) * 0.02; g.fillStyle = '#ffe8a0'; g.beginPath(); g.moveTo(x - 2, gy - 52); g.lineTo(x + 4, gy - 52); g.lineTo(x + 22, gy); g.lineTo(x - 20, gy); g.fill(); g.globalAlpha = 1; } return; }
-    if (k === 'pathsign') { fr(g, '#6a4a32', x, gy - 26, 3, 26); fr(g, '#3a7a4a', x - 33, gy - 35, 70, 13); fr(g, '#fff6e0', x - 32, gy - 34, 68, 1); drawText(g, 'WALKING PATH', x + 2, gy - 31, '#fff6e0', { align: 'center' }); return; }
+    if (k === 'pathsign') { fr(g, '#6a4a32', x, gy - 26, 3, 26); fr(g, '#3a7a4a', x - 33, gy - 44, 70, 22); fr(g, '#fff6e0', x - 32, gy - 43, 68, 1); drawText(g, 'FARMINGTON', x + 2, gy - 41, '#fff6e0', { align: 'center' }); drawText(g, 'CANAL TRAIL', x + 2, gy - 32, '#ffe8a0', { align: 'center' }); return; }
     if (k === 'blanket') { const w = pr.w || 64; fr(g, '#c84a5a', x - w / 2, gy - 2, w, 3); for (let i = 0; i < w; i += 8) fr(g, '#ffd75e', x - w / 2 + i, gy - 2, 2, 3); fr(g, '#8a2a3a', x - w / 2, gy + 1, w, 1); return; }
     if (k === 'stripes') { for (let i = 0; i < (pr.n || 6); i++) fr(g, '#e8e0c8', x + i * 40, gy + 3, 2, 10); return; }
     if (k === 'stall') { const cols = pr.c || ['#e85a4a', '#fff6e0']; fr(g, '#6a4228', x - 28, gy - 30, 3, 30); fr(g, '#6a4228', x + 25, gy - 30, 3, 30); for (let i = 0; i < 8; i++) fr(g, cols[i % 2], x - 30 + i * 8, gy - 38, 8, 9); fr(g, '#8a5a36', x - 30, gy - 14, 60, 4); fr(g, '#5a3a22', x - 28, gy - 10, 56, 10);
@@ -275,6 +314,24 @@ export class CutScene {
       return;
     }
     if (k === 'garden') { for (let i = 0; i < (pr.n || 5); i++) { const tx = x + i * 9; fr(g, '#5a3a22', tx, gy - 20, 1, 20); fr(g, '#4a8a3a', tx - 3, gy - 16, 7, 9); fr(g, '#5aa04a', tx - 2, gy - 18, 5, 3); fr(g, '#e8402a', tx - 3, gy - 12 + (i % 2) * 3, 3, 3); fr(g, '#e8402a', tx + 2, gy - 9, 3, 3); } return; }
+    if (k === 'whitecomplex') { // Sarah's sister's place: a white three-storey apartment complex, glass entry, concrete front stoop with iron rails
+      const L0 = x - 118, W0 = 260, H0 = 112, top = gy - H0, night = pr.day ? 0 : 1;
+      fr(g, night ? '#d8d6e4' : '#f4f2ea', L0, top, W0, H0); for (let y = top + 4; y < gy; y += 6) fr(g, night ? '#c6c4d6' : '#e2dfd6', L0, y, W0, 1); // white siding
+      fr(g, night ? '#a8a6ba' : '#c8c4bc', L0 - 4, top - 4, W0 + 8, 5); fr(g, night ? '#bcbace' : '#dedad2', L0 - 4, top - 4, W0 + 8, 1); // cornice
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { const wx = L0 + 10 + c * 31 + (c >= 4 ? 18 : 0), wy = top + 10 + r * 30; if (wx > x - 4 && wx < x + 46) continue; if (r === 2 && c >= 3 && c <= 4) continue;
+        const lit = night ? ((r * 7 + c * 3) % 5 < 2) : 0; fr(g, '#8a8698', wx - 1, wy - 1, 16, 18); fr(g, lit ? '#ffd98a' : night ? '#3a4466' : '#9ac0d8', wx, wy, 14, 16); fr(g, '#8a8698', wx + 6, wy, 1, 16); fr(g, '#fffef8', wx - 2, wy + 16, 18, 2); }
+      if (night && (Math.floor(this.t * 0.25) % 6) === 3) fr(g, '#3a4466', L0 + 10 + 31 * 6 + 18, top + 40, 14, 16); // somebody's light goes off
+      // entry: awning, glass double door, lamp
+      fr(g, '#5a5870', x - 2, gy - 62, 60, 5); fr(g, '#76748e', x - 2, gy - 62, 60, 1);
+      fr(g, '#4a4860', x + 9, gy - 56, 38, 44); fr(g, night ? '#ffe6a8' : '#bcd8e8', x + 11, gy - 54, 16, 40); fr(g, night ? '#ffe6a8' : '#bcd8e8', x + 29, gy - 54, 16, 40); fr(g, '#4a4860', x + 27, gy - 54, 2, 40); fr(g, '#c8c4bc', x + 24, gy - 36, 2, 4); fr(g, '#c8c4bc', x + 30, gy - 36, 2, 4);
+      if (night) { g.globalAlpha = 0.18; g.fillStyle = '#ffe6a8'; g.beginPath(); g.ellipse(x + 28, gy - 6, 40, 10, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+      fr(g, '#2a2830', x + 52, gy - 56, 4, 6); fr(g, '#ffe8a0', x + 53, gy - 52, 2, 3); if (night) { g.globalAlpha = 0.16; g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(x + 54, gy - 50, 14, 0, 7); g.fill(); g.globalAlpha = 1; }
+      // the stoop: three concrete steps (same footprint as the old porch so sitting heights match) + iron rails
+      fr(g, '#b0aca4', x + 4, gy - 12, 46, 4); fr(g, '#bcb8b0', x, gy - 8, 54, 4); fr(g, '#c8c4bc', x - 4, gy - 4, 62, 4); fr(g, '#8a8680', x - 4, gy - 1, 62, 1);
+      for (const rx of [x - 6, x + 58]) { fr(g, '#2a2830', rx, gy - 20, 1, 20); fr(g, '#2a2830', rx + (rx < x ? 0 : -8), gy - 20, 9, 1); fr(g, '#2a2830', rx + (rx < x ? 4 : -4), gy - 14, 1, 14); }
+      fr(g, '#3a5a3a', L0 + 6, gy - 10, 30, 10); fr(g, '#4a7a4a', L0 + 8, gy - 12, 26, 3); fr(g, '#3a5a3a', x + 70, gy - 10, 34, 10); fr(g, '#4a7a4a', x + 72, gy - 12, 30, 3); // shrubs
+      return;
+    }
     if (k === 'porch') { // house front with a lit porch and steps
       fr(g, '#5a4a6a', x - 70, gy - 88, 140, 88); for (let y = gy - 86; y < gy; y += 5) fr(g, '#4a3c5a', x - 70, y, 140, 1);
       for (let i = 0; i < 18; i++) fr(g, '#3a2a3a', x - 76 + i * 2, gy - 88 - i, 152 - i * 4, 1);
@@ -294,6 +351,7 @@ export class CutScene {
     else if (S.interior === 'brewhaha') { const ox0 = Math.round((VW - 22 * 16) / 2); drawClub(g, VW, VH, this.t, { floorY: gy, stageX: ox0 + 6 * 16, stageW: 120, neonX: ox0 + 15 * 16, neonY: 68, boardX: ox0 + 19 * 16 }); }
     else if (S.interior === 'cabin') this.drawCabin(g, VW, VH, gy);
     else if (S.interior && S.interior.startsWith('pont_')) { const ox1 = Math.round((VW - 22 * 16) / 2); const f = { pont_ext: drawPontExterior, pont_lobby: drawPontLobby, pont_room: drawPontRoom, pont_cafe: drawPontCafe, pont_roof: drawPontRoof }[S.interior]; f(g, VW, VH, gy, this.t, ox1, S.nightv || 0); }
+    else if (S.interior === 'car') this.drawCarScene(g, VW, VH, gy);
     else if (S.interior === 'apartment') this.drawApartment(g, VW, VH, gy);
     else if (S.interior) this.drawInterior(g, VW, VH, gy);
     else drawBackground(g, this.bg, camX, 0, VW, VH, this.t);
@@ -354,6 +412,7 @@ export class CutScene {
       if (a.anim === 'shiver' && Math.random() < 0.02) this.fx.add(ox + a.x + 6, y + 4, 4, -4, 0.6, '#c8e0ff', 1);
       this.drawEmote(g, a, ox + a.x, y - 10);
     }
+    if (S.interior === 'car') this.drawCarFront(g, VW, VH, gy);
     if (S.interior === 'brewhaha') { for (let i = 0; i < 7; i++) { const x = ox + 1 * 16 + i * 46; drawFan(g, x, VH - 4, i, this.t, this.panel && this.panel.laugh ? 'laugh' : 'idle'); if (i < 6) drawTable(g, x + 23, VH - 8); } }
     this.fx.draw(g, 0, 0);
     if (this.flagT >= 0) { const m = this.actors.james, j = this.actors.sarah, f = this.actors.bubba || m; const t2 = Math.min(1, this.flagT / 0.9);

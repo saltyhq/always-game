@@ -1,4 +1,4 @@
-// Boss David (Brookstone Team Realty): real punch-reflect via keyboard, then every phase scripted to the win.
+// Boss David (Brooke Team): real punch-reflect via keyboard, then every phase scripted to the win.
 import { webkit } from 'playwright';
 const url = process.argv[2] || 'http://localhost:8787/';
 const b = await webkit.launch(); const p = await (await b.newContext({ viewport: { width: 956, height: 440 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = [];

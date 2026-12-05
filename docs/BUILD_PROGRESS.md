@@ -9,6 +9,15 @@ Tests after each chunk: `node tests/smoke.mjs`, `node tests/audio-cues.mjs`, rel
 Approved: 1 2 3 4 6 9 11 12 13 14 15 16 17 18 19 20 21 22 24 26 26a 27 28 29 31 32 33 34 35 36 37 38 39 40 41 + A (boss weapons) B (drunk stadium walk) C (Raven vote-to-skip + trim) D (roadside hammocks)
 Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter's path type). Not approved: 7 8 10 25 30. HOLD: 23 (no chapter reorder until Jim answers story questions).
 
+## Story correction (Jim, Dec 5)
+- [x] Opening = Farmington Canal Heritage Trail (renamed everywhere: signs, hub, 1-1, keepsakes, blurb, minis text).
+- [x] Order: intro (lot) > HUB-1 trailhead > 1-1 The Canal Trail (quick walk) > trail_walk (decide on pool) > car_kiss (FIRST KISS at a red light, green, honk) > shooters > billiards > afterpool (waters) > lot_luna (short drive back, cruiser gone, Luna on the hood) > stars (blanket in the field by the trail: closing beat of the night) > stars mini > frontstep.
+- [x] Luna is not in HUB-1 / 1-1 (she joins at the lot after pool).
+- [x] Night ending (Jim t99u/t102u): stars mini > his_bag (James's 5-min run to HIS sister's for bag/boots) > frontstep (Sarah smoking on the steps of her sister's WHITE apartment complex; he walks up; "small world"; first smoke together) > 1-2 > 1-3 > pigeon > sleepover (lights out, camera looks away) > ch1end (6:40 AM, off to landscaping; date ask) > brewhaha. New cutscene prop 'whitecomplex' (night + day).
+- NOTE for Jim: the hazy lap (1-2, 1-3, Pigeon King) sits between the stoop and the sleepover so chapter 1 keeps its gameplay; flag if he wants it elsewhere.
+- [x] Brooke Team: every Brookstone renamed (story, boss, keepsakes, docs).
+- [x] Luna 1/2/3 core: grounded physics (gravity, own floor, ledge hops, small-gap leaps, waits at big gaps, poof catch-up only when lost), no collar/bell, smaller loaf sprite, loaf/lick/curl idle, natural + tap slow-blink (synced for guest). tests/luna-cat.mjs.
+
 ## Status
 - [x] 41 loss bark (barks.js; downed James bubble synced via capbark event; mini results, pingpong, billiards)
 - [ ] 1 2 3 Luna (walks, no collar, smaller loaf, behaviors)

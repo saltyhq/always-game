@@ -84,7 +84,7 @@ export function buildLevel(id, cfg, seqOverride) {
         case 'V': L.pvs.push({ id: L.pvs.length, x: px + 8, y: py + 16 }); L.checkpoints.push({ id: L.checkpoints.length + 1, x: px + 8, y: py + 16, pv: true }); break;
         case 'N': if (cfg.npc) L.npcs.push({ who: cfg.npc, x: px + 8, y: py + 16 }); break;
         case 'X': if (cfg.secret) L.secrets.push({ room: cfg.secret, x: px + 8, y: py + 16 }); break;
-        case 'S': L.signs.push({ x: px + 8, y: py + 16, text: cfg.hub && ch.tag === 'hub' && key === 'plaza' ? 'Explore! ' + (cfg.keeps || []).length + ' keepsakes hide around here.' : cfg.tutorial ? (cfg.buzz ? 'Walking path: 2 mi. Walk it off. Together.' : 'Two friends. One path. Stick together!') : (ch.sign || '') }); break;
+        case 'S': L.signs.push({ x: px + 8, y: py + 16, text: cfg.hub && ch.tag === 'hub' && key === 'plaza' ? 'Explore! ' + (cfg.keeps || []).length + ' keepsakes hide around here.' : cfg.tutorial ? (cfg.buzz ? 'Canal trail. Walk it off. Together.' : 'Farmington Canal Trail. Stick together!') : (ch.sign || '') }); break;
         case 'E': L.exits.push({ x: px + 8, y: py + 16 }); break;
         case '1': L.spawn[0] = { x: px + 8, y: py + 16 }; break;
         case '2': L.spawn[1] = { x: px + 8, y: py + 16 }; break;

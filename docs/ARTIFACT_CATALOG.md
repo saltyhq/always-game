@@ -172,7 +172,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 | Stairwell Lightbulb | keepsake | streetlamp | #ffd75e / #3a3040 | BD-1 Three Flights Up | The landing bulb blinked for two years. They named it Gerald. |
 | The Brooklyn Deli Key | key | delikey | #c8a040 / #9ae86a | Moving Day | Apartment 3, third floor, above a store that is neither in Brooklyn nor a deli. Their first home together: small, loud, onion-scented, and theirs. |
 | Apartment 3F Key | keepsake | key | #c8c8d0 / #e85a4a | Third Floor | Three flights up. The lock sticks unless you lift the door and say please. |
-| Brookstone Name Badge | keepsake | nametag | #2a5aa0 / #e85a4a | Brookstone Team Realty | "SARAH - TEAM PLAYER." The word TEAM is printed twice as big as her name. |
+| Brooke Team Name Badge | keepsake | nametag | #2a5aa0 / #e85a4a | Brooke Team | "SARAH - TEAM PLAYER." The word TEAM is printed twice as big as her name. |
 | The Resignation Letter | key | paper | #fff6e0 / #c2453b | David | Four words long: "I quit, David. -S". Written on the back of a TEAMWORK poster. Framed in the Brooklyn Deli apartment, right next to the tintype. |
 | Two Weeks Notice | keepsake | envelope | #fff6e0 / #e85a4a | Two Weeks Notice | One sentence long. Signed with the pen David told her to "own." |
 | Soggy Preserve Map | keepsake | map | #e8dcc4 / #3a7ab0 | kayak_putin | Folded wrong and dripping. Austin insists he knew where they were the whole time. |
@@ -223,7 +223,7 @@ Every item is a 12x12 pixel silhouette (outlined, one main + one accent color) d
 
 | Item | Kind | Silhouette | Palette | Found | Memory caption |
 |---|---|---|---|---|---|
-| The Eviction Notice | keepsake | paper | #fff6e0 / #e85a4a | The Fall | BROOKSTONE TEAM REALTY. 30 DAYS. Printed in a font called Synergy. |
+| The Eviction Notice | keepsake | paper | #fff6e0 / #e85a4a | The Fall | BROOKE TEAM. 30 DAYS. Printed in a font called Synergy. |
 | Worn Work Glove | keepsake | glove | #c8a070 / #fff6e0 | Hold On | From the night neither of them let go. |
 | Cracked Hard Hat | artifact | hat | #ffcf3a / #3a2a2a | 4-1 Crumbling Ground | The quarry closed the week James got laid off. He kept the hat. Some days you need armor. |
 | Quarry Hard Hat Sticker | keepsake | badge | #ffd23a / #2a2030 | 4-1 Crumbling Ground | "SAFETY THIRD." Someone thought it was funny. It was. |

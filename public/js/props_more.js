@@ -30,7 +30,7 @@ M.fruitstand = (g, x, y) => { P(g, '#8a5a3a', x, y - 8, 20, 8); P(g, '#e84a3a', 
 M.stoop = (g, x, y) => { for (let i = 0; i < 3; i++) P(g, '#a8907a', x + i * 3, y - 3 * (i + 1), 18 - i * 6, 3); P(g, '#5a4a3a', x + 16, y - 14, 1, 14); };
 M.cardboardbed = (g, x, y) => { P(g, '#c8a070', x, y - 3, 20, 3); P(g, '#5a7a9a', x + 3, y - 6, 14, 3); P(g, '#7a9aba', x + 4, y - 6, 4, 1); P(g, '#e8d0a0', x + 15, y - 8, 4, 3); };
 M.pigeonbox = (g, x, y) => { P(g, '#8a6a4a', x, y - 10, 12, 10); P(g, INK, x + 4, y - 7, 4, 4); P(g, '#8a8aa8', x + 1, y - 13, 5, 3); P(g, '#ffd75e', x + 5, y - 12, 1, 1); };
-// ---------- office (Brookstone Team Realty)
+// ---------- office (Brooke Team)
 M.watercooler = (g, x, y) => { P(g, '#e8e8f0', x, y - 12, 8, 12); P(g, '#8ac8ff', x + 1, y - 20, 6, 8); P(g, '#c8e8ff', x + 2, y - 19, 1, 6); P(g, '#3a7ad8', x + 2, y - 8, 2, 1); };
 M.filecab = (g, x, y) => { P(g, '#8a90a0', x, y - 20, 10, 20); for (let i = 0; i < 3; i++) { P(g, '#6a7080', x + 1, y - 19 + i * 6, 8, 5); P(g, '#c8c8d0', x + 4, y - 17 + i * 6, 2, 1); } };
 M.copier = (g, x, y) => { P(g, '#c8c8d0', x, y - 14, 18, 14); P(g, '#5a5a66', x + 2, y - 16, 14, 2); P(g, '#7aff9a', x + 13, y - 11, 2, 1); P(g, '#ffffff', x + 3, y - 6, 9, 2); P(g, '#e84a3a', x + 14, y - 8, 2, 2); };

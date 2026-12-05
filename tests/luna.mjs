@@ -13,7 +13,7 @@ const p = await mk('solo', { width: 956, height: 440 });
 await p.goto(url); await p.waitForTimeout(800);
 await p.evaluate(() => { localStorage.removeItem('always_progress'); app.mode = 'solo'; app.chars = ['james', 'sarah']; app.loadProgress(); });
 // alive Luna in chapter I
-let st = await find(p, 'level', '1-1'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2500);
+let st = await find(p, 'level', '1-2'); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(2500);
 let r = await p.evaluate(() => ({ form: app.scene.comp.form, mode: app.scene.comp.luna.mode }));
 ok('ch1 Luna is alive (cat form)', r.form === 'cat', JSON.stringify(r));
 // follows: move players far right, check she keeps up

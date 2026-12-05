@@ -272,7 +272,7 @@ class Collapse extends Boss {
   }
 }
 
-// 7) David, "Team" Leader at Brookstone Team Realty (a parody): preaches teamwork, practices none of it.
+// 7) David, "Team" Leader at Brooke Team (a parody): preaches teamwork, practices none of it.
 // Co-op rule: one friend punches his buzzword posters back at him (cracks his smug shield), the other topples
 // his trophy shelf. Only with BOTH done does he melt down. Final phase: his ego balloon - hit BOTH sides to pop it.
 const WORDS = ['SYNERGY!', 'EXCELLENCE!', 'TEAMWORK!', 'HUSTLE!', 'CIRCLE BACK!', 'PER MY EMAIL', 'BE A LEADER!'];

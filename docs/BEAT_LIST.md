@@ -24,25 +24,29 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 
 | # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
 |---|---|---|---|---|---|
-| 1 | The Parking Lot | cut | Interactive scene, 18 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later), staged character movement. | Sarah's Rearview Mirror | 2 |
-| 2 | Explore: The Walking Path | explore | Walkable explore space, no enemies: talk to ruiz, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Sarah's Car Air Freshener; Path Map Brochure; Duck Pond Bread Bag; Pool-Hall Charcoal Cap; Black Elastic From the Gearshift; Tiny Gold Hoops | 3 |
-| 3 | The Lamp on the Path | cut | Interactive scene, 21 lines, either phone taps to advance, staged character movement. | The Lamp on the Path | 2 |
-| 4 | Shooters | cut | Interactive scene, 17 lines, either phone taps to advance, 2 shared choices (answers remembered and called back later). | The Shooters Nine Ball | 1 |
-| 5 | Billiards | mini | Versus 8-ball on two phones: drag to aim and set power, turns alternate, physics synced from the host. | The First Cue Chalk | 5 |
-| 6 | Last Call | cut | Interactive scene, 15 lines, either phone taps to advance. | Last-Call Pint Glass | 1 |
-| 7 | 1-1 The Walk Back | level | Co-op platformer (13 sections): boost walls, plates/doors, tosses, NPC ruiz, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Lost Dog Flyer; Walking Path Mile Marker; Police Station Parking Stub; The 8-Ball | 3 |
-| 8 | The Field Blanket | cut | Interactive scene, 18 lines, either phone taps to advance, staged character movement. | Trunk Blanket Fringe | 2 |
-| 9 | Stargazing | mini | Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next). Then a shooting star. BOTH tap while it crosses the sky to make a wish together. | The Unspoken Wish | 3.5 |
-| 10 | The Front Step | cut | Interactive scene, 22 lines, either phone taps to advance, staged character movement. | Green Front-Step Lighter | 2 |
-| 11 | 1-2 Hazy Downtown | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC dex, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Shooters Coaster; Shooters Cue Chalk Wrapper; Downtown Bar Matchbook; Chalk Cube (Blue) | 3.5 |
-| 12 | 1-3 Park After Dark | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC nana; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Firefly Jar; Park Bench Plaque; Swing-Set Chain Link | 3.5 |
-| 13 | The Pigeon King | boss | Arena boss: dodge bread-crumb volleys, one hero lures the King low while the other stomps his crown. 3 phases. | The Pigeon King's Crown | 5 |
-| 14 | Morning After | cut | Interactive scene, 9 lines, either phone taps to advance. | Morning-After Coffee | 1 |
-| 15 | Brewhaha | cut | Interactive scene, 11 lines, either phone taps to advance. | Brewhaha Ticket Stub | 1 |
-| 16 | Brewhaha Open Mic | mini | ON THE MIC: tap when the marker hits the GOLD zone to land the punchline. WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them. | Kit's Open-Mic Microphone | 3.5 |
-| 17 | After the Show | cut | Interactive scene, 8 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Open Mic Sign-Up Sheet | 1 |
+| 1 | The Parking Lot | cut | Farmington Canal Heritage Trail lot, Sarah waiting in her car, Officer Ruiz by the station. 1 shared choice. Ends with "Quick walk?" | Sarah's Rearview Mirror | 2 |
+| 2 | Explore: Farmington Canal Trail | explore | Walkable trailhead, no enemies: talk to Ruiz, find 3 keepsakes, walk on when ready. (No Luna yet.) | Sarah's Car Air Freshener; Path Map Brochure; Duck Pond Bread Bag; Pool-Hall Charcoal Cap | 3 |
+| 3 | 1-1 The Canal Trail | level | The quick walk, dusk. Co-op platformer (13 sections), Ruiz cameo, secret door. (No Luna yet.) | Lost Dog Flyer; Canal Trail Mile Marker; Police Station Parking Stub | 3.5 |
+| 4 | The Canal Trail (decide on pool) | cut | ~10 short lines: banter, "matching set", James suggests Shooters, Sarah drives. | - | 1 |
+| 5 | The Longest Red Light | cut | FIRST KISS in Sarah's car at a red light. Windshield view; the light turns green, nobody notices, HONNNK, "Best red light of my life." Camera respectfully looks away. | The Longest Red Light | 1 |
+| 6 | Shooters | cut | Interactive scene, 2 shared choices. "Not a word about the red light." | The Shooters Nine Ball | 1.5 |
+| 7 | Billiards | mini | Versus 8-ball on two phones. | The First Cue Chalk | 5 |
+| 8 | Last Call | cut | 5 lines: waters on the house, two drinks over three games. | Last-Call Pint Glass | 0.5 |
+| 9 | Back at the Lot | cut | Short careful drive back to the trail lot; the cruiser is gone. Luna is loafing on Sarah's hood and joins. Blanket in the trunk. Kept light and implied, no driving mechanic. | - | 1 |
+| 10 | The Field Blanket | cut | Night, stars, calm. Blanket in the field right next to the trail. The gentle closing beat of the first night. | Trunk Blanket Fringe | 2 |
+| 11 | Stargazing | mini | Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next). Then a shooting star. BOTH tap while it crosses the sky to make a wish together. | The Unspoken Wish | 3.5 |
+| 12 | Small World | cut | They split up for ten minutes: James runs 5 min to HIS sister's for an overnight bag, work boots and Luna. | - | 0.5 |
+| 13 | The White Stoop | cut | Sarah waits on the steps of her sister's white apartment complex, smoking. James walks up with his bag; "small world"; their first smoke together on the stoop. | Green Front-Step Lighter | 2 |
+| 14 | 1-2 Hazy Downtown | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC dex, hidden secret door; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Shooters Coaster; Shooters Cue Chalk Wrapper; Downtown Bar Matchbook; Chalk Cube (Blue) | 3.5 |
+| 15 | 1-3 Park After Dark | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC nana; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Firefly Jar; Park Bench Plaque; Swing-Set Chain Link | 3.5 |
+| 16 | The Pigeon King | boss | Arena boss: dodge bread-crumb volleys, one hero lures the King low while the other stomps his crown. 3 phases. | The Pigeon King's Crown | 5 |
+| 17 | Lights Out | cut | Back up the white steps; Luna claims the bed; a window goes dark; "the camera respectfully looks away." | - | 0.5 |
+| 18 | Off to Work | cut | 6:40 AM on the stoop: James heads off to his landscaping job on zero sleep; Sarah asks for a real date. | Morning-After Coffee | 1 |
+| 19 | Brewhaha | cut | Interactive scene, 11 lines, either phone taps to advance. | Brewhaha Ticket Stub | 1 |
+| 20 | Brewhaha Open Mic | mini | ON THE MIC: tap when the marker hits the GOLD zone to land the punchline. WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them. | Kit's Open-Mic Microphone | 3.5 |
+| 21 | After the Show | cut | Interactive scene, 8 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Open Mic Sign-Up Sheet | 1 |
 
-**Chapter 1 total: ~43 min, 17 beats.**
+**Chapter 1 total: ~45 min, 21 beats.** (Opening reordered Dec 5 per Jim: trail walk, pool decision, red-light first kiss, billiards, drive back, blanket under the stars; then the split run, the white stoop, a hazy lap of the park, lights out, and off to landscaping in the morning.)
 
 ## Chapter 2: Cloud Nine (Age 28) - ACT I: TOGETHER
 
@@ -138,7 +142,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 14 | BD-1 Three Flights Up | level | Co-op platformer (16 sections): boost walls, plates/doors, tosses, NPC vic; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | The Onion Doormat; Third-Floor Mailbox Label; Stairwell Lightbulb | 3.5 |
 | 15 | Moving Day | mini | HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb. At each landing: PIVOT! One end goes high, the other goes low. | The Brooklyn Deli Key | 3.5 |
 | 16 | Third Floor | cut | Interactive scene, 16 lines, either phone taps to advance, 1 shared choice (answers remembered and called back later). | Apartment 3F Key | 1 |
-| 17 | Brookstone Team Realty | cut | Interactive scene, 17 lines, either phone taps to advance, staged character movement. | Brookstone Name Badge | 1 |
+| 17 | Brooke Team | cut | Interactive scene, 17 lines, either phone taps to advance, staged character movement. | Brooke Team Name Badge | 1 |
 | 18 | David | boss | Arena boss: David preaches "TEAMWORK"; punch his motivational posters back at him, topple the trophy shelf, pop both sides of his ego balloon together. | The Resignation Letter | 5 |
 | 19 | Two Weeks Notice | cut | Interactive scene, 10 lines, either phone taps to advance, staged character movement. | Two Weeks Notice | 1 |
 | 20 | kayak_putin | cut | Interactive scene, 9 lines, either phone taps to advance. | Soggy Preserve Map | 1 |

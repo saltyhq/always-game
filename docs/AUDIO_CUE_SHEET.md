@@ -24,7 +24,7 @@ Loops: each track crossfades into itself about 1.4s from the end. Boss fights op
 | `woods` | Thatched Villagers — Kevin MacLeod | Cabin, woods, frosty morning. | 110.0s | CC BY 4.0 |
 | `sunset` | Wholesome — Kevin MacLeod | Hammock sunset at the summit. | 110.0s | CC BY 4.0 |
 | `deli / ch3` | Late Night Radio — Kevin MacLeod | Brooklyn Deli city lo-fi. | 110.0s | CC BY 4.0 |
-| `muzak / boss_david` | Local Forecast - Elevator — Kevin MacLeod | David / Brookstone Team Realty elevator-muzak parody. | 110.0s | CC BY 4.0 |
+| `muzak / boss_david` | Local Forecast - Elevator — Kevin MacLeod | David / Brooke Team elevator-muzak parody. | 110.0s | CC BY 4.0 |
 | `falls` | Majestic Hills — Kevin MacLeod | Niagara Falls chapter, orchestral swell. | 110.0s | CC BY 4.0 |
 | `kitchen` | Hot Swing — Kevin MacLeod | Spartaints kitchen, frantic swing. | 50.06s | CC BY 4.0 |
 | `river` | Whiskey on the Mississippi — Kevin MacLeod | Kayak, preserve, bridge jump. | 110.0s | CC BY 4.0 |
@@ -59,7 +59,7 @@ These are descriptions, not a request to synthesize chiptune. Each cue should st
 - **Thatched Villagers** (`woods`): Cabin, woods, frosty morning. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Wholesome** (`sunset`): Hammock sunset at the summit. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Late Night Radio** (`deli / ch3`): Brooklyn Deli city lo-fi. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
-- **Local Forecast - Elevator** (`muzak / boss_david`): David / Brookstone Team Realty elevator-muzak parody. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Local Forecast - Elevator** (`muzak / boss_david`): David / Brooke Team elevator-muzak parody. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Majestic Hills** (`falls`): Niagara Falls chapter, orchestral swell. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Hot Swing** (`kitchen`): Spartaints kitchen, frantic swing. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Whiskey on the Mississippi** (`river`): Kayak, preserve, bridge jump. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.

@@ -82,7 +82,7 @@ New approved additions: A) boss weapons, B) very drunk hand-in-hand stadium exit
    - **Phase 2 "EXCELLENCE!":** he climbs onto a podium of trophies. **James** gives her a boost (head-jump; the cap gets in the way, as usual), and **Sarah** kicks the trophies off one by one, each "Employee of the Month" with *his* face on it. James blocks the interns he sends to distract her.
    - **Phase 3 "Per my last email":** his ego balloon inflates. Sarah types her **resignation letter** on a giant keyboard (tap the glowing keys as they light up) while James cheers and keeps his paper planes off her.
    - **Finish:** Sarah hits SEND, the balloon pops, and David deflates into his chair. She drops her badge on his desk: "Here's some teamwork: I quit." James starts a slow clap; the whole office joins in. **[M] p0**
-26b. [ ] **Name check:** the game says "Brookstone Team Realty"; should it be **Brooke Team**, or keep it a parody name? **[S] p0**
+26b. [x] **Name check:** RESOLVED (Jim, Dec 5): the company is **Brooke Team**; Sarah worked there and David was her boss. Renamed everywhere.
 
 ### Ch6 Night Watch
 27. [x] **3-2 Rooftop Chase → auto-scroll pursuit** with a sweeping spotlight and timed doors. **[M] p1**
