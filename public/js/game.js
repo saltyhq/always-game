@@ -9,6 +9,7 @@ import { mkCanvas, clamp, rng } from './util.js';
 import { drawText, textWidth } from './font.js';
 import { icon, healthHeart } from './icons.js';
 import { FX } from './fx.js';
+import { Perf } from './perf.js';
 import { Audio } from './audio.js';
 import { Input } from './input.js';
 import { Net } from './net.js';
@@ -686,6 +687,7 @@ export class LevelScene {
     if (mode === 'local') for (const p of this.players) if (p.state === 'ok') { p.x = clamp(p.x, this.cam.x + 6, this.cam.x + VW - 6); }
   }
   ambient(dt) {
+    if (Perf.level >= 2 || (Perf.level === 1 && ((this._amb = (this._amb | 0) + 1) & 1))) return; // quality governor: thin out / drop ambient weather particles
     const B = this.bg.def, cx = this.cam.x, cy = this.cam.y, VW = this.app.VW, VH = this.app.VH;
     if (B.fireflies && Math.random() < 0.15) this.fx.add(cx + Math.random() * VW, cy + Math.random() * VH, (Math.random() - 0.5) * 6, -4, 2.5, '#e8ff8a', 1, 0, 1);
     if (B.rain) for (let i = 0; i < 3; i++) this.fx.add(cx + Math.random() * (VW + 60), cy - 4, -60, 260, 0.9, '#a8b8d8', 1);
@@ -703,7 +705,7 @@ export class LevelScene {
     const cx = Math.round(this.cam.x + (this.app.shakeX || 0) + (bz ? Math.sin(this.t * 1.3) * 3 * bz : 0)), cy = Math.round(this.cam.y + (this.app.shakeY || 0) + (bz ? Math.sin(this.t * 0.9) * 2 * bz : 0));
     drawBackground(g, this.bg, cx, cy, VW, VH, this.t);
     // per-chapter color grade on the background only (keeps each chapter's sky family distinct; sprites/tiles untouched)
-    { const G = GRADE[this.opts.ci]; if (G) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, VW, VH); if (G[2]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, VW, VH); } g.restore(); } }
+    { const G = Perf.level >= 2 ? null : GRADE[this.opts.ci]; if (G) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, VW, VH); if (G[2]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, VW, VH); } g.restore(); } }
     // static segments
     const segW = 256; const s0 = Math.floor(cx / segW), s1 = Math.floor((cx + VW) / segW);
     for (let s = s0; s <= s1; s++) if (this.segs[s]) g.drawImage(this.segs[s], s * segW - cx, -cy);

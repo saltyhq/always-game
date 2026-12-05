@@ -39,7 +39,9 @@ export class FX {
     }
   }
   update(dt) {
-    for (let i = this.p.length - 1; i >= 0; i--) { const q = this.p[i]; q.life -= dt; if (q.life <= 0) { this.p.splice(i, 1); continue; } q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.kind === 3) { q.vx *= 0.98; } }
+    const a = this.p; let w = 0; // in-place compaction: no splice() shuffling, no new arrays per frame
+    for (let i = 0; i < a.length; i++) { const q = a[i]; q.life -= dt; if (q.life <= 0) continue; q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.kind === 3) { q.vx *= 0.98; } a[w++] = q; }
+    a.length = w;
   }
   draw(g, cx, cy) {
     for (const q of this.p) {
