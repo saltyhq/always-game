@@ -125,7 +125,7 @@ class Duo {
       if ((now - this.wall0) / 1000 <= this.wallLimit() && age <= this.wallLimit() + 25) return false;
       this.finish2({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key }); // forced end skips the high-five beat
     } else if (this.phase === 'together' && this.tog && now - (this.tog.wall || now) > 8000) { this.finish2(this.tog.res || {}); // the beat never waits on a frozen rAF
-    } else if (this.phase === 'done' && !this.fin && this.doneT > 8) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); return true; }
+    } else if (this.phase === 'done' && !this.fin && this.host && (this.doneT > 8 || now - (this.doneWall || (this.doneWall = now)) > 9000)) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); return true; } // wall clock too: a frozen rAF can't strand the results card
     else return false;
     if (this.online) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: 0, rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
     return true;
@@ -1052,7 +1052,7 @@ class Stars extends Duo {
     if (this.pt > this.dur) this.end();
   }
   end() { const vt = this.v === 'vtstars'; this.finish(vt ? { title: this.caught ? 'Wished together, teeth chattering' : 'Too cold to wish, too beautiful to care', text: 'Twenty-two degrees. One blanket. Every star in Vermont. Two constellations, joined into one: the Moose Who Stole the Pinecone.', score: this.caught ? 100 : 60, key: this.def.key }
-    : { title: this.caught ? 'You wished at the exact same time' : 'The stars will come back', text: 'Two constellations, drawn on the sky by two people lying on one blanket in a field by the path. Neither of you says what you wished for.', score: this.caught ? 100 : 60, key: this.def.key }); }
+    : { title: this.caught ? 'You wished at the exact same time' : 'The stars will come back', text: 'Two constellations, drawn on the sky by two people lying on one blanket in a field by the path. Neither of you says what you wished for.', score: this.caught ? 100 : 60, key: this.def.key, keys: ['m005'] }); } // The Star They Both Picked (its old 'kiss' cutscene folded into car_kiss)
   pack() { return [this.prog[0], this.prog[1], this.shoot ? +this.shoot.t0.toFixed(2) : 0, this.tries, this.caught, this.jp, this.mid[0] > 0 ? 1 : 0, this.mid[1] > 0 ? 1 : 0]; }
   unpack(d) { if (d.length) { this.prog = [d[0], d[1]]; this.shoot = d[2] ? { t0: d[2] } : null; this.tries = d[3]; this.caught = d[4]; if (d[5] === 3 && this.jp < 3) this.confetti(this.VW / 2, this.VH * 0.25, 24); this.jp = d[5] || 0; this.midSeen = [d[6], d[7]]; } }
   drawScene(g) {
