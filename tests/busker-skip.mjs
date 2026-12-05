@@ -31,9 +31,9 @@ await p.evaluate(() => { localStorage.clear(); app.mode = 'solo'; app.chars = ['
 st = await find(p); await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(700); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
 await p.evaluate(() => { app.scene.pt = 10; }); await p.waitForTimeout(400); await p.screenshot({ path: 'screenshots/raven-skip-solo-button.png' });
 await tapSkip(p); await p.waitForTimeout(700); ok('solo: one tap skips', await p.evaluate(() => app.scene.skipT >= 0));
-await p.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 9000 }); ok('solo: wraps to results', true);
+await p.waitForFunction(() => app.scene.phase === 'done' || app.scene.phase === 'together', null, { timeout: 12000 }); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 9000 }); ok('solo: wraps to results (via the high-five beat)', true);
 // ---- trimmed default length (no skip): ends after verse 2
 await p.evaluate(([ci, si]) => app.startStep(ci, si), st); await p.waitForTimeout(700); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
-await p.evaluate(() => { app.scene.pt = 88.9; }); await p.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 5000 }).then(() => ok('trimmed song ends by ~90s', true)).catch(() => ok('trimmed song ends by ~90s', false));
+await p.evaluate(() => { app.scene.pt = 88.9; }); await p.waitForFunction(() => app.scene.phase === 'done' || app.scene.phase === 'together', null, { timeout: 5000 }).then(() => ok('trimmed song ends by ~90s', true)).catch(() => ok('trimmed song ends by ~90s', false));
 ok('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
 console.log(fails ? 'FAILURES: ' + fails : 'ALL PASS'); await b.close(); process.exit(fails ? 1 : 0);
