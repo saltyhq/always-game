@@ -8,6 +8,7 @@ function check(id, cfg) {
   const L = buildLevel(id, cfg, cfg.chunks ? ['start', ...cfg.chunks, 'artifactledge', 'exit'] : null); const { W, H, tiles } = L;
   const solidSet = new Set(); L.appear.forEach(a => solidSet.add(a.x + ',' + a.y));
   L.crumbles.forEach(c => solidSet.add(c.x + ',' + c.y));
+  (L.frag || []).forEach(c => solidSet.add(c.x + ',' + c.y)); (L.vines || []).forEach(c => solidSet.add(c.x + ',' + c.y)); // fragile boards hold one at a time; vine bridges once planted
   L.movers.forEach(m => { const steps = Math.round(Math.max(Math.abs(m.dx), Math.abs(m.dy)) / 16); for (let st = 0; st <= steps; st++) for (let k = 0; k < 3; k++) solidSet.add((Math.floor((m.x + m.dx * st / Math.max(1, steps)) / 16) + k) + ',' + Math.floor((m.y + m.dy * st / Math.max(1, steps)) / 16)); for (let k = 0; k < 3; k++) solidSet.add((Math.floor(m.x / 16) + k) + ',' + Math.floor(m.y / 16)); if (m.dx) for (let k = 0; k < 3; k++) solidSet.add((Math.floor((m.x + m.dx) / 16) + k) + ',' + Math.floor(m.y / 16)); if (m.dy) for (let k = 0; k < 3; k++) solidSet.add((Math.floor(m.x / 16) + k) + ',' + Math.floor((m.y + m.dy) / 16)); });
   L.crates.forEach(c => solidSet.add(Math.floor(c.x / 16) + ',' + Math.floor(c.y / 16)));
   L.springs.forEach(s => solidSet.add(Math.floor(s.x / 16) + ',' + (Math.floor(s.y / 16) + 1)));

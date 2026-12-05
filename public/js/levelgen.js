@@ -45,11 +45,11 @@ export function buildLevel(id, cfg, seqOverride) {
   W += 2;
   const H = LH;
   const tiles = new Uint8Array(W * H);
-  const L = { id, W, H, tiles, seq, doors: [], plates: [], buttons: [], crates: [], springs: [], crumbles: [], movers: [], enemies: [], gems: [], hearts: [], artifacts: [], keeps: [], checkpoints: [], pvs: [], npcs: [], secrets: [], signs: [], exits: [], spawn: [], decor: [], appear: [] };
+  const L = { id, W, H, tiles, seq, doors: [], plates: [], buttons: [], crates: [], springs: [], crumbles: [], movers: [], enemies: [], gems: [], hearts: [], artifacts: [], keeps: [], checkpoints: [], pvs: [], npcs: [], secrets: [], signs: [], exits: [], spawn: [], decor: [], appear: [], ice: [], ropes: [], vents: [], cur: [], spots: [], tdoors: [], frag: [], parcels: [], locks: [], calls: [], soil: [], vines: [], seeds: [], pools: [], windows: [] };
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) tiles[y * W + x] = v; };
   // left wall
   for (let y = 0; y < H; y++) set(0, y, 1);
-  let ox = 1; let gemId = 0, entId = 0; let artPlaced = false; let keepI = 0;
+  let ox = 1; let gemId = 0, entId = 0, seedId = 0; let artPlaced = false; let keepI = 0;
   seq.forEach((key, ci) => {
     const ch = CHUNKS[key]; const rows = ch.rows; const cw = rows[0].length; const oy = H - rows.length;
     for (let x = 0; x < cw; x++) if (rows[0][x] === '#') for (let y = 0; y < oy; y++) set(ox + x, y, 1);
@@ -88,6 +88,24 @@ export function buildLevel(id, cfg, seqOverride) {
         case 'E': L.exits.push({ x: px + 8, y: py + 16 }); break;
         case '1': L.spawn[0] = { x: px + 8, y: py + 16 }; break;
         case '2': L.spawn[1] = { x: px + 8, y: py + 16 }; break;
+        // path types / teamwork kit (paths.js)
+        case 'I': set(X, Y, 1); L.ice.push({ x: X, y: Y }); break;
+        case 'i': set(X, Y, 1); L.windows.push({ x: X, y: Y }); break;
+        case 'y': L.ropes.push({ x: X, y: Y, g: gp, top: j > 0 && rows[j - 1][i] !== 'y' }); break;
+        case 'v': L.vents.push({ x: px + 8, y: py + 16, ph: (i * 0.29) % 1, dir: ch.ventDir || -1 }); break;
+        case 'u': L.cur.push({ x: X, y: Y }); break;
+        case 'L': L.spots.push({ x: px + 8, y: py + 4, ph: (X * 0.137) % 1 }); break;
+        case 'T': L.tdoors.push({ x: X, y: Y, ph: (i * 0.11) % 1 }); break;
+        case 'F': L.frag.push({ x: X, y: Y }); break;
+        case 'n': L.parcels.push({ x: px + 8, y: py + 16 }); break;
+        case 'O': L.locks.push({ x: X, y: Y, g: 'k' + ci }); break;
+        case 'C': L.calls.push({ kind: 'C', x: px, y: py + 10, g: gq }); break;
+        case 'J': L.calls.push({ kind: 'J', x: px, y: py + 10, g: gq }); break;
+        case 'U': L.movers.push({ x: px, y: py, w: 64, dx: (ch.van || 8) * 16, dy: 0, ph: 0, hold: 1.6, van: true }); break;
+        case 'Y': L.movers.push({ x: px, y: py, w: 32, dx: 0, dy: 0, ph: 0, pad: true, pool: L.pools.length }); break;
+        case 'l': L.soil.push({ x: px + 8, y: py + 16, g: 'v' + ci }); break;
+        case 's': L.seeds.push({ id: seedId++, x: px + 8, y: py + 8 }); break;
+        case 'z': L.vines.push({ x: X, y: Y, g: 'v' + ci, sx: ox + rows[j].indexOf('z') }); break;
       }
     }
     // extra seeded enemies on open floors of flow / hard chunks (both phones build the same list)
@@ -97,6 +115,7 @@ export function buildLevel(id, cfg, seqOverride) {
         for (let j = 1; j < rows.length; j++) { if (rows[j][i] === '#' && rows[j - 1][i] === '.' && (j < 2 || rows[j - 2][i] === '.') && rows[j - 1][i - 1] !== '#' && rows[j - 1][i + 1] !== '#') { const ens = cfg.en || ['critter', 'bee', 'frog', 'critter']; L.enemies.push({ id: entId++, type: ens[r.int(0, ens.length - 1)], x: (ox + i) * 16 + 8, y: (oy + j) * 16 }); placed = true; break; } }
         if (placed) break; }
     }
+    if (ch.pool) { const P = ch.pool; L.pools.push({ x0: (ox + P[0]) * 16, x1: (ox + P[1]) * 16, top: (oy + P[2]) * 16, bot: (oy + P[3]) * 16, ph: (ci * 0.23) % 1 }); }
     if (ch.sign && !rows.some(rw => rw.includes('S'))) L.signs.push({ x: (ox + 1) * 16 + 8, y: (H - 2) * 16, text: ch.sign });
     ox += cw;
   });

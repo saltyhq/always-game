@@ -467,3 +467,6 @@ export const CHUNKS = {
     '########################',
     '########################'] },
 };
+// path types + teamwork kit (tag 'path': placed only through a level's sig list)
+import { PATH_CHUNKS } from './chunks_paths.js';
+Object.assign(CHUNKS, PATH_CHUNKS);

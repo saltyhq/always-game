@@ -22,6 +22,7 @@ import { BossGuns } from './weapons.js';
 import { CrowdFlow } from './crowd.js';
 import { Escape } from './escape.js';
 import { Roadside } from './roadside.js';
+import { PathKit } from './paths.js';
 const NOINPUT = Object.freeze({});
 
 const T = 16, G = 1500, JUMP = 400, TOSS = 610, SPRING = 690, RUN = 105, MAXFALL = 380, PW = 10, PH = 14;
@@ -45,6 +46,7 @@ export class LevelScene {
     this.enemies = L.enemies.map(e => ({ ...e, vx: 0, vy: 0, face: -1, hp: ENEMY_TYPES[e.type].hp, alive: true, t: Math.random() * 3, hx: e.x, hy: e.y, inv: 0, state: 0, rx: e.x, ry: e.y }));
     this.crates = L.crates.map(c => ({ ...c, vy: 0, rx: c.x, ry: c.y }));
     this.crumbles = L.crumbles.map(c => ({ ...c, s: 0, t: 0 }));
+    this.kit = new PathKit(this); // path types + teamwork kit (ice, ropes, mist, currents, spotlights, timed doors, fragile floors, parcels, call/response, vans, vines, pools)
     this.plateOn = L.plates.map(() => 0); this.latched = new Set(); this.doorOpen = {}; this.doorAmt = L.doors.map(() => 0);
     this.proj = []; this.cp = 0; this.pvVisited = new Set(); this.exitWait = [false, false];
     this.toastCool = 0; this.signNear = null; this.done = false; this.endTimer = 0;
@@ -111,7 +113,7 @@ export class LevelScene {
       this.segs.push(c);
     }
   }
-  tileAt(x, y) { const L = this.L; if (x < 0 || x >= L.W) return 1; if (y < 0) return 0; if (y >= L.H) return 0; return L.tiles[y * L.W + x]; }
+  tileAt(x, y) { const L = this.L; if (x < 0 || x >= L.W) return 1; if (y < 0) return 0; if (y >= L.H) return 0; const v = L.tiles[y * L.W + x]; return v === 0 && this.kit && this.kit.lad[y * L.W + x] ? 3 : v; }
   solidTile(tx, ty) {
     const v = this.tileAt(tx, ty); if (v === 1) return true;
     if (this.solidExtra.has(tx + ',' + ty)) return true;
@@ -122,9 +124,13 @@ export class LevelScene {
     L.doors.forEach((d, i) => { if (this.doorAmt[i] < 0.5) s.add(d.x + ',' + d.y); });
     L.appear.forEach(a => { if (this.latched.has(a.g)) s.add(a.x + ',' + a.y); });
     this.crumbles.forEach(c => { if (c.s < 2) s.add(c.x + ',' + c.y); });
+    if (this.kit) this.kit.solid(s);
     this.solidExtra = s;
   }
-  moverPos(m, t) { const len = Math.abs(m.dx) + Math.abs(m.dy); const per = len / 38; let k = ((t / per + m.ph * 2) % 2); k = k > 1 ? 2 - k : k; k = k * k * (3 - 2 * k); return { x: m.x + m.dx * k, y: m.y + m.dy * k }; }
+  moverPos(m, t) {
+    if (m.pad) return { x: m.x, y: this.kit.poolLevel(this.L.pools[m.pool], t) - 3 }; // lily pads ride the rising water
+    if (m.hold) { const len = Math.abs(m.dx) + Math.abs(m.dy), per = len / 50, tot = 2 * (per + m.hold); let u = (t + m.ph * tot) % tot; const sm = (k) => k * k * (3 - 2 * k); let k = u < m.hold ? 0 : u < m.hold + per ? sm((u - m.hold) / per) : u < 2 * m.hold + per ? 1 : 1 - sm((u - 2 * m.hold - per) / per); return { x: m.x + m.dx * k, y: m.y + m.dy * k }; }
+    const len = Math.abs(m.dx) + Math.abs(m.dy); const per = len / 38; let k = ((t / per + m.ph * 2) % 2); k = k > 1 ? 2 - k : k; k = k * k * (3 - 2 * k); return { x: m.x + m.dx * k, y: m.y + m.dy * k }; }
   boxes(except) { // solid boxes: crates
     const b = []; for (const c of this.crates) if (c !== except) b.push({ x: c.rx, y: c.ry, w: 16, h: 16, crate: c }); return b;
   }
@@ -177,13 +183,14 @@ export class LevelScene {
       if (inp.jp) { p.climb = false; p.vy = -JUMP * 0.75; inp.jp = false; Audio.sfx('jump'); }
       if (p.vy && Math.floor(this.t * 6) !== Math.floor((this.t - dt) * 6)) Audio.sfx('ladder');
     } else {
-      const acc = ground ? 1500 : 1000; const target = dir * RUN * (this.crowd ? this.crowd.mul(p) : 1) * (this.esc ? this.esc.mul(p) : 1);
+      const icy = this.kit.onIce(p); const acc = ground ? (icy ? 240 : 1500) : 1000; const target = dir * RUN * (this.crowd ? this.crowd.mul(p) : 1) * (this.esc ? this.esc.mul(p) : 1) * this.kit.mul(p) * (icy ? 1.25 : 1);
       if (p.vx < target) p.vx = Math.min(target, p.vx + acc * dt); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * dt);
       if (this.wind) p.vx += this.wind * dt * (ground ? 2 : 4) * Math.sin(this.lt * 0.4 + 1) ;
+      this.kit.force(p, dt, ground);
       p.vy = Math.min(MAXFALL * (this.grav < 1 ? 0.7 : 1), p.vy + G * this.grav * dt);
       // jump
       if (ground) p.coyote = 0.1; else p.coyote -= dt;
-      if (inp.jp) p.jbuf = 0.12; else p.jbuf -= dt;
+      if (inp.jp && !(this.kit.parcels.length && this.kit.heavy(p))) p.jbuf = 0.12; else p.jbuf -= dt; // can't jump holding a heavy parcel
       if (p.jbuf > 0 && inp.d && ground && p.groundWhat === 'plank') { p.drop = 0.25; p.jbuf = 0; p.onGround = false; }
       else if (p.jbuf > 0 && p.coyote > 0) {
         p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; Audio.sfx(p.slot ? 'jump2' : 'jump'); this.fx.burst('dust', p.x, p.y);
@@ -199,7 +206,7 @@ export class LevelScene {
     }
     // move X
     p.touchCrate = null; p.wallHit = 0; p.pushDir = dir;
-    p.x += p.vx * dt + (this.crowd ? this.crowd.carry(p, dt) : 0); this.collideX(p);
+    p.x += p.vx * dt + (this.crowd ? this.crowd.carry(p, dt) : 0); this.collideX(p); if (this.kit.chase) this.kit.chaseClamp(p);
     // move Y
     const prevBot = p.y; p.y += p.vy * dt;
     p.onGround = false; p.standOn = null;
@@ -224,6 +231,7 @@ export class LevelScene {
     if (this.tileAt(tx, tyF) === 4 && (p.y % T) > 9) this.hurt(p, 1, 0);
     if (this.tileAt(tx, tyF) === 5 || this.tileAt(tx, tyM) === 5) { this.fx.burst('splash', p.x, Math.floor(p.y / T) * T); Audio.sfx('splash'); this.fallOut(p); }
     if (p.y > this.L.H * T + 24) { Audio.sfx('fall'); this.fallOut(p); }
+    if (this.kit.any) this.kit.hazards(p);
     // action: toss or punch
     if (inp.ap && p.pcool <= 0 && p.char === 'james' && this.capOK && p.cap === 2) { p.pcool = 0.3; this.capGag(p); }
     else if (inp.ap && p.pcool <= 0 && p.char === 'james' && this.capOK && p.cap === 0 && inp.d && p.onGround) { this.capFlip(p); }
@@ -235,6 +243,7 @@ export class LevelScene {
       const meOnQ = this.app.mode === 'solo' && p.standOn && p.standOn.partner;
       if (qOnMe) { this.doToss(q, p); p.lift = 0.35; p.pcool = 0.4; }
       else if (meOnQ) { p.vy = -TOSS; p.onGround = false; this.fx.burst('tossburst', p.x, p.y); Audio.sfx('toss'); p.pcool = 0.4; }
+      else if (this.kit.any && this.kit.act(p)) { p.pcool = 0.35; }
       else { p.punch = 0.18; p.pcool = 0.3; Audio.sfx('whiff'); this.tryInteract(p); }
     }
     // animation state
@@ -382,6 +391,7 @@ export class LevelScene {
       case 'gun': if (this.guns && !local) this.guns.remote(m); break;
       case 'beam': if (this.boss && this.boss.remoteBeam) this.boss.remoteBeam(+m.a); break;
       case 'pv': this.visitPV(m.id); break;
+      case 'kit': this.kit.onReq(m); break;
     }
   }
   // Miss Dottie (id 'nana') really hands over the gem from her purse: once per save
@@ -441,6 +451,7 @@ export class LevelScene {
     }
     if (this.host) this.hostUpdate(dt, inputs); else this.guestUpdate(dt);
     if (this.road) { this.road.tick(dt); if (this.host) this.road.hostStep(dt); }
+    this.kit.tick(dt);
     if (this.esc) this.esc.step(dt);
     if (this.boss) this.boss.update(dt, this.host);
     if (this.guns) this.guns.step(dt);
@@ -507,7 +518,8 @@ export class LevelScene {
     for (const c of L.checkpoints) if (this.cp !== c.id && Math.abs(c.x - p.x) < 12 && Math.abs(c.y - p.y) < 20) { if (this.host) this.onEvent({ e: 'cp', id: c.id }); else { this.cp = c.id; Net.send({ t: 'ev', e: 'cp', id: c.id }); Audio.sfx('checkpoint'); } }
     L.pvs.forEach((pv) => { if (!this.pvVisited.has(pv.id) && Math.abs(pv.x - p.x) < 24 && Math.abs(pv.y - p.y) < 20) { if (this.host) this.visitPV(pv.id); else { this.pvVisited.add(pv.id); Net.send({ t: 'ev', e: 'pv', id: pv.id }); } } });
     // crumble trigger
-    if (p.onGround) { const tx = Math.floor(p.x / T), ty = Math.floor((p.y + 1) / T); this.crumbles.forEach((c, i) => { if (c.y === ty && Math.abs(c.x - tx) <= 0 && c.s === 0) { if (this.host) { c.s = 1; c.t = 0.45; } else Net.send({ t: 'ev', e: 'crumble', i }); } }); }
+    if (p.onGround) { const tx = Math.floor(p.x / T), ty = Math.floor((p.y + 1) / T); this.crumbles.forEach((c, i) => { if (!c.frag && c.y === ty && Math.abs(c.x - tx) <= 0 && c.s === 0) { if (this.host) { c.s = 1; c.t = 0.45; } else Net.send({ t: 'ev', e: 'crumble', i }); } }); }
+    if (this.kit.any) this.kit.local(p, inp);
     // secret door: up
     if (inp.u && !p.climb) for (const s of L.secrets) if (Math.abs(s.x - p.x) < 12 && Math.abs(s.y - p.y) < 14) this.request({ t: 'ev', e: 'secret', room: s.room, x: s.x, y: s.y });
     // exit
@@ -567,6 +579,7 @@ export class LevelScene {
       if (land) { ny = ty * T - 16; c.vy = 0; } c.y = ny; c.rx = c.x; c.ry = c.y;
       if (c.y > L.H * T + 40) { const orig = L.crates.find(o => o.id === c.id); c.x = orig.x; c.y = orig.y; c.vy = 0; }
     }
+    if (this.kit.any) this.kit.hostStep(dt);
     // enemies
     for (const e of this.enemies) if (e.alive) this.enemyAI(e, dt);
     if (!this.comp) this.comp = new Companions(this); this.comp.step(dt);
@@ -643,6 +656,7 @@ export class LevelScene {
       if (key) this.sentGc = -1;
       if (this.gcVer !== this.sentGc) { s.gc = [...this.collected]; this.sentGc = this.gcVer; }
       if (this.boss) s.b = this.boss.pack();
+      if (this.kit.live) s.kt = this.kit.pack();
       if (this.comp && this.comp.on) s.cm = this.comp.pack();
       Net.send(s);
     } else {
@@ -685,6 +699,7 @@ export class LevelScene {
         // optimistic pickups: host-confirmed set + my own still-unconfirmed ones (never flicker back, never lost)
         const gc = new Set(m.gc); if (this.pendReq) for (const [id] of this.pendReq) { if (gc.has(id)) this.pendReq.delete(id); else gc.add(id); } this.collected = gc; }
       if (m.b && this.boss) this.boss.unpack(m.b);
+      if (m.kt) this.kit.unpack(m.kt);
       const me = this.players[1];
       if (m.g === 'ok' && me.state === 'bubble') { }
     } else if (m.t === 'ev') {
@@ -718,6 +733,7 @@ export class LevelScene {
     ty = focus.reduce((s, p) => s + p.ry, 0) / focus.length - 30;
     let cx = tx - VW / 2, cy = ty - VH / 2;
     if (this.esc) cx = this.esc.camX(tx, VW);
+    if (this.kit.chase) cx = Math.max(cx, this.kit.camMin());
     cx = clamp(cx, 0, L.W * T - VW); cy = clamp(cy, Math.min(0, L.H * T - VH), L.H * T - VH); if (this.boss) cy = L.H * T - VH;
     if (snap) { this.cam.x = cx; this.cam.y = cy; return; }
     this.cam.x += (cx - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (cy - this.cam.y) * Math.min(1, dt * 4);
@@ -763,10 +779,11 @@ export class LevelScene {
     L.appear.forEach(a => { const px = a.x * T - cx, py = a.y * T - cy; if (this.latched.has(a.g)) { g.fillStyle = '#8a5a32'; g.fillRect(px, py, T, 5); g.fillStyle = GROUP_COLORS.q; g.fillRect(px, py, T, 2); } else { g.globalAlpha = 0.3 + Math.sin(t * 4) * 0.1; g.fillStyle = GROUP_COLORS.q; g.fillRect(px + 1, py + 1, T - 2, 1); g.fillRect(px + 1, py + 4, T - 2, 1); g.globalAlpha = 1; } });
     L.plates.forEach((pl, i) => { const on = this.plateOn[i] > 0; const px = pl.x - cx, py = pl.y - cy; g.fillStyle = '#2a1e3a'; g.fillRect(px, py + 1, 16, 3); g.fillStyle = on ? '#ffd75e' : GROUP_COLORS.p; g.fillRect(px + 1, py + (on ? 2 : 0), 14, on ? 2 : 3); if (on) { g.globalAlpha = 0.3; g.fillRect(px - 2, py - 4, 20, 6); g.globalAlpha = 1; } });
     L.buttons.forEach(b => { const on = this.latched.has(b.g); const px = b.x - cx, py = b.y - cy; const col = GROUP_COLORS[b.g[0]]; g.fillStyle = '#5a5a6a'; g.fillRect(px + 3, py + 3, 10, 3); g.fillStyle = on ? '#ffffff' : col; g.fillRect(px + 5, py + (on ? 2 : 0), 6, on ? 1 : 3); });
+    this.kit.draw(g, cx, cy);
     // movers
-    for (const m of L.movers) { const p = this.moverPos(m, this.lt); const px = Math.round(p.x - cx), py = Math.round(p.y - cy); if (this.cfg.trolley) { g.fillStyle = '#1e3a24'; g.fillRect(px - 1, py - 15, m.w + 2, 15); g.fillStyle = '#2f6a3a'; g.fillRect(px, py - 14, m.w, 13); g.fillStyle = '#fff1c8'; for (let wx = px + 3; wx < px + m.w - 6; wx += 9) g.fillRect(wx, py - 12, 6, 6); g.fillStyle = '#8a2a2a'; g.fillRect(px, py - 3, m.w, 2); g.fillStyle = '#3a3a40'; g.fillRect(px + m.w / 2 - 1, py - 22, 2, 7); } g.fillStyle = '#5a3a22'; g.fillRect(px, py, m.w, 6); g.fillStyle = '#c08a52'; g.fillRect(px, py, m.w, 2); g.fillStyle = '#7a7a8a'; g.fillRect(px, py + 1, 3, 4); g.fillRect(px + m.w - 3, py + 1, 3, 4); g.fillStyle = '#ffd75e'; g.fillRect(px + m.w / 2 - 1, py + 6, 2, 2); }
+    for (const m of L.movers) { const p = this.moverPos(m, this.lt); const px = Math.round(p.x - cx), py = Math.round(p.y - cy); if (m.van || m.pad) { this.kit.drawMover(g, m, px, py); continue; } if (this.cfg.trolley) { g.fillStyle = '#1e3a24'; g.fillRect(px - 1, py - 15, m.w + 2, 15); g.fillStyle = '#2f6a3a'; g.fillRect(px, py - 14, m.w, 13); g.fillStyle = '#fff1c8'; for (let wx = px + 3; wx < px + m.w - 6; wx += 9) g.fillRect(wx, py - 12, 6, 6); g.fillStyle = '#8a2a2a'; g.fillRect(px, py - 3, m.w, 2); g.fillStyle = '#3a3a40'; g.fillRect(px + m.w / 2 - 1, py - 22, 2, 7); } g.fillStyle = '#5a3a22'; g.fillRect(px, py, m.w, 6); g.fillStyle = '#c08a52'; g.fillRect(px, py, m.w, 2); g.fillStyle = '#7a7a8a'; g.fillRect(px, py + 1, 3, 4); g.fillRect(px + m.w - 3, py + 1, 3, 4); g.fillStyle = '#ffd75e'; g.fillRect(px + m.w / 2 - 1, py + 6, 2, 2); }
     // crumbles
-    for (const c of this.crumbles) { if (c.s === 2) continue; const px = c.x * T - cx + (c.s === 1 ? Math.round(Math.sin(t * 60)) : 0), py = c.y * T - cy; g.fillStyle = this.ts.dark; g.fillRect(px, py, T, 8); g.fillStyle = this.ts.light; g.fillRect(px, py, T, 2); g.fillStyle = this.ts.deep; g.fillRect(px + 5, py + 2, 1, 6); g.fillRect(px + 11, py + 3, 1, 5); }
+    for (const c of this.crumbles) { if (c.s === 2 || c.frag) continue; const px = c.x * T - cx + (c.s === 1 ? Math.round(Math.sin(t * 60)) : 0), py = c.y * T - cy; g.fillStyle = this.ts.dark; g.fillRect(px, py, T, 8); g.fillStyle = this.ts.light; g.fillRect(px, py, T, 2); g.fillStyle = this.ts.deep; g.fillRect(px + 5, py + 2, 1, 6); g.fillRect(px + 11, py + 3, 1, 5); }
     // springs
     for (const s of L.springs) { s.anim = Math.max(0, (s.anim || 0) - 1 / 60); const px = s.x - cx, py = s.y - cy; const h = s.anim > 0 ? 8 : 5; g.fillStyle = '#7a7a8a'; g.fillRect(px + 3, py + 8 - h + 3, 10, h - 2); g.fillStyle = '#e85a4a'; g.fillRect(px + 1, py + 8 - h, 14, 3); g.fillStyle = '#ff9a8a'; g.fillRect(px + 2, py + 8 - h, 12, 1); }
     // crates
@@ -798,6 +815,7 @@ export class LevelScene {
     if (!this.comp) this.comp = new Companions(this); this.comp.draw(g, cx, cy, this.t);
     for (const e of this.enemies) if (e.alive && e.stun > 0) for (let i = 0; i < 3; i++) { const an = this.t * 6 + i * 2.1; g.fillStyle = '#ffe066'; g.fillRect(Math.round(e.x - cx + Math.cos(an) * 6), Math.round(e.y - cy - 16 + Math.sin(an) * 2), 2, 2); }
     for (const p of this.players) { this.drawPlayer(g, p, cx, cy); this.drawCap(g, p, cx, cy); }
+    if (this.kit.any) this.kit.drawFront(g, cx, cy);
     if (this.guns) this.guns.drawArms(g, cx, cy);
     this.fx.draw(g, cx, cy);
     if (this.esc) this.esc.drawWorld(g, cx, cy, VW, VH, this.t);
