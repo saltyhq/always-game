@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch4",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T08:18:43.575Z",
+ "at": "2026-12-05T08:20:16.161Z",
  "records": [
   {
    "key": "4-0",
@@ -77,6 +77,60 @@
    "id": "zipline_wish",
    "forced": false,
    "sec": 1.8
+  },
+  {
+   "key": "4-9",
+   "type": "mini",
+   "id": "zipline",
+   "forced": false,
+   "sec": 24.8
+  },
+  {
+   "key": "4-10",
+   "type": "cut",
+   "id": "niagara_postcard",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "4-11",
+   "type": "cut",
+   "id": "deli_arrive",
+   "forced": false,
+   "sec": 3.3
+  },
+  {
+   "key": "4-12",
+   "type": "level",
+   "id": "HUB-5",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-13",
+   "type": "level",
+   "id": "BD-1",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-14",
+   "type": "mini",
+   "id": "couch",
+   "forced": false,
+   "sec": 54.5
   }
  ],
  "softlocks": [],
@@ -125,6 +179,38 @@
   {
    "key": "4-8",
    "ms": 2
+  },
+  {
+   "key": "4-9",
+   "ms": 104
+  },
+  {
+   "key": "4-10",
+   "ms": 2
+  },
+  {
+   "key": "4-11",
+   "ms": 1
+  },
+  {
+   "key": "4-12",
+   "ms": 21
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "4-13",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "4-14",
+   "ms": 1
   }
  ],
  "rttS": [
@@ -147,8 +233,56 @@
   {
    "h": 105,
    "g": 114
+  },
+  {
+   "h": 102,
+   "g": 116
+  },
+  {
+   "h": 103,
+   "g": 115
+  },
+  {
+   "h": 108,
+   "g": 117
+  },
+  {
+   "h": 102,
+   "g": 115
+  },
+  {
+   "h": 103,
+   "g": 122
+  },
+  {
+   "h": 130,
+   "g": 115
+  },
+  {
+   "h": 106,
+   "g": 118
+  },
+  {
+   "h": 103,
+   "g": 117
+  },
+  {
+   "h": 139,
+   "g": 116
+  },
+  {
+   "h": 103,
+   "g": 114
+  },
+  {
+   "h": 103,
+   "g": 116
+  },
+  {
+   "h": 103,
+   "g": 116
   }
  ],
- "lastKey": "4-9",
+ "lastKey": "4-15",
  "checkpoint": "chapter-change"
 }
