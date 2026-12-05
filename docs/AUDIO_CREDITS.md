@@ -41,6 +41,12 @@ All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC 
 
 Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0.
 
+## Title theme
+
+- **"Violin Nostalgic Rap | Aura 2026 Viral Trending Rap"** by **Watermelon_Beats**, via [Pixabay](https://pixabay.com/music/trap-violin-nostalgic-rap-aura-2026-viral-trending-rap-473482/). Licensed under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free commercial use in a public web game; attribution not required, credited anyway). Do not redistribute the audio as a standalone music file.
+- Changes: loop excerpt 1:36 (from 0:39.69 to 2:15.69 of the source, chosen so the start and end line up for a crossfade), loudness-normalised to about −16 LUFS, encoded to AAC at 96 kb/s. The violin intro before the 808s is omitted so the title bed can loop on the beat.
+- In game: cue `title` -> `music/violin-nostalgic-rap.m4a` (title screen, lobby, chapter map). The `always` cue still plays Kevin MacLeod's "Two Together" for reunion / cottage callbacks.
+
 ## The Raven's Song (sing-along, with vocals)
 
 - **"House of the Rising Sun" (traditional American folk song)**, performed by **eric, julie, matt, richard** (bass, vocals, percussion, guitar, mandolin), recorded 2004/2005. Licensed under [Creative Commons Attribution 2.0](https://creativecommons.org/licenses/by/2.0/) (CC BY 2.0, no NC/ND). Source and license verified on the archive.org item page (metadata `licenseurl` = `http://creativecommons.org/licenses/by/2.0/`): https://archive.org/details/ericjuliemattrichardHouseofTheRisingSunPrettyPeggyO (file `1._House_of_the_Rising_Sun.ogg`).

@@ -3,7 +3,7 @@ const BASE = new URL('../audio/', import.meta.url).href;
 
 // Cue key -> music file slug under public/audio/music/
 export const TRACKS = {
-  title: 'two-together', always: 'two-together',
+  title: 'violin-nostalgic-rap', always: 'two-together',
   ch1: 'almost-new',
   ch2: 'easy-lemon',
   ch3: 'late-night-radio',
@@ -244,7 +244,9 @@ export const Audio = {
     if (!this.ctx) { this.pending = key; return; }
     this.load('music/' + slug + '.m4a').then((buf) => {
       if (!buf || this.cur !== key) return;
-      this._startBed('mus', buf, 1.2, 1.4);
+      // title: slightly longer fade-in and loop overlap so the 96s trap-violin bed eases in and crosses back on itself cleanly
+      const fade = key === 'title' ? 1.8 : 1.2, overlap = key === 'title' ? 1.8 : 1.4;
+      this._startBed('mus', buf, fade, overlap);
     });
   },
 

@@ -1,6 +1,6 @@
 # Always. — Audio cue sheet
 
-All music and sound in the game are **real recordings** (no 8-bit or synthesized beeps). Music is Kevin MacLeod, CC BY 4.0, from [incompetech.com](https://incompetech.com). Sound effects and ambience come from Kenney, OpenGameArt (CC0 / CC-BY), and Freesound (CC0), mixed quietly with softened highs.
+All music and sound in the game are **real recordings** (no 8-bit or synthesized beeps). Most music is Kevin MacLeod, CC BY 4.0, from [incompetech.com](https://incompetech.com). The title theme is Watermelon_Beats via Pixabay; other exceptions (The Raven's Song, Chrome's violin) are listed below. Sound effects and ambience come from Kenney, OpenGameArt (CC0 / CC-BY), and Freesound (CC0), mixed quietly with softened highs.
 
 Engine: `public/js/audio.js`. Files live under `public/audio/{music,sfx,amb}/` and are **lazy-loaded** per cue (title + a few UI sounds prefetch after the first tap). Format: music/ambience AAC `.m4a`, SFX 22.05 kHz mono `.wav`. Target loudness is about −16 LUFS for music and quieter for SFX, with a high-shelf cut and a limiter for phone speakers.
 
@@ -10,7 +10,8 @@ Loops: each track crossfades into itself about 1.4s from the end. Boss fights op
 
 | Cue key | Track | Mood / where it plays | Length | License |
 |---|---|---|---|---|
-| `title / Always leitmotif` | Two Together — Kevin MacLeod | Title screen, reunion, cottage callbacks. Soft piano, calming bright. | 110.0s | CC BY 4.0 |
+| `title` | Violin Nostalgic Rap — Watermelon_Beats | Title screen, lobby, chapter map. Melancholic violin over trap 808s. Loop excerpt 96s (from 0:39.69). | 96.0s | Pixabay Content License |
+| `always` | Two Together — Kevin MacLeod | Reunion and cottage callbacks. Soft piano, calming bright. | 110.0s | CC BY 4.0 |
 | `ch1` | Almost New — Kevin MacLeod | First Night. Warm, slightly playful early-relationship cue. | 110.0s | CC BY 4.0 |
 | `ch2` | Easy Lemon — Kevin MacLeod | Cloud Nine / early dates. Laid-back electric-guitar lounge. | 110.0s | CC BY 4.0 |
 | `nola` | DarxieLand — Kevin MacLeod | The Big Easy, French Market, second-line brass. Real Dixieland jazz. | 110.0s | CC BY 4.0 |
@@ -45,7 +46,8 @@ Loops: each track crossfades into itself about 1.4s from the end. Boss fights op
 
 These are descriptions, not a request to synthesize chiptune. Each cue should stay a real-instrument recording in the same mood:
 
-- **Two Together** (`title / Always leitmotif`): Title screen, reunion, cottage callbacks. Soft piano, calming bright. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
+- **Violin Nostalgic Rap** (`title`): Watermelon_Beats, Pixabay Content License. Title screen, lobby, chapter map. Melancholic violin over trap 808s. Loop excerpt 1:36 starting at the beat drop (source 0:39.69–2:15.69), faded and loudness-normalised. The unused violin-only intro stays on the source page.
+- **Two Together** (`always`): Reunion, cottage callbacks. Soft piano, calming bright. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Almost New** (`ch1`): First Night. Warm, slightly playful early-relationship cue. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **Easy Lemon** (`ch2`): Cloud Nine / early dates. Laid-back electric-guitar lounge. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
 - **DarxieLand** (`nola`): The Big Easy, French Market, second-line brass. Real Dixieland jazz. Warm, no harsh highs, loopable, about 90–120 seconds, real instruments only.
