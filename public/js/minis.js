@@ -69,6 +69,8 @@ class Duo {
       const mine = this.local(inp, dt) || { n: 0, ev: [] }; mine.ev = mine.ev || [];
       if (this.host) { const other = this.aiOn ? (this.ai(dt) || { n: 0, ev: [] }) : this.takeInbox(); other.ev = other.ev || []; const ins = []; ins[this.me] = mine; ins[this.them] = other; if (this.phase === 'play') this.sim(dt, ins); if (this.phase === 'play' && this.def.maxT !== 0 && this.pt > (this.def.maxT || 180)) this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key }); }
       else { this.pend.n += mine.n || 0; this.pend.ev.push(...mine.ev); this.pend.h = mine.h; this.pend.x = mine.x; this.pend.y = mine.y; }
+    } else if (this.phase === 'together') {
+      this.togStep(dt, inp);
     } else if (this.phase === 'done') {
       this.doneT += dt;
       if (this.host && !this.fin && ((this.doneT > 3 && inp.n) || this.doneT > 8)) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); }
@@ -76,7 +78,7 @@ class Duo {
     this.netAcc += dt;
     if (this.online && this.netAcc >= 0.05) {
       this.netAcc = 0;
-      if (this.host) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: +this.cd.toFixed(2), rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
+      if (this.host) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: +this.cd.toFixed(2), rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack(), tg: this.tog ? [+this.tog.t.toFixed(2), +this.tog.tap[0].toFixed(2), +this.tog.tap[1].toFixed(2)] : null });
       else if (this.phase === 'play' && (this.pend.n || this.pend.ev.length || this.pend.h !== this.sentH || this.pend.x !== this.sentX || this.pend.y !== this.sentY || this.netKeep++ > 4)) {
         Net.send({ t: 'mg', e: 'in', n: this.pend.n, h: this.pend.h, x: this.pend.x, y: this.pend.y, ev: this.pend.ev }); this.sentH = this.pend.h; this.sentX = this.pend.x; this.sentY = this.pend.y; this.netKeep = 0; this.pend = { n: 0, ev: [] };
       }
@@ -89,6 +91,7 @@ class Duo {
     this.hearAt = performance.now();
     if (this.host) {
       if (m.e === 'rdy') this.rdy[1] = true;
+      if (m.e === 'tt' && this.tog && this.tog.tap[1] < 0) this.tog.tap[1] = this.tog.t;
       if (m.e === 'in') { this.inbox.n += m.n || 0; if (m.ev) this.inbox.ev.push(...m.ev); this.inbox.h = m.h; this.inbox.x = m.x; this.inbox.y = m.y; }
     } else if (m.e === 'st') {
       // shared clock: the host's pt as of *now* (its send time + one-way delay measured on the server clock), so both phones'
@@ -99,6 +102,7 @@ class Duo {
       if (prev === 'play' && m.ph === 'done') Audio.sfx('clear');
       if (m.ph === 'play') { this.ptErr = this.pt - hpt; if (Math.abs(this.ptErr) > 0.3) this.pt = hpt; }
       this.unpack(m.d || []);
+      if (m.tg) { const mine = this.tog && this.tog.tap[this.me] >= 0 ? this.tog.tap[this.me] : -1; this.tog = this.tog || { res: null, tap: [-1, -1] }; this.tog.t = m.tg[0]; this.tog.tap = [m.tg[1], m.tg[2]]; if (mine >= 0 && this.tog.tap[this.me] < 0) this.tog.tap[this.me] = mine; }
     }
   }
   takeInbox() { const i = this.inbox; this.inbox = { n: 0, ev: [], h: i.h, x: i.x, y: i.y }; return i; }
@@ -124,7 +128,23 @@ class Duo {
     if (this.online) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: 0, rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
     return true;
   }
-  finish(res) { if (this.phase === 'done') return; if (res && this.host !== false && !res.bark && (res.lose || (res.winner && res.winner !== 'james' && res.winner !== 'tie')) && this.app.chars.includes('james')) { const line = rollBark(this.app); if (line) res.bark = line; } this.res = res; this.phase = 'done'; this.doneT = 0; Audio.sfx('clear'); this.confetti(this.VW / 2, this.VH / 2, 40); }
+  // 6: every mini ends on a short "together" beat: both phones tap at the same moment (a high-five). Never a fail: 5 s and it moves on.
+  finish(res) {
+    if (this.phase === 'done' || this.phase === 'together') return;
+    if (!this.def.noTogether && !this.tog && this.phase === 'play' && this.host !== false) { this.tog = { res, t: 0, tap: [-1, -1], ok: false }; this.phase = 'together'; Audio.sfx('select'); return; }
+    this.finish2(res);
+  }
+  togStep(dt, inp) {
+    const g = this.tog; if (!g) return; g.t += dt;
+    if (inp.n && g.tap[this.me] < 0) { g.tap[this.me] = g.t; Audio.sfx('point'); if (!this.host) Net.send({ t: 'mg', e: 'tt' }, true); }
+    if (!this.host) return;
+    if (this.aiOn && g.tap[this.me] >= 0 && g.tap[this.them] < 0 && g.t - g.tap[this.me] > 0.12) g.tap[this.them] = g.t;
+    const both = g.tap[0] >= 0 && g.tap[1] >= 0;
+    if (both && !g.ok) { g.ok = true; g.okT = g.t; Audio.sfx('pv'); this.confetti(this.VW / 2, this.VH / 2 - 10, 30); }
+    if (both && g.t - g.okT > 0.9) { const r = { ...g.res }; r.text = (r.text || '') + ' High five.'; this.finish2(r); }
+    else if (g.t > 5) this.finish2(g.res);
+  }
+  finish2(res) { if (res && this.host !== false && !res.bark && (res.lose || (res.winner && res.winner !== 'james' && res.winner !== 'tie')) && this.app.chars.includes('james')) { const line = rollBark(this.app); if (line) res.bark = line; } this.res = res; this.phase = 'done'; this.doneT = 0; Audio.sfx('clear'); this.confetti(this.VW / 2, this.VH / 2, 40); }
   confetti(x, y, n) { const cols = ['#ff7a9a', GOLD, '#7affd0', '#9ad0ff', CREAM]; for (let i = 0; i < n; i++) this.parts.push({ x, y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 140 - 20, g: 200, life: 1 + Math.random(), c: cols[i % cols.length] }); }
   start() {} local() { return { n: 0, ev: [] }; } ai() { return { n: 0, ev: [] }; } sim() {} after() {} pack() { return []; } unpack() {} drawScene() {}
   draw(g) {
@@ -142,6 +162,7 @@ class Duo {
         drawText(g, msg, VW / 2, VH - s.b - 8, '#ffd76a', { align: 'center', outline: INK });
       }
     }
+    if (this.phase === 'together' && this.tog) this.drawTogether(g);
     if (this.phase === 'done' && this.res) {
       const w = Math.min(VW - 40, 300); const lines = wrapText(this.res.text || '', w - 16); const h = 36 + lines.length * 10; const x = (VW - w) / 2, y = Math.round(VH / 2 - h / 2);
       box(g, x, y, w, h, '#2a1e3a'); drawText(g, this.res.title || 'Done!', VW / 2, y + 6, GOLD, { align: 'center', scale: 2, outline: INK });
@@ -149,6 +170,17 @@ class Duo {
       if (this.res.bark) { const bw = textWidth(this.res.bark) + 12, bx = Math.round(VW / 2 - bw / 2), by = y + h + 6; box(g, bx, by, bw, 14, '#fff6e0'); g.fillStyle = '#fff6e0'; g.fillRect(bx + 10, by - 3, 4, 3); drawText(g, this.res.bark, VW / 2, by + 3, INK, { align: 'center' }); drawText(g, 'JAMES', bx - 4, by + 3, '#5cc9b8', { align: 'right', outline: INK }); }
       if (this.doneT > 3) drawText(g, this.host ? 'Tap to continue' : 'Waiting for your friend...', VW / 2, y + h + 6, '#c8b8d0', { align: 'center', outline: INK });
     }
+  }
+  drawTogether(g) {
+    const VW = this.VW, VH = this.VH, gt = this.tog, t = this.t, both = gt.tap[0] >= 0 && gt.tap[1] >= 0;
+    g.globalAlpha = 0.45; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    const cy = Math.round(VH / 2 + 6);
+    // two hands sliding in from each side; they meet in the middle when both have tapped
+    for (const i of [0, 1]) { const side = i === 0 ? -1 : 1, tapped = gt.tap[i] >= 0, x = Math.round(VW / 2 + side * (tapped ? (both ? 9 : 22) : 60)), col = this.col(i);
+      g.fillStyle = INK; g.fillRect(x - 8, cy - 12, 16, 22); g.fillStyle = col; g.fillRect(x - 7, cy - 11, 14, 20); g.fillStyle = '#ffe0c8'; g.fillRect(x - 6, cy - 18, 12, 9); for (let f = 0; f < 4; f++) g.fillRect(x - 6 + f * 3, cy - 24, 2, 7);
+      if (!both) drawText(g, tapped ? 'READY' : (i === this.me ? 'TAP!' : (this.online ? '...' : '')), x, cy + 14, tapped ? '#7affb0' : GOLD, { align: 'center', outline: INK }); }
+    if (both) { g.fillStyle = '#ffffff'; for (let r = 0; r < 6; r++) { const a = r * 1.047 + t * 2; g.fillRect(Math.round(VW / 2 + Math.cos(a) * 16), Math.round(cy - 14 + Math.sin(a) * 12), 2, 2); } }
+    drawText(g, both ? 'TOGETHER!' : 'BOTH TAP TOGETHER!', VW / 2, cy - 52, both ? '#7affb0' : GOLD, { align: 'center', scale: 2, outline: INK });
   }
   drawIntro(g) {
     const VW = this.VW, VH = this.VH; g.globalAlpha = 0.55; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
@@ -166,20 +198,33 @@ class Duo {
 
 // ---------------------------------------------------------------- 1. Tug of war over the last chip (Puerta Vallarta)
 class Tug extends Duo {
-  init() { this.r = 0; this.pulse = [0, 0]; this.cnt = [0, 0]; this.dur = 16; }
-  local(inp) { if (inp.n) { this.pulse[this.me] = 0.15; Audio.sfx('point', 1 + Math.random() * 0.2); } return { n: inp.n }; }
-  ai(dt) { const rate = this.r > 0.4 ? 4.5 : this.r < -0.4 ? 8.5 : 6.8; return { n: Math.random() < rate * dt ? 1 : 0 }; }
+  // 12: tap to pull. Once each: hold your thumb down and let go = a FAKE PULL (the other side flinches, their taps miss for 0.8 s).
+  // Dead even at the buzzer (within a hair) = they split it: one shared bite.
+  init() { this.r = 0; this.pulse = [0, 0]; this.cnt = [0, 0]; this.dur = 16; this.fakes = [1, 1]; this.flinch = [0, 0]; this.fakeT = [0, 0]; this.hold0 = -1; }
+  local(inp) {
+    const ev = [];
+    if (inp.h && this.hold0 < 0) this.hold0 = this.pt;
+    if (!inp.h && this.hold0 >= 0) { if (this.pt - this.hold0 > 0.45 && this.fakes[this.me] > 0) ev.push('fake'); this.hold0 = -1; }
+    if (inp.n) { this.pulse[this.me] = 0.15; Audio.sfx('point', 1 + Math.random() * 0.2); }
+    return { n: inp.n, ev };
+  }
+  ai(dt) { const rate = this.r > 0.4 ? 4.5 : this.r < -0.4 ? 8.5 : 6.8; const ev = []; const i = this.them; if (this.fakes[i] > 0 && this.pt > 6 && (i === 1 ? this.r < -0.35 : this.r > 0.35)) ev.push('fake'); return { n: this.flinch[i] <= 0 && Math.random() < rate * dt ? 1 : 0, ev }; }
   sim(dt, ins) {
-    for (const i of [0, 1]) if (ins[i].n) { this.cnt[i] += ins[i].n; this.pulse[i] = 0.15; }
+    for (const i of [0, 1]) {
+      if (ins[i].ev.includes('fake') && this.fakes[i] > 0) { this.fakes[i]--; this.flinch[1 - i] = 0.8; this.fakeT[i] = 1; this.shakeT = 0.25; Audio.sfx('pv'); this.r = clamp(this.r + (i === 1 ? 0.08 : -0.08), -1, 1); }
+      if (this.flinch[i] > 0) ins[i].n = 0;
+      if (ins[i].n) { this.cnt[i] += ins[i].n; this.pulse[i] = 0.15; }
+    }
     this.r = clamp(this.r + ((ins[1].n || 0) - (ins[0].n || 0)) * 0.03, -1, 1);
     if (Math.abs(this.r) >= 1 || this.pt >= this.dur) {
-      const w = this.r === 0 ? -1 : this.r < 0 ? 0 : 1; Audio.sfx('pv');
-      this.finish({ title: w < 0 ? 'Dead even!' : this.name(w) + ' gets the last chip!', text: (w < 0 ? 'Nobody lets go. ' : '') + 'Then Lupe drops a fresh basket on the table. "On the house. Again." Everybody wins at Puerta Vallarta.', winner: w < 0 ? 'tie' : this.app.chars[w] });
+      const even = Math.abs(this.r) < 0.1, w = even ? -1 : this.r < 0 ? 0 : 1; Audio.sfx('pv');
+      this.finish(even ? { title: 'Shared bite.', text: 'Nobody lets go, so they split it: one chip, two bites, foreheads almost touching. Lupe sighs and drops a fresh basket on the table. "On the house. Again."', winner: 'tie' }
+        : { title: this.name(w) + ' gets the last chip!', text: 'Then Lupe drops a fresh basket on the table. "On the house. Again." Everybody wins at Puerta Vallarta.', winner: this.app.chars[w] });
     }
   }
-  after(dt) { this.pulse = this.pulse.map(p => Math.max(0, p - dt)); }
-  pack() { return [+this.r.toFixed(3), this.cnt[0], this.cnt[1]]; }
-  unpack(d) { if (d[1] > this.cnt[0]) this.pulse[0] = 0.15; if (d[2] > this.cnt[1]) this.pulse[1] = 0.15; this.r = d[0]; this.cnt = [d[1], d[2]]; }
+  after(dt) { this.pulse = this.pulse.map(p => Math.max(0, p - dt)); this.flinch = this.flinch.map(p => Math.max(0, p - dt)); this.fakeT = this.fakeT.map(p => Math.max(0, p - dt)); }
+  pack() { return [+this.r.toFixed(3), this.cnt[0], this.cnt[1], this.fakes[0], this.fakes[1]]; }
+  unpack(d) { if (d[1] > this.cnt[0]) this.pulse[0] = 0.15; if (d[2] > this.cnt[1]) this.pulse[1] = 0.15; this.r = d[0]; this.cnt = [d[1], d[2]]; for (const i of [0, 1]) if (d[3 + i] != null && d[3 + i] < this.fakes[i]) { this.fakes[i] = d[3 + i]; this.fakeT[i] = 1; this.flinch[1 - i] = 0.8; this.shakeT = 0.25; } }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, t = this.t;
     g.fillStyle = '#e8a060'; g.fillRect(0, 0, VW, VH); for (let x = 0; x < VW; x += 16) { g.fillStyle = (x / 16) % 2 ? '#e09658' : '#eca866'; g.fillRect(x, 0, 8, VH * 0.62); }
@@ -196,7 +241,10 @@ class Tug extends Duo {
     g.fillStyle = '#ffd23a'; for (let i = 0; i < 6; i++) { const ox = -7 + i * 3, oy = -16 + (i % 2) * 2; g.fillRect(bx + ox, ty + oy, 3, 4); g.fillRect(bx + ox + 1, ty + oy - 1, 1, 1); }
     const left = Math.max(0, this.dur - this.pt); drawText(g, left.toFixed(1) + 's', VW / 2, this.safe.t + 16, CREAM, { align: 'center', outline: INK });
     if (this.phase === 'play') { const mx = this.me === 0 ? 50 : VW - 50; drawText(g, 'TAP!', mx, VH / 2 - 40, Math.floor(t * 6) % 2 ? GOLD : CREAM, { align: 'center', scale: 3, outline: INK }); drawText(g, 'pull ' + (this.me === 0 ? 'left' : 'right'), mx, VH / 2 - 16, CREAM, { align: 'center', outline: INK }); }
-    [0, 1].forEach(i => { const x = i === 0 ? this.safe.l + 8 : VW - this.safe.r - 8; drawText(g, this.name(i) + ' ' + this.cnt[i], x, this.safe.t + 16, this.col(i), { align: i ? 'right' : 'left', outline: INK }); });
+    [0, 1].forEach(i => { const x = i === 0 ? this.safe.l + 8 : VW - this.safe.r - 8; drawText(g, this.name(i) + ' ' + this.cnt[i], x, this.safe.t + 16, this.col(i), { align: i ? 'right' : 'left', outline: INK });
+      if (this.fakeT[i] > 0) drawText(g, 'FAKE!', bx + (i ? 34 : -34), ty - 40 - (1 - this.fakeT[i]) * 8, GOLD, { align: 'center', scale: 2, outline: INK });
+      if (this.flinch[i] > 0) drawText(g, '!?', bx + (i ? 34 : -34), ty - 34, CREAM, { align: 'center', outline: INK }); });
+    if (this.phase === 'play' && this.fakes[this.me] > 0) drawText(g, 'hold + let go = fake pull (once)', VW / 2, VH - this.safe.b - 10, '#7a2a1a', { align: 'center' });
   }
 }
 
@@ -1965,12 +2013,12 @@ export const DEFS = {
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
   zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Tilt or tap left and right to keep your balance.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
   spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'kitchen', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
-  hammock: { cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 240, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
+  hammock: { noTogether: true, cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 240, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
   kayak: { cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
   bridgejump: { cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },
   fishing: { cls: Fishing, title: 'GONE FISHING', sub: 'The old dock - late afternoon', bg: 'preserve', music: 'sunset', how: ['The slow part of a perfect day.', 'Tap to cast. When the bobber dips (!), tap to hook it.', 'Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low.'] },
-  tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.'] },
-  hold: { cls: Hold, title: 'HOLD ON', sub: 'The Fall - both thumbs, two phones', bg: 'storm', how: ['Sarah slipped over the edge. James has her hand.', 'Keep your thumb inside YOUR glowing circle. It drifts. If either of you lets go, you slide back.', 'Only when you BOTH hold on does the climb go up.'] },
+  tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.', 'Once per round: HOLD your thumb down, then LET GO for a fake pull. They flinch and miss.', 'Dead even at the buzzer? You split it.'] },
+  hold: { noTogether: true, cls: Hold, title: 'HOLD ON', sub: 'The Fall - both thumbs, two phones', bg: 'storm', how: ['Sarah slipped over the edge. James has her hand.', 'Keep your thumb inside YOUR glowing circle. It drifts. If either of you lets go, you slide back.', 'Only when you BOTH hold on does the climb go up.'] },
   duet: { cls: Duet, title: 'LONG DISTANCE DUET', sub: 'A phone call, two cities apart', bg: 'parknight', how: ['You each sing your own part. Your notes slide into YOUR ring: tap the screen right as they arrive.', 'First you take turns. At the end, the pink notes need both of you at once.'] },
   kitchen: { cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Lupe gave you both a shift at Puerta Vallarta. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
   rooftops: { cls: Rooftops, title: 'THIEF ON THE ROOFS', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
@@ -1982,12 +2030,12 @@ export const DEFS = {
   couch: { cls: Couch, title: 'MOVING DAY', sub: 'Brooklyn Deli - one couch, three flights', bg: null, how: ['Your first home together is on the third floor. The couch from the curb is coming with you.', 'HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb.', 'At each landing: PIVOT! One end goes high, the other goes low.'] },
   roadtrip: { cls: Drive, title: 'ROAD TRIP', sub: 'Life on the road - one van, no plan', bg: null, seed: 'road-trip', ground: '#b08a52', endTitle: 'Another state line!', endText: 'Twelve states, one van, three hundred gas-station snacks. You took the scenic route on purpose.', key: 'k12', how: ['Somewhere between everywhere and nowhere. One of you drives through the dust; the other has the paper map.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
   dogs: { cls: Dogs, title: 'DOG SITTING', sub: 'Brooklyn Deli - Sarah\'s new gig', bg: null, how: ['Sarah quit David and started dog sitting. Today: Fredrick, Levi, and Rosa\'s pup Biscuit.', 'WALKER: tap to hop the pups over puddles, squirrels and benches.', 'CARETAKER: tap TREAT, FETCH or BATH to match each pup\'s bubble before it runs out.', 'Halfway, you swap. Keep the happiness meter up!'] },
-  stars: { cls: Stars, title: 'STARGAZING', sub: 'The field by the canal trail - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the canal trail and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
-  vtstars: { cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order, then catch the shooting star together.'] },
+  stars: { noTogether: true, cls: Stars, title: 'STARGAZING', sub: 'The field by the canal trail - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the canal trail and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
+  vtstars: { noTogether: true, cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order, then catch the shooting star together.'] },
   secondline: { cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
   busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at golden hour', bg: 'mississippi', ts: 'river', quiet: true, maxT: 200, key: 'a39', how: ['Corvin plays an old river song, "House of the Rising Sun". Sing along as the words light up!', 'YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together.', 'No wrong notes and no losing. Tap MIC to sing out loud (optional). Tap SKIP on both phones to wrap it up early.'] },
   sandwich: { cls: Sandwich, title: 'SILVER WHISTLE B.E.C.', sub: 'New Orleans - the Pontchartrain Hotel cafe', bg: null, key: 'a49', how: ['One breakfast sandwich, built in order: applewood smoked bacon, over-medium egg, cheddar cheese, Tabasco aioli, warm brioche bun.', 'BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it.', 'CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is.'] },
-  kisscam: { cls: KissCam, title: 'KISS CAM', sub: 'The Saints game - Section 112, Row 39', bg: null, music: 'nola_stadium', how: ['The jumbotron is hunting the crowd for couples. Three rounds.', 'HUNT: hold and drag on YOUR phone to lean YOUR hero out of the frame. Getting caught mid-chew costs a little.', 'When it LOCKS ON to Row 39: sit back and BOTH tap to kiss. Tap close together for a PERFECT KISS. Then tap the popcorn raining down.'] },
+  kisscam: { noTogether: true, cls: KissCam, title: 'KISS CAM', sub: 'The Saints game - Section 112, Row 39', bg: null, music: 'nola_stadium', how: ['The jumbotron is hunting the crowd for couples. Three rounds.', 'HUNT: hold and drag on YOUR phone to lean YOUR hero out of the frame. Getting caught mid-chew costs a little.', 'When it LOCKS ON to Row 39: sit back and BOTH tap to kiss. Tap close together for a PERFECT KISS. Then tap the popcorn raining down.'] },
   popcorn: { cls: Popcorn, title: 'SALTY POPCORN', sub: 'The Saints game - Section 112, Row 39', bg: null, how: ['The loud fan in Row 40 forgave the penalty. Now he\'s tossing popcorn over the row.', 'Hold and drag on YOUR phone to move YOUR hero under the bucket.', 'Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1.'] },
   harvest: { cls: Harvest, title: 'TOMATOES & MASHED POTATOES', sub: 'The cottage - dinner for two', bg: null, key: 'k16', how: ['A small cottage. Not one that\'s spacious and wide. A home full of joy and laughter.', 'PICKER: tap the RED tomatoes. Green ones aren\'t ready yet.', 'MASHER: tap to mash the potatoes. Steady! Too fast and it splats. Halfway, you swap.'] },
   streetcar: { cls: Streetcar, title: 'ST. CHARLES STREETCAR', sub: 'New Orleans - out to the park and back to the Pontchartrain', bg: null, music: 'nola', ts: 'nola', key: 'a38', maxT: 300, how: ['A calm ride on the green streetcar. No hurry, nothing to fail.', 'SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows.', 'At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel.'] },
