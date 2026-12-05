@@ -1,0 +1,217 @@
+{
+  "tag": "live",
+  "url": "https://always-game.onrender.com/",
+  "updatedAt": "2026-12-05T01:40:42",
+  "credits": true,
+  "guestAtCredits": "CutScene",
+  "rttMs": {
+    "host": {
+      "p50": 87,
+      "p95": 110,
+      "max": 124
+    },
+    "guest": {
+      "p50": 83,
+      "p95": 105,
+      "max": 125
+    }
+  },
+  "guestFollowMs": {
+    "n": 132,
+    "p50": 8,
+    "p95": 119,
+    "max": 1862
+  },
+  "lunaRevive": {
+    "state": "ok",
+    "feather": true,
+    "form": "angel"
+  },
+  "secretsEntered": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10"
+  ],
+  "challenges": {
+    "c1": false,
+    "c2": false,
+    "c3": false,
+    "c4": false,
+    "c5": false,
+    "c6": false
+  },
+  "artifactsHost": 214,
+  "artifactsGuest": 154,
+  "softlocks": [
+    {
+      "key": "2-17",
+      "type": "mini",
+      "id": "busker",
+      "what": "stuck 270s in Busker phase=play"
+    },
+    {
+      "key": "3-10",
+      "type": "mini",
+      "id": "hammock",
+      "what": "stuck 364s in Hammock phase=play"
+    },
+    {
+      "key": "4-27",
+      "type": "mini",
+      "id": "spartaints",
+      "what": "stuck 398s in Spartaints phase=play"
+    },
+    {
+      "key": "4-29",
+      "type": "cut",
+      "id": "dogsit",
+      "what": "stuck 150s in CutScene phase=undefined"
+    }
+  ],
+  "perChapter": {
+    "1": {
+      "name": "First Night",
+      "hostStory": "PASS",
+      "forced": 0,
+      "guestFollow": "PASS",
+      "raw": {
+        "steps": 19,
+        "forced": 0,
+        "desync": 0,
+        "softlock": 0,
+        "pass": true
+      }
+    },
+    "2": {
+      "name": "Cloud Nine",
+      "hostStory": "PASS",
+      "forced": 0,
+      "guestFollow": "PASS",
+      "raw": {
+        "steps": 14,
+        "forced": 0,
+        "desync": 0,
+        "softlock": 0,
+        "pass": true
+      }
+    },
+    "3": {
+      "name": "The Big Easy",
+      "hostStory": "FAIL (bot timeout)",
+      "forced": 1,
+      "guestFollow": "PASS",
+      "raw": {
+        "steps": 28,
+        "forced": 1,
+        "desync": 0,
+        "softlock": 1,
+        "pass": false
+      }
+    },
+    "4": {
+      "name": "Cold Cabin",
+      "hostStory": "FAIL (bot timeout)",
+      "forced": 1,
+      "guestFollow": "FAIL",
+      "raw": {
+        "steps": 13,
+        "forced": 1,
+        "desync": 1,
+        "softlock": 1,
+        "pass": false
+      }
+    },
+    "5": {
+      "name": "Brooklyn Deli / Niagara",
+      "hostStory": "FAIL (bot timeout)",
+      "forced": 2,
+      "guestFollow": "FAIL (after earlier force-skip)",
+      "raw": {
+        "steps": 33,
+        "forced": 2,
+        "desync": 7,
+        "softlock": 2,
+        "pass": false
+      }
+    },
+    "6": {
+      "name": "Night Watch",
+      "hostStory": "PASS",
+      "forced": 0,
+      "guestFollow": "FAIL (after earlier force-skip)",
+      "raw": {
+        "steps": 11,
+        "forced": 0,
+        "desync": 13,
+        "softlock": 0,
+        "pass": false
+      }
+    },
+    "7": {
+      "name": "The Fall",
+      "hostStory": "PASS",
+      "forced": 0,
+      "guestFollow": "FAIL (after earlier force-skip)",
+      "raw": {
+        "steps": 11,
+        "forced": 0,
+        "desync": 13,
+        "softlock": 0,
+        "pass": false
+      }
+    },
+    "8": {
+      "name": "Separate Ways",
+      "hostStory": "PASS",
+      "forced": 0,
+      "guestFollow": "FAIL (after earlier force-skip)",
+      "raw": {
+        "steps": 11,
+        "forced": 0,
+        "desync": 12,
+        "softlock": 0,
+        "pass": false
+      }
+    },
+    "9": {
+      "name": "Life on the Road",
+      "hostStory": "PASS",
+      "forced": 0,
+      "guestFollow": "FAIL (after earlier force-skip)",
+      "raw": {
+        "steps": 9,
+        "forced": 0,
+        "desync": 10,
+        "softlock": 0,
+        "pass": false
+      }
+    },
+    "10": {
+      "name": "Overgrown",
+      "hostStory": "PASS",
+      "forced": 0,
+      "guestFollow": "FAIL (after earlier force-skip)",
+      "raw": {
+        "steps": 13,
+        "forced": 0,
+        "desync": 15,
+        "softlock": 0,
+        "pass": false
+      }
+    }
+  },
+  "notes": [
+    "Host played every story step through the credits (231 screens) on the live Render server.",
+    "Four bot timeouts were force-advanced (Raven\u2019s Song, hammock, Spartaints, dogsit cut). After those skips the guest often stayed in the previous scene, which is why later chapters show many \u201cguest did not follow\u201d flags \u2014 not mid-level rubber-banding.",
+    "Photo mini threw \u201cPOSES is not defined\u201d every frame (regression from the Chrome commit). Fixed in this follow-up.",
+    "Luna angel revive on NO-1 passed (guest tapped, state ok, feather awarded).",
+    "Challenge rooms were not completed in this harness run (guest was already behind at credits)."
+  ]
+}

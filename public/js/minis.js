@@ -558,6 +558,7 @@ class Comedy extends Duo {
 
 // Violin (Chrome at the Dome) lives in violin.js
 
+const PHOTO_POSES = [['CHEER', 'cheer'], ['LEAN IN', 'idle'], ['SERIOUS', 'sad']];
 class Photo extends Duo {
   init() { this.pose = [-1, -1]; this.expo = 0; this.blurT = 0; this.held = [false, false]; this.last = null; this.flashT = 0; this.dur = 16; this.shot = false; this.anchor = null; }
   local(inp) {
@@ -588,7 +589,7 @@ class Photo extends Duo {
     const sepia = this.shot || (this.phase === 'done');
     const gy = VH - 54; g.fillStyle = '#8a7a6a'; g.fillRect(0, gy, VW, VH - gy); g.fillStyle = '#a89a8a'; g.fillRect(0, gy, VW, 2);
     const shake = this.blurT > 0 ? Math.round(Math.sin(t * 60) * 2) : 0;
-    [0, 1].forEach(i => { const k = this.pose[i]; const pose = k >= 0 ? POSES[k][1] : 'idle'; this.hero(g, i, pose, VW * 0.42 + i * 26 + shake, gy + 1, i === 1, 2); });
+    [0, 1].forEach(i => { const k = this.pose[i]; const pose = k >= 0 ? PHOTO_POSES[k][1] : 'idle'; this.hero(g, i, pose, VW * 0.42 + i * 26 + shake, gy + 1, i === 1, 2); });
     // camera on tripod in the foreground
     const cx = s.l + 46; g.fillStyle = '#3a2a1a'; g.fillRect(cx - 8, gy - 14, 1, 40); g.fillRect(cx + 7, gy - 14, 1, 40); g.fillRect(cx, gy - 14, 1, 40); g.fillStyle = '#5a3a22'; g.fillRect(cx - 12, gy - 32, 24, 18); g.fillStyle = '#2a1a12'; g.fillRect(cx + 12, gy - 29, 8, 12); g.fillStyle = '#1a1a1a'; g.fillRect(cx + 19, gy - 27, 4, 8);
     const an = this.app.npcSprites.ansel; if (an) { const f = an.idle[0]; g.drawImage(f, cx - 28 - f.width / 2, gy - f.height + 1); }
@@ -597,7 +598,7 @@ class Photo extends Duo {
     if (this.phase !== 'play') return;
     if (this.pt < 6) {
       drawText(g, 'PICK A POSE TOGETHER  (' + Math.ceil(6 - this.pt) + ')', VW / 2, s.t + 18, CREAM, { align: 'center', outline: INK });
-      for (let k = 0; k < 3; k++) { const bx = VW / 2 - 110 + k * 76, by = VH - 46; const mine = this.pose[this.me] === k, theirs = this.pose[this.them] === k; box(g, bx, by, 68, 18, mine ? '#6a4a2a' : '#2a1e3a', mine ? GOLD : '#4a3a66'); drawText(g, POSES[k][0], bx + 34, by + 6, mine ? GOLD : CREAM, { align: 'center' }); if (theirs) this.face(g, this.them, bx + 56, by - 14); if (mine) this.face(g, this.me, bx, by - 14); }
+      for (let k = 0; k < 3; k++) { const bx = VW / 2 - 110 + k * 76, by = VH - 46; const mine = this.pose[this.me] === k, theirs = this.pose[this.them] === k; box(g, bx, by, 68, 18, mine ? '#6a4a2a' : '#2a1e3a', mine ? GOLD : '#4a3a66'); drawText(g, PHOTO_POSES[k][0], bx + 34, by + 6, mine ? GOLD : CREAM, { align: 'center' }); if (theirs) this.face(g, this.them, bx + 56, by - 14); if (mine) this.face(g, this.me, bx, by - 14); }
     } else if (!this.shot) {
       drawText(g, 'HOLD STILL! THUMB DOWN, DON\'T MOVE', VW / 2, s.t + 18, CREAM, { align: 'center', outline: INK });
       const w = 160, x = Math.round(VW / 2 - w / 2), y = s.t + 30; box(g, x, y, w, 8, INK); g.fillStyle = '#e8c88a'; g.fillRect(x + 1, y + 1, Math.round((w - 2) * this.expo), 6); drawText(g, 'EXPOSURE', x + w + 6, y, CREAM, { outline: INK });

@@ -1,0 +1,95 @@
+{
+ "tag": "live",
+ "updatedAt": "2026-12-05T01:36:50",
+ "finished": true,
+ "crashed": false,
+ "recordsSoFar": 162,
+ "last": {
+  "ch": 10,
+  "si": 11,
+  "type": "cut",
+  "id": "ending"
+ },
+ "chaptersReached": {
+  "1": {
+   "stepsSeen": 19,
+   "last": {
+    "si": 16,
+    "type": "cut",
+    "id": "brewhaha_after"
+   }
+  },
+  "2": {
+   "stepsSeen": 14,
+   "last": {
+    "si": 11,
+    "type": "cut",
+    "id": "luna_goodbye"
+   }
+  },
+  "3": {
+   "stepsSeen": 28,
+   "last": {
+    "si": 27,
+    "type": "cut",
+    "id": "nola_postcard"
+   }
+  },
+  "4": {
+   "stepsSeen": 13,
+   "last": {
+    "si": 12,
+    "type": "cut",
+    "id": "vt_postcard"
+   }
+  },
+  "5": {
+   "stepsSeen": 33,
+   "last": {
+    "si": 32,
+    "type": "cut",
+    "id": "deli_night"
+   }
+  },
+  "6": {
+   "stepsSeen": 11,
+   "last": {
+    "si": 8,
+    "type": "cut",
+    "id": "ch3end"
+   }
+  },
+  "7": {
+   "stepsSeen": 11,
+   "last": {
+    "si": 9,
+    "type": "cut",
+    "id": "ch4end"
+   }
+  },
+  "8": {
+   "stepsSeen": 11,
+   "last": {
+    "si": 8,
+    "type": "cut",
+    "id": "reunion"
+   }
+  },
+  "9": {
+   "stepsSeen": 9,
+   "last": {
+    "si": 8,
+    "type": "cut",
+    "id": "road_postcard"
+   }
+  },
+  "10": {
+   "stepsSeen": 13,
+   "last": {
+    "si": 11,
+    "type": "cut",
+    "id": "ending"
+   }
+  }
+ }
+}
