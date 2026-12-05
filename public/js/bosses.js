@@ -6,11 +6,15 @@ import { drawText } from './font.js';
 import { BOSSES } from './campaign.js';
 import { BOSS_LINES } from './story.js';
 import { clamp } from './util.js';
+import { Cinema } from './cinema.js';
+// campaign order = difficulty order (BUILD_PROGRESS boss curve). Tier drives intro weight, pace and phase count.
+export const BOSS_TIER = { pigeon: 1, paranoia: 2, david: 3, kingpin: 4, weight: 5, storm: 6, collapse: 7 };
+const INTRO = 2.8;
 const T = 16;
 function px(g, c, x, y, w = 1, h = 1) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
 
 class Boss {
-  constructor(id, sc, hp) { this.id = id; this.sc = sc; this.def = BOSSES[id]; this.name = this.def.name; this.hp = hp; this.max = hp; this.st = 'intro'; this.t = 0; this.inv = 0; this.x = sc.L.W * T * 0.7; this.y = 120; this.dead = false; this.face = -1; this.flash = 0; this.endT = 0; }
+  constructor(id, sc, hp) { this.id = id; this.sc = sc; this.def = BOSSES[id]; this.name = this.def.name; hp = this.def.hp || hp; this.hp = hp; this.max = hp; this.tier = BOSS_TIER[id] || 1; this.phases = 3; this.lastPh = 0; this.phT = 0; this.cineDone = false; this.st = 'intro'; this.t = 0; this.inv = 0; this.x = sc.L.W * T * 0.7; this.y = 120; this.dead = false; this.face = -1; this.flash = 0; this.endT = 0; }
   get W() { return this.sc.L.W * T; } get floor() { return (this.sc.L.H - 2) * T; }
   target() { return this.sc.nearestPlayer(this.x, this.y) || this.sc.players[0]; }
   hit(kind, part) {
@@ -25,12 +29,31 @@ class Boss {
   }
   update(dt, host) {
     this.t += dt; this.inv = Math.max(0, this.inv - dt); this.flash = Math.max(0, this.flash - dt);
+    this.cine(dt);
     if (!host) return;
-    if (this.st === 'intro') { if (this.t > 2.2) { this.st = this.firstState || 'idle'; this.t = 0; Audio.sfx('roar'); } return; }
+    if (this.st === 'intro') { if (this.t > INTRO) { this.st = this.firstState || 'idle'; this.t = 0; Audio.sfx('roar'); } return; }
     if (this.dead) { this.endT += dt; if (this.endT > 3.2 && !this.sc.done) { this.sc.done = true; this.sc.app.levelComplete({ ...this.sc.summary(), boss: this.id, key: this.def.key }); } return; }
     this.think(dt);
   }
-  phase() { return this.hp > this.max * 0.66 ? 0 : this.hp > this.max * 0.33 ? 1 : 2; }
+  phase() { const n = this.phases, k = this.hp / this.max; for (let i = 0; i < n - 1; i++) if (k > 1 - (i + 1) / n + 1e-6) return i; return n - 1; }
+  // the cinematic layer: title slam on the intro, a banner + swell on each new phase, a slow-mo beat on the kill
+  cine(dt) {
+    const sc = this.sc;
+    if (this.st === 'intro') {
+      if (!this.introOn) { this.introOn = true; Cinema.letterbox(true); }
+      if (this.t > 0.42 && !this.slammed) { this.slammed = true; sc.app.shake(3 + this.tier); Audio.sfx('slam'); if (this.tier >= 4) { Audio.sfx('roar'); Cinema.swell(1.25 + this.tier * 0.03, 2); } }
+      return;
+    }
+    if (this.introOn && !this.dead) { this.introOn = false; Cinema.letterbox(false); }
+    this.phT = Math.max(0, this.phT - dt);
+    const ph = this.phase(); if (!this.dead && ph > this.lastPh) { this.lastPh = ph; this.phT = 2; sc.app.shake(4 + ph); Audio.sfx('roar'); Cinema.swell(1.3, 1.6); }
+    if (this.dead && !this.cineDone) {
+      this.cineDone = true; const fin = this.id === 'collapse', VW = sc.app.VW, fx = clamp((this.x - (sc.camX || 0)) / VW, 0.25, 0.75);
+      Cinema.beat({ push: fin ? 0.12 : 0.06, fx, fy: 0.55, slow: fin ? 0.3 : 0.45, slowSec: fin ? 2 : 1, swell: fin ? 1.45 : 1.3, hold: fin ? 4 : 2.5 });
+    }
+  }
+  // per-boss phase names (shown on the banner); falls back to a plain count
+  phaseName(i) { const n = (this.def.phaseNames || [])[i]; return n || ('PHASE ' + (i + 1)); }
   // local player vs boss
   playerContact(p, inp) {
     if (p.state !== 'ok' || this.st === 'intro' || this.dead) return;
@@ -53,13 +76,27 @@ class Boss {
     const w = Math.min(160, VW - 120), x = Math.round(VW / 2 - w / 2), y = VH - safe.b - 14;
     drawText(g, this.name, VW / 2, y - 10, '#fff6e0', { align: 'center', outline: '#1a1220' });
     px(g, '#1a1220', x - 1, y - 1, w + 2, 7); px(g, '#4a2a3a', x, y, w, 5); px(g, '#ff5a6a', x, y, Math.round(w * this.hp / this.max), 5); px(g, '#ffa0a8', x, y, Math.round(w * this.hp / this.max), 1);
-    if (this.hint) drawText(g, this.hint, VW / 2, y - 20, '#ffd75e', { align: 'center', outline: '#1a1220' });
+    for (let i = 1; i < this.phases; i++) px(g, '#1a1220', x + Math.round(w * i / this.phases), y, 1, 5);
+    if (this.hint && this.st !== 'intro') drawText(g, this.hint, VW / 2, y - 20, '#ffd75e', { align: 'center', outline: '#1a1220' });
+    if (this.st === 'intro') this.drawTitle(g, VW, VH);
+    else if (this.phT > 0) { const a = Math.min(1, this.phT * 2, (2 - this.phT) * 6); g.globalAlpha = a; const by = Math.round(VH * 0.47); px(g, '#1a1220', 0, by - 3, VW, 15); px(g, '#ff5a6a', 0, by - 3, VW, 1); px(g, '#ff5a6a', 0, by + 11, VW, 1); drawText(g, this.phaseName(this.lastPh), VW / 2, by + 1, '#fff6e0', { align: 'center' }); g.globalAlpha = 1; }
+  }
+  // the title slam: name crashes in (overshoot), the subtitle types under it, both slide away at the end
+  drawTitle(g, VW, VH) {
+    const t = this.t, k = Math.min(1, t / 0.42), out = Math.max(0, (t - (INTRO - 0.45)) / 0.45), a = 1 - out;
+    const by = Math.round(VH * 0.36); g.globalAlpha = a * Math.min(1, t * 4);
+    px(g, '#140c1c', 0, by - 10, VW, 38); px(g, this.tier >= 4 ? '#ff5a3a' : '#ffd75e', 0, by - 8, Math.round(VW * Math.min(1, t * 2.5)), 1); px(g, this.tier >= 4 ? '#ff5a3a' : '#ffd75e', VW - Math.round(VW * Math.min(1, t * 2.5)), by + 25, Math.round(VW * Math.min(1, t * 2.5)), 1);
+    const big = k < 1 ? (k < 0.5 ? 4 : 3) : 2; // slams down 4x -> 3x -> 2x (whole steps keep the pixel font crisp)
+    g.save(); g.translate(Math.round(VW / 2), by + 4); g.scale(big, big); drawText(g, this.name.toUpperCase(), 0, -6, '#fff6e0', { align: 'center', outline: '#1a1220' }); g.restore();
+    if (t > 0.6) { const sub = this.def.sub || ''; const n = Math.min(sub.length, Math.floor((t - 0.6) * 40)); drawText(g, sub.slice(0, n), VW / 2, by + 17, '#c8b0d8', { align: 'center' }); }
+    if (this.tier >= 4 && t > 0.42 && t < 0.6) { g.globalAlpha = (0.6 - t) * 3; px(g, '#fff8e8', 0, 0, VW, VH); }
+    g.globalAlpha = 1;
   }
 }
 
 // 1) The Pigeon King: flies and drops eggs, swoops, then lands to peck. Stomp his head while he is grounded.
 class PigeonKing extends Boss {
-  constructor(sc) { super('pigeon', sc, 8); this.x = this.W / 2; this.y = 84; this.firstState = 'fly'; this.dir = 1; }
+  constructor(sc) { super('pigeon', sc, 8); this.phases = 2; this.x = this.W / 2; this.y = 84; this.firstState = 'fly'; this.dir = 1; }
   think(dt) {
     const ph = this.phase();
     if (this.st === 'fly') {
@@ -168,21 +205,57 @@ class Paranoia extends Boss {
     g.globalAlpha = 1;
   }
 }
-// 3) Big Sal: charges in his car. Make him crash into a wall, then punch/stomp him while he is dizzy.
+// 3) Big Sal (tier 4): THE CAR - he charges; make him crash into a wall, then punch/stomp/shoot him while he is dizzy.
+//  THE CRANE - a dock crane drops crates (shadow telegraph 1 s). Lure his car into a crate: he wrecks and stays dizzy longer.
+//  THE CREW - rain rolls in and two of his guys walk at you (one hit drops them; they get back up after a while).
 class Kingpin extends Boss {
-  constructor(sc) { super('kingpin', sc, 6); this.x = this.W - 80; this.y = (sc.L.H - 2) * T; this.firstState = 'aim'; this.vx = 0; }
+  constructor(sc) { super('kingpin', sc, 9); this.x = this.W - 80; this.y = (sc.L.H - 2) * T; this.firstState = 'aim'; this.vx = 0; this.crates = []; this.hook = { x: this.W / 2, t: 0, drop: null }; this.crew = [0, 1].map(i => ({ x: i ? this.W - 30 : 30, up: 0, down: 4 + i * 2, f: i ? -1 : 1 })); this.cid = 0; }
   think(dt) {
     const ph = this.phase(); this.y = this.floor;
-    if (this.st === 'aim') { const tg = this.target(); this.face = tg.rx > this.x ? 1 : -1; if (this.t > 1.2 - ph * 0.3) { this.st = 'charge'; this.t = 0; this.vx = this.face * (150 + ph * 40); Audio.sfx('car'); Audio.sfx('honk'); } if (ph > 0 && this.t % 1 < dt) { this.sc.proj.push({ x: this.x, y: this.y - 30, vx: this.face * 70, vy: -200, g: 500, life: 3, kind: 'bag' }); } }
-    else if (this.st === 'charge') { this.x += this.vx * dt; if (this.x < 16 + 34 || this.x > this.W - 16 - 34) { this.x = clamp(this.x, 50, this.W - 50); this.st = 'dizzy'; this.t = 0; Audio.sfx('slam'); this.sc.app.shake(6); this.sc.fx.burst('debris', this.x + this.face * 30, this.y - 10, { col: '#8a8a9a' }); } }
-    else if (this.st === 'dizzy') { if (this.t > 2.6 - ph * 0.3) { this.st = 'aim'; this.t = 0; } }
+    if (this.st === 'aim') { const tg = this.target(); this.face = tg.rx > this.x ? 1 : -1; if (this.t > 1.25 - ph * 0.25) { this.st = 'charge'; this.t = 0; this.vx = this.face * (150 + ph * 35); Audio.sfx('car'); Audio.sfx('honk'); } if (ph > 0 && this.t % (1.2 - ph * 0.2) < dt) { this.sc.proj.push({ x: this.x, y: this.y - 30, vx: this.face * 70, vy: -200, g: 500, life: 3, kind: 'bag' }); } }
+    else if (this.st === 'charge') {
+      this.x += this.vx * dt;
+      const cr = this.crates.find(c => c.land && Math.abs(c.x - (this.x + Math.sign(this.vx) * 30)) < 10);
+      if (cr) { cr.dead = true; this.st = 'dizzy'; this.t = -0.8; Audio.sfx('slam'); Audio.sfx('crate'); this.sc.app.shake(7); this.sc.fx.burst('debris', cr.x, this.y - 10, { col: '#b07a3a' }); this.sc.app.toast([['sarah', 'CRASH! Right into the crate! Get him!']], true); }
+      else if (this.x < 16 + 34 || this.x > this.W - 16 - 34) { this.x = clamp(this.x, 50, this.W - 50); this.st = 'dizzy'; this.t = 0; Audio.sfx('slam'); this.sc.app.shake(6); this.sc.fx.burst('debris', this.x + this.face * 30, this.y - 10, { col: '#8a8a9a' }); }
+    }
+    else if (this.st === 'dizzy') { if (this.t > 2.6 - ph * 0.35) { this.st = 'aim'; this.t = 0; } }
+    // the crane (phase 2+): trolley tracks a player, drops a crate on a 1 s shadow
+    const hk = this.hook; hk.t += dt;
+    if (ph >= 1) {
+      const tg = this.target(); if (!hk.drop) { hk.x += clamp(tg.rx - hk.x, -70 * dt, 70 * dt); if (hk.t > 3.4 - ph * 0.5 && this.crates.filter(c => !c.dead).length < 3) { hk.drop = { t: 0, x: Math.round(clamp(hk.x, 60, this.W - 60)) }; Audio.sfx('creak'); } }
+      else { hk.drop.t += dt; if (hk.drop.t > 1) { this.crates.push({ id: this.cid++, x: hk.drop.x, y: (this.sc.L.H * T - this.sc.app.VH) + 96, vy: 0, land: false, life: 9 }); hk.drop = null; hk.t = 0; } }
+    }
+    for (const c of this.crates) { if (!c.land) { c.vy += 900 * dt; c.y += c.vy * dt; if (c.y >= this.floor) { c.y = this.floor; c.land = true; Audio.sfx('crate'); this.sc.app.shake(2); this.sc.fx.burst('dust', c.x, this.floor); } } else { c.life -= dt; if (c.life <= 0) c.dead = true; } }
+    this.crates = this.crates.filter(c => !c.dead);
+    // the crew (phase 3)
+    if (ph >= 2) for (const m of this.crew) {
+      if (!m.up) { m.down -= dt; if (m.down <= 0) { m.up = 1; m.x = m.f > 0 ? 30 : this.W - 30; Audio.sfx('door'); } continue; }
+      const tg = this.sc.nearestPlayer(m.x, this.floor) || this.target(); m.f = tg.rx > m.x ? 1 : -1; if (Math.abs(tg.rx - m.x) > 10) m.x += m.f * 34 * dt;
+    }
+  }
+  hit(kind, part) {
+    if (part === 'g0' || part === 'g1') { const m = this.crew[+part[1]]; if (m.up) { m.up = 0; m.down = 9; Audio.sfx('hurt'); this.sc.fx.burst('stars', m.x, this.floor - 24); } return; }
+    super.hit(kind, part);
   }
   onHit() { if ((this.max - this.hp) % 2 === 0) { this.st = 'aim'; this.t = -0.5; } }
-  vulnerable() { return this.st === 'dizzy'; }
-  hurtboxes() { return this.st === 'charge' ? [[this.x - 32, this.y - 22, 64, 22]] : []; }
-  weakpoints() { return this.st === 'dizzy' ? [[this.x - 12, this.y - 44, 24, 24, 'sal', 'any']] : []; }
+  vulnerable(part) { return part === 'sal' && this.st === 'dizzy'; }
+  hurtboxes() {
+    const hb = this.st === 'charge' ? [[this.x - 32, this.y - 22, 64, 22]] : [];
+    for (const c of this.crates) if (!c.land) hb.push([c.x - 8, c.y - 16, 16, 16]);
+    if (this.phase() >= 2) for (const m of this.crew) if (m.up) hb.push([m.x - 4, this.floor - 16, 8, 16]);
+    return hb;
+  }
+  weakpoints() {
+    const w = this.st === 'dizzy' ? [[this.x - 12, this.y - 44, 24, 24, 'sal', 'any']] : [];
+    if (this.phase() >= 2) this.crew.forEach((m, i) => { if (m.up) w.push([m.x - 7, this.floor - 28, 14, 12, 'g' + i, 'any']); });
+    return w;
+  }
+  extra() { return { c: this.crates.map(c => [c.id, Math.round(c.x), Math.round(c.y), c.land ? 1 : 0]), k: [Math.round(this.hook.x), this.hook.drop ? +this.hook.drop.t.toFixed(2) : -1, this.hook.drop ? this.hook.drop.x : 0], g: this.crew.map(m => [Math.round(m.x), m.up, m.f]) }; }
+  unextra(b) { this.crates = b.c.map(([id, x, y, l]) => ({ id, x, y, land: !!l })); this.hook.x = b.k[0]; this.hook.drop = b.k[1] >= 0 ? { t: b.k[1], x: b.k[2] } : null; b.g.forEach(([x, up, f], i) => { const m = this.crew[i]; m.x += (x - m.x) * 0.5; m.up = up; m.f = f; }); }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.hint = this.st === 'dizzy' ? 'He\'s dizzy! Get him!' : this.st === 'aim' ? 'Dodge the car! Jump up!' : '';
+    this.drawDock(g, cx, cy);
+    this.smooth(1 / 60); this.hint = this.st === 'dizzy' ? 'He\'s dizzy! Get him!' : this.phase() >= 2 && this.crew.some(m => m.up) ? 'Drop his crew! Then the car!' : this.phase() >= 1 && this.crates.some(c => c.land) ? 'Lure the car into a crate!' : this.st === 'aim' ? 'Dodge the car! Jump up!' : '';
     const x = this.x - cx, y = this.y - cy, f = this.face;
     if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
     const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const body = fl ? '#ffffff' : '#2a2a34';
@@ -196,23 +269,52 @@ class Kingpin extends Boss {
     if (this.st === 'dizzy') { px(g, '#3a3a44', sx - 8, sy + 12, 16, 10); for (let i = 0; i < 3; i++) { const a = this.t * 5 + i * 2.1; px(g, '#ffd75e', sx + Math.cos(a) * 12 - 1, sy - 10 + Math.sin(a) * 3, 3, 3); } }
     g.globalAlpha = 1;
   }
+  drawDock(g, cx, cy) {
+    const ph = this.phase(), VW = this.sc.app.VW, VH = this.sc.app.VH, fl = this.floor - cy;
+    if (ph >= 2 && !this.dead) { g.globalAlpha = 0.5; g.fillStyle = '#9ab0d0'; for (let i = 0; i < 46; i++) { const rx = ((i * 53 + this.t * 260) % (VW + 40)) - 20, ry = ((i * 97 + this.t * 520) % (VH + 20)) - 10; g.fillRect(Math.round(rx), Math.round(ry), 1, 4); } g.globalAlpha = 1; }
+    if (ph >= 1 || this.crates.length) {
+      // crane rail + trolley + cable
+      const R = 58, hx = Math.round(this.hook.x - cx); px(g, '#2a2430', 0, R, VW, 3); px(g, '#e8a030', 0, R, VW, 1);
+      for (let i = -((Math.round(cx)) % 24); i < VW; i += 24) px(g, '#1a1620', i, R + 3, 2, 3);
+      px(g, '#3a3444', hx - 8, R - 4, 16, 8); px(g, '#e8a030', hx - 8, R - 4, 16, 2);
+      const d = this.hook.drop, cl = d ? 14 : 8 + Math.sin(this.t * 2) * 2; px(g, '#1a1620', hx, R + 4, 1, cl);
+      px(g, '#8a8a9a', hx - 3, R + 4 + cl, 7, 3);
+      if (d) { const x = Math.round(d.x - cx); px(g, '#b07a3a', x - 8, R + 4 + cl + 2, 16, 14); px(g, '#7a5020', x - 8, R + 4 + cl + 8, 16, 1); g.globalAlpha = 0.25 + 0.5 * Math.min(1, d.t); px(g, '#1a1220', x - 9, fl - 2, 18, 3); g.globalAlpha = 1; if (Math.floor(d.t * 8) % 2) drawText(g, '!', x, fl - 12, '#ffd75e', { align: 'center', outline: '#1a1220' }); }
+    }
+    for (const c of this.crates) { const x = Math.round(c.x - cx), y = Math.round(c.y - cy); px(g, '#1a1220', x - 9, y - 17, 18, 17); px(g, '#b07a3a', x - 8, y - 16, 16, 16); px(g, '#d09a50', x - 8, y - 16, 16, 2); px(g, '#7a5020', x - 8, y - 9, 16, 1); px(g, '#7a5020', x - 1, y - 16, 1, 16); if (c.life !== undefined && c.life < 2 && Math.floor(this.t * 8) % 2) px(g, '#1a1220', x - 8, y - 16, 16, 16); }
+    if (ph >= 2) for (const m of this.crew) { if (!m.up) continue; const x = Math.round(m.x - cx), y = fl, w = Math.floor(this.t * 8) % 2;
+      px(g, '#1a1220', x - 4, y - 4, 3, 4); px(g, '#1a1220', x + 1 + w, y - 4, 3, 4); px(g, '#2a2a34', x - 5, y - 17, 10, 13); px(g, '#e0b090', x - 4, y - 25, 8, 8); px(g, '#1e1e26', x - 5, y - 27, 10, 3); px(g, '#1a1220', x + m.f * 2 - 1, y - 22, 2, 1); px(g, '#c8c8d0', x + m.f * 5, y - 14, 3, 2); }
+  }
 }
 // 4) The Weight: a rock golem. Its crystal is on top of its head: toss your friend up or use the high ledges.
 class Weight extends Boss {
-  constructor(sc) { super('weight', sc, 6); this.x = this.W - 100; this.y = (sc.L.H - 2) * T; this.firstState = 'walk'; this.dir = -1; }
+  constructor(sc) { super('weight', sc, 6); this.cracks = []; this.x = this.W - 100; this.y = (sc.L.H - 2) * T; this.firstState = 'walk'; this.dir = -1; }
   think(dt) {
     const ph = this.phase(); this.y = this.floor;
     if (this.st === 'walk') { this.x += this.dir * (18 + ph * 8) * dt; this.face = this.dir; if (this.x < 70 || this.x > this.W - 70) this.dir *= -1; if (this.t > 3.2 - ph * 0.5) { this.st = 'stomp'; this.t = 0; } }
-    else if (this.st === 'stomp') { if (this.t > 0.6 && !this.didSlam) { this.didSlam = true; Audio.sfx('slam'); this.sc.app.shake(7); this.sc.fx.burst('shockwave', this.x, this.y); this.wave = { x: this.x, t: 0 }; for (let i = 0; i < 3 + ph * 2; i++) this.sc.proj.push({ x: 30 + Math.random() * (this.W - 60), y: -10 - i * 30, vx: 0, vy: 40, g: 300, life: 4, kind: 'rock' }); } if (this.t > 1.4) { this.st = 'walk'; this.t = 0; this.didSlam = false; } }
+    else if (this.st === 'stomp') {
+      const slam = () => { Audio.sfx('slam'); this.sc.app.shake(7); this.sc.fx.burst('shockwave', this.x, this.y); this.wave = { x: this.x, t: 0 };
+        for (let i = 0; i < 3 + ph * 2; i++) this.sc.proj.push({ x: 30 + Math.random() * (this.W - 60), y: -10 - i * 30, vx: 0, vy: 40, g: 300, life: 4, kind: 'rock' });
+        // THE CRACKS (phase 2+): the floor splits under you (0.8 s glow, then it erupts)
+        if (ph >= 1) for (const p of this.sc.players) if (p.state === 'ok') this.cracks.push({ x: Math.round(clamp(p.rx + (Math.random() - 0.5) * 24, 24, this.W - 24)), t: 0 });
+        if (ph >= 2) this.cracks.push({ x: Math.round(30 + Math.random() * (this.W - 60)), t: 0 }); };
+      if (this.t > 0.6 && !this.didSlam) { this.didSlam = true; slam(); }
+      // THE DEBT (phase 3): it slams twice
+      if (ph >= 2 && this.t > 1.25 && !this.didSlam2) { this.didSlam2 = true; slam(); }
+      if (this.t > (ph >= 2 ? 1.9 : 1.4)) { this.st = 'walk'; this.t = 0; this.didSlam = false; this.didSlam2 = false; } }
+    for (const c of this.cracks) { c.t += dt; if (c.t > 0.8 && !c.boom) { c.boom = true; Audio.sfx('crumble'); this.sc.fx.burst('debris', c.x, this.floor, { col: '#8a8098' }); } }
+    this.cracks = this.cracks.filter(c => c.t < 1.4);
     if (this.wave) { this.wave.t += dt; if (this.wave.t > 0.9) this.wave = null; }
   }
   vulnerable() { return true; }
-  hurtboxes() { const hb = [[this.x - 24, this.y - 56, 48, 56]]; if (this.wave) { const r = this.wave.t * 180; hb.push([this.wave.x - r - 6, this.y - 6, 12, 6], [this.wave.x + r - 6, this.y - 6, 12, 6]); } return hb; }
+  hurtboxes() { const hb = [[this.x - 24, this.y - 56, 48, 56]]; if (this.wave) { const r = this.wave.t * 180; hb.push([this.wave.x - r - 6, this.y - 6, 12, 6], [this.wave.x + r - 6, this.y - 6, 12, 6]); } for (const c of this.cracks) if (c.t > 0.8 && c.t < 1.25) hb.push([c.x - 7, this.floor - 22, 14, 22]); return hb; }
   weakpoints() { return [[this.x - 14, this.y - 74, 28, 18, 'crystal', 'stomp']]; }
-  extra() { return { w: this.wave ? +this.wave.t.toFixed(2) : -1, wx: this.wave ? Math.round(this.wave.x) : 0 }; }
-  unextra(b) { this.wave = b.w >= 0 ? { t: b.w, x: b.wx } : null; }
+  extra() { return { w: this.wave ? +this.wave.t.toFixed(2) : -1, wx: this.wave ? Math.round(this.wave.x) : 0, k: this.cracks.map(c => [c.x, +c.t.toFixed(2)]) }; }
+  unextra(b) { this.wave = b.w >= 0 ? { t: b.w, x: b.wx } : null; this.cracks = (b.k || []).map(([x, t]) => ({ x, t, boom: t > 0.8 })); }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.hint = 'Toss your friend onto its crystal!';
+    this.smooth(1 / 60); this.hint = this.cracks.some(c => c.t < 0.8) ? 'The floor is cracking! Move!' : 'Toss your friend onto its crystal!';
+    if (!this.sc.host) for (const c of this.cracks) c.t += 1 / 60;
+    for (const c of this.cracks) { const x = Math.round(c.x - cx), fy = this.floor - cy; if (c.t < 0.8) { const a = Math.floor(c.t * 10) % 2; px(g, a ? '#ff8a3a' : '#5a2a1a', x - 8, fy - 1, 16, 2); px(g, '#ff8a3a', x - 2 - Math.round(c.t * 4), fy - 2, 1, 2); px(g, '#ff8a3a', x + 2 + Math.round(c.t * 4), fy - 2, 1, 2); } else if (c.t < 1.25) { const h = Math.min(22, (c.t - 0.8) * 140); px(g, '#4a4258', x - 6, fy - h, 12, h); px(g, '#8a8098', x - 4, fy - h, 3, h); px(g, '#ffb050', x - 1, fy - h - 2, 2, 3); } }
     const x = this.x - cx, y = this.y - cy, st = this.st === 'stomp' ? Math.min(1, this.t / 0.6) : 0;
     if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
     const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const r1 = fl ? '#ffffff' : '#6a6070', r2 = '#4a4258', r3 = '#8a8098';
@@ -230,26 +332,32 @@ class Weight extends Boss {
 }
 // 5) The Storm: telegraphed lightning columns and gusts. When it dips low, stomp its eye from the high ledges.
 class Storm extends Boss {
-  constructor(sc) { super('storm', sc, 8); this.x = this.W / 2; this.y = 90; this.firstState = 'drift'; this.strikes = []; }
+  constructor(sc) { super('storm', sc, 8); this.x = this.W / 2; this.y = 90; this.firstState = 'drift'; this.strikes = []; this.rods = [0.2, 0.8].map(k => ({ x: Math.round(this.W * k), ch: 0 })); this.arc = 0; }
   think(dt) {
     const ph = this.phase();
     for (const s of this.strikes) s.t += dt; this.strikes = this.strikes.filter(s => s.t < 1.3);
     if (this.st === 'drift') {
       this.x = this.W / 2 + Math.sin(this.t * 0.7) * this.W * 0.35; this.y = 90 + Math.sin(this.t * 1.7) * 6;
-      if (this.t % (1.3 - ph * 0.25) < dt) { const tg = this.target(); this.strikes.push({ x: Math.round(tg.rx + (Math.random() - 0.5) * 40), t: 0 }); }
+      if (this.t % (1.3 - ph * 0.22) < dt) { const tg = this.target(); this.strikes.push({ x: Math.round(tg.rx + (Math.random() - 0.5) * 40), t: 0 }); if (ph >= 2) { const o = this.sc.players.find(p => p !== tg && p.state === 'ok'); this.strikes.push({ x: Math.round((o || tg).rx + (Math.random() - 0.5) * 60), t: -0.25 }); } }
       this.sc.wind = Math.sin(this.t * 0.8) * (30 + ph * 15);
-      if (this.t > 7 - ph) { this.st = 'dip'; this.t = 0; this.sc.wind = 0; }
+      if (this.t > (ph ? 9 : 7)) { this.st = 'dip'; this.t = 0; this.sc.wind = 0; }
     } else if (this.st === 'dip') { this.y = Math.min(122, this.y + 80 * dt); if (this.t > 4.5) { this.st = 'drift'; this.t = 0; } }
-    for (const s of this.strikes) if (s.t > 0.9 && !s.boom) { s.boom = true; Audio.sfx('thunder'); this.sc.flash = 0.12; this.sc.fx.burst('lightning', s.x, this.floor); }
+    // THE RODS (phase 2+): a mark near a rod gets pulled onto it and charges it; two charged rods arc and drag the storm down
+    if (ph >= 1) for (const s of this.strikes) if (s.t > 0 && s.t < 0.5 && !s.rod) { const r = this.rods.find(r => Math.abs(r.x - s.x) < 30); if (r) { s.x = r.x; s.rod = 1; } }
+    for (const s of this.strikes) if (s.t > 0.9 && !s.boom) { s.boom = true; Audio.sfx('thunder'); this.sc.flash = 0.12; this.sc.fx.burst('lightning', s.x, this.floor); const r = s.rod && this.rods.find(r => r.x === s.x); if (r && !r.ch) { r.ch = 1; Audio.sfx('zap'); } }
+    if (this.arc > 0) this.arc -= dt;
+    if (this.rods.every(r => r.ch) && this.st === 'drift') { this.rods.forEach(r => r.ch = 0); this.arc = 0.8; this.st = 'dip'; this.t = -0.6; this.sc.wind = 0; Audio.sfx('thunder'); this.sc.app.shake(6); this.sc.app.toast([['james', 'The rods dragged it down! NOW!']], true); }
   }
   onHit() { if ((this.max - this.hp) % 3 === 0) { this.st = 'drift'; this.t = 0; } }
   vulnerable() { return this.st === 'dip'; }
   hurtboxes() { const hb = this.strikes.filter(s => s.t > 0.9 && s.t < 1.2).map(s => [s.x - 6, 0, 12, this.floor + 4]); if (this.st !== 'dip') hb.push([this.x - 28, this.y - 14, 56, 24]); return hb; }
   weakpoints() { return this.st === 'dip' ? [[this.x - 30, this.y - 20, 60, 22, 'eye', 'any']] : []; }
-  extra() { return { s: this.strikes.map(s => [s.x, +s.t.toFixed(2)]), w: Math.round(this.sc.wind) }; }
-  unextra(b) { this.strikes = b.s.map(([x, t]) => ({ x, t, boom: t > 0.9 })); this.sc.wind = b.w; }
+  extra() { return { s: this.strikes.map(s => [s.x, +s.t.toFixed(2)]), w: Math.round(this.sc.wind), r: this.rods.map(r => r.ch), a: +this.arc.toFixed(2) }; }
+  unextra(b) { this.strikes = b.s.map(([x, t]) => ({ x, t, boom: t > 0.9 })); this.sc.wind = b.w; (b.r || []).forEach((c, i) => this.rods[i].ch = c); this.arc = b.a || 0; }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.hint = this.st === 'dip' ? 'It dipped low! Stomp the eye!' : 'Watch the lightning marks!';
+    this.smooth(1 / 60); this.hint = this.st === 'dip' ? 'It dipped low! Stomp the eye!' : this.phase() >= 1 ? 'Lure the lightning onto BOTH rods!' : 'Watch the lightning marks!';
+    { const fy = this.floor - cy; for (const r of this.rods) { const x = Math.round(r.x - cx), live = this.phase() >= 1; px(g, '#1a1220', x - 5, fy - 4, 10, 4); px(g, '#5a5e70', x - 1, fy - 42, 3, 40); px(g, '#8a8ea8', x - 1, fy - 42, 1, 40); px(g, live ? '#c8a050' : '#5a5e70', x - 3, fy - 46, 7, 4); if (r.ch) { const f = Math.floor(this.t * 14) % 2; px(g, f ? '#ffffe0' : '#7ae0ff', x - 4, fy - 48, 9, 7); g.globalAlpha = 0.3; px(g, '#7ae0ff', x - 9, fy - 52, 19, 16); g.globalAlpha = 1; } }
+      if (this.arc > 0) { g.lineCap = 'square'; for (const [lw, col] of [[3, 'rgba(122,224,255,0.45)'], [1, '#ffffe0']]) { g.strokeStyle = col; g.lineWidth = lw; for (const r of this.rods) { const x0 = r.x - cx + 0.5, y0 = fy - 46, tx = this.x - cx, ty = this.y - cy; g.beginPath(); g.moveTo(x0, y0); for (let i = 1; i <= 9; i++) { const q = i / 9, j = i < 9 ? (Math.sin(this.t * 60 + i * 7 + r.x) * 6) : 0; g.lineTo(Math.round(x0 + (tx - x0) * q + j) + 0.5, Math.round(y0 + (ty - y0) * q + j * 0.4) + 0.5); } g.stroke(); } } g.lineWidth = 1; } }
     if (!this.sc.host) for (const s of this.strikes) s.t += 1 / 60;
     for (const s of this.strikes) { const sx = s.x - cx; if (s.t < 0.9) { if (Math.floor(s.t * 12) % 2) { px(g, '#ffff80', sx - 6, this.floor - cy - 2, 12, 2); px(g, '#ffff80', sx - 1, this.floor - cy - 8, 2, 4); } } else if (s.t < 1.2) { let yy = this.y - cy; let xx = sx; g.fillStyle = '#ffffe0'; while (yy < this.floor - cy) { const nx = xx + (Math.random() - 0.5) * 8; g.fillRect(Math.round(Math.min(xx, nx)), Math.round(yy), Math.max(2, Math.abs(nx - xx)), 6); xx = nx; yy += 6; } } }
     const x = this.x - cx, y = this.y - cy; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
@@ -266,13 +374,13 @@ class Collapse extends Boss {
   constructor(sc) {
     super('collapse', sc, 9); this.x = this.W - 70; this.y = (sc.L.H - 2) * T; this.firstState = 'fight';
     this.hands = [0, 1].map(i => ({ x: this.W * (0.3 + i * 0.25), y: 102, st: 'hover', t: i * 1.5, off: 0 }));
-    this.core = 0;
+    this.core = 0; this.phases = 4; this.roots = [0, 1].map(i => ({ x: i ? this.W - 120 : 26, cut: 0 }));
   }
   think(dt) {
     const ph = this.phase();
     this.hands.forEach((h, i) => {
       h.t += dt;
-      if (h.st === 'hover') { const tg = this.sc.players[i] && this.sc.players[i].state === 'ok' ? this.sc.players[i] : this.target(); h.x += (clamp(tg.rx, 30, this.W - 110) - h.x) * Math.min(1, dt * 1.5); h.y = 102 + Math.sin(h.t * 2) * 6; if (h.t > 3 - ph * 0.5) { h.st = 'warn'; h.t = 0; } }
+      if (h.st === 'hover') { const tg = this.sc.players[i] && this.sc.players[i].state === 'ok' ? this.sc.players[i] : this.target(); h.x += (clamp(tg.rx, 30, this.W - 110) - h.x) * Math.min(1, dt * 1.5); h.y = 102 + Math.sin(h.t * 2) * 6; if (h.t > 3 - ph * 0.4) { h.st = 'warn'; h.t = 0; } }
       else if (h.st === 'warn') { if (h.t > 0.7) { h.st = 'slam'; h.t = 0; } }
       else if (h.st === 'slam') { h.y = Math.min(this.floor - 14, h.y + 420 * dt); if (h.y >= this.floor - 14) { h.st = 'stuck'; h.t = 0; Audio.sfx('slam'); this.sc.app.shake(5); this.sc.fx.burst('shockwave', h.x, this.floor); } }
       else if (h.st === 'stuck') { if (h.t > 2.4) { h.st = 'rise'; h.t = 0; } }
@@ -280,21 +388,34 @@ class Collapse extends Boss {
       else if (h.st === 'rise') { h.y -= 100 * dt; if (h.y <= 102) { h.st = 'hover'; h.t = 0; } }
     });
     if (this.core > 0) { this.core -= dt; if (this.core <= 0) this.hands.forEach(h => { if (h.st === 'off') { h.st = 'rise'; h.t = 0; } }); }
-    else if (this.hands.every(h => h.st === 'off')) { this.core = 5; Audio.sfx('roar'); }
+    else if (ph < 3 && this.hands.every(h => h.st === 'off')) { this.core = 5; Audio.sfx('roar'); }
+    // THE ROOTS (final phase): the core is sealed by two vine anchors at the edges; cut both within 3 s of each other
+    for (const r of this.roots) if (r.cut > 0) { r.cut -= dt; if (r.cut <= 0 && this.core <= 0) { r.cut = 0; Audio.sfx('swap'); } }
+    if (ph >= 3 && this.core <= 0 && this.roots.every(r => r.cut > 0)) { this.core = 6; this.roots.forEach(r => r.cut = 6.5); Audio.sfx('roar'); this.sc.app.shake(8); this.sc.app.toast([['sarah', 'Roots are cut! Its heart is open!']], true); }
+    // THE DUST (phase 3+): the ruin comes down around you
+    if (ph >= 2 && this.t % (2.2 - (ph - 2) * 0.5) < dt) for (let i = 0; i < 2; i++) this.sc.proj.push({ x: 30 + Math.random() * (this.W - 80), y: -10 - i * 40, vx: 0, vy: 30, g: 260, life: 4, kind: 'rock' });
     if (ph > 0 && this.t % (2.4 - ph * 0.5) < dt) { const tg = this.target(); const dx = tg.rx - (this.x - 20), dy = tg.ry - 8 - (this.y - 70), d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x: this.x - 20, y: this.y - 70, vx: dx / d * 80, vy: dy / d * 80, life: 4, kind: 'bolt' }); Audio.sfx('zap'); }
   }
   hit(kind, part) {
+    if (part === 'v0' || part === 'v1') { const r = this.roots[+part[1]]; if (this.phase() >= 3 && r.cut <= 0 && this.core <= 0) { r.cut = 3; Audio.sfx('chomp'); this.sc.fx.burst('debris', r.x, this.floor - 20, { col: '#3a7e36' }); } return; }
     if (part === 'h0' || part === 'h1') { const h = this.hands[+part[1]]; if (h.st === 'stuck') { h.st = 'off'; h.t = 0; Audio.sfx('bosshit'); this.sc.fx.burst('debris', h.x, h.y, { col: '#8a8a7a' }); } return; }
     super.hit(kind, part);
   }
   onHit() { if ((this.max - this.hp) % 3 === 0) { this.core = 0.01; } }
   vulnerable(part) { return part === 'core' && this.core > 0; }
   hurtboxes() { const hb = []; for (const h of this.hands) if (h.st === 'slam' || h.st === 'hover' || h.st === 'warn' || h.st === 'rise') hb.push([h.x - 14, h.y - 10, 28, 20]); return hb; }
-  weakpoints() { const w = []; this.hands.forEach((h, i) => { if (h.st === 'stuck') w.push([h.x - 14, h.y - 14, 28, 12, 'h' + i, 'stomp']); }); if (this.core > 0) w.push([this.x - 30, this.y - 40, 26, 30, 'core', 'any']); return w; }
-  extra() { return { h: this.hands.map(h => [Math.round(h.x), Math.round(h.y), h.st]), c: +this.core.toFixed(2) }; }
-  unextra(b) { b.h.forEach((a, i) => { const h = this.hands[i]; h.x += (a[0] - h.x) * 0.5; h.y += (a[1] - h.y) * 0.5; if (h.st !== a[2]) h.t = 0; h.st = a[2]; }); this.core = b.c; }
+  weakpoints() { const w = []; this.hands.forEach((h, i) => { if (h.st === 'stuck') w.push([h.x - 14, h.y - 14, 28, 12, 'h' + i, 'stomp']); }); if (this.core > 0) w.push([this.x - 30, this.y - 40, 26, 30, 'core', 'any']); if (this.phase() >= 3 && this.core <= 0) this.roots.forEach((r, i) => { if (r.cut <= 0) w.push([r.x - 8, this.floor - 34, 16, 34, 'v' + i, 'any']); }); return w; }
+  extra() { return { h: this.hands.map(h => [Math.round(h.x), Math.round(h.y), h.st]), c: +this.core.toFixed(2), r: this.roots.map(r => +r.cut.toFixed(1)) }; }
+  unextra(b) { b.h.forEach((a, i) => { const h = this.hands[i]; h.x += (a[0] - h.x) * 0.5; h.y += (a[1] - h.y) * 0.5; if (h.st !== a[2]) h.t = 0; h.st = a[2]; }); this.core = b.c; (b.r || []).forEach((c, i) => this.roots[i].cut = c); }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.hint = this.core > 0 ? 'The core is open! Hit it!' : 'Stomp the stuck hands - both at once!';
+    this.smooth(1 / 60); const ph = this.phase(); this.hint = this.core > 0 ? (ph >= 3 ? 'Its heart is open! Finish it!' : 'The core is open! Hit it!') : ph >= 3 ? (this.roots.some(r => r.cut > 0) ? 'The other root! Quick!' : 'Cut BOTH roots at the edges - together!') : 'Stomp the stuck hands - both at once!';
+    { const fy = this.floor - cy, VW = this.sc.app.VW, VH = this.sc.app.VH;
+      if (ph >= 2 && !this.dead) { const h = 18 + Math.sin(this.t * 0.8) * 6 + (ph - 2) * 10; for (let i = 0; i < 4; i++) { g.globalAlpha = 0.07 + i * 0.03; g.fillStyle = '#c8b898'; g.fillRect(0, Math.round(fy - h + i * h / 4), VW, VH); } g.globalAlpha = 1; for (let i = 0; i < 14; i++) { const dx = ((i * 71 + this.t * (14 + i % 3 * 6)) % (VW + 20)) - 10, dy = fy - 8 - ((i * 37 + this.t * 9) % 70); px(g, '#d8c8a8', dx, dy, 1, 1); } }
+      if (ph >= 3) for (const r of this.roots) { const x = Math.round(r.x - cx), cut = r.cut > 0, sway = Math.round(Math.sin(this.t * 2 + r.x) * 2);
+        if (!cut) { px(g, '#2a5a26', x - 6, fy - 34, 12, 34); px(g, '#3a7e36', x - 4 + sway, fy - 34, 4, 34); px(g, '#5fb04a', x + 1 - sway, fy - 30, 2, 26); for (let k = 0; k < 4; k++) px(g, '#5fb04a', x - 8 + (k % 2) * 13, fy - 30 + k * 7, 4, 3); px(g, '#ff9a3a', x - 1, fy - 20, 3, 3); }
+        else { px(g, '#2a5a26', x - 6, fy - 8, 12, 8); px(g, '#5fb04a', x - 4, fy - 9, 8, 2); }
+        // the vine runs from the anchor to the machine's core
+        g.globalAlpha = cut ? 0.25 : 0.8; g.fillStyle = '#3a7e36'; const tx = this.x - 20 - cx, ty = this.y - 30 - cy; for (let k = 0; k <= 16; k++) { const q = k / 16; g.fillRect(Math.round(x + (tx - x) * q), Math.round(fy - 30 + (ty - fy + 30) * q - Math.sin(q * Math.PI) * 18), 2, 2); } g.globalAlpha = 1; } }
     const x = this.x - cx, y = this.y - cy; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
     const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const m = fl ? '#ffffff' : '#7a786e', m2 = '#5a584e', moss = '#5fb04a';
     px(g, m2, x - 40, y - 150, 90, 150); px(g, m, x - 36, y - 146, 82, 140);
@@ -356,6 +477,7 @@ class David extends Boss {
   }
   nearest(x, y, prefix, r, kinds) { let best = null, bd = r; for (const q of this.sc.proj) { /* may already be dead locally: the puncher's phone removes it first */ if (prefix && !(q.kind || '').startsWith(prefix)) continue; if (kinds && !kinds.includes(q.kind)) continue; const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } } return best; }
   dmg() { this.hp = Math.max(1, this.hp - 1); this.flash = 0.3; this.inv = 0.4; Audio.setPhase(1 - this.hp / this.max); Audio.sfx('bosshit'); this.sc.app.shake(5); this.sc.fx.burst('bossflash', this.x, this.y - 20); this.sc.hitstop = 0.08; }
+  phase() { return this.st === 'p3' ? 2 : this.st === 'p2' ? 1 : this.st === 'p1' ? 0 : (this.lastPh || 0); }
   toP2() { this.st = 'p2'; this.t = 0; this.tr = [1, 1, 1]; this.speak('EXCELLENCE! Behold my trophies!'); Audio.sfx('roar'); }
   toP3() { this.st = 'p3'; this.t = 0; this.typed = 0; this.ego = 0; this.speak('Do you know who I AM?'); Audio.sfx('zap'); }
   update(dt, host) {

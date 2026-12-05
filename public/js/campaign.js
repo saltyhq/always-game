@@ -62,13 +62,13 @@ export const LEVELS = {
 };
 
 export const BOSSES = {
-  pigeon: { name: 'The Pigeon King', sub: 'Lord of the Trail Benches (Dusk)', ts: 'meadow', bg: 'twilight', hp: 7, music: 'boss_pigeon', key: 'k3' },
-  paranoia: { name: 'Paranoia', sub: 'It Comes at 3 AM', ts: 'haze', bg: 'cloud9', hp: 8, music: 'boss_paranoia', key: 'k4' },
-  kingpin: { name: 'Big Sal, the Kingpin', sub: 'Owns Half the Docks', ts: 'night', bg: 'docks', hp: 10, music: 'boss_crime', key: 'k5' },
-  weight: { name: 'The Weight', sub: 'Everything That Holds You Down', ts: 'cave', bg: 'cave', hp: 9, music: 'boss_weight', key: 'k6', dark: true },
-  storm: { name: 'The Storm', sub: 'The Distance Between Us', ts: 'highland', bg: 'storm', hp: 9, music: 'boss_storm', key: 'k7' },
-  david: { name: 'David', sub: 'Brooke Team - "Team" Leader', ts: 'city', bg: 'office', hp: 7, music: 'boss_david', key: 'k13' },
-  collapse: { name: 'The Collapse', sub: 'Last Guardian of the Old World', ts: 'ruin', bg: 'ruins', hp: 12, music: 'boss_collapse', key: 'k8' },
+  pigeon: { name: 'The Pigeon King', sub: 'Lord of the Trail Benches (Dusk)', ts: 'meadow', bg: 'twilight', hp: 7, phaseNames: ['HIS MAJESTY', 'THE KING IS ANGRY'], music: 'boss_pigeon', key: 'k3' },
+  paranoia: { name: 'Paranoia', sub: 'It Comes at 3 AM', ts: 'haze', bg: 'cloud9', hp: 8, phaseNames: ['3 AM', '3:30 AM', '4 AM'], music: 'boss_paranoia', key: 'k4' },
+  kingpin: { name: 'Big Sal, the Kingpin', sub: 'Owns Half the Docks', ts: 'night', bg: 'docks', hp: 9, phaseNames: ['THE CAR', 'THE CRANE', 'THE CREW'], music: 'boss_crime', key: 'k5' },
+  weight: { name: 'The Weight', sub: 'Everything That Holds You Down', ts: 'cave', bg: 'cave', hp: 10, phaseNames: ['THE WEIGHT', 'THE CRACKS', 'THE DEBT'], music: 'boss_weight', key: 'k6', dark: true },
+  storm: { name: 'The Storm', sub: 'The Distance Between Us', ts: 'highland', bg: 'storm', hp: 11, phaseNames: ['THE DISTANCE', 'THE RODS', 'THE EYE'], music: 'boss_storm', key: 'k7' },
+  david: { name: 'David', sub: 'Brooke Team - "Team" Leader', ts: 'city', bg: 'office', hp: 7, phaseNames: ['TEAMWORK!', 'EXCELLENCE!', 'PER MY LAST EMAIL'], music: 'boss_david', key: 'k13' },
+  collapse: { name: 'The Collapse', sub: 'Last Guardian of the Old World', ts: 'ruin', bg: 'ruins', hp: 12, phaseNames: ['THE HANDS', 'THE CORE', 'THE DUST', 'THE ROOTS'], music: 'boss_collapse', key: 'k8' },
 };
 
 // Secret co-op puzzle rooms (entered through hidden doors). Each is a chain of puzzle chunks.

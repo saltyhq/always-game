@@ -27,7 +27,10 @@ export const Cinema = {
   // apply before the scene draws; returns true when a transform was set (caller resets it after)
   begin(g, VW, VH) { if (this.zoom <= 1.001) return false; const z = this.zoom, ox = VW * this.fx, oy = VH * this.fy; g.setTransform(z, 0, 0, z, Math.round(-(z - 1) * ox), Math.round(-(z - 1) * oy)); return true; },
   draw(g, VW, VH, safe) {
-    if (this.vignette > 0.01) { const a = this.vignette * 0.32; g.globalAlpha = a; g.fillStyle = '#0a0710'; for (let i = 0; i < 6; i++) { const w = 6 - i; g.globalAlpha = a * (1 - i / 6); g.fillRect(0, 0, w * 3, VH); g.fillRect(VW - w * 3, 0, w * 3, VH); } g.globalAlpha = 1; }
+    if (this.vignette > 0.01) { // soft side vignette: smooth gradients, no banding
+      const a = this.vignette * 0.42, w = Math.round(VW * 0.16);
+      if (!this._vg || this._vgW !== VW) { this._vgW = VW; const l = g.createLinearGradient(0, 0, w, 0); l.addColorStop(0, 'rgba(10,7,16,1)'); l.addColorStop(0.45, 'rgba(10,7,16,0.35)'); l.addColorStop(1, 'rgba(10,7,16,0)'); const r = g.createLinearGradient(VW, 0, VW - w, 0); r.addColorStop(0, 'rgba(10,7,16,1)'); r.addColorStop(0.45, 'rgba(10,7,16,0.35)'); r.addColorStop(1, 'rgba(10,7,16,0)'); this._vg = [l, r]; }
+      g.globalAlpha = a; g.fillStyle = this._vg[0]; g.fillRect(0, 0, w, VH); g.fillStyle = this._vg[1]; g.fillRect(VW - w, 0, w, VH); g.globalAlpha = 1; }
     if (this.bars <= 0.01) return; const h = Math.round(VH * 0.1 * this.bars);
     g.fillStyle = '#0a0710'; g.fillRect(0, 0, VW, h); g.fillRect(0, VH - h, VW, h);
     g.globalAlpha = 0.5 * this.bars; g.fillStyle = '#3a2a40'; g.fillRect(0, h, VW, 1); g.fillRect(0, VH - h - 1, VW, 1); g.globalAlpha = 1;

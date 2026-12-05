@@ -28,7 +28,8 @@ const t1 = await holderPg.evaluate(async () => { const B = app.scene.boss; const
 const hpA = await host.evaluate(() => app.scene.boss.hp);
 const t2 = await hitPg.evaluate(async () => { for (let k = 0; k < 20; k++) { const B = app.scene.boss; const o = B.openEyes(); if (o.length) { B._who = 1 - B.holder(); B.report('punch', 'e' + o[0]); return o[0]; } await new Promise(r => setTimeout(r, 100)); } return 'none'; }); await host.waitForTimeout(500);
 const hpB = await host.evaluate(() => app.scene.boss.hp);
-ok('online: holder cannot hit, partner can', hpA === 6 && hpB === 5, JSON.stringify({ t1, t2, hpA, hpB }));
+const app_max = await host.evaluate(() => app.scene.boss.max);
+ok('online: holder cannot hit, partner can', hpA === app_max && hpB === app_max - 1, JSON.stringify({ t1, t2, hpA, hpB }));
 await host.evaluate(() => { const B = app.scene.boss; B.hp = 3; B.inv = 0; }); await host.waitForTimeout(500);
 ok('flashlight changes hands at the next phase', await host.evaluate(() => app.scene.boss.holder()) === 1 - hs);
 await hitPg.screenshot({ path: 'screenshots/paranoia-online.png' });

@@ -1,3 +1,4 @@
+import { Cinema } from './cinema.js';
 import { Settings } from './ui.js';
 // Cutscene player: staged characters on a themed backdrop, portraits, typewriter dialogue, emotes,
 // props (cars, blankets, porches), special skies (stars), buzz/haze moods, lying poses and in-scene choices.
@@ -66,6 +67,10 @@ export class CutScene {
     if (p.cheer) Audio.sfx('cheer');
     if (p.song) { if (p.hold) Audio.holdSong(true); Audio.playSong(p.song); this.songSkin = p.skin || (p.song === 'hypo' ? 'radio' : 'sleeve'); } // each phone plays its own copy when the shared line lands
     if (p.play !== undefined) this.playing = p.play;
+    // cinematic beats: cine: { push, fx, fy, slow, slowSec, swell, bars } or 'off'; fade: 0..1 (to black); door: a door shuts
+    if (p.cine === 'off') { Cinema.reset(); } else if (p.cine) Cinema.beat(p.cine === true ? {} : p.cine);
+    if (p.fade !== undefined) this.fadeT = p.fade;
+    if (p.door) Audio.sfx('door');
     // face each other while talking (lying actors keep their pose)
     const m = this.actors.james, j = this.actors.sarah;
     if (m && j) { if (m.anim !== 'lie') m.face = j.x >= m.x ? 1 : -1; if (j.anim !== 'lie') j.face = m.x > j.x ? 1 : -1; }
@@ -127,6 +132,7 @@ export class CutScene {
     if (this.S.cold) for (const k of ['james', 'sarah']) { const a = this.actors[k]; if (a && Math.random() < 0.025) this.fx.add(ox + a.x + a.face * 7, gy - 18 - (a.dy || 0), a.face * 10, -6, 0.9, '#e8f0ff', 2); }
     if (this.playing && this.actors[this.playing] && Math.random() < 0.06) { const a = this.actors[this.playing]; this.fx.burst('notes', ox + a.x + 6, gy - 26); }
     this.flashT = Math.max(0, (this.flashT || 0) - dt);
+    { const ft = this.fadeT || 0; this.fadeA = (this.fadeA || 0) + (ft - (this.fadeA || 0)) * Math.min(1, dt * 2.2); }
     if (this.shoot >= 0) { this.shoot += dt; if (this.shoot > 1.6) this.shoot = this.S.sky === 'stars' ? -4 : -1; }
     else if (this.S.sky === 'stars' && this.shoot < -1) { this.shoot += dt * 0.25; if (this.shoot > -1) this.shoot = 0; }
   }
@@ -423,6 +429,7 @@ export class CutScene {
     const VW = this.app.VW, VH = this.app.VH; const camX = this.t * 4, S = this.S;
     const gy = this.groundY = VH - 34;
     const b = Settings.motion ? this.buzz : 0, wx = b ? Math.round(Math.sin(this.t * 1.6) * 2 * b) : 0, wy = b ? Math.round(Math.sin(this.t * 2.3) * b) : 0;
+    const zoomed = Cinema.begin(g, VW, VH); // camera push on big beats (the dialogue box stays put)
     g.save(); if (b) g.translate(wx, wy);
     if (S.sky === 'stars') this.drawStars(g, VW, gy);
     else if (S.interior === 'brewhaha') { const ox0 = Math.round((VW - 22 * 16) / 2); drawClub(g, VW, VH, this.t, { floorY: gy, stageX: ox0 + 6 * 16, stageW: 120, neonX: ox0 + 15 * 16, neonY: 68, boardX: ox0 + 19 * 16 }); }
@@ -512,6 +519,10 @@ export class CutScene {
     if (this.flagT > 0.9 && !(this.S.props || []).some(pr => pr.k === 'jumbotron')) { const sf = this.app.safe, k = Math.min(1, (this.flagT - 0.9) * 5), out = this.flagT > 4.8 ? Math.min(1, (this.flagT - 4.8) * 2) : 0, bw = 230, bx = Math.round(VW / 2 - bw / 2), by = Math.round(VH * 0.36 - (1 - k + out) * (VH * 0.36 + 40));
       fr(g, '#1a1220', bx - 2, by - 2, bw + 4, 34); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#fff6e0' : '#1a1220', bx + i, by, 8, 4); for (let i = 0; i < bw; i += 8) fr(g, (i / 8) % 2 ? '#1a1220' : '#fff6e0', bx + i, by + 26, 8, 4); fr(g, '#2a2a34', bx, by + 4, bw, 22);
       drawText(g, 'FLAG ON THE PLAY!', VW / 2, by + 7, '#ffd23a', { align: 'center', outline: '#1a1220' }); drawText(g, 'TOO MUCH TONGUE - 5 YARD PENALTY', VW / 2, by + 17, '#fff6e0', { align: 'center' }); }
+    if (zoomed) g.setTransform(1, 0, 0, 1, 0, 0);
+    // fade to black (doors closing, time passing): over the world, under the dialogue
+    if (this.fadeA > 0.01) { g.globalAlpha = this.fadeA; g.fillStyle = '#0a0710'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    Cinema.draw(g, VW, VH, this.app.safe);
     this.drawSongCard(g, VW, VH);
     // dialogue box
     const p = this.panel; const safe = this.app.safe;

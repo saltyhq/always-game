@@ -360,7 +360,7 @@ const app = window.app = {
   render() {
     const g = this.bg, sc = this.scene; if (!g || !sc) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-    const zoomed = Cinema.begin(g, this.VW, this.VH); sc.draw(g); if (zoomed) g.setTransform(1, 0, 0, 1, 0, 0);
+    const zoomed = sc.players ? Cinema.begin(g, this.VW, this.VH) : false; sc.draw(g); if (zoomed) g.setTransform(1, 0, 0, 1, 0, 0); // cutscenes push their own camera (dialogue stays put)
     if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
     if (sc.drawHUD) sc.drawHUD(g, this.VW, this.VH, this.safe);
     if (sc.players) this.drawControls(g);
