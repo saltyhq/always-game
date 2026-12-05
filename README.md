@@ -9,14 +9,15 @@ A two-player online co-op story platformer for two phones. Sarah and James meet 
 npm install
 npm start                      # or: node server/server.js  (PORT env, default 8787)
 ```
-- **Same Wi-Fi:** open `http://<computer-LAN-IP>:8787` on both phones. One taps PLAY ONLINE → INVITE; the other opens the link.
+- **Same Wi-Fi:** open `http://<computer-LAN-IP>:8787` on both phones, or use the live site. One taps **SAME WIFI? PLAY DIRECT** and shows the room code or QR; the other types the code or points a camera at the picture. The phones try a direct link (often ~5ms, depends on the router). Guest or "isolated" Wi-Fi networks block this, and the game stays on the Virginia server automatically.
 - **Hosting:** any Node host with WebSockets. Render: playable service `always-game-east` in Virginia, start command `node server/server.js`; the Oregon service `always-game` only redirects (env `REDIRECT_TO`). Pushes to `main` deploy automatically.
 
 ## How to play
-1. Phone A: **PLAY ONLINE** → **INVITE** (share sheet → Messages).
-2. Phone B: tap the link → it auto-joins.
-3. Phone A: **START!** Then pick a chapter on the map. Practice Alone gives you an AI partner.
-Add to Home Screen for a full-screen app called "Always.".
+1. Phone A: **PLAY ONLINE** (any distance) or **SAME WIFI? PLAY DIRECT** (both of you on the same home Wi-Fi).
+2. Phone B: type the 4-letter code, point a camera at the picture, or tap an INVITE link. The game auto-joins.
+3. Once both are in the room, the phones try a direct connection. A green **Direct · 5ms** badge means you skipped the server; **Online · 24ms** means you're playing through Virginia (that's expected if you're not on the same Wi-Fi, or if the router is a guest/isolated network).
+4. Phone A: **START!** Then pick a chapter on the map. Practice Alone gives you an AI partner.
+Add to Home Screen for a full-screen app called "Always.". Re-add it from https://always-game-east.onrender.com if your old bookmark still opens the Oregon address first.
 
 ## Docs
 - `docs/GAME_DESIGN.md`: structure, systems, spec table
@@ -37,6 +38,8 @@ node tests/keepsakes.mjs          # hub/level keepsake pickups, scene/mini keeps
 node tests/menus.mjs              # every menu on both phones, back always works, settings, transitions
 node tests/chapter-review.mjs     # per-chapter review screenshots (start, mid, hub, boss)
 node tests/online.mjs             # rooms, sync, level complete, billiards, reconnect
+node tests/coop-direct.mjs        # WebRTC direct connect, ping badge, fallback to the server
+node tests/coop-latency.mjs [url] [tag] [direct|server]
 node tests/online-minis.mjs       # side games over the network
 node tests/online-story.mjs       # story choices and two-phone scenes
 node tests/online-companions.mjs  # Luna and the dogs online

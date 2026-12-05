@@ -92,6 +92,9 @@ function handle(ws, s) {
       if (ws.role === 'host' && ws.room) { saves[ws.room] = m.data; persist(); }
     } else if (m.c === 'ping') {
       send(ws, { c: 'pong', t: m.t, st: Date.now() });
+    } else if (m.c === 'signal') {
+      // WebRTC offer/answer/ICE: just hand the payload to the other phone
+      if (ws.room) relay(ws, s);
     }
   }
 }

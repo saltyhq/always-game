@@ -1,0 +1,179 @@
+{
+  "url": "http://127.0.0.1:50403/",
+  "tag": "local",
+  "stun": "stun:127.0.0.1:37022",
+  "checks": {
+    "direct connects on both phones": {
+      "pass": true,
+      "host": {
+        "direct": true,
+        "ping": 1,
+        "path": "direct",
+        "peer": true,
+        "code": "NTMF",
+        "connected": true,
+        "scene": "lobby",
+        "label": "Direct · 1ms"
+      },
+      "guest": {
+        "direct": true,
+        "ping": 3,
+        "path": "direct",
+        "peer": true,
+        "code": "NTMF",
+        "connected": true,
+        "scene": "lobby",
+        "label": "Direct · 3ms"
+      }
+    },
+    "ping shown on direct badge": {
+      "pass": true,
+      "host": "Direct · 1ms",
+      "guest": "Direct · 3ms",
+      "hostPing": 1,
+      "guestPing": 3
+    },
+    "still direct in a level": {
+      "pass": true,
+      "host": {
+        "direct": true,
+        "ping": 1,
+        "path": "direct",
+        "peer": true,
+        "code": "NTMF",
+        "connected": true,
+        "scene": "step",
+        "label": "Direct · 1ms"
+      },
+      "guest": {
+        "direct": true,
+        "ping": 30,
+        "path": "direct",
+        "peer": true,
+        "code": "NTMF",
+        "connected": true,
+        "scene": "step",
+        "label": "Direct · 30ms"
+      },
+      "hostTag": "keep-scene",
+      "guestX": 56
+    },
+    "forced drop falls back to the server (no reset)": {
+      "pass": true,
+      "host": {
+        "direct": false,
+        "ping": 1,
+        "path": "server",
+        "peer": true,
+        "code": "NTMF",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 1ms"
+      },
+      "guest": {
+        "direct": false,
+        "ping": 1,
+        "path": "server",
+        "peer": true,
+        "code": "NTMF",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 1ms"
+      },
+      "hostTag": "keep-scene",
+      "guestX": 56,
+      "guestPeer": true
+    },
+    "guest kept playing after host dropped Direct": {
+      "pass": true,
+      "mid": 56,
+      "after": 56,
+      "guest": {
+        "direct": false,
+        "ping": 1,
+        "path": "server",
+        "peer": true,
+        "code": "NTMF",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 1ms"
+      }
+    },
+    "server fallback still delivers a pickup": {
+      "pass": true,
+      "gem": 0,
+      "got": true
+    }
+  },
+  "code": "NTMF",
+  "hostLink": {
+    "direct": true,
+    "ping": 1,
+    "path": "direct",
+    "peer": true,
+    "code": "NTMF",
+    "connected": true,
+    "scene": "lobby",
+    "label": "Direct · 1ms"
+  },
+  "guestLink": {
+    "direct": true,
+    "ping": 3,
+    "path": "direct",
+    "peer": true,
+    "code": "NTMF",
+    "connected": true,
+    "scene": "lobby",
+    "label": "Direct · 3ms"
+  },
+  "fallback": {
+    "host": {
+      "direct": false,
+      "ping": 1,
+      "path": "server",
+      "peer": true,
+      "code": "NTMF",
+      "connected": true,
+      "scene": "step",
+      "label": "Online · 1ms"
+    },
+    "guest": {
+      "direct": false,
+      "ping": 1,
+      "path": "server",
+      "peer": true,
+      "code": "NTMF",
+      "connected": true,
+      "scene": "step",
+      "label": "Online · 1ms"
+    },
+    "hostTag": "keep-scene",
+    "guestX": 56,
+    "guestPeer": true
+  },
+  "hostStats": {
+    "n": 12,
+    "last": 1,
+    "min": 0,
+    "avg": 1,
+    "p50": 1,
+    "p95": 3,
+    "max": 3,
+    "jitter": 0,
+    "offset": 0,
+    "path": "server"
+  },
+  "guestStats": {
+    "n": 11,
+    "last": 1,
+    "min": 0,
+    "avg": 1,
+    "p50": 1,
+    "p95": 2,
+    "max": 2,
+    "jitter": 4,
+    "offset": 1,
+    "path": "server"
+  },
+  "errors": []
+}

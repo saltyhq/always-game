@@ -41,6 +41,8 @@ const SCREENS = [
   ['settings', async p => p.evaluate(() => app.goto({ s: 'settings' }))],
   ['join', async p => p.evaluate(() => app.goto({ s: 'join' }, true))],
   ['lobby', async p => p.evaluate(() => { app.goto({ s: 'lobby' }, true); })],
+  ['lobby-qr', async p => p.evaluate(() => { app.mode = 'online'; app.Net.role = 'host'; app.Net.code = 'WXYZ'; app.Net.status = 'room'; app.Net.connected = true; app.goto({ s: 'lobby' }, true); })],
+  ['lobby-direct', async p => p.evaluate(() => { app.mode = 'online'; app.Net.role = 'host'; app.Net.code = 'WXYZ'; app.Net.status = 'room'; app.Net.connected = true; app.Net.peer = true; app.Net.direct = true; app.Net.ping = 5; app.goto({ s: 'lobby' }, true); })],
   ['map-fresh', async p => p.evaluate(() => { app.mode = 'solo'; app.progress = JSON.parse(JSON.stringify(app.progress)); localStorage.removeItem('always_progress'); app.loadProgress(); app.goto({ s: 'map', ci: 0 }); })],
   ['map-progress', async p => p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const P = app.progress; for (let ci = 0; ci < 4; ci++) CHAPTERS[ci].steps.forEach((s, si) => P.done[ci + '-' + si] = true); P.done['4-0'] = true; P.artifacts.push('k1', 'a01', 'a02', 'k15', 'a03'); P.dogs = true; P.cur = { ci: 4, si: 1 }; app.goto({ s: 'map', ci: 4 }); })],
   ['map-late', async p => p.evaluate(async () => { const { CHAPTERS, ALL_ARTIFACT_IDS } = await import('./js/campaign.js'); const P = app.progress; for (let ci = 0; ci < CHAPTERS.length - 1; ci++) CHAPTERS[ci].steps.forEach((s, si) => P.done[ci + '-' + si] = true); P.artifacts = [...ALL_ARTIFACT_IDS]; P.spartUnlocked = true; app.goto({ s: 'map', ci: CHAPTERS.length - 1 }); })],

@@ -14,7 +14,7 @@ import { Billiards } from './billiards.js';
 import { PingPong } from './pingpong.js';
 import { MiniGames } from './minis.js';
 import { CUT_KEEPS, MINI_KEEPS } from './campaign.js';
-import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, SpartScene, PauseOverlay, SettingsScene, Settings, ease } from './ui.js';
+import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, SpartScene, PauseOverlay, SettingsScene, Settings, ease, badgeText, pingColor } from './ui.js';
 
 const canvas = document.getElementById('screen'); const ctx = canvas.getContext('2d');
 const STEP_KEY = (ci, si) => { const st = CHAPTERS[ci] && CHAPTERS[ci].steps[si]; return st ? ci + ':' + st[0] + ':' + st[1] : null; };
@@ -192,12 +192,14 @@ const app = window.app = {
   },
   saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed })); } catch (e) {} },
   // ---------------- online ----------------
-  hostOnline() {
-    this.mode = 'online'; this.loadProgress(); this.chars = ['james', 'sarah'];
+  hostOnline() { this.openRoom(false); },
+  hostDirect() { this.openRoom(true); },
+  openRoom(wantDirect) {
+    this.mode = 'online'; this.wantDirect = !!wantDirect; this.loadProgress(); this.chars = ['james', 'sarah'];
     let code = null; try { code = localStorage.getItem('sbs_room'); } catch (e) {}
     Net.connect('host', code); this.goto({ s: 'lobby' }, true);
   },
-  joinOnline(code) { this.mode = 'online'; Net.connect('guest', code); this.goto({ s: 'lobby' }, true); },
+  joinOnline(code) { this.mode = 'online'; this.wantDirect = false; Net.connect('guest', code); this.goto({ s: 'lobby' }, true); },
   inviteLink() { return location.origin + location.pathname + '?room=' + Net.code; },
   async invite() {
     const url = this.inviteLink(); const text = 'Play ALWAYS with me! Two friends, one long road. Tap to join my room ' + Net.code + ':';
@@ -207,6 +209,9 @@ const app = window.app = {
   },
   swapChars() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'swapchars' }, true); return; } this.chars = [this.chars[1], this.chars[0]]; if (this.mode === 'online') Net.send({ t: 'chars', chars: this.chars }); },
   wireNet() {
+    Net.on('direct', () => { this.toast([{ who: 'narr', text: 'Direct connection! Playing phone to phone.' }]); });
+    Net.on('directfail', () => { this.toast([{ who: 'narr', text: "Couldn't connect Direct. You'll play online instead. Make sure both phones are on the same WiFi, not a guest network." }]); });
+    Net.on('directoff', (m) => { if (m && (m.reason === 'test' || m.reason === 'leave' || m.reason === 'peer-left')) return; this.toast([{ who: 'narr', text: "Direct dropped. Playing online now. Make sure both phones are on the same WiFi, not a guest network." }]); });
     Net.on('guest', () => { Audio.sfx('join'); this.toast([{ who: 'narr', text: 'Your friend joined! Together again.' }]); if (this.desc && this.desc.s !== 'lobby') { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, gp }); } else Net.send({ t: 'chars', chars: this.chars, prog: this.progress }); });
     Net.on('hosted', (m) => { if (m.save && m.save.v === 2) { const local = this.progress; const srv = m.save; if (Object.keys(srv.done || {}).length > Object.keys(local.done || {}).length) this.progress = { ...DEFAULT_PROGRESS(), ...srv }; } if (m.guest) Net.emit('guest', {}); });
     Net.on('guestleft', () => { Audio.sfx('leave'); this.toast([{ who: 'narr', text: 'Your friend dropped out. They can rejoin with the same link; the game keeps going.' }]); });
@@ -297,7 +302,7 @@ const app = window.app = {
   drawControls(g) {
     const btns = this.layoutControls(); const t = performance.now() / 1000;
     for (const b of btns) {
-      if (b.id === 'PAUSE') { g.globalAlpha = 0.8; g.fillStyle = '#1a1220'; g.fillRect(b.x - 8, b.y - 8, 16, 16); g.drawImage(icon('pause', '#fff6e0'), b.x - 6, b.y - 6); g.globalAlpha = 1; const pc = Net.ping < 90 ? '#5ae07a' : Net.ping < 180 ? '#ffd75e' : '#ff5a5a'; if (this.mode === 'online') { g.fillStyle = Net.peer ? pc : '#8a8090'; g.fillRect(b.x - 18, b.y - 2, 4, 4); } continue; }
+      if (b.id === 'PAUSE') { g.globalAlpha = 0.8; g.fillStyle = '#1a1220'; g.fillRect(b.x - 8, b.y - 8, 16, 16); g.drawImage(icon('pause', '#fff6e0'), b.x - 6, b.y - 6); g.globalAlpha = 1; if (this.mode === 'online') { const lab = badgeText(); const col = pingColor(); g.fillStyle = Net.peer ? col : '#8a8090'; g.fillRect(b.x - 18, b.y - 2, 4, 4); drawText(g, lab, b.x - 22, b.y - 3, Net.peer ? col : '#8a8090', { align: 'right' }); } continue; }
       if (!Input.anyTouch) continue;
       const down = Input.btnDown[b.id] > 0; g.globalAlpha = down ? 0.85 : 0.5;
       const r = b.r; const col = b.id === 'A' ? '#ff8a6a' : b.id === 'B' ? '#6ac0ff' : '#c8a0ff';

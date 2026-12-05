@@ -9,6 +9,7 @@ import { Net } from './net.js';
 import { buildBackground, drawBackground, TILESETS, drawSolidTile } from './art.js';
 import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, ACTS, artifactInfo, ALL_ARTIFACT_IDS, CUT_KEEPS, MINI_KEEPS } from './campaign.js';
 import { mkCanvas, clamp } from './util.js';
+import { drawQR } from './qr.js';
 import { MINI_NAMES, DEFS as MINI_DEFS, SP_SHIFTS, SP_MENU, spShift, spUnlocked, spStations } from './minis.js';
 import { SCENES } from './story.js';
 
@@ -100,6 +101,7 @@ export class TitleScene {
     { const hx = a.VW / 2, gy = a.VH - 30; for (const tp of taps) if (Math.abs(tp.x - hx) < 26 && tp.y > gy - 30 && tp.y < gy + 2) { this.lunaTaps = (this.lunaTaps || 0) + 1; Audio.sfx('select'); if (this.lunaTaps >= 3 && !(this.lunaT >= 0)) { this.lunaT = 0; this.lunaTaps = 0; Audio.sfx('egg'); a.lunaEgg = (a.lunaEgg || 0) + 1; } } if (this.lunaT >= 0) { this.lunaT += dt; if (this.lunaT > 4) this.lunaT = -1; } }
     const id = this.btn.handle(taps);
     if (id === 'online') a.hostOnline();
+    if (id === 'direct') a.hostDirect();
     if (id === 'join') a.goto({ s: 'join' });
     if (id === 'settings') a.goto({ s: 'settings' });
     if (id === 'spart') { a.mode = 'solo'; a.chars = ['james', 'sarah']; a.loadProgress(); a.spartFrom = 'title'; a.goto({ s: 'spartshift' }); }
@@ -126,8 +128,9 @@ export class TitleScene {
       this.btn.add('join', cx + 4, y0, bw, bh, 'JOIN WITH CODE', { icon: 'link' });
       this.btn.add('solo', cx - bw - 4, y0 + 24, bw, bh, 'PRACTICE ALONE', { icon: 'phone' });
       this.btn.add('settings', cx + 4, y0 + 24, bw, bh, 'SETTINGS', { icon: 'gear' });
+      this.btn.add('direct', cx - bw - 4, y0 + 46, bw * 2 + 8, bh, 'SAME WIFI? PLAY DIRECT', { icon: 'wifi', color: '#7ad0a0' });
       if (this.spartOpen == null) { try { this.spartOpen = !!(JSON.parse(localStorage.getItem('always_progress') || '{}') || {}).spartUnlocked; } catch (e) { this.spartOpen = false; } }
-      if (this.spartOpen) this.btn.add('spart', cx - bw - 4, y0 + 46, bw * 2 + 8, bh - 3, 'SPARTAINTS KITCHEN  (OPEN LATE)', { icon: 'star', color: '#ff9a8a' });
+      if (this.spartOpen) this.btn.add('spart', cx - bw - 4, y0 + 68, bw * 2 + 8, bh - 3, 'SPARTAINTS KITCHEN  (OPEN LATE)', { icon: 'star', color: '#ff9a8a' });
       this.btn.draw(g, this.t);
       if (a.isIOS && !a.standalone) drawText(g, 'Tip: Share > Add to Home Screen for full screen', VW / 2, VH - 12, '#fff6e0', { align: 'center', outline: '#1a1220' });
     }
@@ -153,29 +156,51 @@ export class LobbyScene {
     g.globalAlpha = 0.5; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
     const host = Net.isHost;
     drawText(g, host ? 'YOUR ROOM' : 'JOINED ROOM', VW / 2, s.t + 6, '#c8b8d0', { align: 'center' });
-    const code = Net.code || '....'; paper(g, VW / 2 - 48, s.t + 13, 96, 27, { tape1: '#ffd75e', tape2: '#ffd75e' }); drawText(g, code, VW / 2, s.t + 17, '#3a2018', { align: 'center', scale: 3 });
-    const st = Net.status === 'room' ? (Net.peer ? (host ? 'Your friend is here!' : 'Connected to host') : (host ? 'Waiting for your friend to join...' : 'Waiting for host...')) : Net.status === 'error' ? (Net.error || 'Error') : 'Connecting...';
-    drawText(g, st, VW / 2, s.t + 42, Net.peer ? '#7affb0' : '#fff6e0', { align: 'center' });
-    // two character pedestals
+    const code = Net.code || '....';
+    this.btn.begin(); const by = VH - s.b - 26;
+    this.btn.add('back', s.l + 6, s.t + 4, 40, 14, 'BACK', { small: true });
+    // room code + scan picture, sized for the ~184px-tall virtual canvas
+    const qrS = Math.max(36, Math.min(44, by - 12 - 70 - (s.t + 16)));
+    const showQr = !!(Net.code && qrS >= 36);
+    const codeW = 110, gap = 8, block = codeW + (showQr ? gap + qrS : 0);
+    const left = Math.max(s.l + 48, Math.round(VW / 2 - block / 2));
+    paper(g, left, s.t + 18, codeW, 30, { tape1: '#ffd75e', tape2: '#ffd75e' });
+    drawText(g, code, left + Math.round(codeW / 2), s.t + 22, '#3a2018', { align: 'center', scale: 3 });
+    if (showQr) {
+      const qx = left + codeW + gap, qy = s.t + 12;
+      g.fillStyle = '#1a1220'; g.fillRect(qx - 2, qy - 2, qrS + 4, qrS + 4);
+      drawQR(g, qx, qy, qrS, a.inviteLink());
+    }
+    const st = Net.status === 'room' ? (Net.peer ? (host ? 'Friend is here!' : 'You are in!') : (host ? 'Waiting for them' : 'Almost there...')) : Net.status === 'error' ? (Net.error || 'Error') : 'Connecting...';
+    // status sits under the code card so it never runs across the portraits
+    drawText(g, fitText(st, codeW), left + Math.round(codeW / 2), s.t + 51, Net.peer ? '#7affb0' : '#fff6e0', { align: 'center' });
+    // two character pedestals, always below the QR
     this.charBoxes = [];
     const slots = [0, 1]; const cx = VW / 2;
+    const charY = Math.min(Math.max(s.t + 12 + (showQr ? qrS : 30) + 6, s.t + 62), by - 14 - 64);
     slots.forEach(i => {
-      const x = cx + (i === 0 ? -70 : 30), y = s.t + 64; const ch = a.chars[i]; const set = a.heroSprites[ch]; const present = i === 0 ? true : Net.peer;
+      const x = cx + (i === 0 ? -70 : 30), y = charY; const ch = a.chars[i]; const set = a.heroSprites[ch]; const present = i === 0 ? true : Net.peer;
       panel(g, x, y, 40, 50, '#2a1e3a'); const fr = set[present ? 'idle' : 'sad'][Math.floor(this.t * 3) % set[present ? 'idle' : 'sad'].length][0];
       g.globalAlpha = present ? 1 : 0.35; g.drawImage(fr, x + 20 - fr.width / 2, y + 40 - fr.height); g.globalAlpha = 1;
-      drawText(g, ch === 'james' ? 'JAMES' : 'SARAH', x + 20, y + 42, ch === 'james' ? '#5cc9b8' : '#ffd76a', { align: 'center' });
-      const me = (host ? 0 : 1) === i; drawText(g, me ? 'YOU' : (present ? 'FRIEND' : 'EMPTY'), x + 20, y - 8, me ? '#ffd75e' : '#c8b8d0', { align: 'center' });
+      const me = (host ? 0 : 1) === i;
+      drawText(g, ch === 'james' ? 'JAMES' : 'SARAH', x + 20, y + 40, ch === 'james' ? '#5cc9b8' : '#ffd76a', { align: 'center' });
+      drawText(g, me ? 'YOU' : (present ? 'FRIEND' : 'EMPTY'), x + 20, y + 52, me ? '#ffd75e' : '#c8b8d0', { align: 'center' });
       if (me || host) this.charBoxes.push({ x, y, w: 40, h: 50 });
     });
-    this.btn.begin(); const by = VH - s.b - 26;
     if (host) {
       this.btn.add('invite', VW / 2 - 140, by, 90, 20, this.copied > 0 && !a.sharedNative ? 'LINK COPIED!' : 'INVITE', { icon: 'share', color: '#7ad0a0' });
       this.btn.add('swap', VW / 2 - 45, by, 90, 20, 'SWAP HEROES', { icon: 'swap' });
       this.btn.add('start', VW / 2 + 50, by, 90, 20, Net.peer ? 'START!' : 'PLAY ALONE', { icon: 'play', color: Net.peer ? '#ffb05a' : '#c08a52' });
     } else drawText(g, 'The host picks where to go next.', VW / 2, by + 6, '#c8b8d0', { align: 'center' });
-    this.btn.add('back', s.l + 6, s.t + 4, 40, 14, 'BACK', { small: true });
     this.btn.draw(g, this.t);
-    if (host && !Net.peer) drawText(g, 'Tap INVITE and send the link in Messages', VW / 2, by - 12, '#fff6e0', { align: 'center' });
+    const maxW = VW - s.l - s.r - 16;
+    let hint = '';
+    if (Net.direct) hint = badgeText() + '  Playing phone to phone!';
+    else if (Net.peer && Net.rtcHint === 'failed') hint = 'Playing online. Make sure both phones are on the same WiFi, not a guest network.';
+    else if (Net.peer && (Net.rtcHint === 'trying' || Net.rtcHint === 'retry')) hint = 'Finding a direct path...';
+    else if (Net.peer) hint = badgeText();
+    else if (host) hint = showQr ? 'They can type this code, or point their camera at the picture' : 'Tap INVITE and send the link in Messages';
+    if (hint) drawText(g, fitText(hint, maxW), VW / 2, by - 12, Net.direct ? '#7affb0' : '#fff6e0', { align: 'center' });
   }
 }
 
@@ -201,7 +226,8 @@ export class JoinScene {
     this.btn.add('go', VW / 2 + 4, VH - s.b - 26, 90, 20, 'JOIN', { icon: 'play', color: '#ffb05a', disabled: this.code.length !== 4 });
     this.btn.add('back', VW / 2 - 94, VH - s.b - 26, 90, 20, 'BACK', { icon: 'back' });
     this.btn.draw(g, this.t);
-    if (Net.status === 'error') drawText(g, Net.error || '', VW / 2, VH - s.b - 38, '#ff8a8a', { align: 'center' });
+    if (Net.status === 'error') drawText(g, fitText(Net.error || '', VW - s.l - s.r - 16), VW / 2, VH - s.b - 38, '#ff8a8a', { align: 'center' });
+    else drawText(g, fitText('Or point your camera at the picture on their phone.', VW - s.l - s.r - 16), VW / 2, VH - s.b - 38, '#c8b8d0', { align: 'center' });
   }
 }
 
@@ -470,9 +496,19 @@ export class SettingsScene {
     settingsPage(g, this.btn, a, this.t, a.mode === 'online' ? 'Saved  -  ' + pingText() : null); }
 }
 
-// small connection readout for pause/settings: RTT to the server and its color (green < 80 ms, amber < 160 ms, red above)
-export function pingText() { if (!Net.connected) return 'Reconnecting...'; if (!Net.peer) return 'Ping ' + (Net.ping || '-') + ' ms  (friend away)'; return 'Ping ' + (Net.ping || '-') + ' ms'; }
-export function pingColor() { const p = Net.ping || 0; return !Net.connected ? '#e85a5a' : p < 80 ? '#5ad07a' : p < 160 ? '#ffd75e' : '#e85a5a'; }
+// connection readout: Direct is always green; Online uses the Virginia RTT (green < 80 ms, amber < 160 ms, red above)
+export function badgeText() { if (Net.direct) return 'Direct · ' + (Net.ping >= 0 ? Net.ping : '-') + 'ms'; return 'Online · ' + (Net.ping >= 0 ? Net.ping : '-') + 'ms'; }
+export function pingText() {
+  if (Net.direct) return 'Direct · ' + (Net.ping >= 0 ? Net.ping : '-') + 'ms';
+  if (!Net.connected) return 'Reconnecting...';
+  if (!Net.peer) return 'Online · ' + (Net.ping >= 0 ? Net.ping : '-') + 'ms  (friend away)';
+  return 'Online · ' + (Net.ping >= 0 ? Net.ping : '-') + 'ms';
+}
+export function pingColor() {
+  if (Net.direct) return '#5ad07a';
+  const p = Net.ping || 0;
+  return !Net.connected ? '#e85a5a' : p < 80 ? '#5ad07a' : p < 160 ? '#ffd75e' : '#e85a5a';
+}
 export class PauseOverlay {
   constructor(app) { this.app = app; this.btn = new Buttons(); this.t = 0; this.pingNote = () => this.app.mode === 'online' ? 'Online: ' + pingText() : null; }
   update(dt) {

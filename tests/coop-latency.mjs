@@ -2,14 +2,23 @@
 // Measures RTT/clock sync, partner smoothness, head boosts both ways, optimistic pickups, artifact pickup through a WiFi drop
 // (guest and host reconnect mid-level without a reset), mini-game clock alignment, ping pong fairness and bandwidth.
 import { webkit } from 'playwright'; import { writeFileSync, mkdirSync } from 'fs';
+import { startStun } from './stun-lite.mjs';
 const url = process.argv[2] || 'http://127.0.0.1:8787/', tag = process.argv[3] || 'local';
-const b = await webkit.launch(); const errs = []; const R = { url, tag, checks: {} }; const ok = (k, pass, info) => { R.checks[k] = { pass: !!pass, ...(info || {}) }; console.log((pass ? 'ok   ' : 'FAIL ') + k + (info ? ' ' + JSON.stringify(info) : '')); };
-const mk = async (n, vp) => { const p = await (await b.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', e => errs.push(n + ' PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/audio device|WebSocket/i.test(m.text())) errs.push(n + ': ' + m.text()); }); return p; };
+const wantDirect = /direct/i.test(tag) || process.argv.includes('direct');
+const stun = wantDirect ? await startStun() : null;
+const b = await webkit.launch(); const errs = []; const R = { url, tag, wantDirect, stun: stun && stun.url, checks: {} }; const ok = (k, pass, info) => { R.checks[k] = { pass: !!pass, ...(info || {}) }; console.log((pass ? 'ok   ' : 'FAIL ') + k + (info ? ' ' + JSON.stringify(info) : '')); };
+const mk = async (n, vp) => { const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await ctx.addInitScript((d) => { window.__NET_ALLOW_DIRECT = d; }, wantDirect); if (stun) await ctx.addInitScript((ice) => { window.__NET_ICE = ice; }, { iceServers: [{ urls: stun.url }] }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(n + ' PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/audio device|WebSocket/i.test(m.text())) errs.push(n + ': ' + m.text()); }); return p; };
 const host = await mk('host', { width: 956, height: 440 }), guest = await mk('guest', { width: 896, height: 414 });
 const sleep = ms => host.waitForTimeout(ms);
 await host.goto(url, { timeout: 90000 }); await sleep(800); await host.evaluate(() => { localStorage.clear(); app.hostOnline(); }); await host.waitForFunction(() => app.Net.code, null, { timeout: 60000 });
 const code = await host.evaluate(() => app.Net.code); await guest.goto(url + '?room=' + code, { timeout: 90000 }); await host.waitForFunction(() => app.Net.peer, null, { timeout: 30000 });
-await sleep(7000);
+if (wantDirect) {
+  await host.waitForFunction(() => app.Net.direct, null, { timeout: 20000 });
+  await guest.waitForFunction(() => app.Net.direct, null, { timeout: 20000 });
+}
+await sleep(wantDirect ? 2500 : 7000);
+const path = await host.evaluate(() => ({ direct: app.Net.direct, path: (app.Net.stats()||{}).path, ping: app.Net.ping }));
+R.path = path; ok(wantDirect ? 'using direct DataChannel' : 'using server relay (direct off)', wantDirect ? path.direct && path.path === 'direct' : !path.direct, path);
 const S = async p => p.evaluate(() => app.Net.stats());
 R.rttHost = await S(host); R.rttGuest = await S(guest); console.log('RTT host', JSON.stringify(R.rttHost)); console.log('RTT guest', JSON.stringify(R.rttGuest));
 R.clockDiffMs = Math.abs(R.rttHost.offset - R.rttGuest.offset); ok('clock sync (host vs guest offset)', R.clockDiffMs < Math.max(15, (R.rttHost.min + R.rttGuest.min) / 4), { diffMs: R.clockDiffMs });
@@ -81,4 +90,5 @@ R.rttHostEnd = await S(host); R.rttGuestEnd = await S(guest); R.errors = errs;
 mkdirSync('docs/qa', { recursive: true }); writeFileSync(`docs/qa/coop-latency-${tag}.json`, JSON.stringify(R, null, 1));
 const fails = Object.entries(R.checks).filter(([, v]) => !v.pass).map(([k]) => k);
 console.log('RTT end host', JSON.stringify(R.rttHostEnd), 'guest', JSON.stringify(R.rttGuestEnd)); console.log('FAILS:', fails.length ? fails.join(' | ') : 'none'); console.log('ERRORS:', errs.length ? errs.slice(0, 8).join(' | ') : 'none');
-await b.close();
+await b.close(); try { stun && stun.close(); } catch (e) {}
+
