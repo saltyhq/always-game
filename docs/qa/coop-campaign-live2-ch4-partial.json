@@ -1,0 +1,88 @@
+{
+ "tag": "live2-ch4",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T07:50:01.684Z",
+ "records": [
+  {
+   "key": "4-0",
+   "type": "cut",
+   "id": "niagara_border",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "4-1",
+   "type": "mini",
+   "id": "passport",
+   "forced": false,
+   "sec": 8.7
+  },
+  {
+   "key": "4-2",
+   "type": "cut",
+   "id": "niagara_arrive",
+   "forced": false,
+   "sec": 1.2
+  },
+  {
+   "key": "4-3",
+   "type": "level",
+   "id": "HUB-NF",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-4",
+   "type": "cut",
+   "id": "hottub",
+   "forced": false,
+   "sec": 1.1
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "4-0",
+   "ms": 107
+  },
+  {
+   "key": "4-1",
+   "ms": 6
+  },
+  {
+   "key": "4-2",
+   "ms": 0
+  },
+  {
+   "key": "4-3",
+   "ms": 207
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "4-4",
+   "ms": 1
+  }
+ ],
+ "rttS": [
+  {
+   "h": 106,
+   "g": 81
+  },
+  {
+   "h": 84,
+   "g": 83
+  }
+ ],
+ "lastKey": "4-5",
+ "checkpoint": "chapter-change"
+}

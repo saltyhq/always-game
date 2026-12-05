@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch3",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T07:48:36.306Z",
+ "at": "2026-12-05T07:49:39.556Z",
  "records": [
   {
    "key": "3-0",
@@ -50,6 +50,74 @@
    "forced": false,
    "sec": 46.3,
    "miniHost": null
+  },
+  {
+   "key": "3-5",
+   "type": "mini",
+   "id": "vtstars",
+   "forced": false,
+   "sec": 11.1
+  },
+  {
+   "key": "3-6",
+   "type": "cut",
+   "id": "vt_night",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "3-7",
+   "type": "level",
+   "id": "VT-2",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-8",
+   "type": "cut",
+   "id": "vt_summit",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "3-9",
+   "type": "level",
+   "id": "VT-3",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-10",
+   "type": "mini",
+   "id": "hammock",
+   "forced": false,
+   "sec": 38.3
+  },
+  {
+   "key": "3-11",
+   "type": "cut",
+   "id": "vt_sunset",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "3-12",
+   "type": "cut",
+   "id": "vt_postcard",
+   "forced": false,
+   "sec": 0.7
   }
  ],
  "softlocks": [],
@@ -82,6 +150,46 @@
   {
    "key": "3-4",
    "ms": 1
+  },
+  {
+   "key": "3-5",
+   "ms": 0
+  },
+  {
+   "key": "3-6",
+   "ms": 1
+  },
+  {
+   "key": "3-7",
+   "ms": 36
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "3-8",
+   "ms": 2
+  },
+  {
+   "key": "3-9",
+   "ms": 102
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "3-10",
+   "ms": 0
+  },
+  {
+   "key": "3-11",
+   "ms": 105
+  },
+  {
+   "key": "3-12",
+   "ms": 6
   }
  ],
  "rttS": [
@@ -108,8 +216,100 @@
   {
    "h": 82,
    "g": 76
+  },
+  {
+   "h": 82,
+   "g": 77
+  },
+  {
+   "h": 82,
+   "g": 76
+  },
+  {
+   "h": 82,
+   "g": 80
+  },
+  {
+   "h": 82,
+   "g": 78
+  },
+  {
+   "h": 83,
+   "g": 75
+  },
+  {
+   "h": 87,
+   "g": 76
+  },
+  {
+   "h": 82,
+   "g": 76
+  },
+  {
+   "h": 82,
+   "g": 76
+  },
+  {
+   "h": 97,
+   "g": 80
+  },
+  {
+   "h": 97,
+   "g": 75
+  },
+  {
+   "h": 86,
+   "g": 77
+  },
+  {
+   "h": 83,
+   "g": 75
+  },
+  {
+   "h": 128,
+   "g": 77
+  },
+  {
+   "h": 112,
+   "g": 88
+  },
+  {
+   "h": 98,
+   "g": 76
+  },
+  {
+   "h": 85,
+   "g": 77
+  },
+  {
+   "h": 83,
+   "g": 77
+  },
+  {
+   "h": 84,
+   "g": 78
+  },
+  {
+   "h": 82,
+   "g": 75
+  },
+  {
+   "h": 83,
+   "g": 76
+  },
+  {
+   "h": 85,
+   "g": 77
+  },
+  {
+   "h": 84,
+   "g": 75
+  },
+  {
+   "h": 87,
+   "g": 77
   }
  ],
- "lastKey": "3-5",
+ "lastKey": "4-0",
  "checkpoint": "chapter-change"
 }
