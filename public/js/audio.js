@@ -35,7 +35,7 @@ export const TRACKS = {
 
 // Jim + Sarah's real songs (their own purchased files, dropped into public/audio/songs/, served only behind the
 // password gate and never committed to git). Played through this engine like any music; if the file is missing the
-// scene falls back to the game's own soft theme. Tried as .m4a first, then .mp3.
+// scene falls back to the game's own soft theme. Tried as .mp3 first (Jim's files), then .m4a.
 export const REAL_SONGS = {
   // keep: rides on over the next scenes (the ending into the credits). Otherwise the next scene's music fades it out.
   simple: { file: 'simple-life', title: 'Give Me the Simple Life', artist: 'June Christy', fallback: 'ending', keep: true, loopFrom: 64, loopTo: 118, loopGain: 0.5 },
@@ -291,7 +291,7 @@ export const Audio = {
   // then the scene's own music comes back. Resolves to true when the real file plays, false when it fell back.
   async loadSong(key) {
     const S = REAL_SONGS[key]; if (!S || !this.ctx) return null;
-    for (const ext of ['m4a', 'mp3']) { const rel = 'songs/' + S.file + '.' + ext; const buf = await this.load(rel); if (buf) { this.songRel = rel; return buf; } }
+    for (const ext of ['mp3', 'm4a']) { const rel = 'songs/' + S.file + '.' + ext; const buf = await this.load(rel); if (buf) { this.songRel = rel; return buf; } }
     return null;
   },
   preloadSong(key) { if (this.ctx && REAL_SONGS[key]) this.loadSong(key); },

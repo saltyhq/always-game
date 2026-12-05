@@ -2,7 +2,7 @@
 import { webkit } from 'playwright';
 const url = process.argv[2] || 'http://localhost:8787/';
 const b = await webkit.launch(); const p = await (await b.newContext({ viewport: { width: 956, height: 440 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); const errs = [];
-p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); p.on('console', m => { if (m.type() === 'error' && !/audio device/i.test(m.text())) errs.push(m.text()); });
+p.on('response', r => { if (r.status() === 404) errs.push('404 ' + r.url()); }); p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); p.on('console', m => { if (m.type() === 'error' && !/audio device/i.test(m.text())) errs.push(m.text()); });
 await p.goto(url); await p.waitForTimeout(900);
 const shot = n => p.screenshot({ path: `screenshots/${n}.png` });
 const find = (type, id) => p.evaluate(async ([type, id]) => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === type && s[1] === id); if (si >= 0) return [ci, si]; } }, [type, id]);
@@ -23,12 +23,12 @@ await cut(await find('cut', 'dogsit'), 4, 'comp-05-dogsit-meet-fredrick-levi', 2
 const dm = await find('mini', 'dogs');
 await p.evaluate(([ci, si]) => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.progress.dogs = false; app.progress.dogPick = null; app.startStep(ci, si); }, dm); await p.waitForTimeout(1200); await shot('comp-06-dogsit-howto');
 await p.keyboard.press('Space'); await p.waitForTimeout(3800);
-for (let i = 0; i < 70; i++) { // tap when an obstacle is in the window (walker) or when a need is up (caretaker)
-  const go = await p.evaluate(() => { const m = app.scene; if (m.phase !== 'play') return 0; if (m.walker() === m.me) return m.obs.some((o, i) => m.oRes[i] === '.' && Math.abs(o.t - m.pt) < 0.12) ? 1 : 0; return m.active().length ? 1 : 0; });
-  if (go) await p.keyboard.press('Space'); await p.waitForTimeout(go ? 260 : 120);
-  if (i === 25) await shot('comp-07-dogsit-walk-hop');
+for (let i = 0; i < 160; i++) { // Dogs rewrite: dodge rows by switching lanes (up/down), both tap to untangle; the AI walks the other pair
+  const ph = await p.evaluate(() => app.scene.phase); if (ph === 'done' || ph === 'together') break;
+  await p.keyboard.press(['ArrowUp', 'ArrowDown', 'Space'][i % 3]); await p.waitForTimeout(450);
+  if (i === 25) await shot('comp-07-dogsit-walk');
 }
-await p.waitForTimeout(4000); await shot('comp-08-dogsit-caretaker');
+await p.waitForTimeout(1000); await shot('comp-08-dogsit-end');
 await p.waitForTimeout(30000);
 const dres = await p.evaluate(() => ({ ph: app.scene.phase, res: app.scene.res, hap: app.scene.hap }));
 console.log('dogsit result', JSON.stringify(dres)); await shot('comp-09-dogsit-result');
@@ -53,8 +53,8 @@ const rev = await p.evaluate(async () => { const s = app.scene; s.comp.luna.cool
 console.log('luna revive', JSON.stringify(rev)); await shot('comp-12-luna-revive');
 // 5) ending: Luna in the cottage window, the dogs' great-grandpups under the table
 const end = await find('cut', 'ending');
-await cut(end, 13, 'comp-13-ending-luna-cottage-window', 2600);
-await cut(end, 16, 'comp-14-ending-dogs-under-table', 2600);
+await cut(end, 4, 'comp-13-ending-luna-cottage-window', 2600);
+await cut(end, 7, 'comp-14-ending-dogs-under-table', 2600);
 // 6) hub map DOGS toggle
 await p.evaluate(() => { app.progress.cur = { ci: 4, si: 9 }; app.goto({ s: 'map' }); }); await p.waitForTimeout(1500); await shot('comp-15-hub-dogs-toggle');
 console.log('ERRORS:', errs.join('\n') || 'none'); await b.close();
