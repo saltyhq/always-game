@@ -91,7 +91,7 @@ console.log(partialRun ? 'CHUNK DONE after' : 'REACHED CREDITS after', records.l
 const G = await guest.evaluate(() => app.scene.constructor.name); console.log('guest on', G);
 // challenges (extras) on both phones
 const chal = {};
-for (const id of partialRun ? [] : await host.evaluate(async () => Object.keys((await import('./js/campaign.js')).CHALLENGES))) {
+for (const id of stopCi !== null ? [] : await host.evaluate(async () => Object.keys((await import('./js/campaign.js')).CHALLENGES))) {
   await host.evaluate((id) => app.goto({ s: 'challenge', id }), id); await sleep(1200); let ok = false;
   for (let k = 0; k < 60 && !ok; k++) { const n = await st(host); if (n.sc === 'ResultsScene') { ok = true; break; } await keepAlive(host); await keepAlive(guest);
     const info = await host.evaluate(() => { const s = app.scene, L = s && s.L; if (!L) return null; return { items: (L.artifacts || []).map(a => [a.x, a.y]), got: !!(s.collected && s.collected.has('a')), exit: L.exits && L.exits[0] && [L.exits[0].x, L.exits[0].y] }; }).catch(() => null);
@@ -107,7 +107,7 @@ const perCh = {}; for (const r of records) { const m = /^(\d+)-/.exec(r.key); if
 for (const d of desyncs) { const m = /^(\d+)-/.exec(d.key); if (m && perCh[+m[1] + 1]) perCh[+m[1] + 1].desync++; } for (const sl of softlocks) { const m = /^(\d+)-/.exec(sl.key || ''); if (m && perCh[+m[1] + 1]) perCh[+m[1] + 1].softlock++; }
 for (const c of Object.values(perCh)) c.pass = !c.forced && !c.desync && !c.softlock;
 const fl = follows.filter(f => f.ms >= 0).map(f => f.ms).sort((a, b) => a - b); const rh = rttS.map(r => r.h).filter(Boolean).sort((a, b) => a - b), rg = rttS.map(r => r.g).filter(Boolean).sort((a, b) => a - b); const pct = (a, q) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * q))] : null;
-out.tag = tag; if (partialRun) { out.credits = false; } out.url = url; out.perChapter = perCh; out.desyncs = desyncs; out.guestFollowMs = { n: fl.length, p50: pct(fl, 0.5), p95: pct(fl, 0.95), max: fl[fl.length - 1] }; out.rtt = { host: { p50: pct(rh, 0.5), p95: pct(rh, 0.95), max: rh[rh.length - 1] }, guest: { p50: pct(rg, 0.5), p95: pct(rg, 0.95), max: rg[rg.length - 1] } };
+out.tag = tag; if (stopCi !== null) { out.credits = false; } out.url = url; out.perChapter = perCh; out.desyncs = desyncs; out.guestFollowMs = { n: fl.length, p50: pct(fl, 0.5), p95: pct(fl, 0.95), max: fl[fl.length - 1] }; out.rtt = { host: { p50: pct(rh, 0.5), p95: pct(rh, 0.95), max: rh[rh.length - 1] }, guest: { p50: pct(rg, 0.5), p95: pct(rg, 0.95), max: rg[rg.length - 1] } };
 out.netHost = await host.evaluate(() => ({ reconnects: app.Net.reconnects, sentKB: Math.round(app.Net.sentBytes / 1024), msgs: app.Net.sentMsgs })); out.netGuest = await guest.evaluate(() => ({ reconnects: app.Net.reconnects, sentKB: Math.round(app.Net.sentBytes / 1024), msgs: app.Net.sentMsgs }));
 mkdirSync('docs/qa', { recursive: true }); writeFileSync('docs/qa/coop-campaign-' + tag + '.json', JSON.stringify(out, null, 1));
 console.log('PER CHAPTER', JSON.stringify(perCh)); console.log('DESYNCS', desyncs.length, JSON.stringify(desyncs.slice(0, 10))); console.log('FOLLOW', JSON.stringify(out.guestFollowMs), 'RTT', JSON.stringify(out.rtt));
