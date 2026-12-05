@@ -1,0 +1,10 @@
+import { webkit } from 'playwright';
+const b = await webkit.launch(); const ctx = await b.newContext({ viewport: { width: 852, height: 393 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); await p.goto(process.argv[2] || 'http://127.0.0.1:8787/'); await p.waitForTimeout(800);
+await p.evaluate(() => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.miniDone = () => {}; app.scene = app.MiniGames.make('roadtrip', app); });
+await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/rt0.png' }); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play');
+await p.evaluate(() => { app.scene.d = 260; }); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/rt1.png' });
+await p.evaluate(() => { const s = app.scene; s.jr = ['1', '1', '1', '.', '.', '.']; s.d = s.js[3].d - 280; }); await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/rt2.png' });
+await p.evaluate(() => { const s = app.scene; s.d = s.lms[3].d - (s.VW * 0.2) - 10; }); await p.waitForTimeout(150); await p.screenshot({ path: '/tmp/rt3.png' });
+await p.evaluate(() => { const s = app.scene; s.jr = ['1', '1', '1', '1', '1', '.']; s.d = s.lms[4].d - (s.VW * 0.2); }); await p.waitForTimeout(200); await p.screenshot({ path: '/tmp/rt4.png' });
+await b.close();

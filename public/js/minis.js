@@ -489,6 +489,123 @@ class Drive extends Duo {
   }
 }
 
+// ---------------------------------------------------------------- 33. Road Trip: map reading + photo stops (not a Night Drive copy)
+// Dusk in the desert to dawn on the Pacific. The NAVIGATOR has the paper map: it shows which road to take at each junction,
+// and tapping CALL IT reads the name out on the driver's phone. The DRIVER sees only the green highway signs (names, no hints)
+// and taps the top or bottom of the screen to pick the upper or lower road. Swap seats halfway.
+// PHOTO STOPS: when a landmark rolls into frame, BOTH tap the camera together. Centered = a better photo for the shoebox.
+const RT_J = [['ROUTE 66', 'I-40 EAST'], ['US-95 SOUTH', 'I-40 WEST'], ['CA-62 WEST', 'I-10 EAST'], ['I-10 WEST', 'CA-111'], ['CA-74', 'I-215 NORTH'], ['PCH 1 NORTH', 'I-5 SOUTH']];
+const RT_LM = [['CADILLAC RANCH', 'cars'], ['THE ROUTE 66 SHIELD', 'shield'], ['A JOSHUA TREE AND THE MOON', 'joshua'], ['THE CABAZON DINOSAURS', 'dino'], ['THE PACIFIC AT DAWN', 'sea']];
+const RT_SPD = 88, RT_GAP = 520;
+class RoadTrip extends Duo {
+  init() {
+    const r = rng(hashStr('road-trip-2')); this.js = RT_J.map((n, i) => { const top = r() < 0.5 ? 0 : 1; return { d: 420 + i * RT_GAP, names: top ? [n[1], n[0]] : [n[0], n[1]], ok: top ? 1 : 0 }; });
+    this.lms = RT_LM.map((l, i) => ({ d: 420 + i * RT_GAP + RT_GAP * 0.55 + (i === 4 ? 140 : 0), name: l[0], k: l[1] }));
+    this.end = this.js[5].d + 520; this.d = 0; this.lane = 0; this.called = this.js.map(() => 0); this.jr = this.js.map(() => '.'); this.lost = 0; this.wrong = 0;
+    this.snap = [-9, -9]; this.photos = this.lms.map(() => -1); this.flash = 0; this.callT = 0;
+  }
+  ji() { return this.js.findIndex((j, i) => this.jr[i] === '.' || this.d < j.d + 40); }
+  driver() { const i = this.ji(); return (i < 0 ? 5 : i) < 3 ? 0 : 1; }
+  vanX() { return Math.round(this.VW * 0.3); }
+  lmX(l) { return this.vanX() + (l.d - this.d) * 1.0; }
+  inFrame() { return this.lms.findIndex((l, i) => this.photos[i] < 0 && Math.abs(this.lmX(l) - this.VW * 0.5) < 70); }
+  camBtn() { const s = this.safe; return { x: this.VW - s.r - 30, y: s.t + 44, r: 18 }; }
+  callBtn() { const s = this.safe; return { x: this.VW - s.r - 66, y: this.VH - s.b - 24, w: 100, h: 18 }; }
+  local(inp) {
+    const ev = [], me = this.me, drv = this.driver() === me, cb = this.camBtn(), kb = this.callBtn();
+    for (const pr of inp.presses) {
+      if (Math.hypot(pr.x - cb.x, pr.y - cb.y) < cb.r + 8) { ev.push('p'); continue; }
+      if (!drv) { if (pr.x > kb.x - kb.w / 2 - 6 && pr.y > kb.y - kb.h) ev.push('c'); continue; }
+      ev.push(pr.y < this.VH * 0.55 ? 'U' : 'D');
+    }
+    if (Input.keyPressed('ArrowUp', 'KeyW') && drv) ev.push('U'); if (Input.keyPressed('ArrowDown', 'KeyS') && drv) ev.push('D');
+    if (inp.n > inp.presses.length) { if (this.inFrame() >= 0) ev.push('p'); else if (!drv) ev.push('c'); else { const j = this.js[this.ji()]; if (j && this.called[this.ji()]) ev.push(j.ok ? 'D' : 'U'); } } // keyboard Space: snap, call, or follow the call
+    if (ev.includes('p')) { this.snap[me] = this.pt; Audio.sfx('select'); }
+    return { n: inp.n, ev };
+  }
+  ai() {
+    const i = this.them, ev = [], drv = this.driver() === i, ji = this.ji(), j = this.js[ji];
+    if (this.inFrame() >= 0 && this.snap[this.me] > 0 && this.pt - this.snap[this.me] < 0.45 && this.snap[i] < this.snap[this.me] && Math.random() < 0.14) ev.push('p');
+    if (j && !drv && !this.called[ji] && j.d - this.d < 300) ev.push('c');
+    if (j && drv && j.d - this.d < 160) { const want = this.called[ji] ? j.ok : (ji % 2); if (this.lane !== want && Math.random() < 0.2) ev.push(want ? 'D' : 'U'); }
+    return { ev };
+  }
+  sim(dt, ins) {
+    const drv = this.driver();
+    for (const s of [0, 1]) for (const e of ins[s].ev || []) {
+      if ((e === 'U' || e === 'D') && s === drv && this.lost <= 0) this.lane = e === 'U' ? 0 : 1;
+      else if (e === 'c' && s !== drv) { const ji = this.ji(); if (ji >= 0 && !this.called[ji]) { this.called[ji] = 1; this.callT = 2.2; Audio.sfx('honk'); } }
+      else if (e === 'p') { this.snap[s] = this.pt; const li = this.inFrame(); if (li >= 0 && this.snap[0] > 0 && this.snap[1] > 0 && Math.abs(this.snap[0] - this.snap[1]) < 0.6) { const off = Math.abs(this.lmX(this.lms[li]) - this.VW * 0.5); this.photos[li] = off < 16 ? 3 : off < 40 ? 2 : 1; this.snap = [-9, -9]; this.flash = 0.35; Audio.sfx('secret'); } }
+    }
+    if (this.lost > 0) { this.lost -= dt; if (this.lost <= 0) this.lane = 0; return; }
+    this.d += RT_SPD * dt;
+    this.js.forEach((j, i) => { if (this.jr[i] === '.' && this.d >= j.d + 40) { if (this.lane === j.ok) { this.jr[i] = '1'; Audio.sfx('checkpoint'); } else { this.wrong++; this.lost = 1.8; this.d = j.d - 150; Audio.sfx('error'); if (this.wrong > 2 && this.wrong % 2) this.jr[i] = '0'; } } });
+    if (this.d >= this.end || this.pt > 110) {
+      const shots = this.photos.filter(q => q > 0), best = this.photos.filter(q => q === 3).length;
+      this.finish({ title: shots.length >= 4 ? 'Another state line!' : 'The long way, on purpose', text: 'Dusk in the desert to dawn on the Pacific. ' + (this.wrong ? this.wrong + ' wrong turn' + (this.wrong > 1 ? 's' : '') + ' (the best stories). ' : 'Not one wrong turn. ') + shots.length + ' of 5 photo stops in the shoebox' + (best ? ', ' + best + ' perfectly framed' : '') + '.', score: Math.min(100, 40 + shots.length * 10 + best * 4 - this.wrong * 3), key: this.def.key, photos: this.photos.slice() });
+    }
+  }
+  after(dt) { if (this.flash > 0) this.flash -= dt; if (this.callT > 0) this.callT -= dt; if (!this.host && this.phase === 'play' && this.lost <= 0) this.d += RT_SPD * dt * 0.98; }
+  pack() { return [Math.round(this.d), this.lane, this.called.join(''), this.jr.join(''), +this.lost.toFixed(2), this.wrong, this.photos.join(','), +this.callT.toFixed(2)]; }
+  unpack(d) { if (!d.length) return; if (Math.abs(this.d - d[0]) > 12 || d[4] > 0) this.d = d[0]; this.lane = d[1]; this.called = d[2].split('').map(Number); this.jr = d[3].split(''); if (d[5] > this.wrong) Audio.sfx('error'); this.lost = d[4]; this.wrong = d[5]; const ph = d[6].split(',').map(Number); if (ph.some((q, i) => q > 0 && this.photos[i] <= 0)) { this.flash = 0.35; Audio.sfx('secret'); } this.photos = ph; if (d[7] > this.callT + 0.5) Audio.sfx('honk'); this.callT = d[7]; }
+  drawLandmark(g, k, x, y) {
+    if (k === 'cars') { const cols = ['#e85a5a', '#5ac8e8', '#e8d05a', '#a85ae8']; for (let i = 0; i < 4; i++) { const cx = x - 24 + i * 16; g.fillStyle = INK; g.fillRect(cx - 4, y - 19, 9, 20); g.fillStyle = cols[i]; g.fillRect(cx - 3, y - 18, 7, 18); g.fillStyle = '#c8e8ff'; g.fillRect(cx - 2, y - 13, 5, 3); g.fillStyle = cols[(i + 2) % 4]; g.fillRect(cx - 3, y - 6, 3, 2); } }
+    else if (k === 'shield') { g.fillStyle = '#5a4a3a'; g.fillRect(x - 1, y - 30, 3, 30); g.fillStyle = INK; g.fillRect(x - 13, y - 52, 27, 25); g.fillStyle = '#f4efe6'; g.fillRect(x - 12, y - 51, 25, 23); g.fillStyle = INK; g.fillRect(x - 10, y - 49, 21, 3); drawText(g, '66', x + 1, y - 43, INK, { align: 'center' }); g.fillStyle = INK; g.fillRect(x - 9, y - 33, 19, 1); }
+    else if (k === 'joshua') { g.fillStyle = '#3a4a2a'; g.fillRect(x - 1, y - 26, 3, 26); g.fillRect(x - 9, y - 22, 9, 2); g.fillRect(x - 9, y - 30, 2, 9); g.fillRect(x + 2, y - 18, 8, 2); g.fillRect(x + 8, y - 26, 2, 9); g.fillStyle = '#5a6a3a'; g.fillRect(x - 11, y - 33, 6, 4); g.fillRect(x + 6, y - 29, 6, 4); g.fillRect(x - 2, y - 30, 5, 4); disc(g, x + 20, y - 52, 7, '#fff6d8'); disc(g, x + 22, y - 54, 6, '#e8e0c0'); }
+    else if (k === 'dino') { g.fillStyle = INK; g.fillRect(x - 31, y - 25, 44, 18); g.fillStyle = '#8a9a8a'; g.fillRect(x - 30, y - 24, 42, 16); g.fillRect(x + 10, y - 40, 8, 20); g.fillRect(x + 12, y - 46, 14, 8); g.fillRect(x - 40, y - 18, 12, 4); g.fillStyle = '#6a7a6a'; for (let i = 0; i < 4; i++) g.fillRect(x - 26 + i * 10, y - 8, 4, 8); g.fillStyle = INK; g.fillRect(x + 21, y - 44, 2, 2); g.fillStyle = '#c8a070'; g.fillRect(x + 32, y - 22, 12, 22); g.fillRect(x + 30, y - 36, 16, 14); g.fillStyle = '#a88050'; g.fillRect(x + 36, y - 42, 6, 6); }
+    else { g.fillStyle = '#ffd7a0'; disc(g, x, y - 6, 12, '#ffb070'); g.fillStyle = '#ffe8c0'; g.fillRect(x - 40, y - 2, 80, 1); }
+  }
+  drawScene(g) {
+    const VW = this.VW, VH = this.VH, s = this.safe, t = this.t, d = this.d, k = clamp(d / this.end, 0, 1), gy = Math.round(VH * 0.56);
+    // sky: dusk -> night -> dawn over the Pacific
+    const lerpC = (a, b, f) => '#' + [0, 1, 2].map(i => Math.round(parseInt(a.slice(1 + i * 2, 3 + i * 2), 16) * (1 - f) + parseInt(b.slice(1 + i * 2, 3 + i * 2), 16) * f).toString(16).padStart(2, '0')).join('');
+    const ph = k < 0.3 ? [['#e88a5a', '#3a2a5a'], ['#3a2a5a', '#0a0a24'], k / 0.3] : k < 0.66 ? [['#3a2a5a', '#0a0a24'], ['#0a0a24', '#0a0a24'], (k - 0.3) / 0.36] : [['#0a0a24', '#0a0a24'], ['#ffb88a', '#5a7ab8'], clamp((k - 0.66) / 0.16, 0, 1)];
+    const top = lerpC(ph[0][1], ph[1][1], ph[2]), low = lerpC(ph[0][0], ph[1][0], ph[2]);
+    const sg = g.createLinearGradient(0, 0, 0, gy); sg.addColorStop(0, top); sg.addColorStop(1, low); g.fillStyle = sg; g.fillRect(0, 0, VW, gy);
+    const night = k < 0.3 ? k / 0.3 : k > 0.66 ? Math.max(0, 1 - (k - 0.66) / 0.14) : 1; if (night > 0.05) { g.globalAlpha = night; g.fillStyle = '#ffffff'; for (let i = 0; i < 60; i++) g.fillRect((i * 97) % VW, (i * 53) % (gy - 20), 1, 1); g.globalAlpha = 1; }
+    const coast = k > 0.74, hill = coast ? '#3a5a4a' : '#6a3a3a'; g.fillStyle = lerpC(hill, '#140c1c', night * 0.6); for (let x = 0; x < VW; x += 4) { const h = 10 + Math.abs(Math.sin((x + d * 0.15) * 0.02)) * 18 + Math.sin((x + d * 0.15) * 0.07) * 4; g.fillRect(x, gy - h, 4, h); }
+    g.fillStyle = coast ? lerpC('#4a7aa8', '#2a3a5a', night * 0.5) : lerpC('#c89a5a', '#3a2a2a', night * 0.7); g.fillRect(0, gy, VW, VH - gy);
+    // landmarks sit beyond the road
+    this.lms.forEach((l, i) => { const x = this.lmX(l); if (x > -60 && x < VW + 60) { this.drawLandmark(g, l.k, x, gy + 4); if (this.photos[i] > 0) drawText(g, 'SNAPPED', x, gy - 62, '#7affb0', { align: 'center', outline: INK }); } });
+    // the road: one lane that splits into an upper and lower road at each junction
+    const ry = gy + 22, roadC = lerpC('#4a4a52', '#22222a', night * 0.6);
+    g.fillStyle = roadC; g.fillRect(0, ry - 7, VW, 14);
+    for (const j of this.js) { const x0 = this.vanX() + (j.d - 120 - d), x1 = this.vanX() + (j.d + 60 - d); if (x1 < -10 || x0 > VW + 10) continue; for (let x = Math.max(0, Math.round(x0)); x < Math.min(VW, x1); x += 2) { const f = clamp((x - x0) / 60, 0, 1) * clamp((x1 - x) / 20, 0, 1); g.fillStyle = roadC; g.fillRect(x, Math.round(ry - 7 - f * 14), 2, 14); g.fillRect(x, Math.round(ry - 7 + f * 14), 2, 14); }
+      // overhead sign posts before the split: two names, no arrows to the right answer
+      const sx = this.vanX() + (j.d - 210 - d); if (sx > -60 && sx < VW + 60) { g.fillStyle = '#6a6a72'; g.fillRect(Math.round(sx) - 30, ry - 58, 2, 52); g.fillRect(Math.round(sx) + 30, ry - 58, 2, 52); j.names.forEach((n, q) => { const by = ry - 76 + q * 15, w = Math.max(60, textWidth(n) + 14); box(g, Math.round(sx - w / 2), by, w, 12, '#1a6a3a', '#ffffff'); drawText(g, n, sx, by + 3, '#ffffff', { align: 'center' }); }); } }
+    for (let x = -(d % 24); x < VW; x += 24) { g.fillStyle = '#e8d070'; g.fillRect(Math.round(x), ry, 10, 1); }
+    // the van (teal, rust spot shaped like Florida); it slides to the road it's on near a split
+    const ji = this.ji(), j = this.js[ji]; let vy = ry; if (j) { const x0 = j.d - 120, f = clamp((d - x0) / 60, 0, 1) * clamp((j.d + 60 - d) / 20, 0, 1); vy = ry + (this.lane ? 1 : -1) * f * 14; }
+    const vx = this.vanX(), bob = Math.round(Math.sin(t * 12) * 0.6); g.fillStyle = INK; g.fillRect(vx - 15, vy - 17 + bob, 31, 15); g.fillStyle = '#4ab8a8'; g.fillRect(vx - 14, vy - 16 + bob, 29, 13); g.fillStyle = '#f4efe6'; g.fillRect(vx - 14, vy - 16 + bob, 29, 4); g.fillStyle = '#9ad0ff'; g.fillRect(vx + 6, vy - 15 + bob, 8, 4); g.fillStyle = '#a8603a'; g.fillRect(vx - 8, vy - 8 + bob, 3, 2); g.fillRect(vx - 6, vy - 6 + bob, 1, 2);
+    g.fillStyle = INK; disc(g, vx - 8, vy - 2, 3, INK); disc(g, vx + 8, vy - 2, 3, INK); if (night > 0.4) { g.globalAlpha = 0.25; g.fillStyle = '#fff6c0'; g.beginPath(); g.moveTo(vx + 15, vy - 10); g.lineTo(vx + 90, vy - 22); g.lineTo(vx + 90, vy + 4); g.fill(); g.globalAlpha = 1; }
+    if (this.flash > 0) { g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    if (this.lost > 0) drawText(g, 'Wrong road! U-turn...', VW / 2, VH / 2 - 30, GOLD, { align: 'center', scale: 2, outline: INK });
+    if (this.phase !== 'play') return;
+    const drvMe = this.driver() === this.me, nav = 1 - this.driver();
+    // photo stop framing + camera button (both phones)
+    const li = this.inFrame(), cb = this.camBtn();
+    if (li >= 0) { const fx = VW / 2, fy = gy - 20; g.fillStyle = '#ffffff'; for (const [ax, ay] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.fillRect(fx + ax * 44 - (ax > 0 ? 8 : 0), fy + ay * 30, 8, 1); g.fillRect(fx + ax * 44 - (ax > 0 ? 1 : 0), fy + ay * 30 - (ay > 0 ? 7 : 0), 1, 8); } drawText(g, 'PHOTO STOP: ' + this.lms[li].name + ' - BOTH TAP THE CAMERA!', VW / 2, s.t + 28, Math.floor(t * 4) % 2 ? GOLD : CREAM, { align: 'center', outline: INK }); }
+    disc(g, cb.x, cb.y, cb.r, INK); disc(g, cb.x, cb.y - 1, cb.r - 2, li >= 0 ? (this.snap[this.me] > 0 && this.pt - this.snap[this.me] < 0.6 ? '#7affb0' : GOLD) : '#5a4a66'); g.fillStyle = INK; g.fillRect(cb.x - 8, cb.y - 5, 16, 10); g.fillRect(cb.x - 3, cb.y - 7, 6, 2); disc(g, cb.x, cb.y, 3, '#c8e8ff');
+    // film strip: the five stops
+    for (let i = 0; i < 5; i++) { const x = s.l + 10 + i * 13, y = s.t + 14; g.fillStyle = INK; g.fillRect(x, y, 11, 9); g.fillStyle = this.photos[i] > 0 ? ['#c8a070', '#e8c890', '#fff0c8'][this.photos[i] - 1] : '#3a2e44'; g.fillRect(x + 1, y + 1, 9, 7); }
+    if (drvMe) {
+      drawText(g, 'YOU DRIVE: TAP TOP = UPPER ROAD, BOTTOM = LOWER ROAD', VW / 2, VH - s.b - 12, CREAM, { align: 'center', outline: INK });
+      if (j && this.called[ji] && this.callT > 0) { const n = j.names[j.ok], bx = vx + 22, by = vy - 44, w = textWidth('TAKE ' + n + '!') + 26; box(g, bx, by, w, 16, CREAM, CREAM); this.face(g, nav, bx + 2, by + 2); drawText(g, 'TAKE ' + n + '!', bx + 18, by + 5, INK); }
+      else if (j && !this.called[ji] && j.d - d < 260) drawText(g, 'Waiting on ' + this.name(nav) + '\'s map...', VW / 2, s.t + 40, '#c8b8d0', { align: 'center', outline: INK });
+    } else {
+      // the paper map: a folded card with the route drawn in, junctions as dots, the next one circled
+      const mw = 132, mh = 74, mx = VW - s.r - mw - 6, my = VH - s.b - mh - 42;
+      box(g, mx, my, mw, mh, '#efe0b8', '#c8b088'); g.fillStyle = '#d8c8a0'; g.fillRect(mx + Math.round(mw / 3), my, 1, mh); g.fillRect(mx + Math.round(mw * 2 / 3), my, 1, mh);
+      const P = this.js.map((q, i) => [mx + 10 + i * 22, my + 22 + ((i * 37) % 3) * 10]); g.strokeStyle = '#c84a3a'; g.beginPath(); g.moveTo(mx + 4, my + 30); P.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(mx + mw - 4, my + 30); g.stroke();
+      P.forEach(([x, y], i) => { g.fillStyle = this.jr[i] === '1' ? '#3a8a4a' : '#3a2a40'; g.fillRect(x - 1, y - 1, 3, 3); if (i === ji) ring(g, x, y, 5, '#c84a3a'); });
+      if (j) { drawText(g, 'NEXT: TAKE', mx + mw / 2, my + 48, '#5a3a20', { align: 'center' }); drawText(g, j.names[j.ok], mx + mw / 2, my + 58, '#c84a3a', { align: 'center' }); }
+      const kb = this.callBtn(); box(g, kb.x - kb.w / 2, kb.y - kb.h + 4, kb.w, kb.h - 4, j && !this.called[ji] ? '#c84a3a' : '#5a4a66', '#ffffff'); drawText(g, j && this.called[ji] ? 'CALLED!' : 'CALL IT', kb.x, kb.y - kb.h + 8, CREAM, { align: 'center' });
+      drawText(g, 'YOU HAVE THE MAP: CALL THE ROAD BEFORE THE SIGNS', s.l + 8, VH - s.b - 12, CREAM, { outline: INK });
+    }
+    if (ji === 3 && j && j.d - d > 260 && this.jr[2] === '1') drawText(g, 'Switch seats! ' + this.name(1) + ' drives now.', VW / 2, VH / 2 - 10, GOLD, { align: 'center', outline: INK });
+  }
+}
+
 // ---------------------------------------------------------------- 7. Fourth wall: the loading screen that gets stuck
 const LOAD_LINES = [[0, 'Uh. It\'s stuck at 99.'], [1, 'Classic.'], [0, 'Wait. Is that a giant A button? Has that always been there?'], [1, 'Hey. You two. Yes, you, holding the phones.'], [0, 'Tap at the EXACT same time. Three times. We\'ll kick it.']];
 class Loading extends Duo {
@@ -2110,7 +2227,7 @@ export const DEFS = {
   photo: { cls: Photo, title: 'THE OLD CAMERA', sub: 'New Orleans - a tintype by the Mississippi', bg: null, how: ['Mr. Ansel\'s camera is older than the river (almost).', 'First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you.', 'If either of you moves or lets go, the photo blurs.'] },
   fire: { cls: Fire, title: 'KEEP THE FIRE GOING', sub: 'Vermont - a primitive cabin, 22 degrees', bg: null, how: ['No heat. One stove. One blanket. The night keeps getting colder.', 'CHOPPER: tap when the swinging axe is over the log to split kindling.', 'TENDER: feed the stove (left) and tuck the blanket (right). Halfway, you swap jobs.'] },
   couch: { cls: Couch, title: 'MOVING DAY', sub: 'Brooklyn Deli - one couch, three flights', bg: null, how: ['Your first home together is on the third floor. The couch from the curb is coming with you.', 'HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb.', 'At each landing: PIVOT! One end goes high, the other goes low.'] },
-  roadtrip: { cls: Drive, title: 'ROAD TRIP', sub: 'Life on the road - one van, no plan', bg: null, seed: 'road-trip', ground: '#b08a52', endTitle: 'Another state line!', endText: 'Twelve states, one van, three hundred gas-station snacks. You took the scenic route on purpose.', key: 'k12', how: ['Somewhere between everywhere and nowhere. One of you drives through the dust; the other has the paper map.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
+  roadtrip: { cls: RoadTrip, title: 'ROAD TRIP', sub: 'The long dark stretch to the coast - one drives, one reads the map', bg: null, key: 'k12', maxT: 0, how: ['Dusk in the desert to dawn on the Pacific. One of you drives; the other has the paper map.', 'NAVIGATOR: the map shows which road to take. Tap CALL IT and it reads the name out on the driver\'s phone (or just say it!).', 'DRIVER: you only see the green signs. Tap the TOP or BOTTOM of the screen for the upper or lower road. Halfway, you switch seats.', 'PHOTO STOPS: when a landmark rolls into frame, BOTH tap the camera together.'] },
   dogs: { cls: Dogs, title: 'DOG SITTING', sub: 'Brooklyn Deli - Sarah\'s new gig', bg: null, how: ['Sarah quit David and started dog sitting. Today: Fredrick, Levi, Rosa\'s pup Biscuit, and Pickles from 4B.', 'Each of you walks two dogs. Tap the TOP or BOTTOM of the screen to change lanes and dodge puddles, benches and squirrels.', 'Cross over your partner and the leashes TANGLE. Then you BOTH tap together to spin free.'] },
   stars: { noTogether: true, cls: Stars, title: 'STARGAZING', sub: 'The field by the canal trail - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the canal trail and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
   vtstars: { noTogether: true, cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order. Then join the two skies into one: three bridge stars (the middle one, both of you at once).', 'Then catch the shooting star together.'] },
