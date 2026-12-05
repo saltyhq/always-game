@@ -1,0 +1,260 @@
+{
+ "url": "https://always-game-east.onrender.com/",
+ "tag": "live-east-direct",
+ "wantDirect": true,
+ "stun": "stun:127.0.0.1:60653",
+ "checks": {
+  "using direct DataChannel": {
+   "pass": true,
+   "direct": true,
+   "path": "direct",
+   "ping": 1
+  },
+  "clock sync (host vs guest offset)": {
+   "pass": true,
+   "diffMs": 1
+  },
+  "partner motion smooth on host": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.75,
+   "sd": 0.39,
+   "maxStep": 2.6,
+   "stalls": 3
+  },
+  "partner motion smooth on guest": {
+   "pass": true,
+   "frames": 88,
+   "meanStep": 1.67,
+   "sd": 0.47,
+   "maxStep": 2.72,
+   "stalls": 3
+  },
+  "host boosts guest (boost resolved on guest phone)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "guest boosts host (was broken: host ignored guest toss)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "optimistic gem pickup (instant, confirmed, counted once)": {
+   "pass": true,
+   "guestSeesMs": 2,
+   "hostConfirmMs": 0,
+   "counted": 1,
+   "guestKeepsIt": true
+  },
+  "guest WiFi drop: artifact kept + no level reset": {
+   "pass": true,
+   "artifact": "a01",
+   "host": {
+    "got": true,
+    "prog": true
+   },
+   "guestAfter": {
+    "tag": "same-scene",
+    "x": 3528,
+    "y": 208,
+    "reconnects": 1
+   },
+   "guestBefore": {
+    "x": 3528,
+    "y": 208
+   }
+  },
+  "host WiFi drop: same room, both keep playing": {
+   "pass": true,
+   "code": "JHCF",
+   "hostTag": "host-scene",
+   "guestTag": "same-scene",
+   "guestPeer": true
+  },
+  "bandwidth (host + guest)": {
+   "pass": true,
+   "host": {
+    "bytesPerSec": 7317,
+    "msgsPerSec": 29,
+    "avgMsgBytes": 255
+   },
+   "guest": {
+    "bytesPerSec": 2519,
+    "msgsPerSec": 32,
+    "avgMsgBytes": 78
+   }
+  },
+  "mini clock alignment (guest pt vs host pt now)": {
+   "pass": true,
+   "ptErrMs": [
+    -1,
+    0,
+    -1,
+    -17,
+    0,
+    -17,
+    -1,
+    -1,
+    0,
+    0
+   ],
+   "maxAbs": 17
+  },
+  "ping pong: perfect guest tracking never loses to lag": {
+   "pass": true,
+   "score": [
+    0,
+    0
+   ],
+   "best": 10,
+   "rally": 10,
+   "state": "play"
+  }
+ },
+ "path": {
+  "direct": true,
+  "path": "direct",
+  "ping": 1
+ },
+ "rttHost": {
+  "n": 6,
+  "last": 1,
+  "min": 0,
+  "avg": 2,
+  "p50": 2,
+  "p95": 4,
+  "max": 4,
+  "jitter": 1,
+  "offset": -117,
+  "path": "direct"
+ },
+ "rttGuest": {
+  "n": 8,
+  "last": 2,
+  "min": 0,
+  "avg": 8,
+  "p50": 2,
+  "p95": 51,
+  "max": 51,
+  "jitter": 3,
+  "offset": -116,
+  "path": "direct"
+ },
+ "clockDiffMs": 1,
+ "smoothHostSeesGuest": {
+  "frames": 88,
+  "meanStep": 1.75,
+  "sd": 0.39,
+  "maxStep": 2.6,
+  "stalls": 3
+ },
+ "smoothGuestSeesHost": {
+  "frames": 88,
+  "meanStep": 1.67,
+  "sd": 0.47,
+  "maxStep": 2.72,
+  "stalls": 3
+ },
+ "boostGuestOnHost": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "boostHostOnGuest": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "pickup": {
+  "guestSeesMs": 2,
+  "hostConfirmMs": 0,
+  "counted": 1,
+  "guestKeepsIt": true
+ },
+ "drop": {
+  "artifact": "a01",
+  "host": {
+   "got": true,
+   "prog": true
+  },
+  "guestAfter": {
+   "tag": "same-scene",
+   "x": 3528,
+   "y": 208,
+   "reconnects": 1
+  },
+  "guestBefore": {
+   "x": 3528,
+   "y": 208
+  }
+ },
+ "hostDrop": {
+  "code": "JHCF",
+  "hostTag": "host-scene",
+  "guestTag": "same-scene",
+  "guestPeer": true
+ },
+ "bandwidth": {
+  "host": {
+   "bytesPerSec": 7317,
+   "msgsPerSec": 29,
+   "avgMsgBytes": 255
+  },
+  "guest": {
+   "bytesPerSec": 2519,
+   "msgsPerSec": 32,
+   "avgMsgBytes": 78
+  }
+ },
+ "miniClock": {
+  "ptErrMs": [
+   -1,
+   0,
+   -1,
+   -17,
+   0,
+   -17,
+   -1,
+   -1,
+   0,
+   0
+  ],
+  "maxAbs": 17
+ },
+ "pingpong": {
+  "score": [
+   0,
+   0
+  ],
+  "best": 10,
+  "rally": 10,
+  "state": "play"
+ },
+ "rttHostEnd": {
+  "n": 60,
+  "last": 2,
+  "min": 0,
+  "avg": 2,
+  "p50": 1,
+  "p95": 4,
+  "max": 5,
+  "jitter": 1,
+  "offset": -119,
+  "path": "direct"
+ },
+ "rttGuestEnd": {
+  "n": 60,
+  "last": 1,
+  "min": 0,
+  "avg": 1,
+  "p50": 1,
+  "p95": 3,
+  "max": 4,
+  "jitter": 1,
+  "offset": -119,
+  "path": "direct"
+ },
+ "errors": [
+  "guest PAGEERR InvalidStateError: Failed to start the audio device",
+  "host PAGEERR InvalidStateError: Failed to start the audio device"
+ ]
+}

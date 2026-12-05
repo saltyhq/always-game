@@ -1,0 +1,179 @@
+{
+  "url": "https://always-game-east.onrender.com/",
+  "tag": "live-east",
+  "stun": "stun:127.0.0.1:35887",
+  "checks": {
+    "direct connects on both phones": {
+      "pass": true,
+      "host": {
+        "direct": true,
+        "ping": 1,
+        "path": "direct",
+        "peer": true,
+        "code": "DMFY",
+        "connected": true,
+        "scene": "lobby",
+        "label": "Direct · 1ms"
+      },
+      "guest": {
+        "direct": true,
+        "ping": 2,
+        "path": "direct",
+        "peer": true,
+        "code": "DMFY",
+        "connected": true,
+        "scene": "lobby",
+        "label": "Direct · 2ms"
+      }
+    },
+    "ping shown on direct badge": {
+      "pass": true,
+      "host": "Direct · 1ms",
+      "guest": "Direct · 2ms",
+      "hostPing": 1,
+      "guestPing": 2
+    },
+    "still direct in a level": {
+      "pass": true,
+      "host": {
+        "direct": true,
+        "ping": 1,
+        "path": "direct",
+        "peer": true,
+        "code": "DMFY",
+        "connected": true,
+        "scene": "step",
+        "label": "Direct · 1ms"
+      },
+      "guest": {
+        "direct": true,
+        "ping": 1,
+        "path": "direct",
+        "peer": true,
+        "code": "DMFY",
+        "connected": true,
+        "scene": "step",
+        "label": "Direct · 1ms"
+      },
+      "hostTag": "keep-scene",
+      "guestX": 56
+    },
+    "forced drop falls back to the server (no reset)": {
+      "pass": true,
+      "host": {
+        "direct": false,
+        "ping": 15,
+        "path": "server",
+        "peer": true,
+        "code": "DMFY",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 15ms"
+      },
+      "guest": {
+        "direct": false,
+        "ping": 10,
+        "path": "server",
+        "peer": true,
+        "code": "DMFY",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 10ms"
+      },
+      "hostTag": "keep-scene",
+      "guestX": 56,
+      "guestPeer": true
+    },
+    "guest kept playing after host dropped Direct": {
+      "pass": true,
+      "mid": 56,
+      "after": 56,
+      "guest": {
+        "direct": false,
+        "ping": 10,
+        "path": "server",
+        "peer": true,
+        "code": "DMFY",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 10ms"
+      }
+    },
+    "server fallback still delivers a pickup": {
+      "pass": true,
+      "gem": 0,
+      "got": true
+    }
+  },
+  "code": "DMFY",
+  "hostLink": {
+    "direct": true,
+    "ping": 1,
+    "path": "direct",
+    "peer": true,
+    "code": "DMFY",
+    "connected": true,
+    "scene": "lobby",
+    "label": "Direct · 1ms"
+  },
+  "guestLink": {
+    "direct": true,
+    "ping": 2,
+    "path": "direct",
+    "peer": true,
+    "code": "DMFY",
+    "connected": true,
+    "scene": "lobby",
+    "label": "Direct · 2ms"
+  },
+  "fallback": {
+    "host": {
+      "direct": false,
+      "ping": 15,
+      "path": "server",
+      "peer": true,
+      "code": "DMFY",
+      "connected": true,
+      "scene": "step",
+      "label": "Online · 15ms"
+    },
+    "guest": {
+      "direct": false,
+      "ping": 10,
+      "path": "server",
+      "peer": true,
+      "code": "DMFY",
+      "connected": true,
+      "scene": "step",
+      "label": "Online · 10ms"
+    },
+    "hostTag": "keep-scene",
+    "guestX": 56,
+    "guestPeer": true
+  },
+  "hostStats": {
+    "n": 12,
+    "last": 37,
+    "min": 9,
+    "avg": 18,
+    "p50": 11,
+    "p95": 63,
+    "max": 63,
+    "jitter": 12,
+    "offset": -113,
+    "path": "server"
+  },
+  "guestStats": {
+    "n": 11,
+    "last": 9,
+    "min": 8,
+    "avg": 10,
+    "p50": 10,
+    "p95": 16,
+    "max": 16,
+    "jitter": 2,
+    "offset": -112,
+    "path": "server"
+  },
+  "errors": []
+}
