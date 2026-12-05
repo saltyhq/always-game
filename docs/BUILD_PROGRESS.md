@@ -38,7 +38,9 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 - [x] A v2 REAL GUNS (Jim t113u, replaces the cute hearts/bubbles/seeds): AK-47 (full auto ~10 rds/s, 30-rd mag, climbing recoil + bloom, tracers, ejected brass that bounces + tinks, muzzle flash, light shake, echo tail when the trigger lets go), PISTOL (semi-auto, accurate < 4 px at 200 px, 12 rds), PAINTBALL (visible orange/green balls with drop, splats on walls/floor ~9 s and stuck to the boss ~3.5 s, 20-ball hopper). Pixel-art guns in the heroes' hands, tilted to the aim (cached outlined sprites). Chip shows gun + ammo; single tap swaps (after a 0.3 s double-tap window), DOUBLE-TAP reloads (pistol 0.85 s < paint 1.15 s < AK 1.55 s, bar on the chip), empty = dry click + auto-reload with a one-time 'DOUBLE-TAP THE GUN TO RELOAD' hint (progress.stats.reloadTip). Keys: F fire, G swap, R reload. Defaults James AK / Sarah pistol, remembered per hero. Weak-spot rules, who-did-it, sync (shots + reloads mirrored) and solo partner bursts kept. David stays gun-free (no BossGuns in his fight). Real recorded CC0 SFX (Free Firearm Sound Library AK-47/1911, fabianofa paintball, Nox_Sound casings, SpringySpringo + zer0_sol reloads, nettimato hopper rattle, Kenney dry click) at 0.16-0.5 gain under the music; sfx.json + AUDIO_CREDITS + in-game credits. Tests: tests/boss-guns.mjs (22 checks ALL PASS incl. online), ui-overlap boss-guns + boss-guns-reload (0).
 - [ ] BOSS CURVE (Jim t113u): every boss harder + more badass in campaign order; documented in the table below; title-slam intro (shake + sting) for all
 - [ ] Ch6-10 REWORK (Jim t117u-t121u; outline in BEAT_LIST "Chapters 6-10 REWORK"): FWB spark + deep partnership, independent lives, world crashing down, bosses = the chaos, ends in the tiny cottage. Wink gag max twice (Ch7 Rock Bottom, Ch9 van), implied only. Implement chapter by chapter with the boss work below; rewrite each chapter's BEAT_LIST table as it lands.
-- [ ] SONGS (Jim t120u/t121u): real songs via YouTube embed (public site: never download/host the audio). `public/js/ytsong.js` helper: tap-to-play (iOS gesture), game music fades, plays locally on both phones after the shared tap, falls back silently to the game's own theme if the embed fails/offline; credited in AUDIO_CREDITS as embeds. (a) Ch10 cottage: tap the record player, "Put on June Christy." -> June Christy, "Give Me the Simple Life" (June Christy - Topic, Capitol 1957) under the tomatoes + mashed potatoes and into the credits. (b) Ch9 road montage: van radio, "Oh, it's our song", windows down, sing along -> Lake Street Dive, "Hypotheticals" (Nonesuch 2021).
+- [x] SONGS (Jim t125u-t128u): local files behind the password gate (YouTube plan dropped). See Soundtrack below.
+- [ ] 7-1 OVER MY HEAD escape (Jim t130u/t131u): 4-1 reworked into an auto-scrolling escape (debris wave from the left, falling buildings, cracks, boost/toss moments, hand-in-hand speed, rubber-band catch-up, rolling checkpoints, shared scroll clock online). Song position = scroll clock. Counts as a distinct path type.
+- [ ] CINEMATIC BEATS (Jim t133u): camera push, letterbox, slow-mo, music swell on: first kiss, stadium, Luna's goodbye, David's quit, summit hammock, ch7 escape, final boss, cottage
 - [ ] 28 Big Sal crane
 - [ ] 32 Storm lightning rods
 - [ ] 36 Collapse vines
@@ -70,6 +72,19 @@ Fairness on phones: every telegraph >= 0.6 s, hurtboxes never bigger than the sp
 | Ch | Est. min | Flag |
 |---|---|---|
 | (to be filled after the pacing pass) | | |
+
+## Soundtrack (Jim's own songs; files live in public/audio/songs/, gitignored, served only behind the password gate)
+| Song | File | Where it plays |
+|---|---|---|
+| "Over My Head (Cable Car)" - The Fray (3:56) | over-my-head.mp3 | Ch7 opening level 7-1, the auto-scroll escape; song clock = scroll clock, lands on the safe ledge in the last chorus |
+| "Hypotheticals" (instrumental) - Lake Street Dive | hypotheticals.mp3 | Ch9 road montage, van radio karaoke (tap to sing; fades ~75 s after you move on) |
+| "Give Me the Simple Life" - June Christy (2:16) | simple-life.mp3 | Ch10 cottage dinner, needle drop; plays through dinner into the credits (soft loop if a slow table outlasts it) |
+
+## Final polish pass (Jim t133u: this release is FINAL; before verification)
+- [ ] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends
+- [ ] art-consistency sweep: unified palette, lighting, UI and typography across all chapters
+- [ ] every transition smooth (scene fades, music handoffs, no pops)
+- [ ] every chapter's pacing timed and logged
 
 ## Final verification (must pass before merge/deploy)
 - [ ] two-client co-op campaign to credits via server (tests/coop-campaign.mjs) and Direct (tests/coop-direct.mjs)
