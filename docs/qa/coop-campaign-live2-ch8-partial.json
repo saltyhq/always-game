@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch8",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T09:16:50.891Z",
+ "at": "2026-12-05T09:18:25.267Z",
  "records": [
   {
    "key": "8-0",
@@ -36,6 +36,59 @@
    "id": "HUB-9",
    "forced": false,
    "sec": 4.2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-4",
+   "type": "mini",
+   "id": "roadtrip",
+   "forced": false,
+   "sec": 79.9
+  },
+  {
+   "key": "8-5",
+   "type": "cut",
+   "id": "road_montage",
+   "forced": false,
+   "sec": 3.2
+  },
+  {
+   "key": "8-6",
+   "type": "level",
+   "id": "RD-3",
+   "forced": false,
+   "sec": 3.5
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-7",
+   "type": "level",
+   "id": "RD-2",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-8",
+   "type": "cut",
+   "id": "road_postcard",
+   "forced": false,
+   "sec": 0.7
   }
  ],
  "softlocks": [],
@@ -60,14 +113,90 @@
   {
    "key": "8-3",
    "ms": 107
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "8-4",
+   "ms": 1
+  },
+  {
+   "key": "8-5",
+   "ms": 1
+  },
+  {
+   "key": "8-6",
+   "ms": 48
+  },
+  {
+   "key": "results",
+   "ms": 0
+  },
+  {
+   "key": "8-7",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 3
+  },
+  {
+   "key": "8-8",
+   "ms": 1
   }
  ],
  "rttS": [
   {
    "h": 87,
    "g": 80
+  },
+  {
+   "h": 84,
+   "g": 80
+  },
+  {
+   "h": 84,
+   "g": 81
+  },
+  {
+   "h": 86,
+   "g": 80
+  },
+  {
+   "h": 84,
+   "g": 80
+  },
+  {
+   "h": 84,
+   "g": 80
+  },
+  {
+   "h": 84,
+   "g": 79
+  },
+  {
+   "h": 86,
+   "g": 83
+  },
+  {
+   "h": 85,
+   "g": 80
+  },
+  {
+   "h": 85,
+   "g": 80
+  },
+  {
+   "h": 84,
+   "g": 80
+  },
+  {
+   "h": 96,
+   "g": 82
   }
  ],
- "lastKey": "results::8",
+ "lastKey": "9-0",
  "checkpoint": "chapter-change"
 }
