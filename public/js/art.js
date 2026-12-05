@@ -334,7 +334,7 @@ export const BGS = {
   stairwell:{ sky: ['#2a1c1c', '#3a2622', '#4a302a'], clouds: '#3a2622', layers: [['fireescape', '#3a2420', 90, 0.1], ['skylineLit', '#2e1e1c', 110, 0.22], ['fireescape', '#221614', 135, 0.42]] },
   delinight:{ sky: ['#0c0e1e', '#1e2036', '#2e3a3a'], stars: true, clouds: '#22283a', layers: [['skylineLit', '#262438', 70, 0.1], ['skylineLit', '#1c1a2c', 100, 0.24], ['fireescape', '#14121c', 132, 0.45]] },
   desert:   { sky: ['#f08a5a', '#ffc88a', '#fff0c0'], sun: '#fff6d0', clouds: '#ffe8c8', layers: [['cliffs', '#d88a5a', 75, 0.06], ['cliffs', '#b8683e', 108, 0.18], ['rocks', '#8a4a2e', 145, 0.4]], birds: true },
-  coast:    { sky: ['#5aa8e8', '#a8dcf4', '#f0f8f0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['cliffs', '#9aa8a0', 80, 0.08], ['sea', '#3a88c8', 130, 0.16], ['hills', '#7ab070', 138, 0.3]], birds: true },
+  coast:    { sky: ['#5aa8e8', '#a8dcf4', '#f0f8f0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['mountains', '#8ab4b8', 70, 0.06], ['sea', '#3a88c8', 120, 0.14], ['hills', '#7ab070', 138, 0.3]], birds: true },
   falls:    { sky: ['#6ab4e8', '#c8e8f8', '#fff4d0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['mountains', '#8aa8c8', 55, 0.05], ['falls', '#c8e0f0', 70, 0.1], ['sea', '#4a90c0', 128, 0.18], ['hills', '#7ab070', 140, 0.3], ['trees', '#4a8a58', 150, 0.45]], birds: true, mist: true },
   fallsdusk:{ sky: ['#4a4a98', '#e8888a', '#ffd08a'], sun: '#fff0b0', clouds: '#ffc0b0', layers: [['mountains', '#7a6a9a', 55, 0.05], ['falls', '#b8c8e0', 70, 0.1], ['sea', '#3a6a98', 128, 0.18], ['hills', '#4a6a58', 140, 0.3], ['trees', '#2e5a40', 150, 0.45]], mist: true },
   fallsnight:{ sky: ['#0c1028', '#1a2458', '#3a4a7a'], moon: true, stars: true, clouds: '#2a3060', layers: [['mountains', '#1e2448', 60, 0.05], ['falls', '#3a5068', 75, 0.1], ['sea', '#1a3a58', 132, 0.2], ['trees', '#101828', 150, 0.45]], mist: true },
@@ -373,11 +373,12 @@ function layerCanvas(type, col, baseY, H, seed) {
       x += r.int(10, 26);
     }
   } else if (type === 'skyline' || type === 'skylineLit' || type === 'rooftops' || type === 'fireescape') {
+    const warmCol = parseInt(col.slice(1, 3), 16) > parseInt(col.slice(5, 7), 16); // warm, burning skylines get warm lit windows (no TV-blue)
     g.fillRect(0, baseY, BW, H);
     let x = 0; while (x < BW) { const w = r.int(18, 40), h = type === 'rooftops' ? r.int(8, 24) : r.int(20, 70);
       g.fillStyle = col; wrapRect(g, x, baseY - h, w, H);
       if (r() < 0.3) wrapRect(g, x + w / 2 | 0, baseY - h - 8, 1, 8);
-      if (type === 'skylineLit' || type === 'rooftops') for (let wy = baseY - h + 4; wy < baseY - 2; wy += 6) for (let wx = x + 3; wx < x + w - 3; wx += 5) if (r() < 0.35) { g.fillStyle = r() < 0.8 ? '#ffd88a' : '#8ad0ff'; wrapRect(g, wx, wy, 2, 3); }
+      if (type === 'skylineLit' || type === 'rooftops') for (let wy = baseY - h + 4; wy < baseY - 2; wy += 6) for (let wx = x + 3; wx < x + w - 3; wx += 5) if (r() < 0.35) { g.fillStyle = r() < 0.8 ? '#ffd88a' : warmCol ? '#ff9a5a' : '#8ad0ff'; wrapRect(g, wx, wy, 2, 3); }
       if (type === 'fireescape') { g.fillStyle = lo; for (let wy = baseY - h + 8; wy < baseY; wy += 12) wrapRect(g, x + 2, wy, w - 4, 1); }
       g.fillStyle = col; x += w + r.int(0, 4); }
   } else if (type === 'cranes') {
