@@ -4,7 +4,7 @@
 import { Audio } from './audio.js';
 import { Input } from './input.js';
 import { Net } from './net.js';
-import { drawText, wrapText, textWidth } from './font.js';
+import { drawText, wrapText, textWidth, fitText } from './font.js';
 import { clamp, rng, hashStr } from './util.js';
 import { buildBackground, drawBackground } from './art.js';
 import { icon } from './icons.js';
@@ -113,15 +113,15 @@ class Duo {
   }
   drawIntro(g) {
     const VW = this.VW, VH = this.VH; g.globalAlpha = 0.55; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
-    const w = Math.min(VW - 30, 320); const lines = []; for (const l of this.def.how) lines.push(...wrapText(l, w - 20));
-    const h = 64 + lines.length * 10; const x = Math.round((VW - w) / 2), y = Math.max(this.safe.t + 4, Math.round((VH - h) / 2));
-    box(g, x, y, w, h, '#2a1e3a'); drawText(g, this.def.title, VW / 2, y + 6, GOLD, { align: 'center', scale: 2, outline: INK });
-    if (this.def.sub) drawText(g, this.def.sub, VW / 2, y + 24, '#c8b8d0', { align: 'center' });
-    lines.forEach((l, i) => drawText(g, l, x + 10, y + 36 + i * 10, CREAM));
+    const S = this.safe, aw = VW - S.l - S.r, w = Math.min(aw - 16, 320); const lines = []; for (const l of this.def.how) lines.push(...wrapText(l, w - 20));
+    const lh = Math.max(8, Math.min(10, Math.floor((VH - S.t - S.b - 8 - 14 - 64) / Math.max(1, lines.length)))); const h = 64 + lines.length * lh; const x = Math.round(S.l + (aw - w) / 2), y = Math.max(S.t + 4, Math.round(S.t + (VH - S.t - S.b - h - 14) / 2)); const fit = (t) => fitText(t, aw - 8);
+    box(g, x, y, w, h, '#2a1e3a'); drawText(g, fitText(this.def.title, w - 12, 2), x + w / 2, y + 6, GOLD, { align: 'center', scale: 2, outline: INK });
+    if (this.def.sub) drawText(g, fitText(this.def.sub, w - 12), x + w / 2, y + 24, '#c8b8d0', { align: 'center' });
+    lines.forEach((l, i) => drawText(g, l, x + 10, y + 36 + i * lh, CREAM));
     const fy = y + h - 18;
-    [0, 1].forEach(i => { const fx = VW / 2 + (i === 0 ? -100 : 14); this.face(g, i, fx, fy - 2); const ok = this.rdy[i]; const meTxt = i === this.me ? (ok ? 'READY!' : 'TAP TO READY') : (ok ? 'READY!' : (this.online && !Net.peer ? 'offline' : 'waiting...')); drawText(g, meTxt, fx + 15, fy, ok ? '#7affb0' : (i === this.me && Math.floor(this.t * 3) % 2 ? GOLD : '#c8b8d0')); });
-    if (this.online && !Net.peer) drawText(g, 'Friend offline: a practice partner fills in.', VW / 2, y + h + 5, '#c8b8d0', { align: 'center', outline: INK });
-    else if (!this.online) drawText(g, 'Practice mode: an AI friend plays the other phone.', VW / 2, y + h + 5, '#c8b8d0', { align: 'center', outline: INK });
+    [0, 1].forEach(i => { const fx = Math.round(x + w / 2) + (i === 0 ? -100 : 14); this.face(g, i, fx, fy - 2); const ok = this.rdy[i]; const meTxt = i === this.me ? (ok ? 'READY!' : 'TAP TO READY') : (ok ? 'READY!' : (this.online && !Net.peer ? 'offline' : 'waiting...')); drawText(g, meTxt, fx + 15, fy, ok ? '#7affb0' : (i === this.me && Math.floor(this.t * 3) % 2 ? GOLD : '#c8b8d0')); });
+    if (this.online && !Net.peer) drawText(g, fit('Friend offline: a practice partner fills in.'), x + w / 2, y + h + 5, '#c8b8d0', { align: 'center', outline: INK });
+    else if (!this.online) drawText(g, fit('Practice mode: an AI friend plays the other phone.'), x + w / 2, y + h + 5, '#c8b8d0', { align: 'center', outline: INK });
   }
 }
 

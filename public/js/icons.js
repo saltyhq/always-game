@@ -114,7 +114,7 @@ export const ICON_NAMES = Object.keys(SHAPES);
 export function icon(shape, c1 = '#ffd75e', c2 = '#ffffff', ol = true) {
   const key = shape + c1 + c2 + ol; let c = cache.get(key); if (c) return c;
   const [cv, g] = mkCanvas(12, 12); (SHAPES[shape] || SHAPES.star)(g, c1, c2);
-  c = ol ? outline(cv) : cv; cache.set(key, c); return c;
+  c = ol ? outline(cv) : cv; c._icon = shape; cache.set(key, c); return c;
 }
 
 // Health hearts only: James = orange, Sarah = green (their favorite colors). Pixel-shaded, with full / half / empty states.

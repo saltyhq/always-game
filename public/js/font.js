@@ -64,7 +64,7 @@ export function drawText(g, s, x, y, color = '#fff6e0', opts = {}) {
     if (!c) {
       const pad = (opts.outline || opts.shadow) ? scale : 0; const w = textWidth(s, scale) + pad * 2 + (opts.shadow ? scale : 0), h = 7 * scale + pad * 2 + (opts.shadow ? scale : 0);
       c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = h; const cg = c.getContext('2d'); cg.imageSmoothingEnabled = false;
-      drawText(cg, s, pad, pad, color, { ...opts, align: 'left', _raw: true }); c._pad = pad;
+      drawText(cg, s, pad, pad, color, { ...opts, align: 'left', _raw: true }); c._pad = pad; c._text = s; c._tw = textWidth(s, scale); c._th = 7 * scale;
       if (strCache.size > 900) strCache.clear(); strCache.set(key, c);
     }
     let dx = x; const tw = c.width - c._pad * 2 - (opts.shadow ? scale : 0);
@@ -84,6 +84,14 @@ export function drawText(g, s, x, y, color = '#fff6e0', opts = {}) {
   }
   return cx - x;
 }
+// Fit a label into maxW pixels: returns the string itself, or a trimmed copy ending in '...'.
+export function fitText(s, maxW, scale = 1) {
+  s = String(s); if (textWidth(s, scale) <= maxW) return s; if (maxW < textWidth('...', scale)) return '';
+  let t = s; while (t.length && textWidth(t.trimEnd() + '...', scale) > maxW) t = t.slice(0, -1);
+  return t.trimEnd() + '...';
+}
+// Pick the largest scale (from `scale` down to 1) at which s fits maxW; returns { scale, text } (ellipsized at 1x if needed).
+export function fitScale(s, maxW, scale = 2) { for (let k = scale; k > 1; k--) if (textWidth(s, k) <= maxW) return { scale: k, text: s }; return { scale: 1, text: fitText(s, maxW) }; }
 export function wrapText(s, maxW) {
   const words = s.split(' '); const lines = []; let cur = '';
   for (const w of words) { const t = cur ? cur + ' ' + w : w; if (textWidth(t) > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
