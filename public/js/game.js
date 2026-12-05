@@ -21,6 +21,7 @@ import { Companions } from './companions.js';
 import { BossGuns } from './weapons.js';
 import { CrowdFlow } from './crowd.js';
 import { Escape } from './escape.js';
+import { Roadside } from './roadside.js';
 const NOINPUT = Object.freeze({});
 
 const T = 16, G = 1500, JUMP = 400, TOSS = 610, SPRING = 690, RUN = 105, MAXFALL = 380, PW = 10, PH = 14;
@@ -51,6 +52,7 @@ export class LevelScene {
     const sp = opts.spawn;
     this.players = [0, 1].map(i => this.makePlayer(i, sp ? { x: sp.x + i * 14, y: sp.y } : L.spawn[i]));
     this.ctrl = 0; // solo: which hero is controlled
+    this.road = cfg.hammock && this.kind === 'level' ? new Roadside(this) : null; // D: roadside hammock between two perfectly spaced trees
     this.partnerMode = 'follow';
     this.cam = { x: 0, y: 0 }; this.snapCam();
     this.boss = this.kind === 'boss' ? makeBoss(opts.id, this) : null;
@@ -160,6 +162,7 @@ export class LevelScene {
   stepPlayer(p, inp, dt) {
     if (p.state === 'exit') { p.vx = 0; return; }
     if (p.state === 'bubble') return this.stepBubble(p, inp, dt);
+    if (this.road && this.road.seat(p, dt)) return;
     const ground = p.onGround; p.prevX = p.x; p.prevY = p.y;
     const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0); p.inDir = dir;
     if (dir) p.face = dir;
@@ -324,6 +327,7 @@ export class LevelScene {
     me.vy = -TOSS; me.onGround = false; me.vx += m.vx || 0; Audio.sfx('toss'); this.fx.burst('tossburst', me.x, me.y); this.stats.tosses = (this.stats.tosses || 0) + 1;
   }
   hurt(p, dmg, kx) {
+    if (this.road && this.road.rest > 0) return; // nobody gets hurt in the hammock
     if (p.inv > 0 || p.state !== 'ok') return;
     p.hp -= dmg; p.inv = 1.4; p.vy = -230; p.vx = (kx || -p.face) * 110; p.onGround = false; Audio.sfx('hurt'); this.fx.burst('hitspark', p.x, p.y - 8);
     this.app.shake(4);
@@ -436,6 +440,7 @@ export class LevelScene {
       p.x = p.rx; p.y = p.ry; p.at += dt; if (p.char === 'james') { p.wink = Math.max(0, p.wink - dt); p.gag = Math.max(0, p.gag - dt); p.capCool = Math.max(0, (p.capCool || 0) - dt); }
     }
     if (this.host) this.hostUpdate(dt, inputs); else this.guestUpdate(dt);
+    if (this.road) { this.road.tick(dt); if (this.host) this.road.hostStep(dt); }
     if (this.esc) this.esc.step(dt);
     if (this.boss) this.boss.update(dt, this.host);
     if (this.guns) this.guns.step(dt);
@@ -691,6 +696,7 @@ export class LevelScene {
   onHostEvent(m) {
     const me = this.players[1];
     if (m.e === 'gun') { if (this.guns) this.guns.remote(m); return; }
+    if (m.e === 'hammock') { if (this.road) this.road.start(); return; }
     if (m.e === 'gift') { const P = this.app.progress, st = P.stats = P.stats || {}; if (!st.dottieGem) { st.dottieGem = 1; P.gems = (P.gems || 0) + 1; } this.fx.burst('gemburst', +m.x || 0, (+m.y || 0) - 20); Audio.sfx('gem'); return; }
     if (m.e && m.e.startsWith('cap')) { this.onCapEvent(m); return; }
     if (m.e === 'revive') { if (me.state === 'bubble') { me.state = 'ok'; me.hp = 2; me.inv = 1.5; me.vy = -200; this.fx.burst('reviveburst', me.x, me.y - 8); Audio.sfx('revive'); } }
@@ -767,6 +773,7 @@ export class LevelScene {
     for (const c of this.crates) { const px = Math.round(c.rx - cx), py = Math.round(c.ry - cy); if (c.heavy) { g.fillStyle = '#4a4a5a'; g.fillRect(px, py, 16, 16); g.fillStyle = '#7a7a8a'; g.fillRect(px + 1, py + 1, 14, 14); g.fillStyle = '#a8763e'; g.fillRect(px + 3, py + 3, 10, 10); g.fillStyle = '#4a4a5a'; g.fillRect(px + 1, py + 7, 14, 2); g.fillStyle = '#ffd75e'; g.fillRect(px + 7, py + 4, 2, 2); if (c.pushers && c.pushers < c.need) drawText(g, c.pushers + '/' + c.need, px + 8, py - 9, '#fff6e0', { align: 'center', outline: '#1a1220' }); } else { g.fillStyle = '#7a5028'; g.fillRect(px, py, 16, 16); g.fillStyle = '#c8945e'; g.fillRect(px + 1, py + 1, 14, 14); g.fillStyle = '#7a5028'; g.fillRect(px + 2, py + 2, 12, 1); g.fillRect(px + 2, py + 13, 12, 1); for (let i = 0; i < 10; i++) g.fillRect(px + 3 + i, py + 12 - i, 1, 1); } }
     // checkpoints
     for (const c of L.checkpoints) { if (c.pv) continue; const px = c.x - cx, py = c.y - cy; const on = this.cp === c.id; g.fillStyle = '#6a4a3a'; g.fillRect(px - 1, py - 26, 2, 26); g.fillStyle = on ? '#5ad0a0' : '#8a8494'; const wv = on ? Math.round(Math.sin(t * 6)) : 0; g.fillRect(px + 1, py - 25 + wv, 10, 7); g.fillStyle = on ? '#b0ffe0' : '#b8b0c0'; g.fillRect(px + 1, py - 25 + wv, 10, 1); g.fillStyle = '#ffd75e'; g.fillRect(px - 2, py - 28, 4, 3); }
+    if (this.road) this.road.draw(g, cx, cy);
     // secret door
     for (const s of L.secrets) { const px = s.x - cx, py = s.y - cy; g.fillStyle = '#2a1e3a'; g.fillRect(px - 6, py - 18, 12, 18); g.fillStyle = '#c07aff'; g.globalAlpha = 0.5 + Math.sin(t * 3) * 0.3; g.fillRect(px - 5, py - 17, 10, 1); g.fillRect(px - 5, py - 17, 1, 17); g.fillRect(px + 4, py - 17, 1, 17); g.globalAlpha = 1; drawText(g, '?', px, py - 13, '#e8d0ff', { align: 'center' }); }
     // gems, hearts, artifacts

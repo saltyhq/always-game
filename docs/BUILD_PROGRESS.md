@@ -45,7 +45,7 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 - [x] 28 Big Sal crane (THE CRANE: shadow-telegraphed crate drops; lure his car into a crate = long dizzy; THE CREW: rain + two one-hit thugs)
 - [x] 32 Storm lightning rods (THE RODS: marks near a rod snap onto it; both charged = arc drags the storm down; THE EYE: paired strikes)
 - [x] 36 Collapse vines (4 phases: HANDS, CORE, DUST (falling ruin + haze), ROOTS: cut both edge anchors within 3 s to open its heart)
-- [ ] D roadside hammocks
+- [x] D roadside hammocks: RD-1/RD-3/RD-2 each get one stretch with two PERFECTLY spaced trees (Joshua trees / redwoods / wind-bent cypress) and the orange hammock; spot auto-picked mid-level on flat open ground clear of pickups, plates, enemies, spawn and exit. Both stand under it for half a second -> hop in, sit, sway, full hearts, no damage, one line (per level), hop back out after ~4.6 s; once per level. Host decides, online via {e:'hammock'}; tests/roadside.mjs (solo x3 + online guest)
 - [x] 19 hammock summit sunset (+ brief skippable 'unpack the hammock' beat; 60-90 s total unless they linger): unpack (auto 5 s) -> one tap each to tie (no timing) -> both hold to settle -> 52 s sunset gold->rose->violet->stars over six ridges, camera pulls back 1.22->1.0 (offscreen buffer, nearest-neighbour, no seams), optional in-turn swings, music swell; linger as long as they like, tap (or 40 s) to head down. Tested solo (minis.mjs) + online (online-minis.mjs: per-phone knots, guest swing taps, guest finish)
 - [ ] 5 light teamwork kit (lever pairs, hold-while-cross, toss items across, call/response switches) where it fits
 - [ ] 4 20 22 27 29 31 34 35 path types (auto-scroll escape 7-1 done as one of them)
