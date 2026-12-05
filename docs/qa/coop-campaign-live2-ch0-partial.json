@@ -1,0 +1,400 @@
+{
+ "tag": "live2-ch0",
+ "url": "https://always-game.onrender.com/",
+ "at": "2026-12-05T07:20:20.716Z",
+ "records": [
+  {
+   "key": "0-0",
+   "type": "cut",
+   "id": "intro",
+   "forced": false,
+   "sec": 4.7
+  },
+  {
+   "key": "0-1",
+   "type": "level",
+   "id": "HUB-1",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-2",
+   "type": "cut",
+   "id": "walk_kiss",
+   "forced": false,
+   "sec": 4.7
+  },
+  {
+   "key": "0-3",
+   "type": "cut",
+   "id": "shooters",
+   "forced": false,
+   "sec": 4.6
+  },
+  {
+   "key": "0-4",
+   "type": "mini",
+   "id": "billiards",
+   "forced": false,
+   "sec": 54.1
+  },
+  {
+   "key": "0-5",
+   "type": "cut",
+   "id": "afterpool",
+   "forced": false,
+   "sec": 3.4
+  },
+  {
+   "key": "0-6",
+   "type": "level",
+   "id": "1-1",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s01:",
+   "type": "secret",
+   "id": "s01",
+   "forced": false,
+   "sec": 1.7
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-6",
+   "type": "level",
+   "id": "1-1",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-7",
+   "type": "cut",
+   "id": "stars",
+   "forced": false,
+   "sec": 4.2
+  },
+  {
+   "key": "0-8",
+   "type": "mini",
+   "id": "stars",
+   "forced": false,
+   "sec": 11.4
+  },
+  {
+   "key": "0-9",
+   "type": "cut",
+   "id": "frontstep",
+   "forced": false,
+   "sec": 5.1
+  },
+  {
+   "key": "0-10",
+   "type": "level",
+   "id": "1-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s02:",
+   "type": "secret",
+   "id": "s02",
+   "forced": false,
+   "sec": 1.7
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-10",
+   "type": "level",
+   "id": "1-2",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-11",
+   "type": "level",
+   "id": "1-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-12",
+   "type": "boss",
+   "id": "pigeon",
+   "forced": false,
+   "sec": 20.6
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-13",
+   "type": "cut",
+   "id": "ch1end",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "0-14",
+   "type": "cut",
+   "id": "brewhaha",
+   "forced": false,
+   "sec": 2.5
+  },
+  {
+   "key": "0-15",
+   "type": "mini",
+   "id": "comedy",
+   "forced": false,
+   "sec": 51.4
+  },
+  {
+   "key": "0-16",
+   "type": "cut",
+   "id": "brewhaha_after",
+   "forced": false,
+   "sec": 2.2
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "0-0",
+   "ms": 106
+  },
+  {
+   "key": "0-1",
+   "ms": 103
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-2",
+   "ms": 1
+  },
+  {
+   "key": "0-3",
+   "ms": 104
+  },
+  {
+   "key": "0-4",
+   "ms": 1
+  },
+  {
+   "key": "0-5",
+   "ms": 2
+  },
+  {
+   "key": "0-6",
+   "ms": 48
+  },
+  {
+   "key": "secret",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-6",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 103
+  },
+  {
+   "key": "0-7",
+   "ms": 1
+  },
+  {
+   "key": "0-8",
+   "ms": 107
+  },
+  {
+   "key": "0-9",
+   "ms": 1
+  },
+  {
+   "key": "0-10",
+   "ms": 106
+  },
+  {
+   "key": "secret",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-10",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 0
+  },
+  {
+   "key": "0-11",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 102
+  },
+  {
+   "key": "0-12",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 102
+  },
+  {
+   "key": "0-13",
+   "ms": 1
+  },
+  {
+   "key": "0-14",
+   "ms": 2
+  },
+  {
+   "key": "0-15",
+   "ms": 1
+  },
+  {
+   "key": "0-16",
+   "ms": 3
+  }
+ ],
+ "rttS": [
+  {
+   "h": 81,
+   "g": 75
+  },
+  {
+   "h": 81,
+   "g": 77
+  },
+  {
+   "h": 81,
+   "g": 76
+  },
+  {
+   "h": 80,
+   "g": 76
+  },
+  {
+   "h": 80,
+   "g": 77
+  },
+  {
+   "h": 81,
+   "g": 78
+  },
+  {
+   "h": 81,
+   "g": 76
+  },
+  {
+   "h": 81,
+   "g": 78
+  },
+  {
+   "h": 80,
+   "g": 77
+  },
+  {
+   "h": 80,
+   "g": 76
+  },
+  {
+   "h": 92,
+   "g": 79
+  },
+  {
+   "h": 96,
+   "g": 107
+  },
+  {
+   "h": 79,
+   "g": 104
+  },
+  {
+   "h": 82,
+   "g": 76
+  },
+  {
+   "h": 80,
+   "g": 74
+  },
+  {
+   "h": 85,
+   "g": 75
+  },
+  {
+   "h": 81,
+   "g": 75
+  },
+  {
+   "h": 81,
+   "g": 75
+  },
+  {
+   "h": 80,
+   "g": 76
+  },
+  {
+   "h": 82,
+   "g": 74
+  },
+  {
+   "h": 80,
+   "g": 75
+  }
+ ],
+ "lastKey": "1-0",
+ "checkpoint": "chapter-change"
+}
