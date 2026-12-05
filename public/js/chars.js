@@ -165,7 +165,7 @@ export function drawChibi(def, pose) {
   const ty = 12 + Math.round(bob * 0.5);
   if (def.style === 'sarah') { // jacket + striped tee + skirt
     px(g, def.shirt, cx - 4, ty, 8, 5); px(g, '#f4efe6', cx - 1, ty, 2, 4); px(g, '#3a5fa0', cx - 1, ty + 1, 2, 1); px(g, '#3a5fa0', cx - 1, ty + 3, 2, 1);
-    px(g, def.shirtD, cx - 4, ty + 4, 8, 1); px(g, def.pants, cx - 4, ty + 5, 8, 1);
+    px(g, def.shirtD, cx - 4, ty + 4, 8, 1); px(g, def.pants, cx - 5, ty + 5, 10, 1); px(g, def.pantsD, cx - 5, ty + 5, 1, 1); px(g, def.pantsD, cx + 4, ty + 5, 1, 1); // the skirt flares a pixel at the hips: a slightly rounder silhouette
   } else if (def.style === 'james') { // hoodie with pocket and strings
     px(g, def.shirt, cx - 4, ty, 8, 5); px(g, def.shirtL, cx - 4, ty, 8, 1); px(g, def.shirtD, cx - 2, ty + 3, 4, 1); px(g, '#f4efe6', cx - 1, ty + 1, 1, 2); px(g, '#f4efe6', cx + 1, ty + 1, 1, 1);
   } else {

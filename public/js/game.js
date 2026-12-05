@@ -184,7 +184,8 @@ export class LevelScene {
       if (p.vy && Math.floor(this.t * 6) !== Math.floor((this.t - dt) * 6)) Audio.sfx('ladder');
     } else {
       const icy = this.kit.onIce(p); const acc = ground ? (icy ? 240 : 1500) : 1000; const target = dir * RUN * (this.crowd ? this.crowd.mul(p) : 1) * (this.esc ? this.esc.mul(p) : 1) * this.kit.mul(p) * (icy ? 1.25 : 1);
-      if (p.vx < target) p.vx = Math.min(target, p.vx + acc * dt); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * dt);
+      if (p.bumpT > 0) p.bumpT -= dt; // a butt bump carries for a moment
+      else if (p.vx < target) p.vx = Math.min(target, p.vx + acc * dt); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * dt);
       if (this.wind) p.vx += this.wind * dt * (ground ? 2 : 4) * Math.sin(this.lt * 0.4 + 1) ;
       this.kit.force(p, dt, ground);
       p.vy = Math.min(MAXFALL * (this.grav < 1 ? 0.7 : 1), p.vy + G * this.grav * dt);
@@ -244,6 +245,7 @@ export class LevelScene {
       if (qOnMe) { this.doToss(q, p); p.lift = 0.35; p.pcool = 0.4; }
       else if (meOnQ) { p.vy = -TOSS; p.onGround = false; this.fx.burst('tossburst', p.x, p.y); Audio.sfx('toss'); p.pcool = 0.4; }
       else if (this.kit.any && this.kit.act(p)) { p.pcool = 0.35; }
+      else if (p.char === 'sarah' && !this.boss && q.state === 'ok' && Math.abs(q.rx - p.x) < PW + 5 && Math.abs(q.ry - p.y) < 5) { p.punch = 0.18; p.pcool = 0.5; this.doBump(q, p); }
       else { p.punch = 0.18; p.pcool = 0.3; Audio.sfx('whiff'); this.tryInteract(p); }
     }
     // animation state
@@ -328,6 +330,14 @@ export class LevelScene {
     if (this.owns(q.slot)) { q.vy = -TOSS; q.onGround = false; q.vx += by.face * 30; }
     else Net.send({ t: 'ev', e: 'toss', vx: by.face * 30 });
   }
+  // 38: Sarah's butt bump. Act while you're right next to him and he gets shoved off along the ground (handy for ledges)
+  doBump(q, by) {
+    const dir = Math.sign(q.rx - by.x) || -by.face; Audio.sfx('toss'); this.fx.burst('tossburst', (q.rx + by.x) / 2, q.ry - 6);
+    if (this.owns(q.slot)) this.recvBump({ vx: dir * 180 }, q); else Net.send({ t: 'ev', e: 'bump', vx: dir * 180 });
+    const st = this.app.progress.stats || (this.app.progress.stats = {}); st.bumps = (st.bumps || 0) + 1;
+    if (st.bumps === 1) this.app.toast([['sarah', 'Butt bump!'], ['james', 'Rude. Effective, but rude.']]);
+  }
+  recvBump(m, who) { const me = who || this.players[Net.isHost ? 0 : 1]; if (!me || me.state !== 'ok') return; me.vx = m.vx || 0; me.vy = -170; me.onGround = false; me.bumpT = 0.35; }
   // a boost from the partner's phone: resolved here, on the jumper's own phone, with a 250 ms grace window
   recvToss(m) {
     const me = this.players[Net.isHost ? 0 : 1]; if (!me || me.state !== 'ok') return;
@@ -704,6 +714,7 @@ export class LevelScene {
       if (m.g === 'ok' && me.state === 'bubble') { }
     } else if (m.t === 'ev') {
       if (m.e === 'toss') { this.recvToss(m); return; }
+      if (m.e === 'bump') { this.recvBump(m); return; }
       if (Net.isHost) this.onEvent(m);
       else this.onHostEvent(m);
     }

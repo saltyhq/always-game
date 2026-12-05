@@ -270,7 +270,10 @@ export function building(kind) {
     for (let i = 0; i < 26; i++) px(g, i % 3 ? '#c89048' : '#b07a38', 50 - i * 2 - 4, 6 + i, i * 4 + 8, 1);
     px(g, '#7a5a3a', 66, 0, 8, 16); px(g, '#5a4030', 66, 0, 8, 2);
     px(g, '#f4e8d0', 12, 32, 76, 46); px(g, '#d8c8a8', 12, 32, 76, 2);
-    for (const wx of [18, 64]) { px(g, '#6a4a2a', wx - 1, 41, 18, 16); px(g, '#ffd27a', wx, 42, 16, 14); px(g, '#ffefb0', wx + 2, 44, 4, 5); px(g, '#6a4a2a', wx + 7, 42, 2, 14); px(g, '#6a4a2a', wx, 48, 16, 2); px(g, '#8a5a3a', wx - 2, 56, 20, 3); px(g, '#e85a7a', wx, 53, 3, 3); px(g, '#ffd75e', wx + 6, 53, 3, 3); px(g, '#e85a7a', wx + 12, 53, 3, 3); }
+    for (const wx of [18, 64]) { px(g, '#6a4a2a', wx - 1, 41, 18, 16); px(g, '#ffd27a', wx, 42, 16, 14); px(g, '#ffefb0', wx + 2, 44, 4, 5); px(g, '#6a4a2a', wx + 7, 42, 2, 14); px(g, '#6a4a2a', wx, 48, 16, 2); px(g, '#8a5a3a', wx - 2, 56, 20, 3);
+      px(g, '#e8803a', wx, 42, 3, 14); px(g, '#e8803a', wx + 13, 42, 3, 14); px(g, '#c8602a', wx + 2, 42, 1, 14); px(g, '#c8602a', wx + 13, 42, 1, 14); px(g, '#e8803a', wx, 42, 16, 2); } // the orange curtains (same orange as the hammock)
+    px(g, '#e85a7a', 21, 53, 3, 3); px(g, '#ffd75e', 26, 53, 3, 3); // window-box flowers on the left sill
+    px(g, '#c8e0e8', 70, 51, 6, 5); px(g, '#a8c8d0', 70, 50, 6, 1); px(g, '#e85a7a', 71, 53, 1, 1); px(g, '#5ac8e8', 73, 52, 1, 1); px(g, '#ffd75e', 72, 54, 1, 1); px(g, '#a85ae8', 74, 54, 1, 1); // the hair-tie jar on the right sill
     px(g, '#5a7a4a', 42, 50, 16, 28); px(g, '#4a6a3a', 42, 50, 16, 2); px(g, '#ffd75e', 55, 64, 2, 2); px(g, '#e85a7a', 48, 54, 4, 4);
     px(g, '#8a6a4a', 2, 70, 3, 14); px(g, '#8a6a4a', 95, 70, 3, 14);
     for (let i = 0; i < 4; i++) { const x = 0 + i * 3; px(g, '#4a8a3a', x, 72 + (i % 2), 2, 12); px(g, '#e8402a', x, 74 + (i % 2) * 3, 3, 3); }
