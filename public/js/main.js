@@ -43,8 +43,7 @@ const app = window.app = {
     const params = new URLSearchParams(location.search); const room = params.get('room');
     if (room) { this.joinOnline(room.toUpperCase()); } else this.goto({ s: 'title' });
     this.last = performance.now(); this.acc = 0; this.lastFrameAt = this.last;
-    const loop = (t) => this.frame(t);
-    requestAnimationFrame(loop);
+    this._queue();
     // rAF stops or drops to a crawl when a phone is locked, the tab is backgrounded, or a browser throttles a hidden WebView.
     // A short interval keeps online games (and mini wall-clock ends) moving whenever the OS still lets timers run; when
     // the phone wakes, visibilitychange pumps a frame immediately so an overdue mini finishes instead of resuming mid-stall.
@@ -251,13 +250,15 @@ const app = window.app = {
   // ---------------- loop ----------------
   frame(now) {
     const t = now || performance.now();
-    if (this._inFrame) return;
-    if (this.lastFrameAt && t - this.lastFrameAt < 8) return;
+    // IMPORTANT: every exit path must keep the rAF chain alive. (Returning here without re-queuing used to kill the loop until the 200 ms
+    // pump revived it, and a revived frame could be rejected again by this same check: that ping-pong is the "3 fps while moving" bug.)
+    if (this._inFrame) { this._queue(); return; }
+    if (this.lastFrameAt && t - this.lastFrameAt < 4) { this._queue(); return; }
     this._inFrame = true; this.lastFrameAt = t;
     try {
       if (!this._fromPump) Perf.tickRaf(t);
       const T0 = performance.now();
-      let dt = Math.min(0.1, (t - this.last) / 1000); this.last = t; this.acc += dt;
+      let dt = Math.max(0, Math.min(0.1, (t - this.last) / 1000)); this.last = t; this.acc += dt;
       // fixed 60 Hz simulation: game speed never depends on the screen's refresh rate (120 Hz renders every 2nd callback, 30 Hz Low Power Mode runs 2 steps)
       const step = 1 / 60, eps = Perf.legacy ? 0 : 0.0008; let n = 0;
       while (this.acc >= step - eps && n < 5) { this.tick(step); this.acc -= step; n++; }
@@ -275,8 +276,9 @@ const app = window.app = {
         Perf.govern(t, (T2 - T0) / Math.max(1, n || 1));
       }
     } finally { this._inFrame = false; }
-    if (!this._rafQueued) { this._rafQueued = true; requestAnimationFrame((nt) => { this._rafQueued = false; this.frame(nt); }); }
+    this._queue();
   },
+  _queue() { if (!this._rafQueued) { this._rafQueued = true; requestAnimationFrame((nt) => { this._rafQueued = false; this.frame(nt); }); } },
   // Scene sync heartbeat: the host says which scene it is in (tiny hash) ~1.3x/s; a guest that has been somewhere else for >1.4 s asks for a resend.
   // This is what makes the guest follow EVERY host transition (skips, forced finishes, resyncs, lost packets, rejoin) without a stuck screen.
   descKey(d) { const s = JSON.stringify(d || null); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; },
