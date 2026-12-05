@@ -33,7 +33,7 @@ export const TRACKS = {
   boss_storm: 'the-descent',
 };
 
-// Jim + Sarah's two real songs (their own purchased files, dropped into public/audio/songs/, served only behind the
+// Jim + Sarah's real songs (their own purchased files, dropped into public/audio/songs/, served only behind the
 // password gate and never committed to git). Played through this engine like any music; if the file is missing the
 // scene falls back to the game's own soft theme. Tried as .m4a first, then .mp3.
 export const REAL_SONGS = {
@@ -41,6 +41,8 @@ export const REAL_SONGS = {
   simple: { file: 'simple-life', title: 'Give Me the Simple Life', artist: 'June Christy', fallback: 'ending', keep: true, loopFrom: 64, loopTo: 118, loopGain: 0.5 },
   overmy: { file: 'over-my-head', title: 'Over My Head (Cable Car)', artist: 'The Fray', fallback: 'fall' },
   // Jim's karaoke (instrumental) version, 4:06: the van-radio beat plays ~60-90 s of it, the whole song only if they stay on the sing-along line
+  // Jim's instrumental of D12's Purple Pills (5:07): ch2 level bed for 2-1 and 2-2, looped between its silences; picks up where it left off
+  purple: { file: 'purple-pills', title: 'Purple Pills (Instrumental)', artist: 'D12', fallback: 'ch2', loop: true, loopFrom: 1.75, loopTo: 303.3, resume: true },
   hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 75 },
 };
 
@@ -127,7 +129,7 @@ export const Audio = {
   ctx: null, master: null, mus: null, sfxG: null, ambG: null,
   musVol: 0.7, sfxVol: 0.75, ambVol: 0.45,
   musicOn: true, sfxOn: true,
-  cur: null, pending: null, buffers: new Map(), loading: new Map(),
+  cur: null, pending: null, buffers: new Map(), loading: new Map(), songResume: {},
   musSrc: null, musGain: null, musTimer: null, musToken: 0,
   ambSrc: null, ambGain: null, ambTimer: null, ambToken: 0, ambCur: null,
   musFilter: null, duckG: null, comp: null, shelf: null, limiter: null,
@@ -310,8 +312,9 @@ export const Audio = {
       // own bus: follows the music slider but skips the dialogue duck (cutscenes duck the score, not their song)
       if (!this.songBus) { this.songBus = c.createGain(); this.songBus.connect(this.shelf); } this.songBus.gain.value = this.musicOn ? this.musVol : 0;
       g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.8); g.connect(this.songBus);
-      const off = at ? Math.max(0, Math.min(buf.duration - 0.5, at() || 0)) : 0; const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.start(now, off);
-      this.songBuf = buf; this.songSrc = src; this.songGain = g; this.songT0 = now - off; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
+      const lpEnd = S.loop ? Math.min(S.loopTo || buf.duration, buf.duration) : 0; const off = at ? Math.max(0, Math.min(buf.duration - 0.5, at() || 0)) : S.loop ? ((S.resume && this.songResume[key]) || S.loopFrom || 0) : 0; const src = c.createBufferSource(); src.buffer = buf; src.connect(g);
+      if (S.loop) { src.loop = true; src.loopStart = S.loopFrom || 0; src.loopEnd = lpEnd; } src.start(now, off);
+      this.songBuf = buf; this.songSrc = src; this.songGain = g; this.songT0 = now - off; this.songLoopSpan = S.loop ? [S.loopFrom || 0, lpEnd] : null; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
       src.onended = (ev) => { if (this.songSrc !== ev.target) return;
         // held (ending cut -> credits): the song never runs out under the credits; it loops a soft middle stretch instead
         if (this.songHold && S.loopFrom != null) { const t = c.currentTime, lg = c.createGain(); lg.gain.setValueAtTime(0.0001, t); lg.gain.linearRampToValueAtTime(S.loopGain || 0.5, t + 2.5); lg.connect(this.songBus);
@@ -335,6 +338,7 @@ export const Audio = {
     this.songSrc = src; this.songGain = g; this.songT0 = now - t; },
   songElapsed() { return this.songSrc && this.ctx ? this.ctx.currentTime - this.songT0 : null; },
   stopSong(quiet, fade = 1.2) {
+    { const k = this.songKey, S = REAL_SONGS[k], sp = this.songLoopSpan; if (S && S.resume && sp && this.songSrc && this.ctx) { const t = this.ctx.currentTime - this.songT0, len = sp[1] - sp[0]; this.songResume[k] = t < sp[1] ? t : sp[0] + ((t - sp[0]) % len); } }
     const s = this.songSrc, g = this.songGain, c = this.ctx, had = !!s; this.songLooping = false; this.songSrc = null; this.songGain = null; this.songKey = null; this.songFallback = null;
     if (had) { this.songState = 'ended'; if (this.songRel) this.buffers.delete(this.songRel); }
     if (c && g) { const now = c.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now); g.gain.linearRampToValueAtTime(0.0001, now + fade); setTimeout(() => { try { s && s.stop(); } catch (e) {} }, fade * 1000 + 100); }

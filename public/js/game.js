@@ -892,7 +892,13 @@ export class LevelScene {
     const w = fr.width * sx, h = fr.height * sy;
     // shadow
     g.globalAlpha = 0.25; g.fillStyle = '#1a1220'; g.fillRect(x - 5, y, 10, 1); g.globalAlpha = 1;
-    g.drawImage(fr, Math.round(x - w / 2), Math.round(y - h + 1), Math.round(w), Math.round(h));
+    // ch2 Purple Pills nod: Sarah knows every word. Standing still, she bobs on the beat and little notes drift up (no lyrics, ever)
+    let rapY = 0;
+    if (this.cfg.song === 'purple' && p.char === 'sarah' && p.anim === 'idle' && p.onGround && p.state === 'ok') {
+      p.rapT = (p.rapT || 0) + 1 / 60;
+      if (p.rapT > 1.2 && (this.t % 14) < 9) { const beat = this.t * 1.5; rapY = (beat % 1) < 0.35 ? 1 : 0; if ((p.rapNote = (p.rapNote || 0) - 1 / 60) <= 0) { p.rapNote = 1.1 + Math.random() * 0.6; this.fx.burst('notes', p.x + p.face * 4, p.y - 26); } }
+    } else p.rapT = 0;
+    g.drawImage(fr, Math.round(x - w / 2), Math.round(y - h + 1 + rapY), Math.round(w), Math.round(h));
     // marker for which hero is mine (solo: controlled)
     if (p.char !== 'james' && p.skin && p.anim !== 'hurt') { const T2 = HAIR_TIES[p.skin]; if (T2) { const tx = x - p.face * 5 - 1, ty = Math.round(y - h + 7); g.fillStyle = T2.c1; g.fillRect(tx, ty, 3, 2); g.fillStyle = T2.c2; g.fillRect(tx + 1, ty, 1, 1); } }
     if (p.char === 'sarah' && p.anim !== 'hurt' && this.app.progress) {

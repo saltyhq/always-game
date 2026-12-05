@@ -79,6 +79,7 @@ Fairness on phones: every telegraph >= 0.6 s, hurtboxes never bigger than the sp
 ## Soundtrack (Jim's own songs; files live in public/audio/songs/, gitignored, served only behind the password gate)
 | Song | File | Where it plays |
 |---|---|---|
+| "Purple Pills" (instrumental) - D12 (5:07) | purple-pills.mp3 | Ch2 Cloud Nine level music for 2-1 Rooftop Haze and 2-2 Cloud Nine; loops 0:01.75-5:03.3 between its silences and picks up where it left off between the two levels (Paranoia keeps its boss music). Sarah knows every word: rooftop line "You know ALL the words?" / "Every single one." and an idle head-bob with music notes in those levels. No lyrics shown. Falls back to the ch2 theme if the file is missing |
 | "Over My Head (Cable Car)" - The Fray (3:56) | over-my-head.mp3 | Ch7 opening level 7-1, the auto-scroll escape; song clock = scroll clock, lands on the safe ledge in the last chorus |
 | "Hypotheticals" (instrumental) - Lake Street Dive | hypotheticals.mp3 | Ch9 road montage, van radio karaoke (tap to sing; fades ~75 s after you move on) |
 | "Give Me the Simple Life" - June Christy (2:16) | simple-life.mp3 | Ch10 cottage dinner, needle drop; plays through dinner into the credits (soft loop if a slow table outlasts it) |

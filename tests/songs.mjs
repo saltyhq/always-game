@@ -11,8 +11,8 @@ const toLine = (pg, pred) => pg.evaluate((src) => { const f = new Function('l', 
 const p = await mk('solo', { width: 956, height: 440 }); await p.goto(url); await p.waitForTimeout(600); await expose(p);
 await p.evaluate(() => { localStorage.clear(); app.mode = 'solo'; app.chars = ['james', 'sarah']; app.loadProgress(); AU.unlock(); });
 // files are served (locally, gate off)
-const heads = await p.evaluate(async () => Promise.all(['simple-life.mp3', 'hypotheticals.mp3', 'over-my-head.mp3'].map(async f => (await fetch('audio/songs/' + f)).status)));
-ok('all three soundtrack files are served', heads.length === 3 && heads.every(s => s === 200), heads.join(','));
+const heads = await p.evaluate(async () => Promise.all(['simple-life.mp3', 'hypotheticals.mp3', 'over-my-head.mp3', 'purple-pills.mp3'].map(async f => (await fetch('audio/songs/' + f)).status)));
+ok('all four soundtrack files are served', heads.length === 4 && heads.every(s => s === 200), heads.join(','));
 const om = await p.evaluate(async () => { const { REAL_SONGS } = await import('./js/audio.js'); return REAL_SONGS.overmy; });
 ok('Over My Head is registered (ch7 escape; tests/escape.mjs covers the run)', om && om.file === 'over-my-head' && om.fallback === 'fall', JSON.stringify(om));
 // fallback when a file is missing
@@ -74,5 +74,26 @@ const gb = await guest.evaluate(() => { const c = document.querySelector('canvas
 const hs0 = await host.evaluate(() => app.scene.sang || 0);
 await guest.touchscreen.tap(gb.x + gb.w * 0.4, gb.y + gb.h * 0.6); await host.waitForTimeout(400);
 ok('online: the guest sings and the host sees it', await host.evaluate(() => app.scene.sang || 0) > hs0 && await host.evaluate(() => app.scene.panel && !!app.scene.panel.karaoke));
+// Ch2 Purple Pills: level music for 2-1 and 2-2, loops, resumes between the levels, Paranoia keeps boss music, fallback ch2
+await p.evaluate(() => AU.stopSong(true, 0.05));
+const startStep = (pg, id) => pg.evaluate(async (id) => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[1] === id); if (si >= 0) { app.startStep(ci, si); return true; } } return false; }, id);
+await startStep(p, '2-1'); await p.waitForFunction(() => AU.songState === 'playing' && AU.songKey === 'purple', null, { timeout: 20000 }).catch(() => {});
+const pp = await p.evaluate(() => ({ key: AU.songKey, st: AU.songState, loop: !!(AU.songSrc && AU.songSrc.loop), ls: AU.songSrc && +AU.songSrc.loopStart.toFixed(2), le: AU.songSrc && +AU.songSrc.loopEnd.toFixed(1), dur: Math.round(AU.songDur) }));
+ok('2-1 plays Purple Pills as looping level music (5:07 file)', pp.key === 'purple' && pp.st === 'playing' && pp.loop && pp.ls === 1.75 && pp.le === 303.3 && pp.dur >= 300, JSON.stringify(pp));
+await p.evaluate(() => { const s = app.scene, sa = s.players[1]; sa.vx = 0; s.ctrl = 0; }); await p.waitForTimeout(3500);
+const bob = await p.evaluate(() => ({ rapT: app.scene.players[1].rapT || 0, notes: app.scene.fx.p.filter(q => q.kind === 4).length }));
+ok('Sarah bobs along when idle in ch2 (music notes, no lyrics)', bob.rapT > 1.2, JSON.stringify(bob));
+await p.evaluate(() => { AU.songT0 -= 40; }); // pretend 40 s in
+await p.evaluate(() => app.goto({ s: 'results', d: {} })).catch(() => {}); await p.evaluate(() => AU.play('mini')); await p.waitForTimeout(600);
+const saved = await p.evaluate(() => AU.songResume.purple || 0);
+ok('leaving 2-1 remembers the spot', saved > 30, String(saved));
+await startStep(p, '2-2'); await p.waitForFunction(() => AU.songState === 'playing' && AU.songKey === 'purple', null, { timeout: 20000 }).catch(() => {});
+const res2 = await p.evaluate(() => ({ key: AU.songKey, pos: AU.ctx.currentTime - AU.songT0 }));
+ok('2-2 picks Purple Pills up where 2-1 left off', res2.key === 'purple' && res2.pos > 30, JSON.stringify(res2));
+await startStep(p, 'paranoia'); await p.waitForTimeout(3200);
+ok('Paranoia keeps its own boss music', await p.evaluate(() => AU.songKey !== 'purple' && AU.cur && !String(AU.cur).startsWith('song:')), await p.evaluate(() => String(AU.cur)));
+const fb2 = await p.evaluate(async () => { const { REAL_SONGS } = await import('./js/audio.js'); const f = REAL_SONGS.purple.file; REAL_SONGS.purple.file = 'nope-missing'; AU.stopSong(true, 0.05); const r = await AU.playSong('purple'); REAL_SONGS.purple.file = f; return { r, cur: AU.cur }; });
+ok('missing Purple Pills falls back to the ch2 theme', fb2.r === false && fb2.cur === 'ch2', JSON.stringify(fb2));
+ok('rooftop: "You know ALL the words?" / "Every single one."', await p.evaluate(async () => { const { SCENES } = await import('./js/story.js'); const l = SCENES.rooftop.lines; const i = l.findIndex(x => x.text === 'You know ALL the words?'); return i >= 0 && l[i + 1].text === 'Every single one.'; }));
 ok('no page errors', !errs.length, errs.join(' | '));
 console.log(fails ? 'SOME FAIL' : 'ALL PASS'); await b.close();
