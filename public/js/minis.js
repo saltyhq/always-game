@@ -1225,38 +1225,57 @@ function undies(app, who) { if (UW.has(who)) return UW.get(who); let S;
 function drawSet(g, S, pose, x, y, flip, t, fps = 6) { if (!S) return; const A = S[pose] || S.idle; const f0 = A[Math.floor(t * fps) % A.length]; const f = Array.isArray(f0) ? (flip ? f0[1] || f0[0] : f0[0]) : f0; g.drawImage(f, Math.round(x - f.width / 2), Math.round(y - f.height)); }
 function birdV(g, x, y, t, c = '#2a1e3a') { const w = Math.round(Math.sin(t * 8) * 1.5); g.fillStyle = c; g.fillRect(x - 3, y - w, 1, 1); g.fillRect(x - 2, y - w + 1, 1, 1); g.fillRect(x - 1, y + 1, 2, 1); g.fillRect(x + 1, y - w + 1, 1, 1); g.fillRect(x + 2, y - w, 1, 1); }
 
-// ---------------------------------------------------------------- The Orange Hammock: each phone ties ITS end (timed knots), both pull taut together, then alternate taps to swing while the sun goes down
+// ---------------------------------------------------------------- The Orange Hammock (item 19, no fail states): UNPACK (skippable: each phone
+// tugs its end out of the bag), TIE (one tap each, the knot wraps itself), SETTLE (both hold to sink in together), then the SUNSET: the camera
+// slowly pulls back over six ridges while the sky goes orange -> pink -> purple; tapping in turns swings the hammock (optional, never required).
+// ~60-90 s; when the first star is out they can linger as long as they like and tap when ready to head down.
 const HAMMOCK = '#ff8a3a', HAMMOCKD = '#d8642a', HAMMOCKL = '#ffb070'; // orange by request: their real hammock
+const SUNSET_SEC = 52;
 class Hammock extends Duo {
-  init() { this.stage = 'tie'; this.knots = [0, 0]; this.slip = [0, 0]; this.taut = 0; this.amp = 0; this.ang = 0; this.angV = 0; this.last = -1; this.syncs = 0; this.sun = 0; this.climbT = 0; this.flash = null; this.firstStar = false; }
-  mark(i) { return (Math.sin(this.pt * (2.1 + i * 0.37) + i) + 1) / 2; }
+  init() { this.stage = 'unpack'; this.unp = [0, 0]; this.knots = [0, 0]; this.tieT = [0, 0]; this.slip = [0, 0]; this.taut = 0; this.amp = 0; this.ang = 0; this.last = -1; this.syncs = 0; this.sun = 0; this.climbT = 0; this.flash = null; this.firstStar = false; this.stT = 0; this.linger = 0; this.done = false; }
   local(inp) { const ev = []; const me = this.me;
-    if (this.stage === 'tie' && inp.n && this.knots[me] < 4) { const good = Math.abs(this.mark(me) - 0.5) < 0.13; ev.push(good ? 'k1' : 'k0'); Audio.sfx(good ? 'knot' : 'whiff'); if (good) this.flashK = { i: me, t: 0.4 }; }
+    if (this.stage === 'unpack' && inp.n && this.unp[me] < 1) { ev.push('u'); Audio.sfx('swoosh'); }
+    if (this.stage === 'tie' && inp.n && this.knots[me] < 4 && this.tieT[me] <= 0) { ev.push('k1'); Audio.sfx('knot'); this.flashK = { i: me, t: 0.4 }; }
     if (this.stage === 'swing' && inp.n) { ev.push('p'); Audio.sfx('swoosh'); }
+    if (this.stage === 'linger' && inp.n) ev.push('go');
     return { n: inp.n, ev, h: inp.h }; }
   ai(dt) { const th = this.them, ev = []; this.aiT = (this.aiT || 0) + dt;
-    if (this.stage === 'tie' && this.knots[th] < 4 && Math.abs(this.mark(th) - 0.5) < 0.06 && this.aiT > 0.5) { this.aiT = 0; ev.push(Math.random() < 0.85 ? 'k1' : 'k0'); }
+    if (this.stage === 'unpack' && this.unp[th] < 1 && this.aiT > 0.9) { this.aiT = 0; ev.push('u'); }
+    if (this.stage === 'tie' && this.knots[th] < 4 && this.tieT[th] <= 0 && this.aiT > 0.8) { this.aiT = 0; ev.push('k1'); }
     if (this.stage === 'swing' && this.last === this.me && this.aiT > 0.45) { this.aiT = 0; ev.push('p'); }
-    if (this.stage === 'swing' && this.last !== this.me && this.last !== th && this.aiT > 1.2) { this.aiT = 0; ev.push('p'); }
-    return { ev, h: this.stage === 'pull' ? (this.inHold ? true : Math.random() < 0.97) : false }; }
+    if (this.stage === 'swing' && this.last !== this.me && this.last !== th && this.aiT > 1.6) { this.aiT = 0; ev.push('p'); }
+    return { ev, h: this.stage === 'settle' ? (this.inHold ? true : Math.random() < 0.97) : false }; }
   sim(dt, ins) {
-    if (this.stage === 'tie') { for (const i of [0, 1]) for (const e of ins[i].ev || []) { if (e === 'k1' && this.knots[i] < 4) { this.knots[i]++; if (i !== this.me) Audio.sfx('knot'); } if (e === 'k0') this.slip[i] = 0.6; }
-      for (const i of [0, 1]) this.slip[i] = Math.max(0, this.slip[i] - dt);
-      if (this.knots[0] >= 4 && this.knots[1] >= 4) { this.stage = 'pull'; Audio.sfx('confirm'); this.flash = { s: 'BOTH ENDS TIED! NOW PULL IT TAUT - HOLD TOGETHER', t: 2.2 }; } }
-    else if (this.stage === 'pull') { const both = !!ins[0].h && !!ins[1].h; this.inHold = !!ins[this.me].h; this.taut = clamp(this.taut + (both ? 0.42 : -0.5) * dt, 0, 1); if (both && Math.random() < dt * 4) Audio.sfx('creak');
-      if (this.taut >= 1) { this.stage = 'climb'; this.climbT = 0; Audio.sfx('clear'); this.flash = { s: 'PERFECT. CLIMB IN...', t: 1.6 }; } }
-    else if (this.stage === 'climb') { this.climbT += dt; if (this.climbT > 2) { this.stage = 'swing'; this.flash = { s: 'TAKE TURNS TAPPING TO SWING', t: 2.2 }; } }
+    this.stT += dt;
+    if (this.stage === 'unpack') { for (const i of [0, 1]) for (const e of ins[i].ev || []) if (e === 'u') this.unp[i] = 1;
+      // skippable: it unpacks itself after a few seconds either way
+      if ((this.unp[0] && this.unp[1]) || this.stT > 5) { this.stage = 'tie'; this.stT = 0; this.flash = { s: 'TIE YOUR END: ONE TAP', t: 2 }; } }
+    else if (this.stage === 'tie') { for (const i of [0, 1]) { for (const e of ins[i].ev || []) if (e === 'k1' && this.knots[i] < 4 && this.tieT[i] <= 0) { this.tieT[i] = 1; if (i !== this.me) Audio.sfx('knot'); }
+        if (this.tieT[i] > 0) { this.tieT[i] -= dt; this.knots[i] = Math.min(4, Math.floor((1 - Math.max(0, this.tieT[i])) * 4.99)); if (this.tieT[i] <= 0) this.knots[i] = 4; } }
+      if (this.knots[0] >= 4 && this.knots[1] >= 4) { this.stage = 'settle'; this.stT = 0; Audio.sfx('confirm'); this.flash = { s: 'BOTH ENDS TIED. NOW BOTH HOLD TO SETTLE IN', t: 2.2 }; } }
+    else if (this.stage === 'settle') { const both = !!ins[0].h && !!ins[1].h; this.inHold = !!ins[this.me].h; this.taut = clamp(this.taut + (both ? 0.5 : -0.25) * dt, 0, 1); if (both && Math.random() < dt * 3) Audio.sfx('creak');
+      if (this.taut >= 1) { this.stage = 'climb'; this.climbT = 0; Audio.sfx('clear'); } }
+    else if (this.stage === 'climb') { this.climbT += dt; if (this.climbT > 2) { this.stage = 'swing'; this.stT = 0; this.flash = { s: 'TAP IN TURNS TO SWING. OR JUST WATCH.', t: 2.6 }; } }
     else if (this.stage === 'swing') {
-      for (const i of [0, 1]) for (const e of ins[i].ev || []) if (e === 'p') { if (this.last !== i) { this.amp = Math.min(1, this.amp + 0.09); this.syncs++; } else this.amp = Math.max(0, this.amp - 0.06); this.last = i; }
-      this.amp = Math.max(0, this.amp - dt * 0.03); this.sun = Math.min(1, this.sun + dt * (0.018 + this.amp * 0.022));
-      if (this.sun >= 1) this.finish({ title: 'Always.', text: 'The sun went down over the whole valley. Neither of them said a word for a long time. ' + this.syncs + ' swings in sync. The orange hammock goes everywhere with them now.', key: this.def.key }); }
+      for (const i of [0, 1]) for (const e of ins[i].ev || []) if (e === 'p') { if (this.last !== i) { this.amp = Math.min(1, this.amp + 0.09); this.syncs++; } else this.amp = Math.max(0, this.amp - 0.04); this.last = i; }
+      this.amp = Math.max(0, this.amp - dt * 0.03); this.sun = Math.min(1, this.sun + dt / SUNSET_SEC * (1 + this.amp * 0.25));
+      if (this.sun >= 1) { this.stage = 'linger'; this.stT = 0; } }
+    else if (this.stage === 'linger') { this.linger += dt;
+      if (!this.done && ((ins[0].ev || []).includes('go') || (ins[1].ev || []).includes('go') || this.linger > 40)) { this.done = true;
+        this.finish({ title: 'Always.', text: 'The sun went down behind six ridges, one at a time. Neither of them said a word for a long time.' + (this.syncs ? ' ' + this.syncs + ' swings in sync.' : '') + ' The orange hammock goes everywhere with them now.', key: this.def.key }); } }
     this.ang = Math.sin(this.t * 1.6) * this.amp * 0.5;
   }
-  after(dt) { if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; } if (this.flashK) { this.flashK.t -= dt; if (this.flashK.t <= 0) this.flashK = null; } if (!this.host) this.ang = Math.sin(this.t * 1.6) * this.amp * 0.5; if (this.sun > 0.85 && !this.firstStar) { this.firstStar = true; Audio.sfx('twinkle'); } }
-  pack() { return [this.stage, this.knots[0], this.knots[1], +this.taut.toFixed(2), +this.amp.toFixed(2), +this.sun.toFixed(3), this.last, this.syncs, +this.slip[0].toFixed(2), +this.slip[1].toFixed(2), +this.climbT.toFixed(2), this.flash ? this.flash.s : 0]; }
-  unpack(d) { if (!d.length) return; const prevK = this.knots.slice(); [this.stage, this.knots[0], this.knots[1], this.taut, this.amp, this.sun, this.last, this.syncs, this.slip[0], this.slip[1], this.climbT] = d; if (this.knots[this.them] > prevK[this.them]) Audio.sfx('knot'); if (d[11] && (!this.flash || this.flash.s !== d[11])) this.flash = { s: d[11], t: 2 }; }
+  after(dt) { if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; } if (this.flashK) { this.flashK.t -= dt; if (this.flashK.t <= 0) this.flashK = null; } if (!this.host) { this.ang = Math.sin(this.t * 1.6) * this.amp * 0.5; for (const i of [0, 1]) if (this.tieT[i] > 0) this.tieT[i] -= dt; } if (this.sun > 0.8 && !this.firstStar) { this.firstStar = true; Audio.sfx('twinkle'); }
+    // the music swells as the last of the sun goes
+    if (this.sun > 0.6 && !this.swelled) { this.swelled = true; Audio.swell && Audio.swell(1.3, 6); } }
+  pack() { return [this.stage, this.knots[0], this.knots[1], +this.taut.toFixed(2), +this.amp.toFixed(2), +this.sun.toFixed(3), this.last, this.syncs, this.unp[0], this.unp[1], +this.climbT.toFixed(2), this.flash ? this.flash.s : 0, +this.tieT[0].toFixed(2), +this.tieT[1].toFixed(2)]; }
+  unpack(d) { if (!d.length) return; const prevK = this.knots.slice(); [this.stage, this.knots[0], this.knots[1], this.taut, this.amp, this.sun, this.last, this.syncs, this.unp[0], this.unp[1], this.climbT] = d; this.tieT[0] = d[12] || 0; this.tieT[1] = d[13] || 0; if (this.knots[this.them] > prevK[this.them] && prevK[this.them] === 0) Audio.sfx('knot'); if (d[11] && (!this.flash || this.flash.s !== d[11])) this.flash = { s: d[11], t: 2 }; }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, t = this.t, s = this.safe, k = this.sun;
+    const ease = u => u * u * (3 - 2 * u), zoom = this.stage === 'swing' || this.stage === 'linger' ? 1 + 0.22 * (1 - ease(k)) : 1.22, zx = VW / 2, zy = VH - 50;
+    // draw the world 1:1 into an offscreen buffer, then blow it up nearest-neighbour: a fractional ctx.scale leaves seams between pixel columns
+    if (!this._buf || this._buf.width !== VW || this._buf.height !== VH) { this._buf = document.createElement('canvas'); this._buf.width = VW; this._buf.height = VH; this._bg = this._buf.getContext('2d'); this._bg.imageSmoothingEnabled = false; }
+    const G = g; g = this._bg; g.clearRect(0, 0, VW, VH);
     // layered sky: day gold -> rose -> violet -> night, dithered bands
     const lerp = (a, b, u) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const c = [16, 8, 0].map(sh => Math.round(((pa >> sh) & 255) * (1 - u) + ((pb >> sh) & 255) * u)); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
     const top = k < 0.5 ? lerp('#6a7ac8', '#4a3a8a', k * 2) : lerp('#4a3a8a', '#141432', (k - 0.5) * 2), mid = k < 0.5 ? lerp('#ffb88a', '#e8687a', k * 2) : lerp('#e8687a', '#3a2a5a', (k - 0.5) * 2), bot = k < 0.5 ? lerp('#ffe0a0', '#ffa060', k * 2) : lerp('#ffa060', '#6a3a5a', (k - 0.5) * 2);
@@ -1269,29 +1288,34 @@ class Hammock extends Duo {
     for (let i = 0; i < 5; i++) { const bx = ((t * (10 + i * 3) + i * 90) % (VW + 60)) - 30, by = VH * 0.2 + i * 7 + Math.sin(t + i) * 3; if (k < 0.9) birdV(g, Math.round(bx), Math.round(by), t + i, k > 0.5 ? '#2a1e3a' : '#5a3a5a'); }
     // ridges (far -> near), tinted by dusk
     const ridge = (base, amp, f, col, seed) => { g.fillStyle = col; for (let x = 0; x < VW; x += 2) { const h = base + Math.sin(x * f + seed) * amp + Math.sin(x * f * 2.7 + seed * 2) * amp * 0.4; g.fillRect(x, Math.round(h), 2, VH - Math.round(h)); } };
-    ridge(VH * 0.62, 10, 0.012, lerp('#a888c0', '#3a2a58', k), 1); ridge(VH * 0.7, 8, 0.02, lerp('#7a6a9a', '#2a2048', k), 3); ridge(VH * 0.78, 6, 0.03, lerp('#5a5a7a', '#1e1a34', k), 5);
+    // six ridges, far -> near; the sun drops behind them one at a time
+    const RC = [['#c8a8c8', '#4a3468'], ['#b098c0', '#3e2e60'], ['#9a88b0', '#342858'], ['#8478a0', '#2c224e'], ['#6e6890', '#241c44'], ['#5a5a7a', '#1e1a34']];
+    RC.forEach(([c0, c1], i) => ridge(VH * (0.5 + i * 0.056), 10 - i, 0.01 + i * 0.004, lerp(c0, c1, k), 1 + i * 2));
     // summit rock + two trees
     const gy = VH - 22; g.fillStyle = lerp('#6a5a5a', '#2a2230', k); g.fillRect(0, gy, VW, VH - gy); g.fillStyle = lerp('#8a7a6a', '#3a3040', k); for (let x = 0; x < VW; x += 6) g.fillRect(x, gy, 4, 2);
     const tx = [Math.round(VW * 0.24), Math.round(VW * 0.76)]; for (const x of tx) { g.fillStyle = lerp('#5a3a28', '#22161a', k); g.fillRect(x - 3, gy - 70, 6, 70); g.fillStyle = lerp('#3e6a4a', '#1a2a2a', k); disc(g, x, gy - 78, 18, g.fillStyle); disc(g, x - 12, gy - 66, 11, g.fillStyle); disc(g, x + 12, gy - 68, 11, g.fillStyle); g.fillStyle = lerp('#5a8a5a', '#22343a', k); disc(g, x - 4, gy - 84, 8, g.fillStyle); }
     // the hammock
     const ay = gy - 46, tied = [this.knots[0] >= 4, this.knots[1] >= 4];
-    const sag = this.stage === 'tie' ? 34 : this.stage === 'pull' ? 30 - this.taut * 8 : 24;
+    const sag = this.stage === 'tie' || this.stage === 'unpack' ? 34 : this.stage === 'settle' ? 30 - this.taut * 8 : 24;
     const ax = tx[0] + 4, bx2 = tx[1] - 4, sw = this.ang * 12;
-    for (const i of [0, 1]) { const x = i ? bx2 : ax; g.fillStyle = '#e8dcc4'; for (let w = 0; w < (this.stage === 'tie' ? this.knots[i] : 4); w++) g.fillRect(x - 3, ay - 2 + w * 2, 6, 1); if (this.flashK && this.flashK.i === i) { g.fillStyle = '#ffffff'; g.fillRect(x - 4, ay - 4, 8, 1); } }
-    if (tied[0] || tied[1] || this.stage !== 'tie') { const L = tied[0] || this.stage !== 'tie', R = tied[1] || this.stage !== 'tie';
-      for (let x = ax; x <= bx2; x++) { const u = (x - ax) / (bx2 - ax); let y = ay + Math.sin(u * Math.PI) * sag; if (!L) y = Math.max(y, ay + (1 - u) * 60); if (!R) y = Math.max(y, ay + u * 60); const off = Math.sin(u * Math.PI) * sw; g.fillStyle = HAMMOCKD; g.fillRect(Math.round(x + off), Math.round(y + 2), 1, 2); g.fillStyle = HAMMOCK; g.fillRect(Math.round(x + off), Math.round(y - 2), 1, 4); if (x % 5 === 0) { g.fillStyle = HAMMOCKL; g.fillRect(Math.round(x + off), Math.round(y - 2), 1, 1); } } }
+    for (const i of [0, 1]) { const x = i ? bx2 : ax; g.fillStyle = '#e8dcc4'; for (let w = 0; w < (this.stage === 'tie' || this.stage === 'unpack' ? this.knots[i] : 4); w++) g.fillRect(x - 3, ay - 2 + w * 2, 6, 1); if (this.flashK && this.flashK.i === i) { g.fillStyle = '#ffffff'; g.fillRect(x - 4, ay - 4, 8, 1); } }
+    const loose = this.stage === 'tie' || this.stage === 'unpack';
+    if (tied[0] || tied[1] || !loose) { const L = tied[0] || !loose, R = tied[1] || !loose;
+      for (let x = ax; x <= bx2; x++) { const u = (x - ax) / (bx2 - ax); let y = ay + Math.sin(u * Math.PI) * sag; if (!L) y = Math.max(y, ay + (1 - u) * 60); if (!R) y = Math.max(y, ay + u * 60); y = Math.min(y, gy - 3); const off = Math.sin(u * Math.PI) * sw; g.fillStyle = HAMMOCKD; g.fillRect(Math.round(x + off), Math.round(y + 2), 1, 2); g.fillStyle = HAMMOCK; g.fillRect(Math.round(x + off), Math.round(y - 2), 1, 4); if (x % 5 === 0) { g.fillStyle = HAMMOCKL; g.fillRect(Math.round(x + off), Math.round(y - 2), 1, 1); } } }
     else { for (let i = 0; i < 2; i++) { const x = i ? bx2 - 20 : ax + 4; g.fillStyle = HAMMOCK; g.fillRect(x, gy - 4, 18, 4); g.fillStyle = HAMMOCKD; g.fillRect(x, gy - 1, 18, 1); } }
     // the two of them
     const midX = (ax + bx2) / 2 + sw, midY = ay + sag;
-    if (this.stage === 'swing' || (this.stage === 'climb' && this.climbT > 1)) { this.hero(g, 0, 'sit', midX - 7, midY + 2, false, 2); this.hero(g, 1, 'sit', midX + 7, midY + 2, true, 2); if (this.amp > 0.6 && Math.floor(t * 2) % 3 === 0) { g.fillStyle = '#ff9ac8'; g.fillRect(Math.round(midX) - 1, Math.round(midY - 22 - (t * 6) % 8), 3, 2); } }
+    if (this.stage === 'swing' || this.stage === 'linger' || (this.stage === 'climb' && this.climbT > 1)) { this.hero(g, 0, 'sit', midX - 7, midY + 2, false, 2); this.hero(g, 1, 'sit', midX + 7, midY + 2, true, 2); if (this.amp > 0.6 && Math.floor(t * 2) % 3 === 0) { g.fillStyle = '#ff9ac8'; g.fillRect(Math.round(midX) - 1, Math.round(midY - 22 - (t * 6) % 8), 3, 2); } }
     else if (this.stage === 'climb') { this.hero(g, 0, 'jump', midX - 14 + this.climbT * 7, gy - this.climbT * 20, false); this.hero(g, 1, 'jump', midX + 14 - this.climbT * 7, gy - this.climbT * 20, true); }
-    else { this.hero(g, 0, this.stage === 'pull' ? 'punch' : 'idle', ax + 12, gy, true, 3); this.hero(g, 1, this.stage === 'pull' ? 'punch' : 'idle', bx2 - 12, gy, false, 3); }
+    else { this.hero(g, 0, this.stage === 'settle' ? 'punch' : 'idle', ax + 12, gy, true, 3); this.hero(g, 1, this.stage === 'settle' ? 'punch' : 'idle', bx2 - 12, gy, false, 3); }
+    g = G; g.save(); g.imageSmoothingEnabled = false; const sw2 = VW / zoom, sh2 = VH / zoom; g.drawImage(this._buf, zx - zx / zoom, zy - zy / zoom, sw2, sh2, 0, 0, VW, VH); g.restore();
     if (this.phase !== 'play') return;
     // UI per stage
-    if (this.stage === 'tie') { for (const i of [0, 1]) { const x = i ? Math.round(VW * 0.62) : Math.round(VW * 0.06), w = Math.round(VW * 0.32), y = VH - s.b - 16; box(g, x, y, w, 9, '#2a1e3a', '#4a3a66'); g.fillStyle = GOLD; g.fillRect(x + Math.round(w * 0.37), y, Math.round(w * 0.26), 9); g.fillStyle = this.slip[i] > 0 ? '#ff6a6a' : CREAM; g.fillRect(x + Math.round(this.mark(i) * (w - 3)), y - 2, 3, 13); drawText(g, this.name(i).toUpperCase() + (i === this.me && this.online ? ' (YOU)' : '') + ' ' + this.knots[i] + '/4 KNOTS', x + w / 2, y - 10, i === this.me ? GOLD : CREAM, { align: 'center', outline: INK }); }
-      drawText(g, 'TIE YOUR END: TAP WHEN THE MARKER IS IN THE GOLD', VW / 2, s.t + 15, CREAM, { align: 'center', outline: INK }); }
-    if (this.stage === 'pull') { const w = 120, x = Math.round(VW / 2 - w / 2), y = VH - s.b - 16; box(g, x, y, w, 8); g.fillStyle = HAMMOCK; g.fillRect(x, y, Math.round(w * this.taut), 8); drawText(g, 'BOTH HOLD THE SCREEN TO PULL IT TAUT', VW / 2, s.t + 15, CREAM, { align: 'center', outline: INK }); }
-    if (this.stage === 'swing') { const w = 120, x = Math.round(VW / 2 - w / 2), y = VH - s.b - 12; box(g, x, y, w, 5); g.fillStyle = GOLD; g.fillRect(x, y, Math.round(w * this.amp), 5); const turn = this.last === 0 ? 1 : this.last === 1 ? 0 : -1; drawText(g, turn < 0 ? 'TAKE TURNS TAPPING' : (turn === this.me || !this.online ? (this.online ? 'YOUR PUSH!' : this.name(turn).toUpperCase() + '\'S PUSH') : this.name(turn).toUpperCase() + '\'S PUSH...'), VW / 2, s.t + 15, CREAM, { align: 'center', outline: INK }); }
+    if (this.stage === 'unpack') drawText(g, 'TAP TO TUG YOUR END OUT OF THE BAG', VW / 2, s.t + 15, CREAM, { align: 'center', outline: INK });
+    if (this.stage === 'tie') { drawText(g, this.knots[this.me] >= 4 && this.online ? 'TIED. WAITING ON ' + this.name(this.them).toUpperCase() + '...' : 'TAP ONCE TO TIE YOUR END', VW / 2, s.t + 15, CREAM, { align: 'center', outline: INK }); }
+    if (this.stage === 'settle') { const w = 120, x = Math.round(VW / 2 - w / 2), y = VH - s.b - 16; box(g, x, y, w, 8); g.fillStyle = HAMMOCK; g.fillRect(x, y, Math.round(w * this.taut), 8); drawText(g, 'BOTH HOLD THE SCREEN TO SETTLE IN', VW / 2, s.t + 15, CREAM, { align: 'center', outline: INK }); }
+    if (this.stage === 'swing' && this.stT < 14) { const turn = this.last === 0 ? 1 : this.last === 1 ? 0 : -1; g.globalAlpha = clamp((14 - this.stT) / 3, 0, 1); drawText(g, turn < 0 ? 'TAP IN TURNS TO SWING (OR JUST WATCH)' : (turn === this.me || !this.online ? (this.online ? 'YOUR PUSH' : this.name(turn).toUpperCase() + '\'S PUSH') : this.name(turn).toUpperCase() + '\'S PUSH'), VW / 2, VH - s.b - 12, CREAM, { align: 'center', outline: INK }); g.globalAlpha = 1; }
+    if (this.stage === 'linger' && this.linger > 3) { g.globalAlpha = clamp((this.linger - 3) / 2, 0, 0.85); drawText(g, 'stay as long as you like.  tap when you\'re ready to head down', VW / 2, VH - s.b - 12, '#d8c8e8', { align: 'center' }); g.globalAlpha = 1; }
     if (this.flash) drawText(g, this.flash.s, VW / 2, VH * 0.42, GOLD, { align: 'center', outline: INK });
   }
 }
@@ -1941,7 +1965,7 @@ export const DEFS = {
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
   zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Tilt or tap left and right to keep your balance.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
   spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'kitchen', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
-  hammock: { cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 240, how: ['Two trees. One orange hammock. One end each.', 'TIE: each phone ties its own end. Tap when the marker hits the gold. 4 knots.', 'PULL: both hold the screen together to pull it taut. Then take turns tapping to swing, and watch the sun go down.'] },
+  hammock: { cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 240, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
   kayak: { cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
   bridgejump: { cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },
   fishing: { cls: Fishing, title: 'GONE FISHING', sub: 'The old dock - late afternoon', bg: 'preserve', music: 'sunset', how: ['The slow part of a perfect day.', 'Tap to cast. When the bobber dips (!), tap to hook it.', 'Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low.'] },

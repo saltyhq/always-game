@@ -9,7 +9,7 @@ await host.waitForFunction(() => app.Net.code); const code = await host.evaluate
 await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer);
 const readyBoth = async () => { await host.waitForTimeout(800); await host.keyboard.press('Space'); await guest.keyboard.press('Space'); await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); await guest.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 }); };
 // tug (ch2 step 7)
-await host.evaluate(() => app.startStep(1, 8)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'tug');
+await host.evaluate(() => app.startStep(1, 9)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'tug');
 await readyBoth();
 for (let i = 0; i < 25; i++) { await guest.keyboard.press('Space'); await guest.waitForTimeout(60); }
 await host.waitForTimeout(400);
@@ -39,4 +39,16 @@ await host.evaluate(() => app.startStep(9, 4)); await guest.waitForFunction(() =
 await readyBoth(); await guest.waitForTimeout(1500); await guest.keyboard.press('ArrowLeft'); await host.waitForTimeout(400);
 console.log('drive: host sees call', await host.evaluate(() => app.scene.call), 'driver slot', await host.evaluate(() => app.scene.driver()), 'd host/guest', await host.evaluate(() => Math.round(app.scene.d)), await guest.evaluate(() => Math.round(app.scene.d)));
 await host.screenshot({ path: 'screenshots/online-drive-host-driver.png' }); await guest.screenshot({ path: 'screenshots/online-drive-guest-nav.png' });
+// hammock (ch4 step 10): each phone ties its own end, both hold to settle, the guest's swing taps reach the host, sunset mirrors
+await host.evaluate(() => app.startStep(3, 10)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'hammock');
+await readyBoth(); await host.keyboard.press('Space'); await guest.keyboard.press('Space'); await host.waitForFunction(() => app.scene.stage === 'tie', null, { timeout: 8000 });
+await host.keyboard.press('Space'); await host.waitForTimeout(1500); console.log('hammock: host tied, guest not ->', await host.evaluate(() => app.scene.knots.join(',')), 'guest sees', await guest.evaluate(() => app.scene.stage));
+await guest.keyboard.press('Space'); await host.waitForFunction(() => app.scene.stage === 'settle', null, { timeout: 6000 });
+await host.keyboard.down('Space'); await guest.keyboard.down('Space'); await host.waitForFunction(() => app.scene.stage === 'swing', null, { timeout: 10000 }); await host.keyboard.up('Space'); await guest.keyboard.up('Space');
+await host.evaluate(() => { app.scene.sun = 0.7; }); await host.waitForTimeout(400); const before = await host.evaluate(() => app.scene.syncs);
+for (let i = 0; i < 6; i++) { await (i % 2 ? host : guest).keyboard.press('Space'); await host.waitForTimeout(450); }
+console.log('hammock: syncs', before, '->', await host.evaluate(() => app.scene.syncs), 'guest sun', await guest.evaluate(() => app.scene.sun.toFixed(2)), 'guest stage', await guest.evaluate(() => app.scene.stage));
+await guest.screenshot({ path: 'screenshots/online-hammock-guest.png' });
+await host.evaluate(() => { app.scene.sun = 1; }); await guest.waitForFunction(() => app.scene.stage === 'linger', null, { timeout: 6000 }); await guest.keyboard.press('Space');
+await host.waitForFunction(() => app.scene.phase === 'done' || app.scene.def?.id !== 'hammock', null, { timeout: 8000 }).then(() => console.log('hammock: guest tap finished it')).catch(() => console.log('hammock: FAIL did not finish'));
 console.log('ERRORS:', errs.join('\n') || 'none'); await b.close();
