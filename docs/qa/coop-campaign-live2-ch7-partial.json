@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch7",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T09:12:45.414Z",
+ "at": "2026-12-05T09:15:44.939Z",
  "records": [
   {
    "key": "7-0",
@@ -62,6 +62,20 @@
    "id": "phonecall",
    "forced": false,
    "sec": 2.3
+  },
+  {
+   "key": "7-4",
+   "type": "mini",
+   "id": "duet",
+   "forced": false,
+   "sec": 171.1
+  },
+  {
+   "key": "7-5",
+   "type": "level",
+   "id": "5-2",
+   "forced": false,
+   "sec": 3.3
   }
  ],
  "softlocks": [],
@@ -102,6 +116,14 @@
   {
    "key": "7-3",
    "ms": 2
+  },
+  {
+   "key": "7-4",
+   "ms": 2
+  },
+  {
+   "key": "7-5",
+   "ms": 5139
   }
  ],
  "rttS": [
@@ -112,8 +134,32 @@
   {
    "h": 82,
    "g": 87
+  },
+  {
+   "h": 82,
+   "g": 88
+  },
+  {
+   "h": 82,
+   "g": 87
+  },
+  {
+   "h": 143,
+   "g": 88
+  },
+  {
+   "h": 82,
+   "g": 87
+  },
+  {
+   "h": 83,
+   "g": 88
+  },
+  {
+   "h": 82,
+   "g": 87
   }
  ],
- "lastKey": "7-4",
+ "lastKey": "results::7",
  "checkpoint": "chapter-change"
 }
