@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch2",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T07:54:45.383Z",
+ "at": "2026-12-05T08:04:30.074Z",
  "records": [
   {
    "key": "2-0",
@@ -42,10 +42,95 @@
    "id": "jewel_stall",
    "forced": false,
    "sec": 2.1
+  },
+  {
+   "key": "2-4",
+   "type": "mini",
+   "id": "jewel",
+   "forced": false,
+   "sec": 9.5
+  },
+  {
+   "key": "2-5",
+   "type": "cut",
+   "id": "trombone",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "2-6",
+   "type": "mini",
+   "id": "secondline",
+   "forced": false,
+   "sec": 76.9
+  },
+  {
+   "key": "2-7",
+   "type": "cut",
+   "id": "saints",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "2-8",
+   "type": "mini",
+   "id": "popcorn",
+   "forced": true,
+   "sec": 483.2
+  },
+  {
+   "key": "2-9",
+   "type": "cut",
+   "id": "saints_leave",
+   "forced": false,
+   "sec": 1
+  },
+  {
+   "key": "2-10",
+   "type": "level",
+   "id": "NO-2",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-11",
+   "type": "cut",
+   "id": "violin_spot",
+   "forced": false,
+   "sec": 1.4
   }
  ],
- "softlocks": [],
- "desyncs": [],
+ "softlocks": [
+  {
+   "key": "2-8",
+   "type": "mini",
+   "id": "popcorn",
+   "what": "stuck 480s in Popcorn phase=play",
+   "diag": {
+    "pt": 19.066666666666865,
+    "score": [
+     9,
+     8
+    ],
+    "gpt": 19.102849853515693,
+    "gph": "play",
+    "gdesc": "{\"s\":\"step\",\"ci\":2,\"si\":8}",
+    "gsc": "Popcorn"
+   }
+  }
+ ],
+ "desyncs": [
+  {
+   "key": "2-8",
+   "what": "mini result host=\"bot\" guest=\"null\""
+  }
+ ],
  "follows": [
   {
    "key": "2-0",
@@ -70,14 +155,110 @@
   {
    "key": "2-3",
    "ms": 1
+  },
+  {
+   "key": "2-4",
+   "ms": 0
+  },
+  {
+   "key": "2-5",
+   "ms": 0
+  },
+  {
+   "key": "2-6",
+   "ms": 102
+  },
+  {
+   "key": "2-7",
+   "ms": 1
+  },
+  {
+   "key": "2-8",
+   "ms": 1
+  },
+  {
+   "key": "2-9",
+   "ms": 4217
+  },
+  {
+   "key": "2-10",
+   "ms": 103
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "2-11",
+   "ms": 1
   }
  ],
  "rttS": [
   {
    "h": 82,
    "g": 72
+  },
+  {
+   "h": 100,
+   "g": 87
+  },
+  {
+   "h": 79,
+   "g": 70
+  },
+  {
+   "h": 82,
+   "g": 69
+  },
+  {
+   "h": 79,
+   "g": 70
+  },
+  {
+   "h": 84,
+   "g": 69
+  },
+  {
+   "h": 79,
+   "g": 69
+  },
+  {
+   "h": 80,
+   "g": 69
+  },
+  {
+   "h": 77,
+   "g": 81
+  },
+  {
+   "h": 113,
+   "g": 70
+  },
+  {
+   "h": 80,
+   "g": 69
+  },
+  {
+   "h": 86,
+   "g": 70
+  },
+  {
+   "h": 77,
+   "g": 70
+  },
+  {
+   "h": 78,
+   "g": 70
+  },
+  {
+   "h": 114,
+   "g": 88
+  },
+  {
+   "h": 114,
+   "g": 87
   }
  ],
- "lastKey": "2-4",
+ "lastKey": "2-12",
  "checkpoint": "chapter-change"
 }
