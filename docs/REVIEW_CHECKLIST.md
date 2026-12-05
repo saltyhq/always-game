@@ -120,10 +120,7 @@ Duplicates this removes: Drive/Road Trip, both star games, four stomp bosses, `t
 40. [ ] Pick one or both (**★ = recommended**):
    - ★ **One cryptic James line, late (cottage ending):** "Somebody told me the world broke into little pieces of light, and it gets put back one small kind thing at a time." Sarah: "Then we've been busy." It's never mentioned again.
    - **One optional secret keepsake, "The Gathered Light":** flavor text: "An old story says the world's light was scattered, and is gathered back by small acts of love. Without end." **[S] p0**
-41. [ ] *(Optional)* **One throwaway James quip** after something absurdly goes wrong in a mini (e.g. the Spartaints pan catches fire for the third time). Pick a variant:
-   - (a) **As Jim says it:** "It's the Jews." ... "Every. Single. Time."
-   - (b) **Softened:** James stares at the camera: "Every. Single. Time." (keeps the exasperation, drops the blame line)
-   - Heads-up: (a) is an in-joke between you two, but out of context it echoes a known antisemitic meme, and the game is reachable by anyone with the link. (b) is recommended for that reason. Your call. **[S] p0**
+41. [x] **APPROVED by Jim (build with the approved batch): James's goofy loss bark.** When James loses (fails a mini game or gets downed), a small speech bubble sometimes pops up: "It's the Jews." or "Every. Single. Time." About 1 in 8 losses, with a cooldown so it never fires twice in a row. Bubble only, never in story or cutscene text. Jim confirmed the game is private, just for him and Sarah. **[S] p0**
 
 ## Story-order questions for Jim
 1. Is **New Orleans (age 29)** before **Vermont (age 30)**, and both before **Niagara**?
