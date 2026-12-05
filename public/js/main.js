@@ -341,7 +341,7 @@ const app = window.app = {
   },
   drawToast(g) {
     const t = this.toasts[0]; if (!t) return; const VW = this.VW, VH = this.VH, s = this.safe;
-    const w = Math.min(300, VW - s.l - s.r - 120), x = Math.round(VW / 2 - w / 2), h = 34, y = this.scene && this.scene.players ? s.t + 32 : VH - h - 6;
+    const w = Math.min(300, VW - s.l - s.r - 120), x = Math.round(VW / 2 - w / 2), h = 34, y = this.scene && this.scene.players ? s.t + 32 : this.desc && this.desc.s === 'map' ? s.t + 4 : VH - h - 6; // on the map the bottom row is buttons
     const k = Math.min(1, t.t * 6, (t.dur - t.t) * 6); g.globalAlpha = k;
     g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = t.who === 'narr' ? '#2a1e3a' : '#fff6e0'; g.fillRect(x, y, w, h);
     let tx = x + 5; if (t.who !== 'narr') { const def = HEROES[t.who] || NPCS[t.who]; const key = t.who + (t.mood || 'smile'); if (def) { const p = this.portraits[key] || (this.portraits[key] = portrait(def, t.mood || 'smile')); g.drawImage(p, x + 3, y + 3, 28, 28); tx = x + 35; drawText(g, def.name, tx, y + 3, '#8a4a2a'); } }
