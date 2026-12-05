@@ -18,6 +18,7 @@ import { artifactInfo, NPC_LINES, PV_LINES } from './campaign.js';
 import { makeBoss, DAVID_WORDS } from './bosses.js';
 import { BOSS_LINES } from './story.js';
 import { Companions } from './companions.js';
+import { CrowdFlow } from './crowd.js';
 
 const T = 16, G = 1500, JUMP = 400, TOSS = 610, SPRING = 690, RUN = 105, MAXFALL = 380, PW = 10, PH = 14;
 const GROUP_COLORS = { p: '#ff7a5a', q: '#5ad0a0', r: '#c07aff' };
@@ -33,6 +34,7 @@ export class LevelScene {
     this.grav = cfg.grav || 1; this.wind = cfg.wind || 0; this.dark = !!cfg.dark;
     this.bg = buildBackground(cfg.bg, app.VH);
     this.renderStatic();
+    this.crowd = cfg.crowdFlow && this.kind !== 'boss' ? new CrowdFlow(this) : null;
     // world state
     this.collected = new Set(opts.collected || []);
     this.enemies = L.enemies.map(e => ({ ...e, vx: 0, vy: 0, face: -1, hp: ENEMY_TYPES[e.type].hp, alive: true, t: Math.random() * 3, hx: e.x, hy: e.y, inv: 0, state: 0, rx: e.x, ry: e.y }));
@@ -167,7 +169,7 @@ export class LevelScene {
       if (inp.jp) { p.climb = false; p.vy = -JUMP * 0.75; inp.jp = false; Audio.sfx('jump'); }
       if (p.vy && Math.floor(this.t * 6) !== Math.floor((this.t - dt) * 6)) Audio.sfx('ladder');
     } else {
-      const acc = ground ? 1500 : 1000; const target = dir * RUN;
+      const acc = ground ? 1500 : 1000; const target = dir * RUN * (this.crowd ? this.crowd.mul(p) : 1);
       if (p.vx < target) p.vx = Math.min(target, p.vx + acc * dt); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * dt);
       if (this.wind) p.vx += this.wind * dt * (ground ? 2 : 4) * Math.sin(this.lt * 0.4 + 1) ;
       p.vy = Math.min(MAXFALL * (this.grav < 1 ? 0.7 : 1), p.vy + G * this.grav * dt);
@@ -189,7 +191,7 @@ export class LevelScene {
     }
     // move X
     p.touchCrate = null; p.wallHit = 0; p.pushDir = dir;
-    p.x += p.vx * dt; this.collideX(p);
+    p.x += p.vx * dt + (this.crowd ? this.crowd.carry(p, dt) : 0); this.collideX(p);
     // move Y
     const prevBot = p.y; p.y += p.vy * dt;
     p.onGround = false; p.standOn = null;
@@ -395,6 +397,7 @@ export class LevelScene {
     this.t += dt; this.time += dt; this.titleT -= dt; this.toastCool -= dt; if (this.startToasts && this.startToasts.length && this.titleT < 1.2) { for (const t of this.startToasts) this.app.toast(t, true); this.startToasts = []; }
     if (this.hitstop > 0) { this.hitstop -= dt; return; }
     this.lt += dt;
+    if (this.crowd) this.crowd.step(dt);
     this.computeSolidExtra();
     const mode = this.app.mode;
     // inputs
@@ -757,10 +760,12 @@ export class LevelScene {
     for (const p of this.proj) { const px = Math.round(p.x - cx), py = Math.round(p.y - cy); if (!p.kind) p.kind = 'pellet'; if (p.kind === 'egg') { g.fillStyle = '#fff6e0'; g.fillRect(px - 2, py - 3, 4, 6); g.fillRect(px - 3, py - 2, 6, 4); } else if (p.kind === 'bolt') { g.fillStyle = '#ffffa0'; g.fillRect(px - 1, py - 4, 3, 8); } else if (p.kind === 'rock') { g.fillStyle = this.ts.dark; g.fillRect(px - 4, py - 4, 8, 8); g.fillStyle = this.ts.light; g.fillRect(px - 3, py - 4, 4, 2); } else if (p.kind.startsWith('poster') || p.kind.startsWith('rposter')) { const r = p.kind[0] === 'r', w = DAVID_WORDS[+p.kind.replace(/\D/g, '') || 0] || 'SYNERGY!'; const tw = w.length * 6 + 4; g.fillStyle = '#1a1220'; g.fillRect(px - tw / 2 - 1, py - 6, tw + 2, 12); g.fillStyle = r ? '#7affb0' : '#fff6e0'; g.fillRect(px - tw / 2, py - 5, tw, 10); g.fillStyle = r ? '#2a7a4a' : '#c2453b'; g.fillRect(px - tw / 2, py - 5, 2, 10); drawText(g, w, px - tw / 2 + 3, py - 3, r ? '#1a4a2a' : '#3a2a40'); } else if (p.kind === 'clip') { g.fillStyle = '#1a1220'; g.fillRect(px - 5, py - 6, 10, 12); g.fillStyle = '#b8864a'; g.fillRect(px - 4, py - 5, 8, 10); g.fillStyle = '#fff6e0'; g.fillRect(px - 3, py - 3, 6, 7); g.fillStyle = '#8a8a9a'; g.fillRect(px - 2, py - 6, 4, 2); } else if (p.kind === 'suit') { const st = Math.floor(this.t * 8) % 2; g.fillStyle = '#1a1220'; g.fillRect(px - 4, py - 13, 8, 14); g.fillStyle = '#3a3a4a'; g.fillRect(px - 3, py - 6, 6, 6); g.fillStyle = '#e8c0a0'; g.fillRect(px - 3, py - 12, 6, 5); g.fillStyle = '#c2453b'; g.fillRect(px, py - 6, 1, 4); g.fillStyle = '#1a1220'; g.fillRect(px - 3 + st, py, 2, 2); g.fillRect(px + 1 - st, py, 2, 2); g.fillStyle = '#b8864a'; g.fillRect(px - 7, py - 7, 3, 5); if (Math.floor(this.t * 2 + px) % 6 === 0) this.bubbleHint(g, px, py - 18, 'HUDDLE!'); } else if (p.kind === 'bag') { g.fillStyle = '#6a8a4a'; g.fillRect(px - 4, py - 3, 8, 7); g.fillStyle = '#ffd75e'; g.fillRect(px - 1, py - 1, 2, 2); } else { g.fillStyle = '#ff5a5a'; g.fillRect(px - 2, py - 2, 4, 4); g.fillStyle = '#ffd0d0'; g.fillRect(px - 1, py - 1, 1, 1); } }
     if (this.boss) this.boss.draw(g, cx, cy);
     // players
+    if (this.crowd) this.crowd.draw(g, cx, cy, this.t);
     if (!this.comp) this.comp = new Companions(this); this.comp.draw(g, cx, cy, this.t);
     for (const e of this.enemies) if (e.alive && e.stun > 0) for (let i = 0; i < 3; i++) { const an = this.t * 6 + i * 2.1; g.fillStyle = '#ffe066'; g.fillRect(Math.round(e.x - cx + Math.cos(an) * 6), Math.round(e.y - cy - 16 + Math.sin(an) * 2), 2, 2); }
     for (const p of this.players) { this.drawPlayer(g, p, cx, cy); this.drawCap(g, p, cx, cy); }
     this.fx.draw(g, cx, cy);
+    if (this.crowd) this.crowd.drawHud(g, this.app.safe);
     if (bz) { // tipsy: warm glow + the occasional hiccup bubble
       g.globalAlpha = 0.07 * bz; g.fillStyle = '#ff9a7a'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
       const ph = this.t % 7; if (ph < 1.1) { const hp = this.players[Math.floor(this.t / 7) % 2]; if (hp && hp.state === 'ok') this.bubbleHint(g, hp.x - cx, hp.y - cy - 26 - ph * 4, 'hic!'); }
@@ -798,7 +803,7 @@ export class LevelScene {
     }
     if (c.sirens) { const on = Math.floor(t / 7) % 2 === 0 && t % 7 < 2.5; if (on) { const ph = Math.floor(t * 4) % 2; g.globalAlpha = 0.14; g.fillStyle = ph ? '#ff3a50' : '#4a7aff'; g.fillRect(ph ? 0 : VW * 0.6, 0, VW * 0.4, VH); g.globalAlpha = 1; if (t % 7 < 1.2) this.bubbleHint(g, VW * 0.7, 40, 'WEE-OOO (somewhere close)'); } }
     if (c.crowd && Math.random() < 0.08) { const cols = ['#e8c040', '#1a1a1a', '#ffffff']; this.fx.add(cx + Math.random() * VW, cy - 4, (Math.random() - 0.5) * 20, 30, 3, cols[Math.floor(Math.random() * 3)], 2, 10); }
-    if (c.crowd && Math.floor(t / 6) % 2 === 0 && t % 6 < 1.2) this.bubbleHint(g, VW / 2, 50, 'WHO DAT! (distant roaring)');
+    if (c.crowd && !this.crowd && Math.floor(t / 6) % 2 === 0 && t % 6 < 1.2) this.bubbleHint(g, VW / 2, 50, 'WHO DAT! (distant roaring)');
   }
   bubbleHint(g, x, y, text) {
     const w = textWidth(text) + 8; const bx = Math.round(clamp(x - w / 2, 2, this.app.VW - w - 2)), by = Math.round(y - 12);

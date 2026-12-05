@@ -21,14 +21,16 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 - [x] Luna arc (Jim t105u-t109u): James's cat, his best friend who got him through a lot. Home only, never a travel companion. Off the whole first night (`lot_luna` -> `lot_back`, no stars/his_bag/frontstep/sleepover lines). `luna_meet` (after 2-2, James's place): aloof with Sarah. Deli years = her main presence: HUB-5 + BD-1 live cat (`lunaCat`, `lunaFollow: 'sarah'`), `deli_home` radiator loaf -> walks past James into Sarah's lap, slow blink ("Traitor."). `luna_goodbye` moved after BD-2 inside the Deli apartment, 11 lines, one indirect vet line (illness never named), both with her; whisker sewn into the cap (m417 Luna's Whisker; k17 Luna's Little Whisker). Angel from Ch6 (index 5). Tests: luna.mjs (19 pass, no Luna on 1-1/1-2/NO-1/NF-1), luna-cat.mjs, luna-beats.mjs. Shots: docs/qa/luna-arc/.
 - NOTE: tools/gen-docs.mjs regenerates BEAT_LIST/QA_REPORT/ARTIFACT_CATALOG and would drop the hand-written ch1 table + Luna notes; re-apply if it is ever rerun.
 
+- [ ] UNCONFIRMED (ask Jim): Nana meeting them on the canal trail in 1-2 Old Lock 12 ("Are we holding hands yet?") is invented, not from Jim. To remove: delete `npc: 'nana', npcKey: 'nana_trail'` from the '1-2' cfg in public/js/campaign.js (the `nana_trail` lines in NPC_LINES can stay or go). Nothing else depends on it.
+
 ## Status
 - [x] 41 loss bark (barks.js; downed James bubble synced via capbark event; mini results, pingpong, billiards)
 - [x] 1 2 3 Luna (walks, no collar, smaller loaf, behaviors)
 - [x] C Raven vote-to-skip + trim (SKIP n/2 under MIC, both phones vote, solo 1 tap; James: "Hey man, that's awesome. Great song! We gotta get goin'."; song trimmed to 2 verses ~90 s; tests busker.mjs + busker-skip.mjs)
 - [x] 13 short Luna goodbye (Deli apartment, 11 lines)
 - [x] 14 17 B stadium sequence, Chrome, drunk walk (saints_in walk-in with tap high fives; saints ear beat; jumbotron prop + KISS CAM; flag shown on the jumbotron and landing on James's cap; hurricanes; violin_spot opens very tipsy and hand in hand: cutscene `drunk` sway + 'hic!', `hands` linked-hands bridge, `hi5`, `cam`, `cheer` panel fields, `fans`/`jumbotron` props; Chrome mini already bald/chrome/headbang/crowd grows with hype. Tests: nola-beats, scene-shots)
-- [x] 15 Kiss Cam mini (replaces Salty Popcorn; tests/kisscam.mjs online + solo, ALL PASS)
-- [ ] 16 hand-in-hand crowd escape (NO-2)
+- [x] 15 Kiss Cam mini (replaces Salty Popcorn; tests/kisscam.mjs online + solo, ALL PASS). Tuned: at most 2 close-ups per player per round (<=4 total), 1.6 s grace after one, only -0.5 each.
+- [x] 16 hand-in-hand crowd escape (NO-2): public/js/crowd.js. Fans walk the ground floor (72% against you) from the synced level clock; hand in hand (<26px) = full speed, 15% jostle, linked hands drawn; near = 0.9x; apart = 0.72x + full carry; HUD chip HAND IN HAND / STAY CLOSE / DON'T LOSE EACH OTHER (only on the crowd floor, so split puzzles up top are unaffected). tests/crowd.mjs ALL PASS
 - [ ] 18 NOLA pacing
 - [ ] A boss weapons (3 guns)
 - [ ] 26a David = Sarah's fight
