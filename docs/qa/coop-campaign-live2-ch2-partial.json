@@ -1,7 +1,7 @@
 {
  "tag": "live2-ch2",
  "url": "https://always-game.onrender.com/",
- "at": "2026-12-05T07:32:58.053Z",
+ "at": "2026-12-05T07:35:12.093Z",
  "records": [
   {
    "key": "2-0",
@@ -42,6 +42,68 @@
    "id": "jewel_stall",
    "forced": false,
    "sec": 2.1
+  },
+  {
+   "key": "2-4",
+   "type": "mini",
+   "id": "jewel",
+   "forced": false,
+   "sec": 7.3
+  },
+  {
+   "key": "2-5",
+   "type": "cut",
+   "id": "trombone",
+   "forced": false,
+   "sec": 1.5
+  },
+  {
+   "key": "2-6",
+   "type": "mini",
+   "id": "secondline",
+   "forced": false,
+   "sec": 76.9
+  },
+  {
+   "key": "2-7",
+   "type": "cut",
+   "id": "saints",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "2-8",
+   "type": "mini",
+   "id": "popcorn",
+   "forced": false,
+   "sec": 38.9
+  },
+  {
+   "key": "2-9",
+   "type": "cut",
+   "id": "saints_leave",
+   "forced": false,
+   "sec": 1.2
+  },
+  {
+   "key": "2-10",
+   "type": "level",
+   "id": "NO-2",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-11",
+   "type": "cut",
+   "id": "violin_spot",
+   "forced": false,
+   "sec": 1.4
   }
  ],
  "softlocks": [],
@@ -70,14 +132,118 @@
   {
    "key": "2-3",
    "ms": 1
+  },
+  {
+   "key": "2-4",
+   "ms": 10
+  },
+  {
+   "key": "2-5",
+   "ms": 2
+  },
+  {
+   "key": "2-6",
+   "ms": 102
+  },
+  {
+   "key": "2-7",
+   "ms": 2
+  },
+  {
+   "key": "2-8",
+   "ms": 104
+  },
+  {
+   "key": "2-9",
+   "ms": 1
+  },
+  {
+   "key": "2-10",
+   "ms": 102
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "2-11",
+   "ms": 2
   }
  ],
  "rttS": [
   {
    "h": 95,
    "g": 85
+  },
+  {
+   "h": 100,
+   "g": 85
+  },
+  {
+   "h": 96,
+   "g": 85
+  },
+  {
+   "h": 96,
+   "g": 84
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 96,
+   "g": 86
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 96,
+   "g": 86
+  },
+  {
+   "h": 96,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 84
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 85
+  },
+  {
+   "h": 94,
+   "g": 87
+  },
+  {
+   "h": 97,
+   "g": 84
+  },
+  {
+   "h": 96,
+   "g": 85
+  },
+  {
+   "h": 95,
+   "g": 105
+  },
+  {
+   "h": 95,
+   "g": 85
   }
  ],
- "lastKey": "2-4",
+ "lastKey": "2-12",
  "checkpoint": "chapter-change"
 }
