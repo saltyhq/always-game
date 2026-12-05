@@ -15,6 +15,7 @@ import { JEWEL_CHARMS } from './caps.js';
 import { makeStreetcar } from './streetcar.js';
 import { makeSandwich } from './sandwich.js';
 import { makeViolin } from './violin.js';
+import { rollBark } from './barks.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
 function box(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = edge; g.fillRect(x, y, w, 1); }
@@ -122,7 +123,7 @@ class Duo {
     if (this.online) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: 0, rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
     return true;
   }
-  finish(res) { if (this.phase === 'done') return; this.res = res; this.phase = 'done'; this.doneT = 0; Audio.sfx('clear'); this.confetti(this.VW / 2, this.VH / 2, 40); }
+  finish(res) { if (this.phase === 'done') return; if (res && this.host !== false && !res.bark && (res.lose || (res.winner && res.winner !== 'james' && res.winner !== 'tie')) && this.app.chars.includes('james')) { const line = rollBark(this.app); if (line) res.bark = line; } this.res = res; this.phase = 'done'; this.doneT = 0; Audio.sfx('clear'); this.confetti(this.VW / 2, this.VH / 2, 40); }
   confetti(x, y, n) { const cols = ['#ff7a9a', GOLD, '#7affd0', '#9ad0ff', CREAM]; for (let i = 0; i < n; i++) this.parts.push({ x, y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 140 - 20, g: 200, life: 1 + Math.random(), c: cols[i % cols.length] }); }
   start() {} local() { return { n: 0, ev: [] }; } ai() { return { n: 0, ev: [] }; } sim() {} after() {} pack() { return []; } unpack() {} drawScene() {}
   draw(g) {
@@ -144,6 +145,7 @@ class Duo {
       const w = Math.min(VW - 40, 300); const lines = wrapText(this.res.text || '', w - 16); const h = 36 + lines.length * 10; const x = (VW - w) / 2, y = Math.round(VH / 2 - h / 2);
       box(g, x, y, w, h, '#2a1e3a'); drawText(g, this.res.title || 'Done!', VW / 2, y + 6, GOLD, { align: 'center', scale: 2, outline: INK });
       lines.forEach((l, i) => drawText(g, l, VW / 2, y + 26 + i * 10, CREAM, { align: 'center' }));
+      if (this.res.bark) { const bw = textWidth(this.res.bark) + 12, bx = Math.round(VW / 2 - bw / 2), by = y + h + 6; box(g, bx, by, bw, 14, '#fff6e0'); g.fillStyle = '#fff6e0'; g.fillRect(bx + 10, by - 3, 4, 3); drawText(g, this.res.bark, VW / 2, by + 3, INK, { align: 'center' }); drawText(g, 'JAMES', bx - 4, by + 3, '#5cc9b8', { align: 'right', outline: INK }); }
       if (this.doneT > 3) drawText(g, this.host ? 'Tap to continue' : 'Waiting for your friend...', VW / 2, y + h + 6, '#c8b8d0', { align: 'center', outline: INK });
     }
   }
@@ -361,7 +363,7 @@ class Rooftops extends Duo {
   sim(dt, ins) {
     const o = this.them; if (!this.aiOn && ins[o].x != null) { const R = this.run[o]; R.x = ins[o].x; R.y = ins[o].y; R.stun = ins[o].h ? 0.1 : 0; }
     if (this.run[0].x >= this.goal && this.run[1].x >= this.goal) this.finish({ title: 'Caught him!', text: 'Two rooftops, one thief, zero chance. Officer Ruiz cuffs him and shakes his head: "You two should be on the payroll."', caught: true });
-    else if (this.pt >= this.dur) this.finish({ title: 'He slipped away...', text: '...straight into Officer Ruiz, who was waiting at the bottom of the fire escape. "Teamwork includes me, you know."', caught: false });
+    else if (this.pt >= this.dur) this.finish({ lose: true, title: 'He slipped away...', text: '...straight into Officer Ruiz, who was waiting at the bottom of the fire escape. "Teamwork includes me, you know."', caught: false });
   }
   pack() { const r = this.run; return [r[0].x, r[0].y, r[0].stun > 0 ? 1 : 0, r[1].x, r[1].y, r[1].stun > 0 ? 1 : 0].map(v => Math.round(v * 10) / 10); }
   unpack(d) { const o = this.them; this.run[o].x = d[o * 3]; this.run[o].y = d[o * 3 + 1]; this.run[o].stun = d[o * 3 + 2] ? 0.1 : 0; }

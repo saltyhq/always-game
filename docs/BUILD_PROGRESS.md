@@ -1,15 +1,16 @@
 # Build progress — approved batch (v60)
 
-Resume rule: read this file, `git log --oneline -20`, then continue at the first unchecked item. Commit + push after each item.
-Deploy: `trigger_deploy` on Render `srv-dca0r2ou01pc73biusl0` (always-game-east), then curl the changed JS to verify.
+**Branch: `big-build`. Push the branch often; do NOT push main or deploy until the final verification passes.**
+Resume rule: `git checkout big-build`, then read this file, `git log --oneline -20`, then continue at the first unchecked item. Commit + push after each item.
+Deploy (ONLY at the very end, after merge to main): `trigger_deploy` on Render `srv-dca0r2ou01pc73biusl0` (always-game-east), then curl the changed JS to verify.
 Perf rule: 60 fps on iPhone 15 / 16 Pro Max; `app._queue()` must run on every exit path of `frame()`.
 Tests after each chunk: `node tests/smoke.mjs`, `node tests/audio-cues.mjs`, relevant scene test; `node tests/ui-overlap.mjs <url> - title` for UI.
 
 Approved: 1 2 3 4 6 9 11 12 13 14 15 16 17 18 19 20 21 22 24 26 26a 27 28 29 31 32 33 34 35 36 37 38 39 40 41 + A (boss weapons) B (drunk stadium walk) C (Raven vote-to-skip + trim) D (roadside hammocks)
-Not approved: 5 7 8 10 25 30. HOLD: 23 (no chapter reorder until Jim answers story questions).
+Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter's path type). Not approved: 7 8 10 25 30. HOLD: 23 (no chapter reorder until Jim answers story questions).
 
 ## Status
-- [ ] 41 loss bark
+- [x] 41 loss bark (barks.js; downed James bubble synced via capbark event; mini results, pingpong, billiards)
 - [ ] 1 2 3 Luna (walks, no collar, smaller loaf, behaviors)
 - [ ] C Raven vote-to-skip + trim
 - [ ] 13 short Luna goodbye
@@ -24,7 +25,28 @@ Not approved: 5 7 8 10 25 30. HOLD: 23 (no chapter reorder until Jim answers sto
 - [ ] 32 Storm lightning rods
 - [ ] 36 Collapse vines
 - [ ] D roadside hammocks
-- [ ] 19 hammock summit sunset
+- [ ] 19 hammock summit sunset (+ brief skippable 'unpack the hammock' beat; 60-90 s total unless they linger)
+- [ ] 5 light teamwork kit (lever pairs, hold-while-cross, toss items across, call/response switches) where it fits
 - [ ] 4 20 22 27 29 31 34 35 path types
 - [ ] 6 9 12 21 24 26 33 minis
 - [ ] 37 38 39 40 callbacks, Sarah, romance, mythic line
+
+## Pacing rules (first-class)
+- Each chapter alternates tension and rest: path → mini → story beat → quiet moment.
+- Cutscenes tight, dialogue lines short; every scene skippable/advanceable by both phones.
+- One new mechanic at a time; no two similar minis back to back; rising stakes into each boss, breather after.
+
+## Estimated minutes per chapter (update as items land)
+| Ch | Est. min | Flag |
+|---|---|---|
+| (to be filled after the pacing pass) | | |
+
+## Final verification (must pass before merge/deploy)
+- [ ] two-client co-op campaign to credits via server (tests/coop-campaign.mjs) and Direct (tests/coop-direct.mjs)
+- [ ] solo campaign (tests/campaign.mjs)
+- [ ] every mini (tests/minis.mjs, online-minis) and boss incl. weapons
+- [ ] all secrets + artifacts reachable (tests/reach.mjs, keepsakes.mjs)
+- [ ] ui-overlap at 852x393 + 956x440 with safe areas
+- [ ] perf WebKit: 60 fps target, p95 >= 30 fps everywhere (perf-scenes/perf-coop)
+- [ ] pacing timing per chapter logged above
+- [ ] merge to main, deploy east, live two-client smoke

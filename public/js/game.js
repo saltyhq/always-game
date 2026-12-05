@@ -1,4 +1,5 @@
 // Platformer scene: levels, boss arenas and secret rooms. Host simulates the world; each phone simulates its own hero.
+import { rollBark } from './barks.js';
 import { jamesCapSet, CAP_LINES, CAP_SORRY, HAIR_TIES } from './caps.js';
 import { buildLevel, buildArena, LH } from './levelgen.js';
 // [soft-light color, alpha, optional screen haze color, haze alpha] per chapter index
@@ -270,6 +271,7 @@ export class LevelScene {
       j.capCool = 10; if (this.owns(j.slot) && j.cap === 0) { j.cap = 2; j.cx = j.x; j.cy = j.y - 16; j.cvx = (m.dir || 1) * 70; j.cvy = -230; j.ct = 0; j.capCool = 10; }
       if (!st.capTip) { st.capTip = 1; this.app.toast([['sarah', 'Oops! Tap jump for a softer landing and his cap stays on.'], ['james', 'My cap! Walk over it to grab it back.']]); }
     } else if (m.e === 'capwink') { j.wink = 0.7; this.stats.capSaves++; st.capSaves = (st.capSaves || 0) + 1; Audio.sfx('capwink'); }
+    else if (m.e === 'capbark') { j.gag = 2.6; j.gagLine = String(m.line || '').slice(0, 24); }
     else if (m.e === 'capback') { this.fx.burst('sparkle', j.rx, j.ry - 16); Audio.sfx('capback'); j.gag = 0; }
   }
   capGag(p) { p.gag = 1.4; p.gagLine = CAP_LINES[Math.floor(Math.random() * CAP_LINES.length)]; Audio.sfx('whiff'); }
@@ -320,7 +322,7 @@ export class LevelScene {
     this.app.shake(4);
     if (p.hp <= 0) this.toBubble(p);
   }
-  toBubble(p) { p.state = 'bubble'; p.hp = 0; Audio.sfx('bubble'); p.climb = false; if (this.app.mode === 'solo' && this.ctrl === p.slot) { const q = this.partnerOf(p); if (q.state === 'ok') { this.ctrl = q.slot; this.partnerMode = 'follow'; } } }
+  toBubble(p) { p.state = 'bubble'; p.hp = 0; Audio.sfx('bubble'); if (p.char === 'james' && this.owns(p.slot)) { const line = rollBark(this.app); if (line) this.capEvent({ e: 'capbark', line }); } p.climb = false; if (this.app.mode === 'solo' && this.ctrl === p.slot) { const q = this.partnerOf(p); if (q.state === 'ok') { this.ctrl = q.slot; this.partnerMode = 'follow'; } } }
   fallOut(p) {
     this.stats.falls++;
     p.hp -= 1; p.inv = 1.4; p.vx = 0; p.vy = 0; p.x = p.safe.x; p.y = p.safe.y - 2; p.climb = false;
@@ -443,7 +445,7 @@ export class LevelScene {
   }
   teleportNear(p, leader) { p.x = leader.x - leader.face * 14; p.y = leader.y; p.vx = p.vy = 0; p.safe = { x: p.x, y: p.y }; p.stuck = 0; this.fx.burst('poof', p.x, p.y - 8); }
   localInteractions(p, inp) {
-    if (p.char === 'james' && this.capOK) this.stepCap(p, 1 / 60);
+    if (p.char === 'james' && this.capOK) this.stepCap(p, 1 / 60); else if (p.gag > 0) p.gag = Math.max(0, p.gag - 1 / 60);
     if (p.state === 'bubble') return;
     const L = this.L;
     // enemies
@@ -810,7 +812,7 @@ export class LevelScene {
     if (p.state === 'exit') return;
     if (p.state === 'bubble') {
       const fr = set.hurt[0][0]; const r = 13; g.globalAlpha = 0.85; g.fillStyle = '#c8f0ff'; g.fillRect(x - r + 3, y - r - 10, r * 2 - 6, r * 2); g.fillRect(x - r, y - r - 7, r * 2, r * 2 - 6); g.globalAlpha = 1; g.drawImage(fr, x - fr.width / 2, y - fr.height + 2 - 6);
-      g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 20, 3, 3); this.bubbleHint(g, x, y - 26, this.comp && this.comp.form === 'angel' ? 'Tap Luna to revive!' : 'Touch to revive!'); return;
+      g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 20, 3, 3); this.bubbleHint(g, x, y - 26, p.gag > 0 && p.gagLine ? p.gagLine : this.comp && this.comp.form === 'angel' ? 'Tap Luna to revive!' : 'Touch to revive!'); return;
     }
     if ((p.inv > 0 || p.flash) && Math.floor(this.t * 20) % 2 === 0 && p.anim !== 'hurt') return;
     const frames = set[p.anim] || set.idle; const speed = p.anim === 'run' ? 12 : p.anim === 'idle' ? 3 : p.anim === 'climb' ? (Math.abs(p.vy) > 1 ? 8 : 0) : 6;

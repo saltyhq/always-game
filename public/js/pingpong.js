@@ -4,6 +4,7 @@ import { Input } from './input.js';
 import { Net } from './net.js';
 import { drawText } from './font.js';
 import { clamp } from './util.js';
+import { rollBark } from './barks.js';
 export class PingPong {
   constructor(app) {
     this.app = app; this.t = 0; const VW = app.VW, VH = app.VH;
@@ -15,7 +16,7 @@ export class PingPong {
     if (!host || this.state !== 'play') return false;
     if (!this.wall0) this.wall0 = Date.now();
     if ((Date.now() - this.wall0) / 1000 <= (this.maxT || 120)) return false;
-    const [a, b] = this.score; this.state = 'done'; this.winner = this.app.chars[b > a ? 1 : 0]; Audio.sfx('clear');
+    const [a, b] = this.score; this.state = 'done'; this.winner = this.app.chars[b > a ? 1 : 0]; Audio.sfx('clear'); this.bark = this.winner && this.winner !== 'james' && this.winner !== 'tie' && this.app.chars.includes('james') ? rollBark(this.app, a * 31 + b * 7 + (this.best || 0)) : null;
     return true;
   }
   serve(dir) { this.bx = this.w / 2; this.by = this.h / 2; const s = dir === 0 ? (Math.random() < 0.5 ? -1 : 1) : dir; this.vx = s * 110; this.vy = (Math.random() - 0.5) * 80; this.wait = 1.0; this.z = 0; this.rally = 0; }
@@ -87,6 +88,7 @@ export class PingPong {
     drawText(g, this.score[1] + ' ' + names[1], VW - safe.r - 22, safe.t + 6, cols[1], { align: 'right', outline: '#1a1220' }); g.drawImage(this.app.faces[this.app.chars[1]], VW - safe.r - 18, safe.t + 4);
     drawText(g, 'RALLY ' + this.rally + '   BEST ' + this.best, VW / 2, safe.t + 6, '#fff6e0', { align: 'center', outline: '#1a1220' });
     if (this.state === 'done') drawText(g, (this.winner === 'james' ? 'James' : 'Sarah') + ' wins! Best rally: ' + this.best, VW / 2, oy + h + 12, '#ffd75e', { align: 'center', outline: '#1a1220' });
+    if (this.state === 'done' && this.bark) drawText(g, 'James: "' + this.bark + '"', VW / 2, oy + h + 24, '#5cc9b8', { align: 'center', outline: '#1a1220' });
     else drawText(g, 'Slide your finger to move your paddle. First to 7!', VW / 2, oy + h + 12, '#c8b8d0', { align: 'center', outline: '#1a1220' });
   }
 }

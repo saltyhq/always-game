@@ -4,6 +4,7 @@ import { Input } from './input.js';
 import { Net } from './net.js';
 import { drawText } from './font.js';
 import { clamp } from './util.js';
+import { rollBark } from './barks.js';
 const R = 4;
 const COLORS = ['#fff6e0', '#ffd23a', '#2a5ad0', '#e83a3a', '#7a3ab8', '#ff8a2a', '#2a9a5a', '#8a2a2a', '#1a1a1a', '#ffd23a'];
 export class Billiards {
@@ -75,7 +76,7 @@ export class Billiards {
     else { this.turn = 1 - who; this.msg = names[this.turn] + '\'s turn'; }
     this.msgT = 2;
     this.shots = (this.shots || 0) + 1;
-    if (this.balls.slice(1).every(b => b.in) || this.shots >= 16) { this.phase = 'done'; const s = this.scores; this.winner = s[0] === s[1] ? 'tie' : this.app.chars[s[0] > s[1] ? 0 : 1]; this.msg = this.winner === 'tie' ? 'A tie! Next round is on both of you.' : (this.winner === 'james' ? 'James' : 'Sarah') + ' wins!'; this.msgT = 99; Audio.sfx('clear'); }
+    if (this.balls.slice(1).every(b => b.in) || this.shots >= 16) { this.phase = 'done'; const s = this.scores; this.winner = s[0] === s[1] ? 'tie' : this.app.chars[s[0] > s[1] ? 0 : 1]; this.bark = this.winner && this.winner !== 'james' && this.winner !== 'tie' && this.app.chars.includes('james') ? rollBark(this.app, s[0] * 31 + s[1] * 7 + (this.shots || 0)) : null; this.msg = this.winner === 'tie' ? 'A tie! Next round is on both of you.' : (this.winner === 'james' ? 'James' : 'Sarah') + ' wins!'; this.msgT = 99; Audio.sfx('clear'); }
     else this.phase = 'aim';
   }
   draw(g) {
