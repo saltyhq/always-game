@@ -32,7 +32,7 @@ export function drawClub(g, VW, VH, t, o = {}) {
   // stage platform
   fr(g, '#6a4228', sx0, floorY - 10, stageW, 10); fr(g, '#8a5a36', sx0, floorY - 10, stageW, 2); for (let x = sx0; x < sx0 + stageW; x += 16) fr(g, '#4a2e1c', x, floorY - 8, 1, 8);
   // mic stand
-  fr(g, '#2a2a30', stageX - 5, floorY - 11, 10, 2); fr(g, '#4a4a54', stageX, floorY - 34, 1, 23); fr(g, '#2a2a30', stageX - 2, floorY - 38, 4, 5); fr(g, '#8a8a98', stageX - 1, floorY - 38, 2, 1);
+  for (const mx of (o.mics || [stageX])) { fr(g, '#2a2a30', mx - 5, floorY - 11, 10, 2); fr(g, '#4a4a54', mx, floorY - 34, 1, 23); fr(g, '#2a2a30', mx - 2, floorY - 38, 4, 5); fr(g, '#8a8a98', mx - 1, floorY - 38, 2, 1); }
   // floor
   fr(g, '#2a1e22', 0, floorY, VW, VH - floorY); for (let x = 0; x < VW; x += 20) fr(g, '#241a1e', x, floorY, 1, VH - floorY); fr(g, '#3e2a2e', 0, floorY, VW, 1);
   return { floorY, stageX, stageTop: floorY - 10 };

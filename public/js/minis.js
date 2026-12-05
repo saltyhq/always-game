@@ -543,100 +543,121 @@ const JOKES = [
 ];
 const HECKLES = ['BOO!', 'WHO ARE YOU?', 'LOUDER!', 'IS THIS A GAME?', 'PUT THE PHONE DOWN!', 'I CAN SEE YOUR THUMB!', 'MORE PUNS!', 'WHERE\'S THE DRINK MENU?', 'DO A BIT ABOUT PIGEONS!', 'SKIP THE CUTSCENE!'];
 const ZINGS = ['Sir, this is a basement.', 'Thanks, Mom!', 'Heckle me after the tutorial.', 'Wow. Bold.', 'Nobody asked, Greg.', 'Tip your bartender!', 'That\'s my line!', 'Save it for the boss fight.'];
-const CHALF = 22, CJ = 3.4, CTGT = 2.3;
+// 9: a real duo act. Jokes alternate: one phone delivers the SETUP (tap), which arms the other phone's PUNCHLINE button.
+// Then the drummer goes "ba... dum..." and the punchline lands on the "TSS" (the comedic pause). Step on it = early, wait too long = dead air.
+// Hecklers pop up in the crowd; whoever isn't mid-line taps them (bottom of the screen) to zing them.
+const CN = 12, CBEAT = 1.35, CTICK = [0.45, 0.9], CAUTO = 4, CNEXT = 1.6;
 class Comedy extends Duo {
   init() {
-    const r = rng(2727); this.jokes = []; this.heck = [];
-    const order = JOKES.map((_, i) => i).sort(() => r() - 0.5);
-    for (let h = 0; h < 2; h++) {
-      for (let k = 0; k < 6; k++) this.jokes.push({ i: this.jokes.length, j: order[h * 6 + k], t0: h * CHALF + 1.2 + k * CJ, s: h });
-      for (let k = 0; k < 6; k++) this.heck.push({ i: this.heck.length, t0: h * CHALF + 2 + k * 3.1 + r() * 1.2, seat: Math.floor(r() * 6), line: HECKLES[Math.floor(r() * HECKLES.length)], zing: ZINGS[Math.floor(r() * ZINGS.length)], s: h });
-    }
+    const r = rng(2727); const order = JOKES.map((_, i) => i).sort(() => r() - 0.5);
+    this.jokes = order.slice(0, CN).map((j, i) => ({ i, j, s: i % 2 })); // s = slot delivering the setup; the other slot has the punchline
+    this.heck = []; for (let k = 0; k < 8; k++) this.heck.push({ i: k, t0: 3.5 + k * 5.4 + r() * 1.6, seat: Math.floor(r() * 6), line: HECKLES[Math.floor(r() * HECKLES.length)], zing: ZINGS[Math.floor(r() * ZINGS.length)] });
     this.jr = this.jokes.map(() => '.'); this.hr = this.heck.map(() => '.'); this.prevJ = this.jr.join(''); this.prevH = this.hr.join('');
-    this.laughT = 0; this.cricket = 0; this.pop = []; this.judge = null; this.endT = CHALF * 2 + 0.6;
+    this.k = 0; this.kT = 1; this.armAt = this.jokes.map(() => -1); this.doneAt = -1; this.ticked = -1;
+    this.laughT = 0; this.cricket = 0; this.pop = []; this.judge = null;
   }
-  half() { return this.pt < CHALF ? 0 : 1; }
-  comic() { return this.half(); } // slot 0 has the mic first, then they swap
-  meter() { let m = 35; for (const c of this.jr) m += c === 'p' ? 12 : c === 'g' ? 7 : (c === 'm' || c === 'x') ? -6 : 0; for (const c of this.hr) m += c === 'z' ? 5 : c === 'i' ? -8 : 0; return clamp(m, 0, 100); }
-  curJoke() { return this.jokes.find(j => this.pt >= j.t0 - 0.1 && this.pt < j.t0 + CJ - 0.1); }
+  comic() { const j = this.jokes[this.k]; return j ? j.s : 0; }
+  cur() { return this.jokes[this.k] && this.pt >= this.kT ? this.jokes[this.k] : null; }
+  meter() { let m = 30; for (const c of this.jr) m += c === 'p' ? 10 : c === 'g' ? 6 : (c === 'm' || c === 'x') ? -5 : 0; for (const c of this.hr) m += c === 'z' ? 4 : c === 'i' ? -6 : 0; return clamp(m, 0, 100); }
   seats() { const s = this.safe, n = 6, x0 = s.l + 34, x1 = this.VW - s.r - 34; return Array.from({ length: n }, (_, i) => x0 + (x1 - x0) * i / (n - 1)); }
-  activeHeck() { return this.heck.filter(h => this.hr[h.i] === '.' && this.pt >= h.t0 && this.pt < h.t0 + 2); }
-  judgeTap(slot) { const j = this.curJoke(); if (!j || this.jr[j.i] !== '.' || j.s !== slot) return null; const d = Math.abs(this.pt - (j.t0 + CTGT)); if (this.pt < j.t0 + 0.6) return null; return { j, q: d < 0.1 ? 'p' : d < 0.22 ? 'g' : 'x' }; }
+  activeHeck() { return this.heck.filter(h => this.hr[h.i] === '.' && this.pt >= h.t0 && this.pt < h.t0 + 2.6); }
+  role(slot) { const j = this.cur(); if (!j || this.jr[j.i] !== '.') return null; if (this.armAt[j.i] < 0) return j.s === slot ? 'setup' : null; return j.s !== slot ? 'punch' : null; }
+  grade(j, at) { const d = at - (this.armAt[j.i] + CBEAT); return d < -0.42 ? 'x' : Math.abs(d) <= 0.18 ? 'p' : d <= 0.5 ? 'g' : d <= 0.9 ? 'g' : 'm'; }
+  act(slot, ev) {
+    const j = this.cur(), r = this.role(slot); if (!r) return false;
+    if (r === 'setup') { this.armAt[j.i] = this.pt; ev.push('a' + j.i); Audio.sfx('select'); return true; }
+    const q = this.grade(j, this.pt); this.jr[j.i] = q; ev.push('j' + j.i + q);
+    if (slot === this.me) this.judge = { s: q === 'p' ? 'PERFECT TIMING!' : q === 'g' ? 'NICE!' : 'STEPPED ON IT...', t: 0.9 };
+    return true;
+  }
+  zingAt(pr, ev) { const seats = this.seats(); let best = -1, bd = 1e9; seats.forEach((x, i) => { const d = Math.abs(pr.x - x); if (d < bd) { bd = d; best = i; } }); const h = this.activeHeck().find(q => q.seat === best); if (h && bd < 40) { this.hr[h.i] = 'z'; ev.push('h' + h.i); Audio.sfx('point'); return true; } return false; }
   local(inp) {
-    const ev = []; const me = this.me;
-    if (this.comic() === me) { if (inp.n) { const r = this.judgeTap(me); if (r) { this.jr[r.j.i] = r.q; ev.push('j' + r.j.i + r.q); this.judge = { s: r.q === 'p' ? 'PERFECT TIMING!' : r.q === 'g' ? 'NICE!' : 'TOO EARLY...', t: 0.8 }; } } }
-    else for (const pr of inp.presses) { if (pr.y < this.VH * 0.55) continue; const seats = this.seats(); let best = -1, bd = 1e9; seats.forEach((x, i) => { const d = Math.abs(pr.x - x); if (d < bd) { bd = d; best = i; } }); const h = this.activeHeck().find(q => q.seat === best); if (h && bd < 40) { this.hr[h.i] = 'z'; ev.push('h' + h.i); Audio.sfx('point'); } else Audio.sfx('whiff'); }
-    if (inp.n && this.comic() !== me && !inp.presses.length) { const h = this.activeHeck()[0]; if (h) { this.hr[h.i] = 'z'; ev.push('h' + h.i); } } // keyboard: zing the oldest heckler
+    const ev = [], me = this.me;
+    for (const pr of inp.presses) { if (pr.y >= this.VH * 0.62) { if (!this.zingAt(pr, ev)) Audio.sfx('whiff'); } else this.act(me, ev); }
+    if (inp.n > inp.presses.length) { if (!this.act(me, ev)) { const h = this.activeHeck()[0]; if (h) { this.hr[h.i] = 'z'; ev.push('h' + h.i); } } } // keyboard: your line first, else zing the oldest heckler
     return { n: inp.n, ev };
   }
   ai() {
-    const ev = [], ai = this.them;
-    if (this.comic() === ai) { const j = this.curJoke(); if (j && this.jr[j.i] === '.' && j.s === ai) { const want = j.t0 + CTGT + ((j.i * 7) % 5 - 2) * 0.05; if (this.pt >= want) { const r = this.judgeTap(ai); if (r) { this.jr[r.j.i] = r.q; ev.push('j' + r.j.i + r.q); } } } }
-    else for (const h of this.activeHeck()) if (this.pt > h.t0 + 0.7 + (h.i % 3) * 0.25 && (h.i % 7) !== 3) { this.hr[h.i] = 'z'; ev.push('h' + h.i); }
+    const ev = [], ai = this.them, j = this.cur(), r = this.role(ai);
+    if (r === 'setup' && this.pt > this.kT + 0.7) this.act(ai, ev);
+    if (r === 'punch') { const want = this.armAt[j.i] + CBEAT + ((j.i * 7) % 5 - 2) * 0.07; if (this.pt >= want) this.act(ai, ev); }
+    if (!r) for (const h of this.activeHeck()) if (this.pt > h.t0 + 0.8 + (h.i % 3) * 0.3 && (h.i % 5) !== 3) { this.hr[h.i] = 'z'; ev.push('h' + h.i); }
     return { ev };
   }
   sim(dt, ins) {
     for (const s of [0, 1]) for (const e of ins[s].ev || []) {
-      if (e[0] === 'j') { const i = parseInt(e.slice(1), 10), q = e.slice(-1); if (this.jr[i] === '.' || s === this.me) this.jr[i] = q; }
+      if (e[0] === 'a') { const i = parseInt(e.slice(1), 10); if (i === this.k && this.armAt[i] < 0) this.armAt[i] = this.pt; }
+      else if (e[0] === 'j') { const i = parseInt(e.slice(1), 10), q = e.slice(-1); if (i === this.k && (this.jr[i] === '.' || s === this.me)) this.jr[i] = q; }
       else if (e[0] === 'h') { const i = parseInt(e.slice(1), 10); if (this.hr[i] === '.' || this.hr[i] === 'z') this.hr[i] = 'z'; }
     }
-    for (const j of this.jokes) if (this.jr[j.i] === '.' && this.pt > j.t0 + CTGT + 0.3) this.jr[j.i] = 'm';
-    for (const h of this.heck) if (this.hr[h.i] === '.' && this.pt > h.t0 + 2) this.hr[h.i] = 'i';
-    if (this.pt > this.endT) {
+    const j = this.jokes[this.k];
+    if (j && this.pt >= this.kT) {
+      if (this.armAt[j.i] < 0 && this.pt > this.kT + CAUTO) this.armAt[j.i] = this.pt; // the comic ad-libs it after a while
+      if (this.jr[j.i] === '.' && this.armAt[j.i] >= 0 && this.pt > this.armAt[j.i] + CBEAT + 0.9) this.jr[j.i] = 'm';
+      if (this.jr[j.i] !== '.') { if (this.doneAt < 0) this.doneAt = this.pt; if (this.pt > this.doneAt + CNEXT) { this.k++; this.kT = this.pt + 0.3; this.doneAt = -1; } }
+    }
+    for (const h of this.heck) if (this.hr[h.i] === '.' && this.pt > h.t0 + 2.6) this.hr[h.i] = 'i';
+    if (this.k >= CN && this.pt > this.kT + 0.6) {
       const m = this.meter(), lands = this.jr.filter(c => c === 'p' || c === 'g').length, z = this.hr.filter(c => c === 'z').length;
-      this.finish({ title: m >= 80 ? 'Standing ovation!' : m >= 50 ? 'Big laughs!' : 'Tough crowd', text: 'Laugh meter ' + m + '%. Punchlines landed ' + lands + '/12. Hecklers zinged ' + z + '/12. Kit: "Same time next week? You two are a natural duo."', score: m });
+      this.finish({ title: m >= 80 ? 'Standing ovation!' : m >= 50 ? 'Big laughs!' : 'Tough crowd', text: 'Laugh meter ' + m + '%. Punchlines landed ' + lands + '/' + CN + '. Hecklers zinged ' + z + '/' + this.heck.length + '. Kit: "Same time next week? You two are a natural duo."', score: m });
     }
   }
   after(dt) {
     this.laughT = Math.max(0, this.laughT - dt); this.cricket = Math.max(0, this.cricket - dt); if (this.judge) { this.judge.t -= dt; if (this.judge.t <= 0) this.judge = null; }
+    // the drummer: "ba... dum..." after every setup, so the punchline phone can feel the pause
+    const j = this.cur(); if (j && this.armAt[j.i] >= 0 && this.jr[j.i] === '.') { const e = this.pt - this.armAt[j.i]; const n = CTICK.filter(x => e >= x).length; const key = j.i * 4 + n; if (n && key !== this.ticked) { this.ticked = key; Audio.sfx('select', n === 1 ? 0.8 : 0.9); } }
     const js = this.jr.join(''), hs = this.hr.join('');
     if (js !== this.prevJ) { for (let i = 0; i < js.length; i++) if (js[i] !== this.prevJ[i]) { if (js[i] === 'p' || js[i] === 'g') { this.laughT = js[i] === 'p' ? 1.4 : 0.9; Audio.sfx('clear'); for (let k = 0; k < (js[i] === 'p' ? 6 : 3); k++) this.pop.push({ x: this.seats()[Math.floor(Math.random() * 6)], y: this.VH - 44, t: 1, s: Math.random() < 0.5 ? 'HA!' : 'HAHA' }); } else { this.cricket = 1.6; Audio.sfx('whiff'); } } this.prevJ = js; }
     if (hs !== this.prevH) { for (let i = 0; i < hs.length; i++) if (hs[i] !== this.prevH[i] && hs[i] === 'z') { const h = this.heck[i]; this.pop.push({ x: this.seats()[h.seat], y: this.VH - 52, t: 1.4, s: h.zing, z: true }); this.laughT = Math.max(this.laughT, 0.6); } this.prevH = hs; }
     for (const p of this.pop) { p.t -= dt; p.y -= 14 * dt; } this.pop = this.pop.filter(p => p.t > 0);
   }
-  pack() { return [this.jr.join(''), this.hr.join('')]; }
-  unpack(d) { const [a = '', b = ''] = d; for (let i = 0; i < a.length; i++) if (a[i] !== '.') this.jr[i] = a[i]; for (let i = 0; i < b.length; i++) if (b[i] !== '.') this.hr[i] = b[i]; }
+  pack() { return [this.jr.join(''), this.hr.join(''), this.k, +this.kT.toFixed(2), this.jokes[this.k] ? +this.armAt[this.k].toFixed(3) : -1]; }
+  unpack(d) {
+    const [a = '', b = '', k = 0, kT = 1, arm = -1] = d; for (let i = 0; i < a.length; i++) if (a[i] !== '.') this.jr[i] = a[i]; for (let i = 0; i < b.length; i++) if (b[i] !== '.') this.hr[i] = b[i];
+    this.k = k; this.kT = kT; if (this.jokes[k] && arm >= 0 && (this.armAt[k] < 0 || Math.abs(this.armAt[k] - arm) > 0.25)) this.armAt[k] = arm;
+  }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, s = this.safe, t = this.t; const floorY = Math.round(VH * 0.62), stageX = Math.round(VW * 0.5);
-    drawClub(g, VW, VH, t, { floorY, stageX, stageW: 130, neonX: VW - s.r - 60, boardX: s.l + 8 });
-    const play = this.phase === 'play', comic = play ? this.comic() : 0, crowd = 1 - comic;
-    // comic at the mic, partner working the room at stage left
-    const talking = play && this.curJoke(); const ok = this.laughT > 0;
-    this.hero(g, comic, ok ? 'cheer' : talking ? 'talk' : 'idle', stageX - 8, floorY - 9, false, 6);
-    this.hero(g, crowd, ok ? 'cheer' : 'wave', stageX - 92, floorY + 1, false, 5);
-    drawText(g, this.name(crowd) + (crowd === this.me ? ' (YOU)' : ''), stageX - 92, floorY - 34, this.col(crowd), { align: 'center', outline: INK });
-    // audience
+    drawClub(g, VW, VH, t, { floorY, stageX, stageW: 130, neonX: VW - s.r - 60, boardX: s.l + 8, mics: [stageX - 17, stageX + 17] });
+    const play = this.phase === 'play', j = play ? this.cur() : null, res = j ? this.jr[j.i] : '.', armed = j && this.armAt[j.i] >= 0, landed = res === 'p' || res === 'g';
+    const ok = this.laughT > 0, mx = [stageX - 28, stageX + 28];
+    // the duo: two mic stands, side by side
+    for (const i of [0, 1]) {
+      const speaking = j && ((j.s === i && armed && !landed && res === '.') || (j.s !== i && landed));
+      this.hero(g, i, ok ? 'cheer' : speaking ? 'talk' : 'idle', mx[i], floorY - 9, i === 1, 6);
+      drawText(g, this.name(i) + (i === this.me ? ' (YOU)' : ''), mx[i], floorY + 2, this.col(i), { align: 'center', outline: INK }); }
+    // audience + hecklers
     const seats = this.seats(), act = play ? this.activeHeck() : [];
     seats.forEach((x, i) => { const h = act.find(q => q.seat === i); drawFan(g, x, VH - 14, i, t, h ? 'heckle' : this.laughT > 0 ? 'laugh' : this.cricket > 0 && i % 2 ? 'sleep' : 'idle'); if (i < 5) drawTable(g, (x + seats[i + 1]) / 2, VH - 16); });
-    for (const h of act) { const x = seats[h.seat], mine = crowd === this.me; const w = textWidth(h.line) + 8, bx = clamp(x - w / 2, s.l + 2, VW - s.r - w - 2), by = VH - 50 - (h.i % 2) * 12;
+    const myLine = play && !!this.role(this.me);
+    for (const h of act) { const x = seats[h.seat]; const w = textWidth(h.line) + 8, bx = clamp(x - w / 2, s.l + 2, VW - s.r - w - 2), by = VH - 50 - (h.i % 2) * 12;
       box(g, bx, by, w, 11, '#e84a4a', '#ff8a7a'); drawText(g, h.line, bx + 4, by + 2, CREAM);
-      const pr = 1 - (this.pt - h.t0) / 2; g.fillStyle = mine ? GOLD : '#c8b8d0'; g.fillRect(bx, by + 12, Math.round(w * pr), 1);
-      if (mine && Math.floor(t * 4) % 2) ring(g, x, VH - 20, 13, GOLD); }
+      const pr = 1 - (this.pt - h.t0) / 2.6; g.fillStyle = myLine ? '#c8b8d0' : GOLD; g.fillRect(bx, by + 12, Math.round(w * pr), 1);
+      if (!myLine && Math.floor(t * 4) % 2) ring(g, x, VH - 20, 13, GOLD); }
     for (const p of this.pop) { g.globalAlpha = Math.min(1, p.t * 2); drawText(g, p.s, p.x, p.y, p.z ? '#7affd0' : GOLD, { align: 'center', outline: INK }); g.globalAlpha = 1; }
-    if (this.cricket > 0) drawText(g, '*cricket... cricket*', stageX + 60, floorY - 64, '#c8b8d0', { align: 'center', outline: INK });
+    if (this.cricket > 0) drawText(g, '*cricket... cricket*', stageX, floorY - 70, '#c8b8d0', { align: 'center', outline: INK });
     // laugh meter
-    const m = this.meter(), mw = 150, mx = Math.round(VW / 2 - mw / 2), my = s.t + 15;
-    box(g, mx, my, mw, 7, INK); g.fillStyle = m >= 80 ? '#7affb0' : m >= 50 ? GOLD : '#ff8a7a'; g.fillRect(mx + 1, my + 1, Math.round((mw - 2) * m / 100), 5);
-    drawText(g, 'LAUGHS ' + m + '%', mx + mw + 6, my, CREAM, { outline: INK });
-    // joke bubble + timing bar
-    const j = play ? this.curJoke() : null;
+    const m = this.meter(), mw = 150, mxm = Math.round(VW / 2 - mw / 2), my = s.t + 15;
+    box(g, mxm, my, mw, 7, INK); g.fillStyle = m >= 80 ? '#7affb0' : m >= 50 ? GOLD : '#ff8a7a'; g.fillRect(mxm + 1, my + 1, Math.round((mw - 2) * m / 100), 5);
+    drawText(g, 'LAUGHS ' + m + '%', mxm + mw + 6, my, CREAM, { outline: INK });
+    drawText(g, 'JOKE ' + Math.min(CN, this.k + 1) + '/' + CN, mxm - 6, my, '#c8b8d0', { align: 'right', outline: INK });
     if (j) {
-      const [setup, punch] = JOKES[j.j]; const res = this.jr[j.i]; const landed = res === 'p' || res === 'g';
-      const txt = res === '.' ? setup : landed ? punch : res === 'x' ? '...wait, I rushed it. ' + punch : '(forgets the punchline)';
-      const lines = wrapText(txt, 220); const bw = 232, bx = Math.round(stageX - 116), by = s.t + 26;
-      box(g, bx, by, bw, 6 + lines.length * 10, CREAM, '#ffffff'); lines.forEach((l, i) => drawText(g, l, bx + 6, by + 4 + i * 10, '#3a2a40'));
-      const mine = comic === this.me; const tw = 150, tx = Math.round(stageX - tw / 2), ty = s.t + 56;
-      const k = clamp((this.pt - j.t0) / (CTGT * 1.25), 0, 1); const zone0 = 0.8 - 0.22 / (CTGT * 1.25), zone1 = 0.8 + 0.22 / (CTGT * 1.25);
-      box(g, tx, ty, tw, 9, mine ? '#2a1e3a' : '#2a2430'); g.fillStyle = mine ? '#e8b33a' : '#7a6a50'; g.fillRect(tx + Math.round(tw * zone0), ty, Math.round(tw * (zone1 - zone0)), 9); g.fillStyle = mine ? GOLD : '#a89a70'; g.fillRect(tx + Math.round(tw * 0.8) - 1, ty, 3, 9);
-      if (res === '.') { g.fillStyle = CREAM; g.fillRect(tx + Math.round(tw * k) - 1, ty - 2, 3, 13); }
-      drawText(g, mine ? 'TAP ON THE GOLD: PUNCHLINE!' : this.name(comic).toUpperCase() + ' HAS THE MIC', tx + tw / 2, ty + 12, mine ? CREAM : '#c8b8d0', { align: 'center', outline: INK });
+      const [setup, punch] = JOKES[j.j], pl = j.s, ps = 1 - j.s;
+      // setup bubble over the setup comic, punchline bubble over the partner (tails point at the speaker)
+      const bubble = (txt, i, y, col) => { const lines = wrapText(txt, 150); const bw = 162, bx = clamp(Math.round(i === 0 ? stageX - bw - 2 : stageX + 2), s.l + 2, VW - s.r - bw - 2), bh = 6 + lines.length * 10; box(g, bx, y, bw, bh, col, '#ffffff'); g.fillStyle = col; g.fillRect(i === 0 ? bx + bw - 14 : bx + 10, y + bh, 4, 3); lines.forEach((l, k) => drawText(g, l, bx + 6, y + 4 + k * 10, '#3a2a40')); };
+      if (armed) bubble(setup, pl, s.t + 28, CREAM);
+      if (res !== '.') bubble(landed ? punch : res === 'x' ? '(too soon) ' + punch : '(...forgets the punchline)', ps, s.t + 54, landed ? '#e8ffe8' : '#e8d8d8');
+      // the punchline button: ba... dum... TSS
+      const cy = Math.round(floorY - 60), mine = this.role(this.me), py = floorY + 14;
+      if (res === '.') {
+        if (!armed) drawText(g, mine === 'setup' ? 'YOUR SETUP: TAP TO DELIVER IT' : this.name(pl).toUpperCase() + ' IS SETTING IT UP...', stageX, py, mine === 'setup' ? (Math.floor(t * 4) % 2 ? GOLD : CREAM) : '#c8b8d0', { align: 'center', outline: INK });
+        else { const e = this.pt - this.armAt[j.i], beats = [CTICK[0], CTICK[1], CBEAT], lab = ['BA', 'DUM', 'TSS!'];
+          beats.forEach((bt, k) => { const x = stageX - 30 + k * 30, lit = e >= bt - 0.04, near = k === 2 && Math.abs(e - bt) < 0.18; disc(g, x, cy + 4, k === 2 ? 8 : 6, lit ? (k === 2 ? GOLD : '#c88a5a') : '#3a2e44'); if (near) ring(g, x, cy + 4, 11, '#ffffff'); drawText(g, lab[k], x, cy + 15, lit ? CREAM : '#8a7a90', { align: 'center', outline: INK }); });
+          drawText(g, mine === 'punch' ? 'PUNCHLINE ON THE TSS!' : this.name(ps).toUpperCase() + ' HAS THE PUNCHLINE', stageX, py, mine === 'punch' ? GOLD : '#c8b8d0', { align: 'center', outline: INK }); }
+      }
     }
-    if (this.judge) drawText(g, this.judge.s, stageX, floorY - 58, this.judge.s.startsWith('TOO') ? '#ff8a7a' : '#7affb0', { align: 'center', outline: INK, scale: 1 });
-    if (play) {
-      const roleTxt = comic === this.me ? 'YOU (' + this.name(comic).toUpperCase() + ') HAVE THE MIC' : 'YOU WORK THE CROWD: TAP HECKLERS TO ZING THEM';
-      drawText(g, roleTxt, VW / 2, floorY + 4, comic === this.me ? GOLD : '#7affd0', { align: 'center', outline: INK });
-      if (this.pt > CHALF - 1.2 && this.pt < CHALF + 1.6) drawText(g, 'SWAP! ' + this.name(1).toUpperCase() + ' TAKES THE MIC', VW / 2, VH / 2 - 20, GOLD, { align: 'center', scale: 2, outline: INK });
-    }
+    if (this.judge) drawText(g, this.judge.s, stageX, floorY - 50, this.judge.s.startsWith('STEP') ? '#ff8a7a' : '#7affb0', { align: 'center', outline: INK });
+    if (play && !myLine && act.length) drawText(g, 'TAP THE HECKLERS TO ZING THEM', VW / 2, VH - 64, '#7affd0', { align: 'center', outline: INK });
   }
 }
 
@@ -2023,7 +2044,7 @@ export const DEFS = {
   kitchen: { cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Lupe gave you both a shift at Puerta Vallarta. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
   rooftops: { cls: Rooftops, title: 'THIEF ON THE ROOFS', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
   drive: { cls: Drive, title: 'NIGHT DRIVE', sub: 'An old truck, an overgrown road', bg: null, how: ['One of you drives in the fog. The other has the map and sees which fork is safe.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
-  comedy: { cls: Comedy, title: 'BREWHAHA OPEN MIC', sub: 'First official date - a stand-up duet', bg: null, how: ['Sarah put both your names on the open mic list. As a duo. Surprise!', 'ON THE MIC: tap when the marker hits the GOLD zone to land the punchline.', 'WORKING THE CROWD: tap hecklers (red bubbles) before their timer runs out to zing them.', 'Halfway through you swap. Fill the laugh meter together!'] },
+  comedy: { cls: Comedy, title: 'BREWHAHA OPEN MIC', sub: 'First official date - a stand-up duet', bg: null, how: ['Sarah put both your names on the open mic list. As a duo. Surprise!', 'You take turns: one phone taps to deliver the SETUP, which arms the other phone\'s PUNCHLINE.', 'The drummer goes BA... DUM... - land the punchline on the TSS. Too soon steps on it; too late is dead air.', 'Hecklers pop up in the crowd: whoever isn\'t mid-line taps them to zing them.'] },
   violin: { cls: Violin, title: 'CHROME', sub: 'Outside the Superdome - a metal violinist', bg: null, music: 'nola_violin', maxT: 150, how: ['Chrome is shredding a metal song on a chrome electric violin, looping sick beats through a little amp. Sarah is LOSING it.', 'One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah\'s headbang on the beat, and toss cash into the case.', 'At the drop, you swap. Fill the hype meter. Make her ecstatic!'] },
   photo: { cls: Photo, title: 'THE OLD CAMERA', sub: 'New Orleans - a tintype by the Mississippi', bg: null, how: ['Mr. Ansel\'s camera is older than the river (almost).', 'First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you.', 'If either of you moves or lets go, the photo blurs.'] },
   fire: { cls: Fire, title: 'KEEP THE FIRE GOING', sub: 'Vermont - a primitive cabin, 22 degrees', bg: null, how: ['No heat. One stove. One blanket. The night keeps getting colder.', 'CHOPPER: tap when the swinging axe is over the log to split kindling.', 'TENDER: feed the stove (left) and tuck the blanket (right). Halfway, you swap jobs.'] },
