@@ -415,7 +415,7 @@ export const SCENES = {
   nola_postcard: { music: 'nola', bg: 'nola', ts: 'city', set: ['market', 6], postcard: 'NEW ORLEANS', pos: { james: 13, sarah: 15 }, lines: [
     { who: 'sarah', mood: 'happy', text: 'Dear Us. Wish you were here. Wait. We were here.', anim: { sarah: 'cheer' } },
     { who: 'james', mood: 'happy', text: 'Beignets. Big Earl. Nachos. That violin. The tintype. The Raven. The streetcar. The rooftop. The sandwich.', emote: { james: 'heart' } },
-    N('Greetings from New Orleans. This was a great chapter.'),
+    N('Greetings from New Orleans. Sticky, loud, and perfect.'),
   ] },
   // ---------------- CHAPTER IV: COLD CABIN (Vermont)
   vt_arrive: { music: 'vermont', bg: 'vtwoods', ts: 'autumn', set: ['cabin', 14], pos: { james: 3, sarah: 5 }, npc: { hank: 10 }, cold: true, title: 'CHAPTER IV', lines: [
@@ -665,7 +665,7 @@ export const SCENES = {
     { who: 'sarah', mood: 'happy', text: 'LOOK. AT. THEIR. FACES.', emote: { sarah: 'heart' }, anim: { sarah: 'cheer' } },
     { who: 'james', mood: 'smile', text: 'They\'re looking at you like you hung the moon.' },
     { who: 'sarah', mood: 'happy', text: 'I did hang the moon. Okay. Four dogs, two leashes each. Don\'t cross me, James. Literally. Park. Let\'s go.' },
-    { who: 'sarah', mood: 'happy', text: '...', choice: { id: 'dog_pick', by: 'sarah', q: 'If they could tag along on our adventures...', opts: [
+    { who: 'sarah', mood: 'happy', text: '...', choice: { id: 'dog_pick', by: 'sarah', q: 'If Fredrick and Levi could tag along on our adventures...', opts: [
       ['Both of them!', 'Both! A four-person team. Two of them are just shorter and furrier.', 'happy', { who: 'james', mood: 'happy', text: 'Fredrick digs, Levi barks. We\'re unstoppable.' }, 'heart'],
       ['Fredrick.', 'Fredrick. He already dug up a quarter and gave it to me.', 'smile', { who: 'james', mood: 'happy', text: 'A dog with a savings plan.' }, 'star'],
       ['Levi.', 'Levi. Small dog, enormous opinions. My kind of guy.', 'smile', { who: 'james', mood: 'happy', text: 'He just barked at a leaf and won.' }, 'note'],
@@ -948,7 +948,7 @@ export const SCENES = {
     { who: 'james', mood: 'smile', text: 'Remember the blanket? The stars? That parking lot?' },
     { who: 'sarah', mood: 'smile', text: 'One perfect kiss. And then a whole life of being your best friend.' },
     { who: 'james', mood: 'happy', text: 'Best emergency ever.', emote: { james: 'star' } },
-    N('By the door, a row of hooks: every cap James ever wore. The old flat cap from the parking lot hangs on the first one.'),
+    N('By the door, a row of hooks: every cap James ever wore. The first hook stays empty: the old flat cap from the parking lot is the one he still wears.'),
     { who: 'sarah', mood: 'smile', text: 'You know you can take it off at the dinner table.' },
     { who: 'james', mood: 'smile', text: 'And let the hairline see daylight? In front of the tomatoes? Never.', emote: { sarah: 'heart' } },
     N('And around James\'s wrist, like always: one of Sarah\'s hair ties. There has been one there since a letter with no note in it.'),

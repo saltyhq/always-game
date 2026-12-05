@@ -84,7 +84,7 @@ Fairness on phones: every telegraph >= 0.6 s, hurtboxes never bigger than the sp
 | "Give Me the Simple Life" - June Christy (2:16) | simple-life.mp3 | Ch10 cottage dinner, needle drop; plays through dinner into the credits (soft loop if a slow table outlasts it) |
 
 ## Final polish pass (Jim t133u: this release is FINAL; before verification)
-- [ ] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends
+- [x] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends (all 84 scenes read; fixed: ending cap-hook continuity, dog-pick question names Fredrick+Levi now that Pickles exists, NOLA postcard line; no TODO/placeholder strings in public/js)
 - [ ] art-consistency sweep: unified palette, lighting, UI and typography across all chapters
 - [ ] every transition smooth (scene fades, music handoffs, no pops)
 - [ ] every chapter's pacing timed and logged
