@@ -1,6 +1,7 @@
 // Seven bosses. Host simulates; guests render from packed state. Each boss has a co-op hook.
 import { Audio } from './audio.js';
 import { Net } from './net.js';
+import { Input } from './input.js';
 import { drawText } from './font.js';
 import { BOSSES } from './campaign.js';
 import { BOSS_LINES } from './story.js';
@@ -96,37 +97,75 @@ class PigeonKing extends Boss {
     if (this.st === 'land') { px(g, '#ffd75e', x - 1, y - 58, 3, 8); px(g, '#ffd75e', x - 1, y - 48, 3, 3); }
   }
 }
-// 2) Paranoia: a fog of eyes. Stand on BOTH lamp plates at once to light it up; then hit the big eye.
+// 2) Paranoia (11: flashlight tag): a fog of eyes at 3 AM. One of you holds the flashlight (drag / hold a finger to aim
+// the beam); the other can only hit eyes that are caught in the beam (punch, stomp or boss guns). The flashlight changes
+// hands at each phase. Solo: your partner holds the light and tracks the nearest open eye; you do the hitting.
+const PEYES = 6, BEAM_LEN = 320;
 class Paranoia extends Boss {
-  constructor(sc) { super('paranoia', sc, 6); this.x = this.W / 2; this.y = 92; this.firstState = 'float'; }
-  think(dt) {
-    const ph = this.phase(); const both = this.sc.plateOn.length >= 2 && this.sc.plateOn[0] > 0 && this.sc.plateOn[1] > 0;
-    if (this.st === 'float') {
-      this.x = this.W / 2 + Math.sin(this.t * 0.5) * (this.W * 0.28); this.y = 92 + Math.sin(this.t * 1.3) * 10;
-      if (this.t % (1.6 - ph * 0.3) < dt) { const tg = this.target(); const dx = tg.rx - this.x, dy = tg.ry - 8 - this.y, d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x: this.x, y: this.y, vx: dx / d * (55 + ph * 15), vy: dy / d * (55 + ph * 15), life: 4, kind: 'pellet' }); Audio.sfx('shoot'); }
-      if (both) { this.st = 'lit'; this.t = 0; Audio.sfx('zap'); this.sc.flash = 0.3; }
-    } else if (this.st === 'lit') {
-      this.y = Math.min(this.floor - 18, this.y + 140 * dt);
-      if (this.t > 4) { this.st = 'float'; this.t = 0; }
+  constructor(sc) { super('paranoia', sc, 6); this.x = this.W / 2; this.y = 92; this.firstState = 'float'; this.shut = new Array(PEYES).fill(0); this.ba = 0; this.beamSend = 0; this.lastHolder = -1; }
+  holder() { const sc = this.sc; if (sc.app.mode === 'solo') return 1 - sc.ctrl; const s = sc.players.findIndex(p => p.char && p.char.startsWith('sarah')); const si = s < 0 ? 0 : s; return this.phase() === 1 ? 1 - si : si; }
+  noGun(slot) { return slot === this.holder(); }
+  eyeXY(i) { const a = i / PEYES * 6.28 - this.t * 0.4; return [this.x + Math.cos(a) * 30, this.y + Math.sin(a) * 16]; }
+  beamFrom() { const p = this.sc.players[this.holder()]; return p ? [p.rx, p.ry - 10] : [0, 0]; }
+  inBeam(x, y, slack) { const [bx, by] = this.beamFrom(), dx = x - bx, dy = y - by, d = Math.hypot(dx, dy); if (d > BEAM_LEN || d < 4) return d < 4; let da = Math.atan2(dy, dx) - this.ba; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) < (slack || 0.3); }
+  openEyes() { const r = []; for (let i = 0; i < PEYES; i++) { if (this.shut[i] > 0) continue; const [x, y] = this.eyeXY(i); if (this.inBeam(x, y)) r.push(i); } return r; }
+  playerContact(p, inp) { this._who = p.slot; super.playerContact(p, inp); }
+  report(kind, part) { super.report(kind, String(part) + '|' + (this._who === undefined ? -1 : this._who)); }
+  hit(kind, part0) {
+    const [part, w] = String(part0).split('|'); const who = typeof this._whoSlot === 'number' ? this._whoSlot : +w;
+    if (this.dead || this.inv > 0 || part[0] !== 'e') return; const i = +part.slice(1);
+    if (who === this.holder() && this.sc.app.mode !== 'solo') { if (!this.nagT || this.nagT <= 0) { this.sc.app.toast([{ who: 'narr', text: 'The one holding the flashlight can\'t hit. Light it up for your partner!' }], true); this.nagT = 4; } return; }
+    if (this.shut[i] > 0) return; { const [ex, ey] = this.eyeXY(i); if (!this.inBeam(ex, ey, 0.5)) return; } /* only eyes caught in the light (a little slack for network lag) */ this.shut[i] = 5; const ph0 = this.phase();
+    this.hp--; this.inv = 0.5; this.flash = 0.3; Audio.setPhase(1 - this.hp / this.max); Audio.sfx('bosshit'); this.sc.app.shake(5); const [ex, ey] = this.eyeXY(i); this.sc.fx.burst('bossflash', ex, ey); this.sc.hitstop = 0.06;
+    if (this.hp <= 0) { this.die(); return; }
+    if (this.phase() !== ph0) { this.shut.fill(1.5); Audio.sfx('swap'); }
+  }
+  update(dt, host) {
+    super.update(dt, host); this.nagT = (this.nagT || 0) - dt;
+    const sc = this.sc, h = this.holder();
+    if (h !== this.lastHolder) { if (this.lastHolder >= 0 && !this.dead) { const n = sc.players[h] && sc.players[h].char; this.swapT = 2.5; this.swapWho = n && n.startsWith('sarah') ? 'Sarah' : 'James'; } this.lastHolder = h; }
+    this.swapT = Math.max(0, (this.swapT || 0) - dt);
+    if (this.st === 'intro' || this.dead) return;
+    // aim the beam on the holder's own phone
+    if (sc.owns(h)) {
+      const [bx, by] = this.beamFrom(); let tx = null, ty = null;
+      if (sc.app.mode === 'solo') { let best = null, bd = 1e9; for (let i = 0; i < PEYES; i++) { if (this.shut[i] > 0) continue; const [x, y] = this.eyeXY(i); const d = Math.hypot(x - bx, y - by); if (d < bd) { bd = d; best = [x, y]; } } if (best) { tx = best[0]; ty = best[1]; } }
+      else { for (const [, p] of Input.pointers) if (p.role === 'ui') { tx = p.x + sc.cam.x; ty = p.y + sc.cam.y; break; } if (tx === null && !this.aimed) { tx = this.x; ty = this.y; } }
+      if (tx !== null) { this.aimed = sc.app.mode !== 'solo'; const want = Math.atan2(ty - by, tx - bx); let da = want - this.ba; da = Math.atan2(Math.sin(da), Math.cos(da)); this.ba += da * Math.min(1, dt * (sc.app.mode === 'solo' ? 3 : 14)); }
+      Input.aims.length = 0;
+      if (sc.app.mode === 'online') { this.beamSend -= dt; if (this.beamSend <= 0) { this.beamSend = 0.08; Net.send({ t: 'ev', e: 'beam', a: +this.ba.toFixed(3) }); } }
     }
   }
-  onHit() { if ((this.max - this.hp) % 2 === 0) { this.st = 'float'; this.t = 0; } }
-  vulnerable() { return this.st === 'lit'; }
-  hurtboxes() { return this.st === 'lit' ? [] : [[this.x - 24, this.y - 18, 48, 30]]; }
-  weakpoints() { return this.st === 'lit' ? [[this.x - 16, this.y - 24, 32, 28, 'eye', 'any']] : []; }
+  think(dt) {
+    const ph = this.phase(); for (let i = 0; i < PEYES; i++) this.shut[i] = Math.max(0, this.shut[i] - dt);
+    this.x = this.W / 2 + Math.sin(this.t * 0.45) * (this.W * 0.26); this.y = 96 + Math.sin(this.t * 1.3) * 12;
+    const hitter = this.sc.players[1 - this.holder()];
+    if (this.t % (1.9 - ph * 0.3) < dt && hitter) { const dx = hitter.rx - this.x, dy = hitter.ry - 8 - this.y, d = Math.hypot(dx, dy) || 1; this.sc.proj.push({ x: this.x, y: this.y, vx: dx / d * (55 + ph * 12), vy: dy / d * (55 + ph * 12), life: 4, kind: 'pellet' }); Audio.sfx('shoot'); }
+  }
+  vulnerable() { return true; }
+  hurtboxes() { return this.st === 'intro' || this.dead ? [] : [[this.x - 18, this.y - 10, 36, 20]]; }
+  weakpoints() { return this.st === 'intro' || this.dead ? [] : this.openEyes().map(i => { const [x, y] = this.eyeXY(i); return [x - 7, y - 7, 14, 14, 'e' + i, 'any']; }); }
+  extra() { return { sh: this.shut.map(v => v > 0 ? 1 : 0).join(''), ba: +this.ba.toFixed(3) }; }
+  unextra(b) { const s = String(b.sh || ''); for (let i = 0; i < PEYES; i++) this.shut[i] = s[i] === '1' ? Math.max(this.shut[i], 0.2) : 0; if (!this.sc.owns(this.holder()) && typeof b.ba === 'number') this.ba = b.ba; }
+  remoteBeam(a) { if (!this.sc.owns(this.holder()) && typeof a === 'number') this.ba = a; }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.hint = this.st === 'lit' ? 'It\'s solid! Hit the eye!' : 'Both stand on the lamp plates!';
-    const x = this.x - cx, y = this.y - cy, lit = this.st === 'lit';
-    if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
-    const c1 = lit ? '#8a7ab8' : '#3a2a5a', c2 = lit ? '#b8a8e8' : '#4e3a78';
-    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + this.t * 0.6; const r = 22 + Math.sin(this.t * 2 + i) * 4; px(g, i % 2 ? c1 : c2, x + Math.cos(a) * r * 1.2 - 9, y + Math.sin(a) * r * 0.6 - 9, 18, 16); }
-    px(g, c1, x - 24, y - 14, 48, 26);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 - this.t * 0.4; const ex = x + Math.cos(a) * 26, ey = y + Math.sin(a) * 12; const bl = Math.sin(this.t * 3 + i * 2) > 0.9; px(g, '#ffffff', ex - 2, ey - 2, 5, bl ? 1 : 4); if (!bl) px(g, '#e84a6a', ex, ey - 1, 2, 2); }
+    this.smooth(1 / 60); const sc = this.sc, h = this.holder(), mine = sc.owns(h), solo = sc.app.mode === 'solo';
+    this.hint = this.swapT > 0 ? 'Switch! ' + this.swapWho + ' has the flashlight' : solo ? 'Your partner lights the eyes. HIT the lit ones!' : mine ? 'You have the flashlight: drag to light up its eyes!' : 'Hit the eyes in the beam!';
+    const x = this.x - cx, y = this.y - cy; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
+    // fog body
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + this.t * 0.6; const r = 22 + Math.sin(this.t * 2 + i) * 4; px(g, i % 2 ? '#3a2a5a' : '#4e3a78', x + Math.cos(a) * r * 1.2 - 9, y + Math.sin(a) * r * 0.6 - 9, 18, 16); }
+    px(g, '#3a2a5a', x - 24, y - 12, 48, 24);
+    // 3 AM: the room goes dark around the light
+    if (!this.dead && this.st !== 'intro') { g.globalAlpha = 0.42; g.fillStyle = '#140a28'; g.fillRect(0, 0, sc.app.VW, sc.app.VH); g.globalAlpha = 1; }
+    // the beam
+    if (!this.dead && this.st !== 'intro') { const [bx0, by0] = this.beamFrom(), bx = bx0 - cx, by = by0 - cy; g.globalAlpha = 0.3; g.fillStyle = '#fff0a0'; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(this.ba - 0.3) * BEAM_LEN, by + Math.sin(this.ba - 0.3) * BEAM_LEN); g.lineTo(bx + Math.cos(this.ba + 0.3) * BEAM_LEN, by + Math.sin(this.ba + 0.3) * BEAM_LEN); g.closePath(); g.fill(); g.globalAlpha = 1; px(g, '#1a1220', bx - 3, by - 2, 7, 5); px(g, '#c8c8d8', bx - 2, by - 1, 5, 3); px(g, '#fff0a0', bx + Math.round(Math.cos(this.ba) * 3), by + Math.round(Math.sin(this.ba) * 3), 2, 2); }
+    // eyes: caught in the beam = solid + hittable; in the fog = faint
     const fl = this.flash > 0 && Math.floor(this.t * 30) % 2;
-    px(g, fl ? '#ffffff' : '#fff6e0', x - 10, y - 8, 20, 14); px(g, '#c03a5a', x - 5, y - 6, 10, 10); px(g, '#1a1220', x - 2, y - 3, 4, 4); px(g, '#ffffff', x - 4, y - 5, 2, 2);
+    for (let i = 0; i < PEYES; i++) { const [ex0, ey0] = this.eyeXY(i), ex = ex0 - cx, ey = ey0 - cy, shut = this.shut[i] > 0, lit = !shut && this.inBeam(ex0, ey0);
+      g.globalAlpha = lit ? 1 : 0.28; if (shut) { px(g, '#1a1220', ex - 4, ey, 9, 2); } else { px(g, '#1a1220', ex - 5, ey - 4, 11, 9); px(g, fl && lit ? '#ffffff' : '#fff6e0', ex - 4, ey - 3, 9, 7); px(g, '#e84a6a', ex - 1, ey - 2, 3, 4); if (lit && Math.floor(this.t * 4 + i) % 2) { px(g, '#ffd75e', ex - 7, ey - 6, 2, 2); px(g, '#ffd75e', ex + 6, ey - 6, 2, 2); } } }
+    g.globalAlpha = this.dead ? Math.max(0, 1 - this.t / 2) : 1;
+    px(g, '#4e3a78', x - 8, y - 6, 16, 12); px(g, '#2a1a40', x - 4, y - 3, 8, 6);
     g.globalAlpha = 1;
-    // lamps over plates
-    const L = this.sc.L; L.plates.forEach((pl, i) => { const on = this.sc.plateOn[i] > 0; const lx = pl.x + 8 - cx, ly = pl.y - cy; px(g, '#3a3a4a', lx - 1, ly - 40, 2, 40); px(g, on ? '#fff0a0' : '#5a5a6a', lx - 5, ly - 46, 10, 6); if (on) { g.globalAlpha = 0.25; px(g, '#fff0a0', lx - 14, ly - 50, 28, 16); g.globalAlpha = 1; } });
   }
 }
 // 3) Big Sal: charges in his car. Make him crash into a wall, then punch/stomp him while he is dizzy.

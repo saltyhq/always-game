@@ -54,8 +54,9 @@ export class BossGuns {
     for (const a of aims) { if (cb && a.x >= cb[0] - 4 && a.x <= cb[0] + cb[2] + 4 && a.y >= cb[1] - 4 && a.y <= cb[1] + cb[3] + 4) { this.cycle(slot); a.chip = true; } else fireAt = a; }
     if (Input.keyPressed('KeyG')) this.cycle(slot);
     if (!fireAt) for (const [, p] of Input.pointers) if (p.role === 'ui' && performance.now() - p.t0 > 160 && !(cb && p.sx >= cb[0] - 4 && p.sx <= cb[0] + cb[2] + 4 && p.sy >= cb[1] - 4 && p.sy <= cb[1] + cb[3] + 4)) { fireAt = p; break; }
+    const b0 = sc.boss, held = b0 && b0.noGun && b0.noGun(slot); if (held) fireAt = null; // e.g. Paranoia: the flashlight holder can't shoot
     if (on && fireAt && this.cool[slot] <= 0) { this.fire(slot, fireAt.x + sc.cam.x, fireAt.y + sc.cam.y, true); this.cool[slot] = GUNS[this.gun[slot]].rate; }
-    if (on && Input.keys.has('KeyF') && this.cool[slot] <= 0) { const t = this.aimPoint(); if (t) { this.fire(slot, t[0], t[1], true); this.cool[slot] = GUNS[this.gun[slot]].rate; } }
+    if (on && !held && Input.keys.has('KeyF') && this.cool[slot] <= 0) { const t = this.aimPoint(); if (t) { this.fire(slot, t[0], t[1], true); this.cool[slot] = GUNS[this.gun[slot]].rate; } }
     // solo: the partner helps out with a slow, friendly heart now and then when a weak spot is open
     if (on && sc.app.mode === 'solo') { this.aiT -= dt; const o = 1 - slot; if (this.aiT <= 0) { this.aiT = 1.1 + Math.random() * 0.5; const t = this.aimPoint(true); if (t && this.cool[o] <= 0) { this.fire(o, t[0], t[1], true); this.cool[o] = 0.9; } } }
     // move + collide
@@ -75,7 +76,7 @@ export class BossGuns {
   aimPoint(openOnly) { const b = this.sc.boss; if (!b) return null; const w = b.weakpoints().find(q => q[5] === 'any'); if (w) return [w[0] + w[2] / 2, w[1] + w[3] / 2]; if (openOnly) return null; const h = b.hurtboxes()[0]; return h ? [h[0] + h[2] / 2, h[1] + h[3] / 2] : [b.x, b.y - 20]; }
   damage(slot, part) {
     const G = GUNS[this.gun[slot]]; this.chip[slot] += G.dmg;
-    if (this.chip[slot] >= 1) { const b = this.sc.boss; if (b.inv > 0) { this.chip[slot] = 0.99; return; } this.chip[slot] -= 1; b._who = this.sc.players[slot].char; b.report('shot', part); }
+    if (this.chip[slot] >= 1) { const b = this.sc.boss; if (b.inv > 0) { this.chip[slot] = 0.99; return; } this.chip[slot] -= 1; b._who = b.id === 'paranoia' ? slot : this.sc.players[slot].char; b.report('shot', part); }
   }
   pop(s, good) { const sc = this.sc; if (s.gun === 'bubble') sc.fx.burst('bubblepop', s.x, s.y); else if (s.gun === 'seed') sc.fx.burst(good ? 'confetti' : 'sparkle', s.x, s.y); else sc.fx.burst(good ? 'hearts' : 'sparkle', s.x, s.y); if (good && s.mine) Audio.sfx('popcorn', 1.4); }
   deflect(s, how) { const sc = this.sc; sc.fx.burst('hitspark', s.x, s.y); if (s.mine) { Audio.sfx('clack', 1.6); if (how && !this.deflTip) { this.deflTip = how; this.deflT = 2.2; } } }
@@ -88,7 +89,7 @@ export class BossGuns {
     }
   }
   drawHud(g, VW, VH, safe) {
-    const slot = this.me(), G = GUNS[this.gun[slot]], w = 54, h = 14, x = Math.round(VW - safe.r - w - 26), y = Math.round(safe.t + 5);
+    const slot = this.me(), G = GUNS[this.gun[slot]], w = 54, h = 14, x = Math.round(VW - safe.r - w - 4), y = Math.round(safe.t + 23); // under the pause / connection badge row
     this.chipBox = [x, y, w, h];
     g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#3a2a4a'; g.fillRect(x, y, w, h);
     const ch = Math.min(1, this.chip[slot]); g.fillStyle = G.col; g.globalAlpha = 0.35; g.fillRect(x, y + h - 3, Math.round(w * ch), 3); g.globalAlpha = 1;

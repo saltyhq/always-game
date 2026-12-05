@@ -372,6 +372,7 @@ export class LevelScene {
       case 'secret': if (!this.done) { this.done = true; this.app.enterSecret(m.room, { level: this.id, x: m.x, y: m.y, collected: [...this.collected] }); } break;
       case 'bhit': if (this.boss) this.boss.hit(m.k, m.part); break;
       case 'gun': if (this.guns && !local) this.guns.remote(m); break;
+      case 'beam': if (this.boss && this.boss.remoteBeam) this.boss.remoteBeam(+m.a); break;
       case 'pv': this.visitPV(m.id); break;
     }
   }
