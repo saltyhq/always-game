@@ -17,6 +17,7 @@ import { makeStreetcar } from './streetcar.js';
 import { makeSandwich } from './sandwich.js';
 import { makeViolin } from './violin.js';
 import { rollBark } from './barks.js';
+import { Cinema } from './cinema.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
 function box(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = edge; g.fillRect(x, y, w, 1); }
@@ -1965,63 +1966,92 @@ class HotTub extends Duo {
   }
 }
 
+// 24: side by side on two cables. Keep your balance (hold a side / tap to nudge); when you're both steady, TAP TOGETHER to
+// grab hands: linked, you fly faster and pull each other steady (big wobble lets go). The end: over the falls in slow motion.
+const ZEND = 360, ZFALLS = 300;
 class Zipline extends Duo {
   init() {
-    this.x = 0; this.bal = [0, 0]; this.spark = 0; this.bits = []; this.yell = 0; this.whoa = 0;
+    this.x = 0; this.bal = [0, 0]; this.spark = 0; this.bits = []; this.yell = 0; this.whoa = 0; this.reach = [-9, -9]; this.link = 0; this.links = 0; this.falls = 0;
     for (let i = 0; i < 18; i++) this.bits.push({ x: 40 + i * 28 + (i % 3) * 8, y: 0.35 + (i % 4) * 0.08, got: false });
   }
+  steady(i) { return Math.abs(this.bal[i]) < 0.45; }
   local(inp, dt) {
-    let dir = 0;
+    let dir = 0; const ev = [];
     if (inp.h && inp.x != null) dir = inp.x < this.VW / 2 ? -1 : 1;
-    else if (inp.n) dir = (this.bal[this.me] > 0 ? -1 : 1); // tap nudges toward center
-    return { n: inp.n || 0, ev: dir ? ['d:' + dir] : [], h: !!inp.h, x: dir };
+    else if (inp.n) dir = (this.bal[this.me] > 0 ? -1 : 1) * 0.5; // a tap nudges toward center
+    if (inp.n) { ev.push('r'); this.reachT = 0.5; }
+    if (dir) ev.push('d:' + dir);
+    return { n: inp.n || 0, ev, h: !!inp.h, x: dir };
   }
   ai() {
-    const b = this.bal[1];
-    const dir = Math.abs(b) > 0.12 ? (b > 0 ? -1 : 1) : 0;
-    return { n: dir ? 1 : 0, ev: dir ? ['d:' + dir] : [], h: !!dir, x: dir };
+    const i = this.them, b = this.bal[i], ev = [];
+    const dir = Math.abs(b) > 0.12 ? (b > 0 ? -1 : 1) : 0; if (dir) ev.push('d:' + dir);
+    if (!this.link && this.steady(i) && this.reach[this.me] > 0 && this.pt - this.reach[this.me] > 0.2 && this.pt - this.reach[this.me] < 0.6 && this.reach[i] < this.reach[this.me]) ev.push('r');
+    return { n: dir ? 1 : 0, ev, h: !!dir, x: dir };
   }
   sim(dt, ins) {
-    this.x += 20 * dt;
+    const speed = this.x > ZFALLS ? 26 : this.link > 0 ? 34 : 20; this.x += speed * dt;
     for (let i = 0; i < 2; i++) {
-      let dir = 0;
-      for (const e of (ins[i] && ins[i].ev) || []) if (e.startsWith('d:')) dir = +e.slice(2);
+      let dir = 0; const evs = (ins[i] && ins[i].ev) || [];
+      for (const e of evs) { if (e.startsWith('d:')) dir = +e.slice(2); if (e === 'r') this.reach[i] = this.pt; }
       if (ins[i] && ins[i].x) dir = ins[i].x;
-      this.bal[i] += (Math.sin(this.t * 1.7 + i) * 0.55 + dir * 1.6) * dt;
+      this.bal[i] += (Math.sin(this.pt * 1.7 + i) * (this.link > 0 ? 0.3 : 0.55) + dir * 1.6) * dt;
       this.bal[i] *= (1 - 0.8 * dt);
       this.bal[i] = clamp(this.bal[i], -1.2, 1.2);
     }
-    // collect sparkles near either rider if reasonably balanced
+    // hands: both tap within 0.7 s while steady = linked; linked riders pull each other level; a big wobble lets go
+    if (!this.link && this.x < ZFALLS && this.reach[0] > 0 && this.reach[1] > 0 && Math.abs(this.reach[0] - this.reach[1]) < 0.7 && this.steady(0) && this.steady(1)) { this.link = 4; this.links++; this.reach = [-9, -9]; Audio.sfx('heart'); }
+    if (this.link > 0) { const m = (this.bal[0] + this.bal[1]) / 2; for (const i of [0, 1]) this.bal[i] += (m - this.bal[i]) * Math.min(1, dt * 3); this.link -= dt; if (Math.abs(this.bal[0]) > 0.85 || Math.abs(this.bal[1]) > 0.85) { this.link = 0; Audio.sfx('whiff'); } }
+    // collect sparkles near either rider if reasonably balanced (wider reach while holding hands)
     const px = 30 + this.x;
     for (const b of this.bits) {
       if (b.got) continue;
-      if (Math.abs(b.x - px) < 16 && Math.abs(this.bal[0]) < 0.7 && Math.abs(this.bal[1]) < 0.7) { b.got = true; this.spark++; Audio.sfx('gem'); }
+      if (Math.abs(b.x - px) < (this.link > 0 ? 24 : 16) && Math.abs(this.bal[0]) < 0.7 && Math.abs(this.bal[1]) < 0.7) { b.got = true; this.spark++; Audio.sfx('gem'); }
     }
     if (this.x > 80 && this.x < 110 && !this.whoa) { this.whoa = 1; this.yell = 2.2; Audio.sfx('zipwhiz'); }
-    if (this.x >= 360) {
-      this.finish({ title: 'The zip line we never took', text: 'Sarah is ecstatic. Hair streaming, yelling the whole way, and laughing at the landing. "We did it anyway," she says, looking right at you. "The zip line we never took. This one is ours."', score: 70 + Math.min(30, this.spark * 3), key: this.def.key });
+    if (this.x >= ZEND) {
+      this.finish({ title: 'The zip line we never took', text: 'Sarah is ecstatic. Hair streaming, yelling the whole way, and laughing at the landing. "We did it anyway," she says, looking right at you. "The zip line we never took. This one is ours."', score: Math.min(100, 64 + Math.min(24, this.spark * 2) + Math.min(12, this.links * 4)), key: this.def.key });
     }
   }
-  after(dt) { if (this.yell > 0) this.yell -= dt; }
-  pack() { return [+this.x.toFixed(2), +this.bal[0].toFixed(2), +this.bal[1].toFixed(2), this.spark, this.bits.map(b => +b.got).join('')]; }
-  unpack(d) { if (!d.length) return; this.x = d[0]; this.bal[0] = d[1]; this.bal[1] = d[2]; this.spark = d[3]; if (d[4]) for (let i = 0; i < this.bits.length; i++) this.bits[i].got = d[4][i] === '1'; }
+  after(dt) {
+    if (this.yell > 0) this.yell -= dt; if (this.reachT > 0) this.reachT -= dt;
+    // the cinematic finish: over the falls, both phones (driven by the shared x)
+    if (this.phase === 'play' && this.x > ZFALLS && !this.falls) { this.falls = 1; Cinema.beat({ slow: 0.45, slowSec: 2.2, swell: 1.4, hold: 3 }); this.yell = 3; }
+    if (this.phase !== 'play' && this.falls === 1) { this.falls = 2; Cinema.letterbox(false); }
+  }
+  pack() { return [+this.x.toFixed(2), +this.bal[0].toFixed(2), +this.bal[1].toFixed(2), this.spark, this.bits.map(b => +b.got).join(''), +this.link.toFixed(2), this.links]; }
+  unpack(d) { if (!d.length) return; this.x = d[0]; this.bal[0] = d[1]; this.bal[1] = d[2]; this.spark = d[3]; if (d[4]) for (let i = 0; i < this.bits.length; i++) this.bits[i].got = d[4][i] === '1'; if ((d[6] || 0) > this.links) Audio.sfx('heart'); this.link = d[5] || 0; this.links = d[6] || 0; }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, s = this.safe;
     if (!this.bg) this.bg = buildBackground('falls', VH);
     drawBackground(g, this.bg, this.x * 1.2, 0, VW, VH, this.t);
     // extra water curtain parallax
-    g.globalAlpha = 0.35; g.fillStyle = '#e8f4ff';
+    g.globalAlpha = 0.35 * (1 - 0.7 * clamp((this.x - ZFALLS + 40) / 100, 0, 1)); g.fillStyle = '#e8f4ff';
     for (let i = 0; i < 16; i++) { const xx = ((i * 28 - this.x * 0.9) % (VW + 40) + VW + 40) % (VW + 40) - 20; g.fillRect(xx, 40, 5, VH - 70); }
     g.globalAlpha = 0.15; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    // the drop: past ZFALLS the river below runs to a rock lip and pours over into the spray
+    const fk0 = clamp((this.x - ZFALLS + 40) / (ZEND - ZFALLS + 40), 0, 1);
+    if (fk0 > 0) { const lip = Math.round(VW * (1.15 - fk0 * 0.7)), ty = Math.round(VH * 0.66), t = this.t;
+      g.fillStyle = '#4a7aa8'; g.fillRect(0, ty, lip, VH - ty); g.fillStyle = '#7ab0d8'; for (let x = (-(this.x * 3) % 14 + 14) % 14 - 14; x < lip; x += 14) g.fillRect(Math.round(x), ty + 3 + (x % 3), 7, 1);
+      g.fillStyle = '#3a3040'; g.fillRect(lip - 3, ty - 3, 8, 4); const gg = g.createLinearGradient(0, ty, 0, VH); gg.addColorStop(0, '#3a4a5a'); gg.addColorStop(1, '#1a2028'); g.fillStyle = gg; g.fillRect(lip, ty, VW - lip, VH - ty);
+      for (let k = 0; k < 14; k++) { const wx = lip + 2 + k * 3; g.fillStyle = k % 2 ? '#e8f4ff' : '#b8d8f0'; for (let y = ty + ((t * 90 + k * 7) % 10) - 10; y < VH; y += 10) g.fillRect(wx, Math.round(y), 2, 7); }
+      g.globalAlpha = 0.6; g.fillStyle = '#ffffff'; for (let k = 0; k < 30; k++) { const r = 3 + (k % 4) * 2; g.beginPath(); g.arc(lip + 20 + ((k * 17 + t * 14) % 70) - 20, VH - 4 - ((k * 11 + t * 24) % 26), r, 0, 7); g.fill(); } g.globalAlpha = 1; }
     // cable
-    g.fillStyle = '#c8c8d0'; g.fillRect(0, VH * 0.28, VW, 2);
+    g.fillStyle = '#3a3a48'; g.fillRect(0, VH * 0.28, VW, 2); g.fillStyle = '#e8e8f0'; g.fillRect(0, VH * 0.28, VW, 1);
     const rx = VW * 0.38, ry = VH * 0.28;
+    const fk = clamp((this.x - ZFALLS) / (ZEND - ZFALLS), 0, 1), lk = this.link > 0 ? 1 : 0;
     const drawRider = (i, ox) => {
-      const wob = this.bal[i] * 18;
-      g.fillStyle = '#3a3a44'; g.fillRect(rx + ox - 2, ry, 4, 10);
-      this.hero(g, i, 'idle', rx + ox + wob, ry + 28, i === 1);
+      const wob = this.bal[i] * 18 - (lk ? (i ? 5 : -5) : 0), hx = Math.round(rx + ox + wob);
+      g.fillStyle = '#3a3a44'; g.fillRect(rx + ox - 2, ry, 4, 10); g.fillRect(Math.round(rx + ox), ry + 8, 1, 2);
+      g.strokeStyle = '#3a3a44'; g.beginPath(); g.moveTo(rx + ox, ry + 10); g.lineTo(hx, ry + 6 + 0); g.stroke();
+      this.hero(g, i, fk > 0 ? 'cheer' : 'idle', hx, ry + 28, i === 1);
+      return hx;
     };
-    drawRider(0, -16); drawRider(1, 16);
+    const h0 = drawRider(0, -16), h1 = drawRider(1, 16);
+    if (lk) { g.fillStyle = '#ffe0c8'; g.fillRect(h0 + 4, ry + 17, h1 - h0 - 8, 2); g.fillStyle = '#ff8ab8'; g.fillRect(Math.round((h0 + h1) / 2) - 1, ry + 12, 3, 3); }
+    else if (this.phase === 'play' && this.x < ZFALLS && this.steady(0) && this.steady(1)) drawText(g, this.reachT > 0 ? 'REACH...' : 'TAP TOGETHER: GRAB HANDS', rx, ry + 34, Math.floor(this.t * 3) % 2 ? '#ff8ab8' : CREAM, { align: 'center', outline: INK });
+    // over the falls: the drop opens up under them, a rainbow in the spray
+    if (fk > 0) { g.globalAlpha = 0.5 * fk; for (let k = 0; k < 5; k++) { g.strokeStyle = ['#ff6a6a', '#ffb05a', '#ffe85a', '#7affa0', '#7ab8ff'][k]; g.beginPath(); g.arc(VW * 0.62, VH * 1.05, VH * 0.55 - k * 3, Math.PI, Math.PI * 2); g.stroke(); } g.globalAlpha = 1; drawText(g, 'OVER THE FALLS', VW / 2, VH * 0.5, '#e8f4ff', { align: 'center', scale: 2, outline: INK }); }
     // sparkles
     for (const b of this.bits) {
       if (b.got) continue;
@@ -2030,13 +2060,14 @@ class Zipline extends Duo {
       g.fillStyle = '#fff6e0'; g.fillRect(Math.round(sx), Math.round(sy), 2, 2);
       g.fillStyle = '#c8e8ff'; g.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 1, 1);
     }
-    drawText(g, 'THE ZIP LINE WE NEVER TOOK', VW / 2, s.t + 16, GOLD, { align: 'center', outline: INK });
-    drawText(g, 'Tilt or tap left / right to keep your balance. Catch the mist.', VW / 2, s.t + 28, CREAM, { align: 'center', outline: INK });
-    drawText(g, 'MIST  ' + this.spark, s.l + 8, s.t + 16, '#c8e8ff', { outline: INK });
-    if (this.yell > 0) drawText(g, this.me === 1 || this.aiOn ? 'JAMES: I AM BEING SUPPORTIVE' : 'SARAH: WE ARE FLYING', VW / 2, VH * 0.62, '#ffd76a', { align: 'center', outline: INK });
+    if (this.x < ZFALLS) drawText(g, 'THE ZIP LINE WE NEVER TOOK', VW / 2, s.t + 16, GOLD, { align: 'center', outline: INK });
+    if (this.x < ZFALLS) drawText(g, 'Hold left / right to balance. Both steady? Tap together to hold hands.', VW / 2, s.t + 28, CREAM, { align: 'center', outline: INK });
+    if (this.x < ZFALLS) drawText(g, 'MIST  ' + this.spark, s.l + 8, s.t + 16, '#c8e8ff', { outline: INK });
+    if (this.yell > 0) drawText(g, this.falls ? 'SARAH: WOOOOOOOO!' : this.me === 1 || this.aiOn ? 'JAMES: I AM BEING SUPPORTIVE' : 'SARAH: WE ARE FLYING', VW / 2, VH * 0.62, '#ffd76a', { align: 'center', outline: INK });
     // balance bars
     const bar = (i, x) => { g.fillStyle = '#1a1220'; g.fillRect(x, VH - s.b - 16, 50, 6); g.fillStyle = '#4a3a66'; g.fillRect(x + 1, VH - s.b - 15, 48, 4); const mid = x + 25 + this.bal[i] * 20; g.fillStyle = Math.abs(this.bal[i]) > 0.7 ? '#ff8ab8' : GOLD; g.fillRect(Math.round(mid) - 2, VH - s.b - 17, 4, 8); drawText(g, this.name(i), x + 25, VH - s.b - 26, CREAM, { align: 'center', outline: INK }); };
-    bar(0, s.l + 10); bar(1, VW - s.r - 60);
+    if (this.x < ZFALLS) { bar(0, s.l + 10); bar(1, VW - s.r - 60); }
+    Cinema.draw(g, VW, VH, s);
   }
 }
 
@@ -2046,7 +2077,7 @@ export const DEFS = {
   jewel: { cls: Jewel, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - pick a charm together', bg: 'nola', music: 'ch2', maxT: 40, how: ['Miss Evie will make a custom ring while you wait.', 'Each phone taps a charm: the cat, the star, the moon, or the lucky nine.', 'When you both pick the SAME one and confirm, she sets it. It only counts if you both like it.'] },
   passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
-  zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Tilt or tap left and right to keep your balance.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
+  zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Hold the left or right side of the screen to keep your balance.', 'When you are both steady, TAP TOGETHER to grab hands: you fly faster and keep each other level.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
   spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'kitchen', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
   hammock: { noTogether: true, cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 240, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
   kayak: { cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
