@@ -457,11 +457,14 @@ export class LevelScene {
     if (this.partnerMode === 'wait') { if (d > 320 && leader.onGround) { this.partnerMode = 'follow'; this.teleportNear(p, leader); } return inp; }
     if (leader.state !== 'ok') return inp;
     if (d > 260 || (p.stuck > 2.2 && d > 40)) { if (leader.onGround) this.teleportNear(p, leader); return inp; }
-    if (Math.abs(dx) > 28) { inp.r = dx > 0; inp.l = dx < 0; if (p.wallHit || (dy < -24 && p.onGround && Math.random() < 0.05)) { inp.jp = true; inp.j = true; } p.stuck = Math.abs(p.x - p.prevX) < 0.2 ? p.stuck + 1 / 60 : 0; }
+    const near = leader.onGround && !this.esc ? 28 : 8; // keep closer while the leader is mid-jump (or the world is falling apart)
+    if (Math.abs(dx) > near) { inp.r = dx > 0; inp.l = dx < 0; if (p.wallHit || (dy < -24 && p.onGround && Math.random() < 0.05)) { inp.jp = true; inp.j = true; } p.stuck = Math.abs(p.x - p.prevX) < 0.2 ? p.stuck + 1 / 60 : 0; }
     else p.stuck = 0;
     // don't walk off ledges into pits
     const ahead = Math.floor((p.x + (inp.r ? 10 : -10)) / T); let groundAhead = false; for (let y = Math.floor(p.y / T); y < this.L.H; y++) if (this.solidTile(ahead, y) || this.tileAt(ahead, y) === 2) { groundAhead = true; break; }
-    if ((inp.l || inp.r) && !groundAhead && p.onGround) { inp.jp = true; inp.j = true; }
+    if ((inp.l || inp.r) && !groundAhead && p.onGround) { inp.jp = true; inp.j = true; const dir = inp.r ? 1 : -1; if (Math.abs(p.vx) < 100) p.vx = dir * 105; /* an AI pal always commits to a gap jump at full run */ }
+    // keep holding jump on the way up so gap jumps get full height (a tap-hop drops into 3-tile pits)
+    if (!p.onGround && p.vy < 0 && (inp.l || inp.r || p.aiHold > 0)) inp.j = true;
     return inp;
   }
   teleportNear(p, leader) { p.x = leader.x - leader.face * 14; p.y = leader.y; p.vx = p.vy = 0; p.safe = { x: p.x, y: p.y }; p.stuck = 0; this.fx.burst('poof', p.x, p.y - 8); }
@@ -844,7 +847,7 @@ export class LevelScene {
     if (p.state === 'exit') return;
     if (p.state === 'bubble') {
       const fr = set.hurt[0][0]; const r = 13; g.globalAlpha = 0.85; g.fillStyle = '#c8f0ff'; g.fillRect(x - r + 3, y - r - 10, r * 2 - 6, r * 2); g.fillRect(x - r, y - r - 7, r * 2, r * 2 - 6); g.globalAlpha = 1; g.drawImage(fr, x - fr.width / 2, y - fr.height + 2 - 6);
-      g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 20, 3, 3); this.bubbleHint(g, x, y - 26, p.gag > 0 && p.gagLine ? p.gagLine : this.comp && this.comp.form === 'angel' ? 'Tap Luna to revive!' : 'Touch to revive!'); return;
+      g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 20, 3, 3); this.bubbleHint(g, x, y - 26, p.gag > 0 && p.gagLine ? p.gagLine : this.comp && this.comp.luna && this.comp.form === 'angel' ? 'Tap Luna to revive!' : 'Touch to revive!'); return;
     }
     if ((p.inv > 0 || p.flash) && Math.floor(this.t * 20) % 2 === 0 && p.anim !== 'hurt') return;
     const frames = set[p.anim] || set.idle; const speed = p.anim === 'run' ? 12 : p.anim === 'idle' ? 3 : p.anim === 'climb' ? (Math.abs(p.vy) > 1 ? 8 : 0) : 6;

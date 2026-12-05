@@ -105,7 +105,9 @@ export class Escape {
     const sc = this.sc, q = this.partner(p); this.caughtN++; sc.stats.falls++;
     sc.fx.burst('poof', p.x, p.y - 8); Audio.sfx('hurt'); sc.app.shake(4);
     this.lastCaught = { by: p.x < this.wallX + 8 ? 'wave' : 'fall', t: this.sc.lt }; if (this.lastCaught.by === 'wave') this.waveN = (this.waveN || 0) + 1;
-    p.hp -= 1; p.inv = 1.6; p.vx = 0; p.vy = -120; p.climb = false;
+    // solo: your AI partner never costs you hearts; it just scrambles back up beside you
+    const aiPal = sc.app.mode === 'solo' && p.slot !== sc.ctrl;
+    if (!aiPal) p.hp -= 1; p.inv = 1.6; p.vx = 0; p.vy = -120; p.climb = false;
     const [qx, qy] = q ? this.pos(q) : [0, 0];
     if (q && q.state === 'ok' && qx > this.wallX + 70) { p.x = qx - 14; p.y = qy; } else { const s = this.safePoint(); p.x = s.x; p.y = s.y; }
     p.safe = { x: p.x, y: p.y }; p.rx = p.x; p.ry = p.y;

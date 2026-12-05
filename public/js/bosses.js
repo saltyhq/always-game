@@ -75,7 +75,7 @@ class Boss {
   drawHUD(g, VW, VH, safe) {
     const w = Math.min(160, VW - 120), x = Math.round(VW / 2 - w / 2), y = VH - safe.b - 14;
     drawText(g, this.name, VW / 2, y - 10, '#fff6e0', { align: 'center', outline: '#1a1220' });
-    px(g, '#1a1220', x - 1, y - 1, w + 2, 7); px(g, '#4a2a3a', x, y, w, 5); px(g, '#ff5a6a', x, y, Math.round(w * this.hp / this.max), 5); px(g, '#ffa0a8', x, y, Math.round(w * this.hp / this.max), 1);
+    px(g, '#1a1220', x - 1, y - 1, w + 2, 7); px(g, '#4a2a3a', x, y, w, 5); const fk = this.st === 'intro' ? clamp((this.t - 1.0) / 1.4, 0, 1) : 1; /* the bar fills up during the title slam */ px(g, '#ff5a6a', x, y, Math.round(w * this.hp / this.max * fk), 5); px(g, '#ffa0a8', x, y, Math.round(w * this.hp / this.max * fk), 1);
     for (let i = 1; i < this.phases; i++) px(g, '#1a1220', x + Math.round(w * i / this.phases), y, 1, 5);
     if (this.hint && this.st !== 'intro') drawText(g, this.hint, VW / 2, y - 20, '#ffd75e', { align: 'center', outline: '#1a1220' });
     if (this.st === 'intro') this.drawTitle(g, VW, VH);
