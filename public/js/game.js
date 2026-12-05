@@ -368,12 +368,19 @@ export class LevelScene {
       case 'art': if (!this.artGot) { this.artGot = true; this.collected.add('a'); this.gcVer++; this.app.gotArtifact(m.id); } break;
       case 'cp': if (this.cp !== m.id) { this.cp = m.id; Audio.sfx('checkpoint'); const c = this.L.checkpoints.find(k => k.id === m.id); if (c) this.fx.burst('checkflag', c.x, c.y); } break;
       case 'crumble': { const c = this.crumbles[m.i]; if (c && c.s === 0) { c.s = 1; c.t = 0.45; } break; }
-      case 'npc': if (this.toastCool <= 0) { const inst = NPCS[m.who] && NPCS[m.who].inst; if (inst) { const mel = ['noteC5', 'noteE5', 'noteG5', 'noteA5', 'noteG5', 'noteE5']; mel.forEach((n, k) => setTimeout(() => Audio.sfx(n), k * 140)); const nn = this.L.npcs.find(q => q.who === m.who); if (nn) this.fx.burst('notes', nn.x, nn.y - 20); } this.app.toast(NPC_LINES[(this.cfg.npcKey && m.who === this.cfg.npc) ? this.cfg.npcKey : m.who] || [], true); this.toastCool = 3; } break;
+      case 'npc': if (this.toastCool <= 0) { const inst = NPCS[m.who] && NPCS[m.who].inst; if (inst) { const mel = ['noteC5', 'noteE5', 'noteG5', 'noteA5', 'noteG5', 'noteE5']; mel.forEach((n, k) => setTimeout(() => Audio.sfx(n), k * 140)); const nn = this.L.npcs.find(q => q.who === m.who); if (nn) this.fx.burst('notes', nn.x, nn.y - 20); } this.app.toast(NPC_LINES[(this.cfg.npcKey && m.who === this.cfg.npc) ? this.cfg.npcKey : m.who] || [], true); this.toastCool = 3; this.npcGift(m.who); } break;
       case 'secret': if (!this.done) { this.done = true; this.app.enterSecret(m.room, { level: this.id, x: m.x, y: m.y, collected: [...this.collected] }); } break;
       case 'bhit': if (this.boss) this.boss.hit(m.k, m.part); break;
       case 'gun': if (this.guns && !local) this.guns.remote(m); break;
       case 'pv': this.visitPV(m.id); break;
     }
+  }
+  // Miss Dottie (id 'nana') really hands over the gem from her purse: once per save
+  npcGift(who) {
+    if (who !== 'nana') return; const P = this.app.progress, st = P.stats = P.stats || {}; if (st.dottieGem) return;
+    st.dottieGem = 1; P.gems = (P.gems || 0) + 1; this.stats.gems++; this.app.save();
+    const n = this.L.npcs.find(q => q.who === who); if (n) this.fx.burst('gemburst', n.x, n.y - 20); Audio.sfx('gem');
+    if (this.app.mode === 'online') Net.send({ t: 'ev', e: 'gift', x: n ? Math.round(n.x) : 0, y: n ? Math.round(n.y) : 0 }, true);
   }
   visitPV(id) {
     if (this.pvVisited.has(id)) return; this.pvVisited.add(id);
@@ -675,6 +682,7 @@ export class LevelScene {
   onHostEvent(m) {
     const me = this.players[1];
     if (m.e === 'gun') { if (this.guns) this.guns.remote(m); return; }
+    if (m.e === 'gift') { const P = this.app.progress, st = P.stats = P.stats || {}; if (!st.dottieGem) { st.dottieGem = 1; P.gems = (P.gems || 0) + 1; } this.fx.burst('gemburst', +m.x || 0, (+m.y || 0) - 20); Audio.sfx('gem'); return; }
     if (m.e && m.e.startsWith('cap')) { this.onCapEvent(m); return; }
     if (m.e === 'revive') { if (me.state === 'bubble') { me.state = 'ok'; me.hp = 2; me.inv = 1.5; me.vy = -200; this.fx.burst('reviveburst', me.x, me.y - 8); Audio.sfx('revive'); } }
     else if (m.e === 'respawn') { me.state = 'ok'; me.hp = me.max; me.x = m.x; me.y = m.y; me.vx = me.vy = 0; me.safe = { x: m.x, y: m.y }; me.inv = 1.5; }

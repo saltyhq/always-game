@@ -12,4 +12,6 @@ const src = await p.evaluate(async () => (await (await fetch('./js/ui.js')).text
 ok('credits use the name constant', src);
 await p.evaluate(async () => { const c = await import('./js/campaign.js'); const ci = c.CHAPTERS.findIndex(C => C.steps.some(s => s[1] === 'streetcar')); const si = c.CHAPTERS[ci].steps.findIndex(s => s[1] === 'streetcar'); app.startStep(ci, si); }); await p.waitForTimeout(3500);
 await p.screenshot({ path: 'screenshots/dottie-streetcar.png' });
+const gift = await p.evaluate(async () => { localStorage.clear(); app.loadProgress(); const { CHAPTERS } = await import('./js/campaign.js'); const si = CHAPTERS[0].steps.findIndex(s => s[1] === '1-2'); app.startStep(0, si); await new Promise(r => setTimeout(r, 1200)); const sc = app.scene, g0 = app.progress.gems; sc.toastCool = 0; sc.onEvent({ e: 'npc', who: 'nana' }, true); const g1 = app.progress.gems; sc.toastCool = 0; sc.onEvent({ e: 'npc', who: 'nana' }, true); const g2 = app.progress.gems; return [g0, g1, g2, !!sc.L.npcs.find(n => n.who === 'nana')]; });
+ok('Miss Dottie hands over one gem, once per save', gift[1] === gift[0] + 1 && gift[2] === gift[1] && gift[3], JSON.stringify(gift));
 ok('no page errors', !errs.length, errs.join(' | ')); console.log(fails ? 'SOME FAIL' : 'ALL PASS'); await b.close();
