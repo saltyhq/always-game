@@ -1,0 +1,243 @@
+{
+ "url": "https://always-game.onrender.com/",
+ "tag": "live",
+ "checks": {
+  "clock sync (host vs guest offset)": {
+   "pass": true,
+   "diffMs": 7
+  },
+  "partner motion smooth on host": {
+   "pass": true,
+   "frames": 87,
+   "meanStep": 1.76,
+   "sd": 0.43,
+   "maxStep": 3.37,
+   "stalls": 3
+  },
+  "partner motion smooth on guest": {
+   "pass": true,
+   "frames": 87,
+   "meanStep": 1.66,
+   "sd": 0.41,
+   "maxStep": 2.48,
+   "stalls": 2
+  },
+  "host boosts guest (boost resolved on guest phone)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "guest boosts host (was broken: host ignored guest toss)": {
+   "pass": true,
+   "riderOnHead": true,
+   "minVy": -585
+  },
+  "optimistic gem pickup (instant, confirmed, counted once)": {
+   "pass": true,
+   "guestSeesMs": 14,
+   "hostConfirmMs": 98,
+   "counted": 1,
+   "guestKeepsIt": true
+  },
+  "guest WiFi drop: artifact kept + no level reset": {
+   "pass": true,
+   "artifact": "a01",
+   "host": {
+    "got": true,
+    "prog": true
+   },
+   "guestAfter": {
+    "tag": "same-scene",
+    "x": 3528,
+    "y": 208,
+    "reconnects": 1
+   },
+   "guestBefore": {
+    "x": 3528,
+    "y": 208
+   }
+  },
+  "host WiFi drop: same room, both keep playing": {
+   "pass": true,
+   "code": "FNCZ",
+   "hostTag": "host-scene",
+   "guestTag": "same-scene",
+   "guestPeer": true
+  },
+  "bandwidth (host + guest)": {
+   "pass": true,
+   "host": {
+    "bytesPerSec": 7228,
+    "msgsPerSec": 25,
+    "avgMsgBytes": 285
+   },
+   "guest": {
+    "bytesPerSec": 2457,
+    "msgsPerSec": 30,
+    "avgMsgBytes": 81
+   }
+  },
+  "mini clock alignment (guest pt vs host pt now)": {
+   "pass": true,
+   "ptErrMs": [
+    -11,
+    7,
+    7,
+    7,
+    5,
+    7,
+    7,
+    8,
+    8,
+    7
+   ],
+   "maxAbs": 11
+  },
+  "ping pong: perfect guest tracking never loses to lag": {
+   "pass": true,
+   "score": [
+    0,
+    0
+   ],
+   "best": 9,
+   "rally": 9,
+   "state": "play"
+  }
+ },
+ "rttHost": {
+  "n": 13,
+  "last": 100,
+  "min": 99,
+  "avg": 101,
+  "p50": 101,
+  "p95": 108,
+  "max": 108,
+  "jitter": 1,
+  "offset": -164
+ },
+ "rttGuest": {
+  "n": 12,
+  "last": 87,
+  "min": 73,
+  "avg": 76,
+  "p50": 75,
+  "p95": 87,
+  "max": 87,
+  "jitter": 3,
+  "offset": -171
+ },
+ "clockDiffMs": 7,
+ "smoothHostSeesGuest": {
+  "frames": 87,
+  "meanStep": 1.76,
+  "sd": 0.43,
+  "maxStep": 3.37,
+  "stalls": 3
+ },
+ "smoothGuestSeesHost": {
+  "frames": 87,
+  "meanStep": 1.66,
+  "sd": 0.41,
+  "maxStep": 2.48,
+  "stalls": 2
+ },
+ "boostGuestOnHost": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "boostHostOnGuest": {
+  "riderOnHead": true,
+  "minVy": -585
+ },
+ "pickup": {
+  "guestSeesMs": 14,
+  "hostConfirmMs": 98,
+  "counted": 1,
+  "guestKeepsIt": true
+ },
+ "drop": {
+  "artifact": "a01",
+  "host": {
+   "got": true,
+   "prog": true
+  },
+  "guestAfter": {
+   "tag": "same-scene",
+   "x": 3528,
+   "y": 208,
+   "reconnects": 1
+  },
+  "guestBefore": {
+   "x": 3528,
+   "y": 208
+  }
+ },
+ "hostDrop": {
+  "code": "FNCZ",
+  "hostTag": "host-scene",
+  "guestTag": "same-scene",
+  "guestPeer": true
+ },
+ "bandwidth": {
+  "host": {
+   "bytesPerSec": 7228,
+   "msgsPerSec": 25,
+   "avgMsgBytes": 285
+  },
+  "guest": {
+   "bytesPerSec": 2457,
+   "msgsPerSec": 30,
+   "avgMsgBytes": 81
+  }
+ },
+ "miniClock": {
+  "ptErrMs": [
+   -11,
+   7,
+   7,
+   7,
+   5,
+   7,
+   7,
+   8,
+   8,
+   7
+  ],
+  "maxAbs": 11
+ },
+ "pingpong": {
+  "score": [
+   0,
+   0
+  ],
+  "best": 9,
+  "rally": 9,
+  "state": "play"
+ },
+ "rttHostEnd": {
+  "n": 60,
+  "last": 79,
+  "min": 78,
+  "avg": 91,
+  "p50": 84,
+  "p95": 118,
+  "max": 127,
+  "jitter": 5,
+  "offset": -169
+ },
+ "rttGuestEnd": {
+  "n": 60,
+  "last": 115,
+  "min": 73,
+  "avg": 100,
+  "p50": 95,
+  "p95": 134,
+  "max": 137,
+  "jitter": 14,
+  "offset": -182
+ },
+ "errors": [
+  "guest PAGEERR InvalidStateError: Failed to start the audio device",
+  "host PAGEERR InvalidStateError: Failed to start the audio device"
+ ]
+}
