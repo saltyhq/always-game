@@ -10,6 +10,7 @@ import { buildBackground, drawBackground, TILESETS, drawSolidTile } from './art.
 import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, ACTS, artifactInfo, ALL_ARTIFACT_IDS, CUT_KEEPS, MINI_KEEPS } from './campaign.js';
 import { mkCanvas, clamp } from './util.js';
 import { drawQR } from './qr.js';
+import { Perf } from './perf.js';
 import { MINI_NAMES, DEFS as MINI_DEFS, SP_SHIFTS, SP_MENU, spShift, spUnlocked, spStations } from './minis.js';
 import { SCENES } from './story.js';
 
@@ -470,6 +471,7 @@ export class CreditsScene {
 
 
 const TEXT_SPEEDS = ['NORMAL', 'FAST', 'INSTANT'];
+const QUALITY_NAMES = { auto: 'AUTO', high: 'MAX', low: 'LITE' };
 // Settings grid: 2 columns x 3 rows so it fits short landscape screens. Returns the y below the grid.
 function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 22, cw = Math.floor((w - 6) / 2); const on = (v) => v ? 'ON' : 'OFF'; const P = (i) => [x + (i % 2) * (cw + 6), y + Math.floor(i / 2) * gap];
   const add = (i, id, label, o) => { const [bx, by] = P(i); btn.add(id, bx, by, cw, h, label, o); };
@@ -478,9 +480,11 @@ function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 22, cw = Math.fl
   add(2, 'set_amb', 'AMBIENCE ' + Audio.volLabel(Audio.ambVol, true), { icon: 'leaf', color: Audio.ambVol > 0.01 ? '#ffd0a0' : '#b0a0a8' });
   add(3, 'set_hap', 'VIBRATE ' + on(Settings.haptics), { icon: 'phone', color: Settings.haptics ? '#ffd0a0' : '#b0a0a8' });
   add(4, 'set_mot', 'MOTION ' + (Settings.motion ? 'FULL' : 'LESS'), { icon: 'heart', color: Settings.motion ? '#ffd0a0' : '#a8d0f0' });
-  add(5, 'set_txt', 'TEXT ' + TEXT_SPEEDS[Settings.textSpeed], { icon: 'chat', color: '#ffd0a0' }); return y + gap * 3 - 4; }
+  add(5, 'set_txt', 'TEXT ' + TEXT_SPEEDS[Settings.textSpeed], { icon: 'chat', color: '#ffd0a0' });
+  add(6, 'set_fps', 'SHOW FPS ' + on(Perf.show), { icon: 'gear', color: Perf.show ? '#ffd0a0' : '#b0a0a8' });
+  add(7, 'set_qual', 'QUALITY ' + QUALITY_NAMES[Perf.qualityPref], { icon: 'star', color: Perf.qualityPref === 'auto' ? '#ffd0a0' : '#a8d0f0' }); return y + gap * 4 - 4; }
 // shared settings page (title settings + pause settings): paper, title, grid, note, back
-function settingsPage(g, btn, a, t, note) { const VW = a.VW, VH = a.VH, s = a.safe; const w = Math.min(300, VW - s.l - s.r - 16), h = 132, x = Math.round(s.l + (VW - s.l - s.r) / 2 - w / 2), y = Math.max(s.t + 6, Math.round(s.t + (VH - s.t - s.b) / 2 - h / 2)), cx = x + w / 2;
+function settingsPage(g, btn, a, t, note) { const VW = a.VW, VH = a.VH, s = a.safe; const w = Math.min(300, VW - s.l - s.r - 16), h = 154, x = Math.round(s.l + (VW - s.l - s.r) / 2 - w / 2), y = Math.max(s.t + 6, Math.round(s.t + (VH - s.t - s.b) / 2 - h / 2)), cx = x + w / 2;
   paper(g, x, y, w, h); drawText(g, 'SETTINGS', cx, y + 6, '#3a2018', { align: 'center', scale: 2 });
   btn.begin(); const yb = settingsButtons(btn, x + 10, y + 26, w - 20, a);
   drawText(g, fitText(note || 'Saved on this phone', w - 20), cx, yb + 4, '#8a7a6a', { align: 'center' });
@@ -488,6 +492,7 @@ function settingsPage(g, btn, a, t, note) { const VW = a.VW, VH = a.VH, s = a.sa
 function settingsHandle(id, a) { if (!id || !id.startsWith('set_')) return false;
   if (id === 'set_music') Audio.cycleVol('mus'); if (id === 'set_sfx') Audio.cycleVol('sfx'); if (id === 'set_amb') Audio.cycleVol('amb');
   if (id === 'set_hap') { Settings.haptics = !Settings.haptics; haptic(20); }
+  if (id === 'set_fps') { Perf.show = !Perf.show; if (Perf.show) Perf.enableCounting(() => a.bg); } if (id === 'set_qual') { Perf.qualityPref = Perf.qualityPref === 'auto' ? 'low' : Perf.qualityPref === 'low' ? 'high' : 'auto'; Perf.level = Perf.qualityPref === 'low' ? 2 : 0; }
   if (id === 'set_mot') Settings.motion = !Settings.motion; if (id === 'set_txt') Settings.textSpeed = (Settings.textSpeed + 1) % 3; a.saveSettings(); return true; }
 export class SettingsScene {
   constructor(app) { this.app = app; this.t = 0; this.btn = new Buttons(); this.bg = buildBackground('dusk', app.VH); }

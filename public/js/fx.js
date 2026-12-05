@@ -1,8 +1,9 @@
+import { Perf } from './perf.js';
 // Particle VFX library (named effects, pooled particles)
 export const VFX_NAMES = ['dust', 'land', 'sparkle', 'gemburst', 'poof', 'hearts', 'stars', 'smoke', 'splash', 'confetti', 'leaves', 'fireflies', 'rain', 'snowpetal', 'embers', 'bubblepop', 'hitspark', 'shockwave', 'debris', 'feathers', 'zzz', 'notes', 'lightning', 'glow', 'trail', 'tossburst', 'crumble', 'springpuff', 'doorpuff', 'eggsplat', 'haze', 'bossflash', 'ripple', 'pollen', 'drip', 'coinshine', 'fog', 'pvsteam', 'checkflag', 'reviveburst'];
 export class FX {
   constructor() { this.p = []; }
-  add(x, y, vx, vy, life, col, size = 1, grav = 0, kind = 0) { if (this.p.length > 400) this.p.shift(); this.p.push({ x, y, vx, vy, life, max: life, col, size, grav, kind }); }
+  add(x, y, vx, vy, life, col, size = 1, grav = 0, kind = 0) { if (this.p.length > Perf.maxFx()) this.p.shift(); this.p.push({ x, y, vx, vy, life, max: life, col, size, grav, kind }); }
   burst(name, x, y, opts = {}) {
     const R = Math.random;
     switch (name) {

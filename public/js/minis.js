@@ -626,7 +626,7 @@ class Photo extends Duo {
     // camera on tripod in the foreground
     const cx = s.l + 46; g.fillStyle = '#3a2a1a'; g.fillRect(cx - 8, gy - 14, 1, 40); g.fillRect(cx + 7, gy - 14, 1, 40); g.fillRect(cx, gy - 14, 1, 40); g.fillStyle = '#5a3a22'; g.fillRect(cx - 12, gy - 32, 24, 18); g.fillStyle = '#2a1a12'; g.fillRect(cx + 12, gy - 29, 8, 12); g.fillStyle = '#1a1a1a'; g.fillRect(cx + 19, gy - 27, 4, 8);
     const an = this.app.npcSprites.ansel; if (an) { const f = an.idle[0]; g.drawImage(f, cx - 28 - f.width / 2, gy - f.height + 1); }
-    if (sepia) { const d = g.getImageData(0, 0, g.canvas.width, g.canvas.height); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const a = d.data; for (let i = 0; i < a.length; i += 4) { const l = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; a[i] = Math.min(255, l * 1.07 + 20); a[i + 1] = Math.min(255, l * 0.9 + 8); a[i + 2] = l * 0.7; } g.putImageData(d, 0, 0); g.restore(); g.strokeStyle = '#3a2418'; g.lineWidth = 6; g.strokeRect(VW * 0.3, 24, VW * 0.4, gy - 14); g.lineWidth = 1; }
+    if (sepia) { g.save(); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#f0c890'; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#140a02'; g.fillRect(0, 0, VW, VH); g.restore(); g.strokeStyle = '#3a2418'; g.lineWidth = 6; g.strokeRect(VW * 0.3, 24, VW * 0.4, gy - 14); g.lineWidth = 1; }
     if (this.flashT > 0) { g.globalAlpha = Math.min(1, this.flashT * 2); g.fillStyle = '#fffbe8'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
     if (this.phase !== 'play') return;
     if (this.pt < 6) {

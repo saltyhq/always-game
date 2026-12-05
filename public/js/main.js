@@ -2,6 +2,7 @@
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { Net } from './net.js';
+import { Perf, drawPerfHud } from './perf.js';
 import { mkCanvas, clamp } from './util.js';
 import { drawText, wrapText, textWidth } from './font.js';
 import { icon } from './icons.js';
@@ -16,7 +17,7 @@ import { MiniGames } from './minis.js';
 import { CUT_KEEPS, MINI_KEEPS } from './campaign.js';
 import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, SpartScene, PauseOverlay, SettingsScene, Settings, ease, badgeText, pingColor } from './ui.js';
 
-const canvas = document.getElementById('screen'); const ctx = canvas.getContext('2d');
+const canvas = document.getElementById('screen'); const ctx = canvas.getContext('2d', { alpha: false });
 const STEP_KEY = (ci, si) => { const st = CHAPTERS[ci] && CHAPTERS[ci].steps[si]; return st ? ci + ':' + st[0] + ':' + st[1] : null; };
 const LAYOUT = CHAPTERS.map(c => c.steps.map(s => s[1]).join(',')).join('|');
 const DEFAULT_PROGRESS = () => ({ v: 2, layout: LAYOUT, doneIds: {}, done: {}, cur: { ci: 0, si: 0 }, gems: 0, lgems: {}, artifacts: [], secrets: {}, extras: {}, pvCount: 0, stats: {} });
@@ -33,7 +34,8 @@ const app = window.app = {
     this.enemySprites = buildEnemies();
     this.faces = {}; for (const k of ['james', 'sarah']) { const [c, g] = mkCanvas(12, 12); g.drawImage(this.heroSprites[k].idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this.faces[k] = c; }
     this.flipCache = new Map();
-    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
+    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
+    if (Perf.show || new URLSearchParams(location.search).get('perf') === '1') Perf.enableCounting(() => this.bg);
     Input.init(canvas); Input.onFirstGesture = () => Audio.unlock();
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.resize());
@@ -46,7 +48,7 @@ const app = window.app = {
     // rAF stops or drops to a crawl when a phone is locked, the tab is backgrounded, or a browser throttles a hidden WebView.
     // A short interval keeps online games (and mini wall-clock ends) moving whenever the OS still lets timers run; when
     // the phone wakes, visibilitychange pumps a frame immediately so an overdue mini finishes instead of resuming mid-stall.
-    if (!this.pumpId) this.pumpId = setInterval(() => { const sc = this.scene; if (sc && sc.wallCheck) sc.wallCheck(); if (performance.now() - this.lastFrameAt > 200) this.frame(performance.now()); }, 200);
+    if (!this.pumpId) this.pumpId = setInterval(() => { const sc = this.scene; if (sc && sc.wallCheck) sc.wallCheck(); if (performance.now() - this.lastFrameAt > 200) { this._fromPump = true; try { this.frame(performance.now()); } finally { this._fromPump = false; } } }, 200);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.mode && this.mode !== 'online' && this.scene && this.scene.players) this.paused = new PauseOverlay(this);
       if (!document.hidden) this.frame(performance.now());
@@ -60,8 +62,13 @@ const app = window.app = {
     let VW = Math.floor(dw / s);
     this.portrait = h > w * 1.1;
     this.s = s; this.dpr = dpr; this.VW = VW; this.VH = VH;
-    canvas.width = dw; canvas.height = dh; canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-    [this.buf, this.bg] = mkCanvas(VW, VH);
+    if (Perf.legacy) { canvas.width = dw; canvas.height = dh; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; [this.buf, this.bg] = mkCanvas(VW, VH); }
+    else {
+      // The game draws straight into a VW x VH canvas (~400x190) and the browser scales it up with nearest-neighbour: each game pixel is exactly
+      // `s` device pixels, so it looks identical to the old big-canvas blit, but we no longer fill + copy ~3.8 million pixels on every frame.
+      canvas.width = VW; canvas.height = VH; canvas.style.width = (VW * s / dpr) + 'px'; canvas.style.height = (VH * s / dpr) + 'px';
+      this.buf = canvas; this.bg = ctx; ctx.imageSmoothingEnabled = false;
+    }
     const sp = getComputedStyle(document.getElementById('safe')); const k = dpr / s;
     this.safe = { t: Math.ceil(parseFloat(sp.paddingTop) * k) || 0, r: Math.ceil(parseFloat(sp.paddingRight) * k) || 0, b: Math.ceil(parseFloat(sp.paddingBottom) * k) || 0, l: Math.ceil(parseFloat(sp.paddingLeft) * k) || 0 };
     Input.toGame = (cx, cy) => [cx * dpr / s, cy * dpr / s];
@@ -190,7 +197,7 @@ const app = window.app = {
     try { localStorage.setItem('always_progress', JSON.stringify(this.progress)); } catch (e) {}
     if (this.mode === 'online') Net.sendCtl({ c: 'save', data: this.progress });
   },
-  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed })); } catch (e) {} },
+  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed, showFps: Perf.show, quality: Perf.qualityPref })); } catch (e) {} },
   // ---------------- online ----------------
   hostOnline() { this.openRoom(false); },
   hostDirect() { this.openRoom(true); },
@@ -248,13 +255,25 @@ const app = window.app = {
     if (this.lastFrameAt && t - this.lastFrameAt < 8) return;
     this._inFrame = true; this.lastFrameAt = t;
     try {
+      if (!this._fromPump) Perf.tickRaf(t);
+      const T0 = performance.now();
       let dt = Math.min(0.1, (t - this.last) / 1000); this.last = t; this.acc += dt;
-      const step = 1 / 60; let n = 0;
-      while (this.acc >= step && n < 5) { this.tick(step); this.acc -= step; n++; }
+      // fixed 60 Hz simulation: game speed never depends on the screen's refresh rate (120 Hz renders every 2nd callback, 30 Hz Low Power Mode runs 2 steps)
+      const step = 1 / 60, eps = Perf.legacy ? 0 : 0.0008; let n = 0;
+      while (this.acc >= step - eps && n < 5) { this.tick(step); this.acc -= step; n++; }
+      if (this.acc < 0) this.acc = 0;
       if (n === 5) this.acc = 0;
       if (this.transT !== undefined) this.transT += dt;
       const sc = this.scene; if (sc && sc.wallCheck) sc.wallCheck();
-      this.render();
+      const T1 = performance.now();
+      let draw = Perf.legacy || n > 0;
+      if (draw && !Perf.legacy && Perf.level >= 3) { this._half = !this._half; if (this._half) draw = false; } // last resort: steady 30 fps drawing, still 60 Hz simulation
+      if (draw) {
+        this.render();
+        const T2 = performance.now();
+        Perf.push(Perf.lastPresent ? t - Perf.lastPresent : 16.7, T1 - T0, T2 - T1); Perf.lastPresent = t;
+        Perf.govern(t, (T2 - T0) / Math.max(1, n || 1));
+      }
     } finally { this._inFrame = false; }
     if (!this._rafQueued) { this._rafQueued = true; requestAnimationFrame((nt) => { this._rafQueued = false; this.frame(nt); }); }
   },
@@ -337,8 +356,8 @@ const app = window.app = {
     this.drawTransition(g);
     if (this.paused) this.paused.draw(g);
     if (this.portrait && (Input.anyTouch || navigator.maxTouchPoints > 0 || 'ontouchstart' in window)) this.drawRotate(g);
-    ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(this.buf, 0, 0, this.VW * this.s, this.VH * this.s);
+    if (Perf.show) drawPerfHud(g, this, drawText);
+    if (Perf.legacy) { ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(this.buf, 0, 0, this.VW * this.s, this.VH * this.s); }
   },
   drawRotate(g) {
     const VW = this.VW, VH = this.VH; g.fillStyle = '#1b1430'; g.fillRect(0, 0, VW, VH);
@@ -348,5 +367,5 @@ const app = window.app = {
     ['Turn your', 'phone', 'sideways'].forEach((s, i) => drawText(g, s, VW / 2, VH / 2 + 28 + i * 10, '#ffd75e', { align: 'center' }));
   },
 };
-app.LevelScene = LevelScene; app.MiniGames = MiniGames; app.Input = Input; app.Net = Net;
+app.Perf = Perf; app.LevelScene = LevelScene; app.MiniGames = MiniGames; app.Input = Input; app.Net = Net;
 app.init();

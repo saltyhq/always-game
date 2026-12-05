@@ -169,10 +169,18 @@ export const Audio = {
         : new Promise((ok, err) => ctx.decodeAudioData(arr.slice(0), ok, err)));
       this.buffers.set(rel, buf);
       this.loading.delete(rel);
+      this._evict();
       return buf;
     })().catch((e) => { this.loading.delete(rel); console.warn('[audio]', rel, e); return null; });
     this.loading.set(rel, p);
     return p;
+  },
+
+  // Decoded music is ~30 MB per track. Keep only the newest few so a long session doesn't pile up hundreds of MB
+  // (that is what makes older iPhones stutter and eventually reload the page). Playing beds hold their own reference.
+  _evict() {
+    const keep = (pre, n) => { const ks = [...this.buffers.keys()].filter((k) => k.startsWith(pre) && k !== 'music/' + TRACKS.title + '.m4a'); while (ks.length > n) this.buffers.delete(ks.shift()); };
+    keep('music/', 3); keep('amb/', 2);
   },
 
   _prefetchStart() {
