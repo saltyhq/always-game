@@ -62,8 +62,7 @@ class Duo {
       if (this.host && this.cd <= 0) { this.phase = 'play'; this.pt = 0; this.wall0 = performance.now(); Audio.sfx('confirm'); this.start(); }
     } else if (this.phase === 'play') {
       this.pt += dt;
-      // wall-clock backstop (host): a slow phone clamps dt so pt can crawl; the mini still ends in bounded real time, and the guest follows via the next 'st'
-      if (this.host && this.wall0 && this.phase === 'play' && (performance.now() - this.wall0) / 1000 > (this.def.maxT === 0 ? (this.dur || 180) : (this.def.maxT || 180)) * 1.25 + 20) this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key });
+      if (this.wallCheck()) return;
       const mine = this.local(inp, dt) || { n: 0, ev: [] }; mine.ev = mine.ev || [];
       if (this.host) { const other = this.aiOn ? (this.ai(dt) || { n: 0, ev: [] }) : this.takeInbox(); other.ev = other.ev || []; const ins = []; ins[this.me] = mine; ins[this.them] = other; if (this.phase === 'play') this.sim(dt, ins); if (this.phase === 'play' && this.def.maxT !== 0 && this.pt > (this.def.maxT || 180)) this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key }); }
       else { this.pend.n += mine.n || 0; this.pend.ev.push(...mine.ev); this.pend.h = mine.h; this.pend.x = mine.x; this.pend.y = mine.y; }
@@ -84,6 +83,7 @@ class Duo {
   }
   onNet(m) {
     if (m.t !== 'mg') return;
+    this.hearAt = performance.now();
     if (this.host) {
       if (m.e === 'rdy') this.rdy[1] = true;
       if (m.e === 'in') { this.inbox.n += m.n || 0; if (m.ev) this.inbox.ev.push(...m.ev); this.inbox.h = m.h; this.inbox.x = m.x; this.inbox.y = m.y; }
@@ -99,6 +99,18 @@ class Duo {
     }
   }
   takeInbox() { const i = this.inbox; this.inbox = { n: 0, ev: [], h: i.h, x: i.x, y: i.y }; return i; }
+  wallLimit() { const t = this.def.maxT === 0 ? (this.dur || 180) : (this.def.maxT || 180); return t + 25; }
+  wallCheck() {
+    if (!this.host) return false;
+    if (this.phase === 'play') {
+      if (!this.wall0) this.wall0 = performance.now();
+      if ((performance.now() - this.wall0) / 1000 <= this.wallLimit()) return false;
+      this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key });
+    } else if (this.phase === 'done' && !this.fin && this.doneT > 8) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); return true; }
+    else return false;
+    if (this.online) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: 0, rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
+    return true;
+  }
   finish(res) { if (this.phase === 'done') return; this.res = res; this.phase = 'done'; this.doneT = 0; Audio.sfx('clear'); this.confetti(this.VW / 2, this.VH / 2, 40); }
   confetti(x, y, n) { const cols = ['#ff7a9a', GOLD, '#7affd0', '#9ad0ff', CREAM]; for (let i = 0; i < n; i++) this.parts.push({ x, y, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 140 - 20, g: 200, life: 1 + Math.random(), c: cols[i % cols.length] }); }
   start() {} local() { return { n: 0, ev: [] }; } ai() { return { n: 0, ev: [] }; } sim() {} after() {} pack() { return []; } unpack() {} drawScene() {}
@@ -110,6 +122,13 @@ class Duo {
     if ((this.phase === 'play' || this.phase === 'count') && !this.def.noTitle) drawText(g, this.def.title, VW / 2, s.t + 4, '#7affd0', { align: 'center', outline: INK });
     if (this.phase === 'intro') this.drawIntro(g);
     if (this.phase === 'count') { const c = Math.max(1, Math.ceil(this.cd)); drawText(g, '' + c, VW / 2, VH / 2 - 14, GOLD, { align: 'center', scale: 4, outline: INK }); }
+    if (this.online && this.phase === 'play') {
+      const quiet = (performance.now() - (this.hearAt || this.wall0 || this.t * 1000)) / 1000;
+      if (!Net.peer || quiet > 2.5) {
+        const msg = !Net.peer ? 'Friend dropped out. A practice partner is filling in.' : 'Waiting for your friend...';
+        drawText(g, msg, VW / 2, VH - s.b - 8, '#ffd76a', { align: 'center', outline: INK });
+      }
+    }
     if (this.phase === 'done' && this.res) {
       const w = Math.min(VW - 40, 300); const lines = wrapText(this.res.text || '', w - 16); const h = 36 + lines.length * 10; const x = (VW - w) / 2, y = Math.round(VH / 2 - h / 2);
       box(g, x, y, w, h, '#2a1e3a'); drawText(g, this.res.title || 'Done!', VW / 2, y + 6, GOLD, { align: 'center', scale: 2, outline: INK });

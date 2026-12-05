@@ -40,8 +40,17 @@ const app = window.app = {
     this.wireNet();
     const params = new URLSearchParams(location.search); const room = params.get('room');
     if (room) { this.joinOnline(room.toUpperCase()); } else this.goto({ s: 'title' });
-    this.last = performance.now(); this.acc = 0; requestAnimationFrame((t) => this.frame(t));
-    document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode && this.mode !== 'online' && this.scene && this.scene.players) this.paused = new PauseOverlay(this); });
+    this.last = performance.now(); this.acc = 0; this.lastFrameAt = this.last;
+    const loop = (t) => this.frame(t);
+    requestAnimationFrame(loop);
+    // rAF stops or drops to a crawl when a phone is locked, the tab is backgrounded, or a browser throttles a hidden WebView.
+    // A short interval keeps online games (and mini wall-clock ends) moving whenever the OS still lets timers run; when
+    // the phone wakes, visibilitychange pumps a frame immediately so an overdue mini finishes instead of resuming mid-stall.
+    if (!this.pumpId) this.pumpId = setInterval(() => { if (performance.now() - this.lastFrameAt > 200) this.frame(performance.now()); }, 200);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.mode && this.mode !== 'online' && this.scene && this.scene.players) this.paused = new PauseOverlay(this);
+      if (!document.hidden) this.frame(performance.now());
+    });
   },
   flipped(c) { let f = this.flipCache.get(c); if (!f) { f = flipCanvas(c); this.flipCache.set(c, f); } return f; },
   resize() {
@@ -229,13 +238,20 @@ const app = window.app = {
   shake(n) { if (!Settings.motion) n = Math.min(n, 1); this.shakeT = Math.max(this.shakeT, n * 0.04); this.shakeMag = n; },
   // ---------------- loop ----------------
   frame(now) {
-    requestAnimationFrame((t) => this.frame(t));
-    let dt = Math.min(0.1, (now - this.last) / 1000); this.last = now; this.acc += dt;
-    const step = 1 / 60; let n = 0;
-    while (this.acc >= step && n < 5) { this.tick(step); this.acc -= step; n++; }
-    if (n === 5) this.acc = 0;
-    if (this.transT !== undefined) this.transT += dt;
-    this.render();
+    const t = now || performance.now();
+    if (this._inFrame) return;
+    if (this.lastFrameAt && t - this.lastFrameAt < 8) return;
+    this._inFrame = true; this.lastFrameAt = t;
+    try {
+      let dt = Math.min(0.1, (t - this.last) / 1000); this.last = t; this.acc += dt;
+      const step = 1 / 60; let n = 0;
+      while (this.acc >= step && n < 5) { this.tick(step); this.acc -= step; n++; }
+      if (n === 5) this.acc = 0;
+      if (this.transT !== undefined) this.transT += dt;
+      const sc = this.scene; if (sc && sc.wallCheck) sc.wallCheck();
+      this.render();
+    } finally { this._inFrame = false; }
+    if (!this._rafQueued) { this._rafQueued = true; requestAnimationFrame((nt) => { this._rafQueued = false; this.frame(nt); }); }
   },
   // Scene sync heartbeat: the host says which scene it is in (tiny hash) ~1.3x/s; a guest that has been somewhere else for >1.4 s asks for a resend.
   // This is what makes the guest follow EVERY host transition (skips, forced finishes, resyncs, lost packets, rejoin) without a stuck screen.

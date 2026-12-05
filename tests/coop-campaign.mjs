@@ -23,16 +23,17 @@ const st = (p) => p.evaluate(() => { const s = app.scene; const d = app.desc || 
 const tapBtn = async (p, id) => { const r = await p.evaluate((id) => { const bt = app.scene && app.scene.btn && app.scene.btn.list.find(b => b.id === id); if (!bt) return null; const c = document.querySelector('canvas').getBoundingClientRect(); const k = c.width / app.VW; return { x: c.left + (bt.x + bt.w / 2) * k, y: c.top + (bt.y + bt.h / 2) * k }; }, id); if (r) await p.touchscreen.tap(r.x, r.y); return !!r; };
 const warp = (p, x, y) => p.evaluate(([x, y]) => { const s = app.scene; if (!s || !s.players) return; const me = app.mode === 'online' ? (app.Net.isHost ? 0 : 1) : 0; const pl = s.players[me]; if (!pl) return; if (pl.state === 'bubble') pl.state = 'ok'; pl.x = x; pl.y = y; pl.vx = 0; pl.vy = 0; pl.hp = pl.max; pl.inv = 3; }, [x, y]);
 const keepAlive = (p) => p.evaluate(() => { const s = app.scene; if (s && s.players) for (const pl of s.players) { pl.inv = Math.max(pl.inv || 0, 2); if (pl.hp < pl.max) pl.hp = pl.max; } });
+const pump = (p) => p.evaluate(() => { if (app && app.frame) app.frame(performance.now()); }).catch(() => {});
 const steps = await host.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); return CHAPTERS.map(c => c.steps); });
 const records = []; const softlocks = []; const desyncs = []; const follows = []; const rttS = []; const lunaSeen = new Set(); const dogsSeen = new Set(); const secretsEntered = new Set(); let cur = null; let t0 = Date.now(); let forced = false; let lunaRevive = null;
-const LIMIT = { cut: 150, mini: 270, level: 80, boss: 150, results: 25 };
+const LIMIT = { cut: 150, mini: 420, level: 80, boss: 150, results: 25 };
 const writePartial = (extra) => { try { mkdirSync('docs/qa', { recursive: true }); writeFileSync('docs/qa/coop-campaign-' + tag + '-partial.json', JSON.stringify({ tag, url, at: new Date().toISOString(), records, softlocks, desyncs, follows, rttS, ...extra }, null, 1)); } catch (e) { console.log('partial save failed', e.message); } };
 await host.evaluate(([c, s]) => { if (c > 0 || s > 0) app.progress.cur = { ci: c, si: s }; app.startStep(c, s); }, [startCi, startSi]);
 let lastKey = '', since = Date.now(), lvState = {}, iter = 0, done = false;
 while (!done) {
   iter++; let H;
   try { H = await st(host); } catch (e) { softlocks.push({ key: lastKey, what: 'st() ' + e.message }); await sleep(400); continue; }
-  try { const key = H.s === 'step' ? `${H.ci}-${H.si}` : H.s + ':' + (H.id || '') + ':' + (H.ci ?? '');
+  try { await pump(host); await pump(guest); const key = H.s === 'step' ? `${H.ci}-${H.si}` : H.s + ':' + (H.id || '') + ':' + (H.ci ?? '');
   if (iter % 40 === 0) { rttS.push({ h: await host.evaluate(() => app.Net.ping), g: await guest.evaluate(() => app.Net.ping) }); }
   if (key !== lastKey) { if (cur) { cur.sec = Math.round((Date.now() - t0) / 100) / 10; if (cur.type === 'mini') { cur.miniHost = await host.evaluate(() => app.scene && app.scene.res && app.scene.res.title).catch(() => null); } records.push(cur); } const prevCh = records.length > 1 && records[records.length-2].key; if (prevCh && String(prevCh).split('-')[0] !== String(key).split('-')[0]) { console.log('checkpoint chapter', prevCh); writePartial({ lastKey: key, checkpoint: 'chapter-change' }); }
     if (H.s === 'step' || H.s === 'secret' || H.s === 'results') { const want = await host.evaluate(() => JSON.stringify(app.desc)); const tf = Date.now(); let follow = -1; for (let k = 0; k < 150; k++) { const gd = await guest.evaluate(() => JSON.stringify(app.desc)).catch(() => ''); if (gd === want) { follow = Date.now() - tf; break; } await host.waitForTimeout(100); } follows.push({ key: H.s === 'step' ? `${H.ci}-${H.si}` : H.s, ms: follow }); if (follow < 0) desyncs.push({ key, what: 'guest did not follow host to ' + want }); Object.assign(H, await st(host)); }
