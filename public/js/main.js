@@ -41,6 +41,7 @@ const app = window.app = {
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.resize());
     this.wireNet();
+    if (window.ALWAYS_PREVIEW) { const t = document.createElement('div'); t.textContent = 'PREVIEW'; t.style.cssText = 'position:fixed;left:max(4px,env(safe-area-inset-left));bottom:max(2px,env(safe-area-inset-bottom));z-index:5;font:700 9px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#ffd75e;background:rgba(26,18,32,.55);padding:1px 4px;border-radius:2px;opacity:.7;pointer-events:none'; document.body.appendChild(t); }
     const params = new URLSearchParams(location.search); const room = params.get('room');
     if (room) { this.joinOnline(room.toUpperCase()); } else this.goto({ s: 'title' });
     this.last = performance.now(); this.acc = 0; this.lastFrameAt = this.last;
@@ -172,9 +173,9 @@ const app = window.app = {
     if (!this.progress.artifacts.includes(id)) { this.progress.artifacts.push(id); this.save(); }
     const info = artifactInfo(id); if (!silent && info) this.toast([{ who: 'narr', text: 'Artifact found: ' + info.name + '! Its story is in the ALBUM.' }], true);
   },
-  chapterUnlocked(i) { return i === 0 || this.chapterDone(i - 1) || Object.keys(this.progress.done).some(k => k.startsWith(i + '-')); },
+  chapterUnlocked(i) { return !!window.ALWAYS_PREVIEW || i === 0 || this.chapterDone(i - 1) || Object.keys(this.progress.done).some(k => k.startsWith(i + '-')); },
   chapterDone(i) { return CHAPTERS[i].steps.every((_, si) => this.progress.done[i + '-' + si]); },
-  stepUnlocked(ci, si) { return this.chapterUnlocked(ci) && (si === 0 || this.progress.done[ci + '-' + (si - 1)] || this.progress.done[ci + '-' + si]); },
+  stepUnlocked(ci, si) { return !!window.ALWAYS_PREVIEW || this.chapterUnlocked(ci) && (si === 0 || this.progress.done[ci + '-' + (si - 1)] || this.progress.done[ci + '-' + si]); },
   // ---------------- saves ----------------
   loadProgress() { try { const p = JSON.parse(localStorage.getItem('always_progress') || 'null'); if (p && p.v === 2) { this.progress = { ...DEFAULT_PROGRESS(), ...p }; this.migrateProgress(); } } catch (e) {} },
   // step lists change between versions (new scenes, minis, explore hubs). Done steps are also stored by id, so saves survive.

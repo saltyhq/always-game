@@ -12,6 +12,8 @@ const REDIRECT_TO = (process.env.REDIRECT_TO || '').replace(/\/$/, '');
 const PUB = path.join(__dirname, '..', 'public');
 const SAVE_FILE = path.join(__dirname, 'saves.json');
 // Optional: where the two private song files live outside git (e.g. a Render disk). Defaults to public/audio/songs.
+// PREVIEW_UNLOCK_ALL=1 (preview builds only): the client unlocks every chapter/step and shows a small PREVIEW tag. Unset in production.
+const PREVIEW = process.env.PREVIEW_UNLOCK_ALL === '1';
 const SONGS_DIR = process.env.SONGS_DIR ? path.resolve(process.env.SONGS_DIR) : null;
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css',
   '.png':'image/png', '.json':'application/json', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml',
@@ -82,6 +84,7 @@ function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => fs.wr
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent((req.url || '/').split('?')[0]);
   if (u === '/health' || u === '/healthz') { res.writeHead(200, {'content-type':'text/plain'}); return res.end('ok'); }
+  if (u === '/config') { if (GATE_ON && !authed(req)) { res.writeHead(401, { 'content-type': 'text/plain' }); return res.end('locked'); } res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ previewUnlockAll: PREVIEW })); }
   if (u === '/robots.txt') { res.writeHead(200, { 'content-type': 'text/plain', ...NOINDEX }); return res.end('User-agent: *\nDisallow: /\n'); }
   // Keep health checks here; send every other HTTP request (pages, room links, assets) to the east host.
   // WebSocket upgrades are not 302'd — once the page is on the new host, the game opens /ws there.
@@ -122,6 +125,7 @@ const server = http.createServer((req, res) => {
       const room = (req.url.match(/[?&]room=([A-Za-z]{4})/) || [])[1];
       let html = data.toString('utf8').replace('content="icons/og.png"', 'content="' + proto + '://' + host + '/icons/og.png"');
       if (room) html = html.replace('content="Always: a two-player journey"', 'content="Join my room ' + room.toUpperCase() + ' in Always"');
+      if (PREVIEW) html = html.replace('</head>', '<script>window.ALWAYS_PREVIEW=true</script></head>');
       return res.end(html);
     }
     res.end(data);
