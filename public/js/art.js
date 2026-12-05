@@ -399,7 +399,22 @@ function layerCanvas(type, col, baseY, H, seed) {
   } else if (type === 'sea') {
     g.fillStyle = col; g.fillRect(0, baseY, BW, H);
     for (let i = 0; i < 70; i++) { g.fillStyle = r() < 0.5 ? shade(col, 0.3) : shade(col, -0.15); wrapRect(g, r.int(0, BW), baseY + r.int(2, 40), r.int(4, 14), 1); }
-  } else if (type === 'cliffs' || type === 'rocks' || type === 'caverocks') {
+  } else if (type === 'cliffs') {
+    // natural crag/mesa profile: a wandering ridge with sudden ledges and rock strata (blocky rects read as a grey city)
+    g.fillRect(0, baseY, BW, H);
+    const h0 = r.int(30, 56); let h = h0, prevH = h0;
+    for (let x = 0; x < BW; x += 2) {
+      if (r() < 0.07) h += r.int(-16, 16); else h += r.int(-2, 2);
+      h = Math.max(16, Math.min(76, h));
+      if (x > BW - 48) h = Math.round(h + (h0 - h) * ((x - (BW - 48)) / 48)); // wrap seamlessly
+      g.fillStyle = col; wrapRect(g, x, baseY - h, 2, h + 2);
+      g.fillStyle = hi; wrapRect(g, x, baseY - h, 2, 1);
+      if (h > prevH + 3) wrapRect(g, x, baseY - h, 1, h - prevH); // lit ledge face
+      else if (h < prevH - 3) { g.fillStyle = lo; wrapRect(g, x, baseY - prevH + 1, 2, prevH - h); }
+      g.fillStyle = lo; for (let sy = baseY - h + 7 + (x * 7 >> 4) % 3; sy < baseY; sy += 9) if (((x >> 3) + sy) % 5 !== 0) wrapRect(g, x, sy, 2, 1); // strata
+      prevH = h;
+    }
+  } else if (type === 'rocks' || type === 'caverocks') {
     g.fillRect(0, baseY, BW, H);
     let x = 0; while (x < BW) { const w = r.int(20, 50), h = r.int(type === 'rocks' ? 8 : 20, type === 'rocks' ? 24 : 70);
       g.fillStyle = col; wrapRect(g, x, baseY - h, w, h + 2); g.fillStyle = hi; wrapRect(g, x, baseY - h, 2, h); wrapRect(g, x, baseY - h, w, 1); g.fillStyle = lo; wrapRect(g, x + w - 3, baseY - h + 2, 3, h);

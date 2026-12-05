@@ -85,7 +85,7 @@ Fairness on phones: every telegraph >= 0.6 s, hurtboxes never bigger than the sp
 
 ## Final polish pass (Jim t133u: this release is FINAL; before verification)
 - [x] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends (all 84 scenes read; fixed: ending cap-hook continuity, dog-pick question names Fredrick+Levi now that Pickles exists, NOLA postcard line; no TODO/placeholder strings in public/js)
-- [ ] art-consistency sweep: unified palette, lighting, UI and typography across all chapters
+- [x] art-consistency sweep: unified palette, lighting, UI and typography across all chapters (13-level sweep grid; fixed: blocky 'cliffs' read as a grey city in quarry/climb/desert/coast, now natural crags with ledges and strata; coast far layer is sea-haze mountains; burning skylines get warm lit windows only; shots in docs/qa/art-*.png)
 - [ ] every transition smooth (scene fades, music handoffs, no pops)
 - [ ] every chapter's pacing timed and logged
 
