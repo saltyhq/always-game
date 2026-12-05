@@ -98,6 +98,16 @@ Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed 
 - **via OpenGameArt** (CC0): completetask — https://opengameart.org/content/completion-sound
 - **via OpenGameArt** (CC0): cricket ambience — https://opengameart.org/content/random-sounds-samples
 
+### Boss guns (real recorded firearm foley, all CC0)
+
+- **Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney: Free Firearm Sound Library** (CC0): AK-47 C_27P / C_28P / C_31P and 1911 A_34P / A_42P, single shots and a burst tail trimmed from the field recordings (`gun_ak1`, `gun_ak2`, `gun_ak_tail`, `gun_pistol1`, `gun_pistol2`) — https://opengameart.org/content/the-free-firearm-sound-library
+- **fabianofa** (CC0): paintball_shoot1.wav (`gun_paint`) — https://freesound.org/people/fabianofa/sounds/98189/
+- **Nox_Sound** (CC0): Object_Bullet_Shell_Concrete.wav, two takes (`gun_casing`, `gun_casing2`) — https://freesound.org/people/Nox_Sound/sounds/490309/
+- **SpringySpringo** (CC0): assaultriflereload1.wav (`gun_reload_ak`) — https://opengameart.org/content/gun-reload-sounds
+- **zer0_sol** (CC0): Handgun Reload Sound Effect (`gun_reload_pistol`) — https://opengameart.org/content/handgun-reload-sound-effect
+- **nettimato** (CC0): shaking vitamin bottle.wav, used as the paintball hopper refill (`gun_reload_paint`) — https://freesound.org/people/nettimato/sounds/352429/
+- Empty-gun click reuses Kenney's metalClick (CC0). Gun sounds play at 0.16–0.5 gain on the SFX bus, under the music.
+
 Kenney packs are CC0 (credit appreciated): Interface Sounds and RPG Audio from kenney.nl, also mirrored on OpenGameArt.
 
 If a work is listed as “via OpenGameArt”, it was published there under the stated license; the original author is credited when known.

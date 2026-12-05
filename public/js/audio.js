@@ -68,6 +68,10 @@ const SFX_MAP = {
   meow: ['meow1', 'meow2'], purr: ['purr'], popcorn: ['popcorn', 'crunch'],
   cheer: ['cheer', 'cheer2'], hatflop: ['hatflop'], tiesnap: ['tiesnap'],
   shimmer: ['pickup_magic', 'chime1'],
+  // A (real guns): recorded CC0 firearm foley, see docs/AUDIO_CREDITS.md
+  ak: ['gun_ak1', 'gun_ak2'], aktail: ['gun_ak_tail'], pistol: ['gun_pistol1', 'gun_pistol2'],
+  paint: ['gun_paint'], casing: ['gun_casing', 'gun_casing2'], dryfire: ['metalclick'],
+  reload_ak: ['gun_reload_ak'], reload_pistol: ['gun_reload_pistol'], reload_paint: ['gun_reload_paint'],
 };
 
 const STEP_MAP = {
@@ -364,7 +368,7 @@ export const Audio = {
     if (bed) this.ambience(bed); else if (this.ambCur) this._stopBed('amb');
   },
 
-  sfx(name, pitch = 1) {
+  sfx(name, pitch = 1, vol = 0.9) {
     if (!this.ctx || !this.sfxOn) return;
     const files = resolveSfx(name);
     if (!files) return;
@@ -384,8 +388,7 @@ export const Audio = {
       s.buffer = buf;
       s.playbackRate.value = Math.max(0.35, Math.min(2.4, rate));
       const g = c.createGain();
-      const vol = 0.9;
-      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.setValueAtTime(Math.max(0, Math.min(1, +vol || 0.9)), c.currentTime);
       s.connect(g); g.connect(this.sfxG);
       try { s.start(); } catch (e) {}
     };

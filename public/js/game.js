@@ -51,7 +51,7 @@ export class LevelScene {
     this.partnerMode = 'follow';
     this.cam = { x: 0, y: 0 }; this.snapCam();
     this.boss = this.kind === 'boss' ? makeBoss(opts.id, this) : null;
-    this.guns = this.boss ? new BossGuns(this) : null; // A: tap-to-shoot boss weapons
+    this.guns = this.boss && this.boss.id !== 'david' ? new BossGuns(this) : null; // A: real boss guns (David stays gun-free: that fight is Sarah's punches)
     this.title = cfg.name || (this.boss && this.boss.name) || ''; this.titleT = 5;
     { const na = L.artifacts.length, nk = L.keeps.length, bits = []; if (na) bits.push(na + ' artifact'); if (nk) bits.push(nk + ' keepsake' + (nk > 1 ? 's' : ''));
       this.goal = this.boss ? 'Goal: hit the glowing weak spots - together' : cfg.hub ? 'Explore! Find ' + nk + ' keepsakes, then walk right' : this.kind === 'secret' ? 'Goal: grab the hidden artifact' : this.kind === 'challenge' ? 'Challenge: reach the flag, grab the artifact' : 'Goal: reach the flag together'; this.goal2 = !this.boss && !cfg.hub && this.kind === 'level' && bits.length ? bits.join(' + ') + ' hidden' : ''; }
@@ -781,6 +781,7 @@ export class LevelScene {
     if (!this.comp) this.comp = new Companions(this); this.comp.draw(g, cx, cy, this.t);
     for (const e of this.enemies) if (e.alive && e.stun > 0) for (let i = 0; i < 3; i++) { const an = this.t * 6 + i * 2.1; g.fillStyle = '#ffe066'; g.fillRect(Math.round(e.x - cx + Math.cos(an) * 6), Math.round(e.y - cy - 16 + Math.sin(an) * 2), 2, 2); }
     for (const p of this.players) { this.drawPlayer(g, p, cx, cy); this.drawCap(g, p, cx, cy); }
+    if (this.guns) this.guns.drawArms(g, cx, cy);
     this.fx.draw(g, cx, cy);
     if (this.crowd) this.crowd.drawHud(g, this.app.safe);
     if (bz) { // tipsy: warm glow + the occasional hiccup bubble
