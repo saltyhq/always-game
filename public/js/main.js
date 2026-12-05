@@ -110,6 +110,7 @@ const app = window.app = {
       case 'results': this.scene = new ResultsScene(this, d); Audio.play('mini'); break;
       case 'credits': this.scene = new CreditsScene(this); break;
       case 'spartshift': this.scene = new SpartScene(this); break;
+      case 'xmini': this.scene = MiniGames.make(d.id, this); Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv(this.scene.def || { music: d.id }, d.id); break; // postcard extras (side games no longer on the main path)
       case 'spart': this.scene = MiniGames.make('spartaints', this); Audio.play('kitchen'); Audio.setEnv({ music: 'kitchen' }, 'spartaints'); break;
       case 'step': this.buildStep(d); break;
       case 'secret': { const cfg = SECRETS[d.id]; this.progress.secrets[d.id] = true; this.scene = new LevelScene(this, { kind: 'secret', id: 'secret-' + d.id, cfg: { ...cfg, artifact: cfg.artifact }, sub: 'Secret co-op room' }); Input.padMode = true; mus('mini'); break; }
@@ -161,7 +162,7 @@ const app = window.app = {
     if (name === 'spartaints') { this.progress.spartUnlocked = true; const SP = this.progress.spart = this.progress.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; SP.shifts = (SP.shifts || 0) + 1; if (res && res.shift) { SP.best[res.shift] = Math.max(SP.best[res.shift] || 0, res.score || 0); SP.stars[res.shift] = Math.max(SP.stars[res.shift] || 0, res.stars || 0); if (res.shift === 'daily') { SP.daily = SP.daily || {}; const dk = 'daily:' + new Date().toDateString(); SP.daily[dk] = Math.max(SP.daily[dk] || 0, res.score || 0); } } this.save(); if (this.desc && this.desc.s === 'spart') { this.goto({ s: 'spartshift' }); return; } }
     if (res && res.key) this.gotArtifact(res.key, true);
     if (res && Array.isArray(res.keys)) for (const k of res.keys) this.gotArtifact(k, true);
-    if (this.desc && this.desc.s === 'step') this.nextStep(); else this.goto({ s: 'map' });
+    if (this.desc && this.desc.s === 'step') this.nextStep(); else if (this.desc && this.desc.s === 'xmini') { this.progress.extras['xm_' + name] = true; this.save(); this.goto({ s: 'map', ci: this.desc.ci || 0, tab: 'extras' }); } else this.goto({ s: 'map' });
   },
   gemCollected(levelId, gemId) { const L = this.progress.lgems[levelId] = this.progress.lgems[levelId] || []; if (!L.includes(gemId)) { L.push(gemId); this.progress.gems++; } },
   gotArtifact(id, silent) {
@@ -244,7 +245,7 @@ const app = window.app = {
   },
   cutAdvance() { const sc = this.scene; sc.advance(); if (this.mode === 'online') Net.send({ t: 'cut', i: sc.i }); if (sc.finished) this.nextStep(); },
   cutChoose(k) { const sc = this.scene; if (!sc.pendingChoice || !sc.canPick()) return; if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'choice', i: sc.i, k }, true); return; } sc.choose(k); if (this.mode === 'online') Net.send({ t: 'cutchoice', i: sc.i, k }); },
-  cutSkip() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'skip' }, true); return; } this.nextStep(); },
+  cutSkip() { if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'skip' }, true); return; } const sc = this.scene; if (sc && sc.lines && sc.S) for (const l of sc.lines) if (l.artifact) this.gotArtifact(l.artifact, true); /* skipping never loses a story artifact */ this.nextStep(); },
   // ---------------- toasts ----------------
   toast(lines, broadcast) { if (!lines || !lines.length) return; lines = lines.map(l => Array.isArray(l) ? { who: l[0], text: String(l[1] || ''), mood: l[2] } : { ...l, text: String(l.text || '') }); if (broadcast && this.mode === 'online' && Net.isHost) Net.send({ t: 'toast', lines }); this.toasts.push(...lines.map(l => ({ ...l, t: 0, dur: 1.6 + l.text.length * 0.045 }))); },
   shake(n) { if (!Settings.motion) n = Math.min(n, 1); this.shakeT = Math.max(this.shakeT, n * 0.04); this.shakeMag = n; },

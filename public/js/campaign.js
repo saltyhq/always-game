@@ -1,3 +1,4 @@
+import { OLD_LADY } from './names.js';
 // Campaign data: acts, chapters, levels, bosses, secret rooms, challenges, artifacts and lore.
 import { CUT_KEEPS, MINI_KEEPS, LEVEL_KEEPS, HUBS, HUB_LINES, ALL_KEEPS } from './keepsakes.js';
 export const ACTS = ['ACT I: TOGETHER', 'ACT II: APART', 'ACT III: HOME'];
@@ -8,7 +9,7 @@ export const CHAPTERS = [
   { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
     steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'luna_meet'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end']] },
   { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'nola', color: '#ffb05a',
-    steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'jewel_stall'], ['mini', 'jewel'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints_in'], ['cut', 'saints'], ['mini', 'kisscam'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'riverwalk'], ['mini', 'photo'], ['cut', 'circus'], ['mini', 'busker'], ['cut', 'sc_board'], ['mini', 'streetcar'], ['cut', 'pont_arrive'], ['cut', 'pont_lobby'], ['cut', 'pont_roof'], ['cut', 'pont_room'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
+    steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'jewel_stall'], ['mini', 'jewel'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints_in'], ['cut', 'saints'], ['mini', 'kisscam'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'circus'], ['mini', 'busker'], ['cut', 'sc_board'], ['mini', 'streetcar'], ['cut', 'pont_arrive'], ['cut', 'pont_lobby'], ['cut', 'pont_roof'], ['cut', 'pont_room'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
   { id: 4, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'vermont', color: '#c8603a',
     steps: [['cut', 'vt_arrive'], ['level', 'VT-1'], ['cut', 'vt_cabin'], ['mini', 'fire'], ['mini', 'vtstars'], ['cut', 'vt_night'], ['level', 'VT-2'], ['cut', 'vt_summit'], ['level', 'VT-3'], ['mini', 'hammock'], ['cut', 'vt_sunset'], ['cut', 'vt_postcard']] },
   { id: 5, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'deli', color: '#9ae86a',
@@ -182,8 +183,8 @@ export const NPC_LINES = {
   ruiz_trail: [['ruiz', 'Evening again, you two. Canal\'s pretty this time of night.'], ['james', 'We\'re doing a quick walk. Very quick. Normal amount of quick.'], ['ruiz', 'Mm-hm. Ducks bite, by the way. Stay on the trail.']],
   ruiz_buzz: [['ruiz', 'Evening again, you two. Walking a nice straight line there, I see.'], ['james', 'Officer, this is the straightest line in the whole county.'], ['ruiz', 'Son, you just walked a full circle around me.'], ['sarah', 'He\'s artistic.'], ['ruiz', 'Mm-hm. Drink some water. Parking lot\'s that way. Stay off the swings.']],
   dex: [['dex', 'Hey! My table-four lovebirds! I\'m off shift. You two are STILL out?'], ['sarah', 'We are NOT lovebirds. We\'re... figuring it out.'], ['dex', 'Tip from an old shark: lean on each other\'s strengths. Also chalk.'], ['sarah', 'He means me. I\'m the strengths.']],
-  nana: [['nana', 'Oh! Young people in the park at two in the morning. Holding hands?'], ['sarah', 'We\'re... figuring it out, Nana.'], ['nana', 'Friends who figure it out last the longest. Here, take a gem, I found it in my purse.']],
-  nana_trail: [['nana', 'Oh! Young people on the canal trail at sunset. Are we holding hands yet?'], ['sarah', 'It\'s a quick walk, Nana. A normal, quick walk.'], ['nana', 'That\'s how mine started. Fifty-one years ago, right by this lock. Here, take a gem, I found it in my purse.']],
+  nana: [['nana', 'Oh! Young people in the park at two in the morning. Holding hands?'], ['sarah', 'We\'re... figuring it out, ' + OLD_LADY.short + '.'], ['nana', 'Friends who figure it out last the longest. Here, take a gem, I found it in my purse.']],
+  nana_trail: [['nana', 'Oh! Young people on the canal trail at sunset. Are we holding hands yet?'], ['sarah', 'It\'s a quick walk, ' + OLD_LADY.short + '. A normal, quick walk.'], ['nana', 'That\'s how mine started. Fifty-one years ago, right by this lock. Here, take a gem, I found it in my purse.']],
   kit: [['kit', 'Duuude. The stars are, like... so close tonight.'], ['james', 'Kit, you\'re standing on a chair.'], ['kit', 'Exactly.']],
   lupe: [['lupe', 'Hola, mis amigos! The usual table is waiting.'], ['lupe', 'Chips are fresh. Salsa is spicy. Go save the world, then eat.']],
   otto: [['otto', 'Shipping container numbers don\'t add up. Big Sal\'s hiding something on Pier 9.'], ['sarah', 'Thanks, Otto. Stay out of sight.']],

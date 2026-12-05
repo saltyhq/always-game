@@ -14,7 +14,7 @@
 | **Sarah** | chibi, **long flowing brown hair** that sways, **green eyes**, warm yellow top | Grey from Ch9. Ch8: wears James's cap over her long hair |
 | Sprite sets | 8: james, james_old, james_nocap, james_old_nocap, sarah, sarah_old, sarah_cap, sarah_old_cap | 216 drawn frames (idle, run, jump, fall, climb, punch, carry, toss, cheer, sad, sit, lie, bubble...) |
 | Portraits | 23 characters x 7 moods (161) | dialogue boxes |
-| NPCs | 22: Ruiz, Lupe, Dex, Big Sal, Nana Bea, Kit, the Conductor, Ranger Oak, Maya, Big Earl, Miss Mae, Chrome, Mr. Ansel, Corvin "The Raven", Hank, David, Vic, Walt, Rosa, Nell, Otto, Bubba (loud fan, Row 40) | 252 frames; instrument NPCs play note bursts |
+| NPCs | 22: Ruiz, Lupe, Dex, Big Sal, Miss Dottie, Kit, the Conductor, Ranger Oak, Maya, Big Earl, Miss Mae, Chrome, Mr. Ansel, Corvin "The Raven", Hank, David, Vic, Walt, Rosa, Nell, Otto, Bubba (loud fan, Row 40) | 252 frames; instrument NPCs play note bursts |
 
 ## Companions
 - **Luna**: tiny black cat with a brass bell. *Alive* (Ch1-2): ground sprite with walk, sit, lick-paw, pounce and curled-asleep poses. *Angel* (Ch3+): gold halo, soft white glow, little wings; floats with a bob; hint pose, a pulsing ring + "TAP LUNA!" when a friend is down, a dim "Luna rests" cooldown. Also a cutscene prop (doormat, front step, field, her last sunbeam, Deli window, overgrown, cottage window).

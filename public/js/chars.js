@@ -1,3 +1,4 @@
+import { OLD_LADY } from './names.js';
 // Code-drawn chibi characters, NPCs and enemies. Every frame is built from parts, then outlined.
 import { mkCanvas, outline, shade } from './util.js';
 
@@ -263,7 +264,7 @@ export const NPCS = {
   lupe: { name: 'Lupe', skin: '#c88a5f', skinD: '#a56c45', hair: '#2a1a1a', shirt: '#c2453b', shirtD: '#93302a', pants: '#2a2230', pantsD: '#1a1420', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#e07a6a', style: 'npc', longHair: true, apron: true },
   dex: { name: 'Dex', skin: '#8a5a3c', skinD: '#6c4430', hair: '#1a1220', shirt: '#5a3a7a', shirtD: '#42285c', pants: '#2a2a3a', pantsD: '#1c1c28', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#a8604a', style: 'npc', bald: true, beard: true },
   sal: { name: 'Big Sal', skin: '#e0b090', skinD: '#c08a6a', hair: '#3a3a3a', shirt: '#3a3a44', shirtD: '#26262e', pants: '#26262e', pantsD: '#1a1a20', shoe: '#5a2a1a', shoeL: '#7a3a2a', eye: '#1a1220', blush: '#d08070', style: 'npc', hat: '#1e1e26', glasses: true },
-  nana: { name: 'Nana Bea', skin: '#e8c0a0', skinD: '#c89c7c', hair: '#e8e4e0', shirt: '#9a6ab0', shirtD: '#7a4a90', pants: '#4a3a5a', pantsD: '#3a2a4a', shoe: '#5a3a2a', shoeL: '#7a5a4a', eye: '#1a1220', blush: '#e89090', style: 'npc', glasses: true },
+  nana: { name: OLD_LADY.full, skin: '#e8c0a0', skinD: '#c89c7c', hair: '#e8e4e0', shirt: '#9a6ab0', shirtD: '#7a4a90', pants: '#4a3a5a', pantsD: '#3a2a4a', shoe: '#5a3a2a', shoeL: '#7a5a4a', eye: '#1a1220', blush: '#e89090', style: 'npc', glasses: true },
   kit: { name: 'Kit', skin: '#f0c8a0', skinD: '#d0a080', hair: '#e8c040', shirt: '#4a9a5a', shirtD: '#3a7a4a', pants: '#5a4a3a', pantsD: '#4a3a2a', shoe: '#3a2a1a', shoeL: '#5a4a3a', eye: '#1a1220', blush: '#f09090', style: 'npc' },
   conductor: { name: 'Conductor', skin: '#b07850', skinD: '#906040', hair: '#2a1a1a', shirt: '#7a2a2a', shirtD: '#5a1a1a', pants: '#2a2230', pantsD: '#1a1420', shoe: '#1a1220', shoeL: '#3a3040', eye: '#1a1220', blush: '#c07060', style: 'npc', hat: '#5a1a1a', badge: true },
   ranger: { name: 'Ranger Oak', skin: '#d8a880', skinD: '#b88860', hair: '#6a5a4a', shirt: '#6a7a3a', shirtD: '#4a5a2a', pants: '#5a4a2a', pantsD: '#4a3a1a', shoe: '#3a2a1a', shoeL: '#5a4a3a', eye: '#1a1220', blush: '#d09080', style: 'npc', beard: true, hat: '#7a6a3a' },

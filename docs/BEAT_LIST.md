@@ -27,7 +27,7 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 1 | The Parking Lot | cut | Farmington Canal Heritage Trail lot, Sarah waiting in her car, Officer Ruiz by the station. 1 shared choice. Ends with "Quick walk?" | Sarah's Rearview Mirror | 2 |
 | 2 | Explore: Farmington Canal Trail | explore | Walkable trailhead, no enemies: talk to Ruiz, find 3 keepsakes, walk on when ready. (No Luna yet.) | Sarah's Car Air Freshener; Path Map Brochure; Duck Pond Bread Bag; Pool-Hall Charcoal Cap | 3 |
 | 3 | 1-1 The Canal Trail | level | The start of the quick walk, golden early evening. Co-op platformer (13 sections), Ruiz cameo, secret door. (No Luna yet.) | Lost Dog Flyer; Canal Trail Mile Marker; Police Station Parking Stub | 3.5 |
-| 4 | 1-2 Old Lock 12 | level | The walk continues at sunset past the old canal lock: co-op platformer (12 sections), Nana on her evening walk ("Are we holding hands yet?"), hidden secret door (Under the Old Rail Bridge). | Lock 12 Postcard; Smooth Canal Stone; Lock Keeper's Brochure | 4 |
+| 4 | 1-2 Old Lock 12 | level | The walk continues at sunset past the old canal lock: co-op platformer (12 sections), Miss Dottie on her evening walk ("Are we holding hands yet?"), hidden secret door (Under the Old Rail Bridge). | Lock 12 Postcard; Smooth Canal Stone; Lock Keeper's Brochure | 4 |
 | 5 | 1-3 Fireflies on the Towpath | level | Dusk into twilight, fireflies and first stars: co-op platformer (13 sections), 2 keepsakes in side pockets. | Firefly Jar; Trail Bench Plaque; Cattail | 4 |
 | 6 | The Pigeon King | boss | A crowned pigeon has claimed the only bench on the trail (dusk): dodge crumb volleys, lure him low, stomp the crown. 3 phases, quicker (7 HP). | The Pigeon King's Crown | 4 |
 | 7 | The Canal Trail (decide on pool) | cut | ~10 short lines: banter, "matching set", James suggests Shooters, Sarah drives. | - | 1 |
@@ -86,21 +86,28 @@ Every story beat is its own playable step: a level, an explore space, a mini-gam
 | 13 | Outside the Dome | cut | Very, very tipsy, hand in hand (linked hands, sway, hics) out onto the plaza; "If one of us goes down, we BOTH go down." Chrome (bald, chrome violin, synth-metal) stops them; Sarah lets go and runs to the front, ecstatic. | Chrome's Extra String | 1 |
 | 14 | Chrome at the Dome | mini | One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah's headbang on the beat, and toss cash into the case. At the drop, you swap. Fill the hype meter. Make her ecstatic! | Chrome's Signed Setlist | 3.5 |
 | 15 | bite | cut | Interactive scene, 15 lines, either phone taps to advance, staged character movement. | The Bite Mark | 1 |
-| 16 | By the River | cut | Interactive scene, 7 lines, either phone taps to advance, staged character movement. | Mississippi Skipping Stone | 1 |
-| 17 | The Old Camera | mini | First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you. If either of you moves or lets go, the photo blurs. | The Old-Camera Tintype | 3.5 |
-| 18 | The Raven | cut | Interactive scene, 8 lines, either phone taps to advance. | The Raven's Feather | 1 |
-| 19 | The Raven's Song | mini | YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together. No wrong notes and no losing. The better you sing, the more lights rise on the steps. Tap MIC to sing out loud instead (optional). | The Raven's Guitar Pick | 3.5 |
-| 20 | All Aboard (St. Charles Ave) | cut | Interactive scene, 5 lines, either phone taps to advance. | - | 1 |
-| 21 | St. Charles Streetcar | mini | SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows. At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel. | St. Charles Streetcar Pass; Oak Beads; Garden District Postcard; Garden District Iron Leaf; Live Oak Acorn; Brass Bell-Cord Tassel | 3.5 |
-| 22 | The Pontchartrain (exterior, dusk) | cut | Interactive scene, 5 lines, either phone taps to advance. | Postcard: The Pontchartrain | 1 |
-| 23 | Keys with Red Tassels (lobby) | cut | Interactive scene, 4 lines, either phone taps to advance. | Skeleton Key with Red Tassel | 1 |
-| 24 | Hot Tin Rooftop (night) | cut | Interactive scene, 12 lines, either phone taps to advance. | Hot Tin Matchbook | 1 |
-| 25 | Room 1427 | cut | Interactive scene, 6 lines, either phone taps to advance. | Do Not Disturb Tag | 1 |
-| 26 | Silver Whistle Cafe | cut | Interactive scene, 4 lines, either phone taps to advance. | Silver Whistle Order Slip | 1 |
-| 27 | Silver Whistle B.E.C. | mini | BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it. CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is. | Silver Whistle B.E.C. | 3.5 |
-| 28 | Absolutely Delicious | cut | Interactive scene, 5 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
-| 29 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
-| 30 | Into the Woods | cut | Interactive scene, 7 lines, either phone taps to advance. | Hank's Cabin Hatchet | 1 |
+| 16 | The River and The Raven | cut | Merged beat (item 18): the next-morning river walk (Sarah skips a stone four times), Mr. Ansel's tintype snapped in one panel (no mini), then golden hour on the stone steps with Corvin. 11 lines; SKIP still awards both story artifacts. | Mississippi Skipping Stone, The Old-Camera Tintype (key), The Raven's Feather | 1.3 |
+| 17 | The Raven's Song | mini | YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together. No wrong notes and no losing. The better you sing, the more lights rise on the steps. Tap MIC to sing out loud instead (optional). | The Raven's Guitar Pick | 3.5 |
+| 18 | All Aboard (St. Charles Ave) | cut | Interactive scene, 5 lines, either phone taps to advance. | - | 1 |
+| 19 | St. Charles Streetcar | mini | SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows. At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel. | St. Charles Streetcar Pass; Oak Beads; Garden District Postcard; Garden District Iron Leaf; Live Oak Acorn; Brass Bell-Cord Tassel | 3.5 |
+| 20 | The Pontchartrain (exterior, dusk) | cut | Interactive scene, 5 lines, either phone taps to advance. | Postcard: The Pontchartrain | 1 |
+| 21 | Keys with Red Tassels (lobby) | cut | Interactive scene, 4 lines, either phone taps to advance. | Skeleton Key with Red Tassel | 1 |
+| 22 | Hot Tin Rooftop (night) | cut | Interactive scene, 12 lines, either phone taps to advance. | Hot Tin Matchbook | 1 |
+| 23 | Room 1427 | cut | Interactive scene, 6 lines, either phone taps to advance. | Do Not Disturb Tag | 1 |
+| 24 | Silver Whistle Cafe | cut | Interactive scene, 4 lines, either phone taps to advance. | Silver Whistle Order Slip | 1 |
+| 25 | Silver Whistle B.E.C. | mini | BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it. CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is. | Silver Whistle B.E.C. | 3.5 |
+| 26 | Absolutely Delicious | cut | Interactive scene, 5 lines, either phone taps to advance. | Chicory Coffee Cup | 1 |
+| 27 | NOLA Postcard | cut | Interactive scene, 3 lines, either phone taps to advance. | Green Streetcar Token | 1 |
+
+**Chapter 3 total: ~52 min, 27 beats.**
+
+_Postcard extra: **The Old Camera** (tintype hold-still mini) moved off the main path for pacing; it unlocks in GAMES (Side Games & Extras) once chapter 3 is done and returns there afterward._
+
+## Chapter 4: Cold Cabin (Age 30) - ACT I: TOGETHER
+
+| # | Beat | Type | How it plays | Artifacts / keepsakes | Min |
+|---|---|---|---|---|---|
+| 1 | Into the Woods | cut | Interactive scene, 7 lines, either phone taps to advance. | Hank's Cabin Hatchet | 1 |
 | 2 | VT-1 Into the Woods | level | Co-op platformer (17 sections): boost walls, plates/doors, tosses, NPC hank; 2 keepsakes in side pockets (loft/overlook/hollow), checkpoints every ~4 sections. | Perfect Pinecone; Birch Bark Note; Maple Syrup Bucket Tap | 3.5 |
 | 3 | The Cabin | cut | Interactive scene, 7 lines, either phone taps to advance. | Wood-Stove Kettle | 1 |
 | 4 | Explore: The Cabin Clearing | explore | Walkable explore space, no enemies: talk to hank, wander the plaza, loft, hollow and overlook to find 3 keepsakes, walk on when ready. | Woodpile Splinter; Outhouse Moon Cutout; Snowshoe Strap; Vermont Wool Cap; Red Flannel Scrunchie; Birch-Bark Studs | 3 |

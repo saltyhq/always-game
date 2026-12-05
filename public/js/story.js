@@ -343,7 +343,10 @@ export const SCENES = {
     N('OLD CAMERA: pick a pose together, then hold your thumbs perfectly still on both phones while the shutter is open.'),
   ] },
   circus: { music: 'river', bg: 'mississippi', ts: 'city', pos: { james: 4, sarah: 6 }, npc: { corvin: 14 }, props: [{ k: 'steps', x: 14 }], dy: { corvin: 12 }, play: 'corvin', lines: [
-    N('Golden hour on the Mississippi. A man in a wide navy hat with a white feather, long dreadlocks and a patchwork jacket sits on the stone steps.'),
+    N('Next morning: a slow walk along the Mississippi. Big brown water, big slow boats. Sarah skipped a flat stone four times, then pocketed it.', { artifact: 'm018' }),
+    N('An old man with an even older camera talked them into a tintype. "Hold perfectly still." James did. Sarah laughed at the exact wrong second. It came out perfect anyway.', { artifact: 'k9', flash: true }),
+    { who: 'james', mood: 'happy', text: 'We look like ghosts who just heard a good pun.', emote: { james: 'heart' } },
+    N('They walked the river all day. By golden hour, a man in a wide navy hat with a white feather, long dreadlocks and a patchwork jacket sat on the stone steps.'),
     N('He plays an old wooden guitar. The song is slow and soulful, like it has been carried a long way down this river.'),
     { who: 'corvin', mood: 'sad', text: '...and the river took the circus, and the circus took my heart...', play: 'corvin' },
     { who: 'sarah', mood: 'sad', text: '(whispering) Let\'s just sit for a minute.', anim: { sarah: 'sit', james: 'sit' } },

@@ -1,3 +1,4 @@
+import { OLD_LADY } from './names.js';
 // Two-phone co-op side games. Every game is built for two separate devices online:
 // each phone reads only its own touches, the host runs the shared state and the guest mirrors it.
 // In practice mode (one player, no friend online) a gentle AI partner fills the empty seat.
@@ -1489,7 +1490,7 @@ export const SP_SHIFTS = [
 ];
 export const SP_STORY = { id: 'story', name: 'Saturday Double (Story)', menu: ['mozzpie', 'meatparm', 'beer'], dur: 120, gap: 14, life: 60, stars: [60, 120, 190] };
 const SP_MODS = [['OVEN RUNS HOT', 'Everything bakes (and burns) faster.'], ['HALF-PRICE WINGS', 'Half of Waterbury wants wings.'], ['BACHELORETTE PARTY', 'Tickets arrive in pairs. Tips are huge.'], ['HEALTH INSPECTOR', 'Walkouts cost double. Do not set anything on fire.'], ['SLOW TUESDAY', 'Fewer tickets, longer patience.']];
-const SP_FOLKS = ['TWO COPS ON BREAK', 'SGT. RUIZ (OFF DUTY)', 'AUSTIN ("AUSTIN STYLE")', 'ALEX (ALLERGIC TO NOTHING)', 'GUY WHO KNOWS THE OWNER', 'TABLE 6 (STILL WAITING)', 'LUPE (HERE TO JUDGE)', 'A MAN NAMED GRINDER', 'BACHELORETTE PARTY', 'DAVID FROM BROOKE TEAM', 'BIG SAL', 'YOUR MOM (KIDDING)', 'WATERBURY\'S #1 FAN', 'GUY IN A SAINTS JERSEY', 'THE "REGULAR"', 'NANA BEA', 'TABLE OF 12, 1 CHECK'];
+const SP_FOLKS = ['TWO COPS ON BREAK', 'SGT. RUIZ (OFF DUTY)', 'AUSTIN ("AUSTIN STYLE")', 'ALEX (ALLERGIC TO NOTHING)', 'GUY WHO KNOWS THE OWNER', 'TABLE 6 (STILL WAITING)', 'LUPE (HERE TO JUDGE)', 'A MAN NAMED GRINDER', 'BACHELORETTE PARTY', 'DAVID FROM BROOKE TEAM', 'BIG SAL', 'YOUR MOM (KIDDING)', 'WATERBURY\'S #1 FAN', 'GUY IN A SAINTS JERSEY', 'THE "REGULAR"', OLD_LADY.full.toUpperCase(), 'TABLE OF 12, 1 CHECK'];
 const SP_SERVE = ['"BADA-BING, BADA-BOOM."', '"Now THAT\'S a grinder."', '"Tell Gus I said hi."', '"Five stars. Six if you had napkins."', '"I\'ve been coming here 40 years. Still good."', '"This is the best day of my life."', '"Excellence! Teamwork!" (It\'s David.)', '"Same time tomorrow."'];
 const SP_WALK = ['"I\'ll go to the other Spartaints." (There is no other.)', '"I\'m writing a Yelp review. In CAPS."', '"I\'ll just eat my napkin."', '"Tell Gus his kitchen is haunted."'];
 function spDay() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
