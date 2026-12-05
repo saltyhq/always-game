@@ -74,12 +74,12 @@ Duplicates this removes: Drive/Road Trip, both star games, four stomp bosses, `t
 25. [ ] **Kayak:** make Austin & Alex rivals you can splash. **[S] p0**
 26. [ ] **Dog sitting:** each phone holds a leash for two dogs; tangles happen when you cross. **[M] p0**
 
-27a. [ ] **David boss → Sarah is the hero** (in solo you play Sarah). Current fight: either player punches posters back and topples the trophy shelf, then both pop his ego balloon. Proposed phases:
+26a. [ ] **David boss → Sarah is the hero** (in solo you play Sarah). Current fight: either player punches posters back and topples the trophy shelf, then both pop his ego balloon. Proposed phases:
    - **Phase 1 "TEAMWORK!":** David hurls buzzword posters (SYNERGY, CIRCLE BACK, EXCELLENCE). Only **Sarah** can punch them back; each hit cracks his smug shield. **James** holds up a clipboard to block the "reply-all" paper storm aimed at her, and hands her coffee (+1 green heart).
    - **Phase 2 "EXCELLENCE!":** he climbs onto a podium of trophies. **James** gives her a boost (head-jump; the cap gets in the way, as usual), and **Sarah** kicks the trophies off one by one, each "Employee of the Month" with *his* face on it. James blocks the interns he sends to distract her.
    - **Phase 3 "Per my last email":** his ego balloon inflates. Sarah types her **resignation letter** on a giant keyboard (tap the glowing keys as they light up) while James cheers and keeps his paper planes off her.
    - **Finish:** Sarah hits SEND, the balloon pops, and David deflates into his chair. She drops her badge on his desk: "Here's some teamwork: I quit." James starts a slow clap; the whole office joins in. **[M] p0**
-27b. [ ] **Name check:** the game says "Brookstone Team Realty"; should it be **Brooke Team**, or keep it a parody name? **[S] p0**
+26b. [ ] **Name check:** the game says "Brookstone Team Realty"; should it be **Brooke Team**, or keep it a parody name? **[S] p0**
 
 ### Ch6 Night Watch
 27. [ ] **3-2 Rooftop Chase → auto-scroll pursuit** with a sweeping spotlight and timed doors. **[M] p1**
@@ -110,7 +110,7 @@ Duplicates this removes: Drive/Road Trip, both star games, four stomp bosses, `t
    - **cute**: walk_kiss: the camera pans up to the stars at the kiss, then a line: "the camera respectfully looks away."
    - **cute**: Pontchartrain room: a DO NOT DISTURB sign flips on the door, the fade to black ends, and angel Luna floats by in the hallway and covers her eyes with her wings.
    - **cheeky**: Niagara hot tub: the screen fogs over and a hand-drawn heart is wiped through the steam, with a wink.
-   - **cheeky**: Brooklyn apartment: a clothes trail across the floor to the bedroom door; cut to Luna on the couch, staring, ears flat.
+   - **cheeky**: Brooklyn apartment: a clothes trail across the floor to the bedroom door; cut to angel Luna hovering over the couch, staring, ears flat.
    - **cheeky**: the bed squeak becomes a recurring SFX gag, and the neighbor bangs on the wall at the Deli.
    - **cheeky**: a pixel censor bar with a heart on it pops up over a "moment", and Sarah winks at the camera.
    - **cute**: Vermont cabin: one blanket, 22 degrees. "We should conserve body heat." "Is that what we're calling it?"
