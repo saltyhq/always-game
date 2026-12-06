@@ -21,6 +21,9 @@ import { Cinema } from './cinema.js';
 import { spartPlus } from './spart_plus.js';
 import { makeSplitPaths } from './splitpaths.js';
 import { makeOnlyUp } from './climb.js';
+import { makeKayak } from './kayak.js';
+import { makePassport } from './passport.js';
+import { makeRing } from './ring.js';
 import { LEVEL_KEEPS } from './keepsakes.js';
 import { SP_ING, SP_DISHES, SP_SECTIONS, SP_SHIFT_DEFS, SP_STORY_DEF, PAN_TOPS, dishNeeds } from './spart_menu.js';
 
@@ -407,7 +410,7 @@ class Rooftops extends Duo {
   stepRunner(R, lane, dt, jump, isAI) {
     const other = this.run[1 - lane]; let spd = 150; if (other.x - R.x > 180) spd = 185;
     if (R.stun > 0) { R.stun -= dt; spd = 0; }
-    if (jump && R.y >= 0 && R.stun <= 0) { R.vy = -330; Audio.sfx(isAI ? 'jump2' : 'jump'); }
+    if (jump && R.y >= 0 && R.stun <= 0) { R.vy = -330; /* silent jump (Jim t181u) */ }
     R.vy += 1100 * dt; R.y += R.vy * dt; let ground = true;
     for (const o of this.obs[lane]) if (o.type === 'gap' && R.x + 4 > o.x && R.x - 4 < o.x + o.w) ground = false;
     if (ground && R.y >= 0) { R.y = 0; R.vy = 0; }
@@ -427,18 +430,21 @@ class Rooftops extends Duo {
   unpack(d) { const o = this.them; this.run[o].x = d[o * 3]; this.run[o].y = d[o * 3 + 1]; this.run[o].stun = d[o * 3 + 2] ? 0.1 : 0; }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, s = this.safe, t = this.t; const meX = this.run[this.me].x; drawBackground(g, this.bg, meX * 0.5, 0, VW, VH, t);
-    const top = s.t + 24, laneH = Math.floor((VH - top - s.b) / 2);
+    const top = s.t + 28, laneH = Math.floor((VH - top - s.b) / 2), HX = Math.max(84, s.l + 60); /* polish: clear of the HOLD button */
     [0, 1].forEach(i => {
-      const R = this.run[i]; const y0 = top + i * laneH, gy = y0 + laneH - 16; const cam = R.x - 70; g.save(); g.beginPath(); g.rect(0, y0, VW, laneH); g.clip();
+      const R = this.run[i]; const y0 = top + i * laneH, gy = y0 + laneH - 16; const cam = R.x - HX; g.save(); g.beginPath(); g.rect(0, y0, VW, laneH); g.clip();
       g.fillStyle = i === this.me ? 'rgba(255,215,94,0.06)' : 'rgba(0,0,0,0)'; g.fillRect(0, y0, VW, laneH);
       const gaps = this.obs[i].filter(o => o.type === 'gap');
+      for (const o of gaps) { const x = Math.round(o.x - cam); if (x > VW || x + o.w < 0) continue; g.fillStyle = '#120e1e'; g.fillRect(x, gy, o.w, VH); g.fillStyle = '#2a2440'; for (let k = 0; k < 3; k++) g.fillRect(x + 3, gy + 8 + k * 9, o.w - 6, 1); g.fillStyle = '#3a3458'; g.fillRect(x + 4, gy + 6, 1, 30); g.fillRect(x + o.w - 5, gy + 6, 1, 30); } /* the alley below each gap, fire escape and all */
+      g.fillStyle = 'rgba(255,255,255,0.12)'; for (let k = 0; k < 5; k++) { const ly = y0 + 10 + ((k * 23) % Math.max(10, laneH - 30)); g.fillRect(Math.round(VW - ((R.x * 1.6 + k * 97) % (VW + 40))), ly, 14, 1); } /* speed lines */
       for (let x = 0; x < VW; x += 2) { const wx = x + cam; if (gaps.some(o => wx > o.x && wx < o.x + o.w)) continue; g.fillStyle = '#3a3458'; g.fillRect(x, gy, 2, VH); g.fillStyle = '#8a80b0'; g.fillRect(x, gy, 2, 2); g.fillStyle = '#5a5280'; g.fillRect(x, gy + 2, 2, 2); if (Math.floor(wx / 14) % 3 === 0 && (Math.floor(wx) % 14) < 2) { g.fillStyle = '#ffd75e'; g.fillRect(x, gy + 6, 2, 3); } }
       for (const o of this.obs[i]) if (o.type === 'box') { const x = Math.round(o.x - cam); if (x < -20 || x > VW) continue; g.fillStyle = INK; g.fillRect(x - 1, gy - 15, o.w + 2, 15); g.fillStyle = '#8a8aa0'; g.fillRect(x, gy - 14, o.w, 14); g.fillStyle = '#5a5a70'; for (let k = 0; k < 3; k++) g.fillRect(x + 2, gy - 11 + k * 4, o.w - 4, 1); }
-      const gx = Math.round(this.goal - cam + 30); if (gx < VW + 20) { const th = this.app.enemySprites.thug; const f = th[Math.floor(t * 8) % 2][1]; g.drawImage(f, gx - f.width / 2, gy - f.height); g.drawImage(icon('packet', '#c8a060', '#ffffff'), gx + 6, gy - 22); }
+      const gx = Math.round(Math.min(this.goal - cam + 30, VW - 26 + Math.sin(t * 2 + i) * 4)); { const th = this.app.enemySprites.thug; const f = th[Math.floor(t * 8) % 2][1]; const far = this.goal - cam + 30 > VW; if (far) g.globalAlpha = 0.75; g.drawImage(f, gx - f.width / 2, gy - f.height - (far ? Math.abs(Math.round(Math.sin(t * 9) * 2)) : 0)); g.drawImage(icon('packet', '#c8a060', '#ffffff'), gx + 6, gy - 22); g.globalAlpha = 1; if (far) drawText(g, Math.max(0, Math.round((this.goal - R.x) / 20)) + 'm', gx, gy - f.height - 10, '#ff9a9a', { align: 'center', outline: INK }); } /* polish: the thief is always in view, running ahead */
       g.restore();
       const pose = R.stun > 0 ? 'hurt' : R.y < -1 ? (R.vy < 0 ? 'jump' : 'fall') : 'run';
-      g.globalAlpha = R.stun > 0 && Math.floor(t * 20) % 2 ? 0.5 : 1; this.hero(g, i, pose, 70, gy + Math.round(R.y), false, 12); g.globalAlpha = 1;
-      drawText(g, i === this.me ? 'YOU' : this.name(i), 70, gy + Math.round(R.y) - 32, this.col(i), { align: 'center', outline: INK }); g.fillStyle = INK; g.fillRect(0, y0 + laneH - 1, VW, 1);
+      g.globalAlpha = R.stun > 0 && Math.floor(t * 20) % 2 ? 0.5 : 1; this.hero(g, i, pose, HX, gy + Math.round(R.y), false, 12); g.globalAlpha = 1;
+      if (R.stun > 0) drawText(g, '!', HX + 10, gy + Math.round(R.y) - 26, '#ff7a7a', { outline: INK });
+      drawText(g, i === this.me ? 'YOU' : this.name(i), HX - 16, Math.max(y0 + 3, gy + Math.round(R.y) - 14), this.col(i), { align: 'right', outline: INK }); g.fillStyle = INK; g.fillRect(0, y0 + laneH - 1, VW, 1);
     });
     const bx = s.l + 40, bw = VW - s.l - s.r - 80, by = s.t + 18; box(g, bx, by, bw, 4, INK); [0, 1].forEach(i => this.face(g, i, bx + bw * (this.run[i].x / this.goal) - 6, by - 4 + i * 2)); g.drawImage(icon('flag', '#ff7a7a', '#ffffff'), bx + bw + 4, by - 5);
     if (this.phase === 'play' && this.pt < 5) drawText(g, 'TAP to jump. He is caught only when you BOTH reach him.', VW / 2, VH / 2 - 3, CREAM, { align: 'center', outline: INK });
@@ -623,7 +629,8 @@ class Loading extends Duo {
   speak(who, text) { this.say = { who, text }; this.sayT = 0; Audio.sfx('talk'); }
   sim(dt, ins) {
     if (this.pt < 2.5) this.bar = Math.min(0.99, this.pt / 2.2 * 0.99);
-    this.lineT += dt; if (this.pt > 3.5 && this.line < LOAD_LINES.length - 1 && this.lineT > 2.6) { this.line++; this.lineT = 0; const [w, txt] = LOAD_LINES[this.line]; this.speak(w, txt); }
+    this.lineT += dt; if (this.line < 4 && this.line >= 0 && this.lineT > 0.7 && (ins[0].n || ins[1].n)) this.lineT = 99; /* polish: a tap hurries the banter along */
+    if (this.pt > 3.0 && this.line < LOAD_LINES.length - 1 && this.lineT > 2.1) { this.line++; this.lineT = 0; const [w, txt] = LOAD_LINES[this.line]; this.speak(w, txt); }
     for (const s of [0, 1]) { if (ins[s].ev.includes('poke')) { this.poked++; this.speak(s, this.poked > 2 ? 'Okay, who keeps poking me through the glass?' : 'Hey! That tickles.'); } }
     if (this.line >= 4 && this.kicks < 3) {
       for (const s of [0, 1]) if (ins[s].n) this.press[s] = this.pt;
@@ -644,7 +651,10 @@ class Loading extends Duo {
     const jig = this.kickFx > 0 ? Math.round(Math.sin(t * 60) * 2) : 0;
     box(g, bx, by + jig, bw, 12, INK, '#3a3050'); g.fillStyle = this.kicks >= 3 ? '#7affb0' : '#5aa8ff'; g.fillRect(bx + 1, by + 1 + jig, Math.round((bw - 2) * this.bar), 10);
     for (let x = bx + 1; x < bx + (bw - 2) * this.bar; x += 6) { g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x + Math.floor(t * 20) % 6, by + 2 + jig, 2, 8); }
-    drawText(g, Math.floor(this.bar * 100) + '%', VW / 2, by + 16, CREAM, { align: 'center' });
+    const stuck = this.bar >= 0.99 && this.kicks < 3, pct = stuck ? ['99%', '99%', '99.4%', '99.7%', '99.9%', '98%', '99%', '99.01%'][Math.floor(this.pt * 1.3) % 8] : Math.floor(this.bar * 100) + '%';
+    drawText(g, pct, VW / 2, by + 16, CREAM, { align: 'center' });
+    for (let k = 0; k < this.kicks && this.kicks < 3; k++) { g.fillStyle = '#e8e0f0'; const cx = bx + Math.round(bw * (0.3 + k * 0.25)); for (let j = 0; j < 6; j++) g.fillRect(cx + ((j * 5) % 7) - 3, by + 1 + j * 2 + jig, 1, 2); } /* each kick cracks the bar */
+    if (stuck && !(this.line >= 4)) { const tips = ['TIP: The loading bar can hear you.', 'TIP: Blowing on the screen does not help. We checked.', 'TIP: Every chapter loads faster with two people.', 'TIP: This is not a bug. (It is a bug.)']; drawText(g, tips[Math.floor(this.pt / 3) % tips.length], VW / 2, VH - this.safe.b - 14, '#8a80b0', { align: 'center' }); }
     if (this.pt > 2.6 || this.phase !== 'play') { const walk = clamp((this.pt - 2.6) / 1.4, 0, 1); const hx = [bx - 30 + walk * (VW / 2 - 40 - bx + 30), bx + bw + 30 - walk * (bx + bw + 30 - VW / 2 - 40)];
       [0, 1].forEach(i => { const pose = this.kickFx > 0 ? 'punch' : walk < 1 ? 'run' : this.kicks >= 3 ? 'cheer' : (this.say && this.say.who === i && this.sayT < 2 ? 'talk' : 'idle'); this.hero(g, i, pose, hx[i], by - 1 + jig, i === 1, 8); }); }
     if (this.say && this.sayT < 2.8) { const hx = this.say.who === 0 ? VW / 2 - 40 : VW / 2 + 40; const lines = wrapText(this.say.text, 150); const w = Math.max(...lines.map(l => textWidth(l))) + 10; const x = clamp(Math.round(hx - w / 2), 6, VW - w - 6), y = by - 32 - lines.length * 9 - 10; box(g, x, y, w, lines.length * 9 + 6, CREAM, CREAM); lines.forEach((l, i) => drawText(g, l, x + 5, y + 3 + i * 9, INK)); }
@@ -1623,18 +1633,18 @@ class BridgeJump extends Duo {
   airY() { return clamp(this.stT / 1.1, 0, 1); }
   sim(dt, ins) { this.stT += dt; const w = this.who;
     if (typeof w === 'string') { // Austin / Alex jump on their own
-      if (this.st === 'ready' && this.stT > 1.2) { this.st = 'air'; this.stT = 0; this.pow = 0.8; Audio.sfx('jump'); }
+      if (this.st === 'ready' && this.stT > 1.2) { this.st = 'air'; this.stT = 0; this.pow = 0.8; /* silent jump (Jim t181u) */ }
       else if (this.st === 'air' && this.stT > 1.1) { this.splash(this.npcScores[w][this.j < 4 ? 0 : 1], w); } }
     else { const evs = ins[w].ev || [];
       if (this.st === 'ready' && !evs.includes('jump') && this.stT > 5) evs.push('jump'); // nobody tapped: you jump anyway (no dead air)
-      if (this.st === 'ready' && evs.includes('jump')) { this.pow = this.bounce(); this.st = 'air'; this.stT = 0; Audio.sfx('jump'); if (this.app.chars[w] === 'james' && this.j < 4) this.cap = { x: 0, y: 0, t: 0 }; }
+      if (this.st === 'ready' && evs.includes('jump')) { this.pow = this.bounce(); this.st = 'air'; this.stT = 0; /* silent jump (Jim t181u) */ if (this.app.chars[w] === 'james' && this.j < 4) this.cap = { x: 0, y: 0, t: 0 }; }
       else if (this.st === 'air' && evs.includes('tuck') && !this.tucked) { this.tucked = this.airY(); Audio.sfx('swoosh'); }
       else if (this.st === 'air' && this.stT > 1.1) { const tk = this.tucked ? clamp(1 - Math.abs(this.tucked - 0.86) * 4, 0, 1) : 0; const sc = Math.round((2 + this.pow * 4 + tk * 4) * 2) / 2; this.splash(sc, w); } }
     if (this.st === 'splash' && this.stT > 1.8) { this.j++; this.st = 'ready'; this.stT = 0; this.tucked = 0; if (this.j >= this.order.length) { const team = this.score[0] + this.score[1] + this.score.austin + this.score.alex; this.finish({ title: 'SPLASH!', text: 'Team splash: ' + team.toFixed(1) + '. Alex took one photo, mid-air, all four of them in their undies, screaming. It\'s the best photo any of them own.', key: this.def.key }); } }
   }
   splash(sc, w) { this.st = 'splash'; this.stT = 0; this.score[w] += sc; this.lastS = { w, sc }; this.shakeT = 0.3; Audio.sfx('bigsplash'); }
   pack() { return [this.j, this.st, +this.stT.toFixed(2), this.score[0], this.score[1], this.score.austin, this.score.alex, this.lastS ? [this.lastS.w, this.lastS.sc] : 0, this.tucked || 0, +(this.pow || 0).toFixed(2)]; }
-  unpack(d) { if (!d.length) return; const prevSt = this.st; [this.j, this.st, this.stT, this.score[0], this.score[1], this.score.austin, this.score.alex] = d; this.lastS = d[7] ? { w: d[7][0], sc: d[7][1] } : null; this.tucked = d[8]; this.pow = d[9]; if (prevSt !== 'splash' && this.st === 'splash') { Audio.sfx('bigsplash'); this.shakeT = 0.3; } if (prevSt === 'ready' && this.st === 'air') Audio.sfx('jump'); }
+  unpack(d) { if (!d.length) return; const prevSt = this.st; [this.j, this.st, this.stT, this.score[0], this.score[1], this.score.austin, this.score.alex] = d; this.lastS = d[7] ? { w: d[7][0], sc: d[7][1] } : null; this.tucked = d[8]; this.pow = d[9]; if (prevSt !== 'splash' && this.st === 'splash') { Audio.sfx('bigsplash'); this.shakeT = 0.3; } /* silent jump (Jim t181u) */ }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, t = this.t, s = this.safe; if (this.bg) drawBackground(g, this.bg, 0, 0, VW, VH, t); else { g.fillStyle = '#8ac8f0'; g.fillRect(0, 0, VW, VH); }
     const wy = Math.round(VH * 0.74), by = Math.round(VH * 0.34);
@@ -1930,6 +1940,7 @@ class Spartaints extends Duo {
 
 spartPlus(Spartaints, { Duo, box, disc, ring, INK, CREAM, GOLD, CHOP, STOVE, FRY, SP_ITEMS, SP_MENU, SP_SHIFTS, SP_SERVE, SP_WALK, SP_FOLKS, keyOf, recKey, spUnlocked, PAN_TOPS, dishNeeds });
 
+// RETIRED (minis push): replaced by RingBuild in ring.js
 class Jewel extends Duo {
   init() {
     this.pick = [null, null]; this.ok = [false, false]; this.flash = null; this.charm = null;
@@ -2015,6 +2026,7 @@ class Jewel extends Duo {
   }
 }
 
+// RETIRED (minis push): replaced by Passport2 in passport.js
 class Passport extends Duo {
   init() {
     this.stamped = [false, false]; this.mark = 0; this.win = 0; this.wave = 0; this.miss = 0; this.line = ''; this.lineT = 0; this.stampY = -20;
@@ -2242,19 +2254,22 @@ class Zipline extends Duo {
 const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo), Violin = makeViolin(Duo);
 const SplitPaths = makeSplitPaths({ Duo, LEVEL_KEEPS });
 const OnlyUp = makeOnlyUp(Duo, { box, INK, CREAM, GOLD });
+const Kayak2D = makeKayak(Duo, { box, disc, INK, CREAM, GOLD });
+const Passport2 = makePassport(Duo, { box, disc, INK, CREAM, GOLD });
+const RingBuild = makeRing(Duo, { box, disc, INK, CREAM, GOLD });
 const SPLIT_HOW = ['The screen splits in two. James\'s road on one half, Sarah\'s on the other. Each phone walks its OWN half.', 'TAP to hop (potholes, puddles, cones). HOLD to hurry. Grab the little things that remind you of each other.', 'When a ring appears, TAP as it closes: his packages, her plates, a selfie with her sister.', 'Some nights the roads cross. Nobody has to do anything but get there.'];
 export const DEFS = {
   split1: { cls: SplitPaths, seg: 1, title: 'TWO ROADS', noTitle: true, noTogether: true, sub: 'Chapter 8 - his route, her shift, one split screen', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
   split2: { cls: SplitPaths, seg: 2, title: 'LONG DISTANCE', noTitle: true, noTogether: true, sub: 'Rain on his windshield, sun on her steps', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
   split3: { cls: SplitPaths, seg: 3, title: 'THE WAY BACK', noTitle: true, noTogether: true, sub: 'Two roads, bending the same way', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW.slice(0, 3).concat(['Somewhere ahead, a storm is building over both roads.']) },
   split4: { cls: SplitPaths, seg: 4, title: 'ONE ROAD', noTitle: true, sub: 'After the storm - out of room between you', bg: null, music: 'split', maxT: 0, how: ['The storm is gone. Two halves of the screen, one last stretch.', 'Each phone walks its own half. HOLD to hurry.', 'When the halves meet: tap together.'] },
-  jewel: { cls: Jewel, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - pick a charm together', bg: 'nola', music: 'ch2', maxT: 40, how: ['Miss Evie will make a custom ring while you wait.', 'Each phone taps a charm: the cat, the star, the moon, or the lucky nine.', 'When you both pick the SAME one and confirm, she sets it. It only counts if you both like it.'] },
-  passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
+  jewel: { cls: RingBuild, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - build it together', bg: 'nola', music: 'ch2', maxT: 80, how: ['Miss Evie makes a custom ring while you wait: band, setting, charm, engraving.', 'Each phone taps an option. When you both pick the SAME one, it locks in.', 'It only counts if you both like it.'] },
+  passport: { cls: Passport2, title: 'TWO PASSPORTS', sub: 'The Rainbow Bridge booth - Officer Wren, seven stamps, one rubber duck', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport. A stamp drops on both at once.', 'Tap when it hits the GOLD box. Same split second = IN SYNC.', 'Watch Wren: she fakes you out. And do NOT stamp Gerald.'] },
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
   zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Hold the left or right side of the screen to keep your balance.', 'When you are both steady, TAP TOGETHER to grab hands: you fly faster and keep each other level.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
   spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'spart', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
   hammock: { noTogether: true, cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 150, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
-  kayak: { maxT: 80, cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
+  kayak: { maxT: 80, cls: Kayak2D, title: 'DOWN THE PRESERVE', sub: 'Summer - racing Austin & Alex to the walking bridge', bg: null, music: 'river', how: ['One red tandem kayak, side by side with Austin and Alex. First to the walking bridge wins.', 'Each phone paddles ITS OWN side: tap to stroke. Strokes TOGETHER are a surge.', 'A surge right before a log or rock hops the boat over it. Paddle only one side and you wobble.', 'Rapids rock the boat. And please hop Gary the turtle.'] },
   bridgejump: { maxT: 75, cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },
   fishing: { maxT: 65, cls: Fishing, title: 'GONE FISHING', sub: 'The old dock - late afternoon', bg: 'preserve', music: 'sunset', how: ['The slow part of a perfect day.', 'Tap to cast. When the bobber dips (!), tap to hook it.', 'Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low.'] },
   tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.', 'Once per round: HOLD your thumb down, then LET GO for a fake pull. They flinch and miss.', 'Dead even at the buzzer? You split it.'] },

@@ -176,7 +176,7 @@ Escalation: boss HP 7/8/7/9/10/11/12 with tier intensity 1-7; David is the delib
 - [x] variation on repeated SFX: +/-3.5% pitch (voices +/-2%, music notes exact), small random stereo pan, 35 ms de-dupe, rapid repeats play softer
 - [x] quick volume/mute: MUSIC / SOUND / AMBIENCE / VOICES sliders and ALL SOUND mute in Settings (title + pause), M key toggles mute, all saved per phone
 - [x] single-owner music channel: every music start takes a ticket; a newer request cancels an older one still loading; a real song and its fallback theme share the channel; no bed can start under a live song; the menu theme fades when the game starts; co-op phones pick the track from the same step on both sides
-- [ ] automated WebKit walk (tests/music-exclusive.mjs): menu -> every chapter step (levels, hubs, minis, bosses, cutscenes) -> credits -> title, plus 10 rapid switch rounds and pause/resume; asserts at most one music source at every step (ch2 run ALL PASS; full run pending)
+- [x] automated WebKit walk (tests/music-exclusive.mjs; FULL run Dec 6: 157 steps, ALL PASS): menu -> every chapter step (levels, hubs, minis, bosses, cutscenes) -> credits -> title, plus 10 rapid switch rounds and pause/resume; asserts at most one music source at every step (ch2 run ALL PASS; full run pending)
 - [x] fixed: Purple Pills kept playing under a ch2 bed (the fallback-cue exemption let a bed start under a live song)
 
 ## Chrome's song is the menu song (Jim t149u: "only two times that song plays")
@@ -273,11 +273,11 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 ## Final verification (must pass before merge/deploy)
 - [ ] two-client co-op campaign to credits via server (tests/coop-campaign.mjs) and Direct (tests/coop-direct.mjs)
 - [ ] solo campaign (tests/campaign.mjs)
-- [ ] every mini (tests/minis.mjs, online-minis) and boss incl. weapons
-- [ ] all secrets + artifacts reachable (tests/reach.mjs, keepsakes.mjs)
-- [ ] ui-overlap at 852x393 + 956x440 with safe areas
+- [x] every mini (tests/minis.mjs, online-minis, online-minis2 + the per-mini suites) and boss incl. weapons (boss-guns, boss-curve, storm-split) pass, Dec 6. minis.mjs stops violin at 75 s (its clock is 120 s); violin-online plays it through.
+- [x] all secrets + artifacts reachable (tests/reach.mjs: all 57 ok at UP=7; keepsakes.mjs clean). Fixed: ch8 cap/tie/earrings had no hub, now on the Station Platform.
+- [x] ui-overlap at 852x393 + 956x440 with safe areas (Dec 6: Settings Back fixed; 0 real violations)
 - [ ] perf WebKit: 60 fps target, p95 >= 30 fps everywhere (perf-scenes/perf-coop)
-- [ ] pacing timing per chapter logged above
+- [x] pacing timing per chapter (tests/pacing-estimate.mjs, Dec 6): ch1 27 min, ch2 21, ch3 35, ch4 20, ch5 39, ch6 21, ch7 27, ch8 13, ch9 18, ch10 32; about 4.2 h. Ch8 (split paths) is the shortest and ch5 the longest; flagged for Jim, nothing cut.
 - [ ] merge to main, deploy east, live two-client smoke
 
 ## Spartaints: the real Spartan menu, earned stars, two-phone test (Dec 5, ~9:15 PM ET)
@@ -357,4 +357,24 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 
 ## Minis push
 - [x] Only Up (public/js/climb.js) replaces Hold On in The Fall: charge-jump climb, one wall per phone, 36 ledges in 4 zones (Deli stairwell, moving van with sliding boxes, Luna's sunbeam with bouncy cushions, NOLA balconies with wind), checkpoints every 6, quiet miss assist, finisher boosts partner +10%, 150 s pull-up cap, hold-to-skip. tests/climb.mjs ALL PASS; docs/qa/minis/onlyup-*.png.
-- [ ] Kayak 2D race, Passports rework, Ring build step, rooftops/loading polish, score every mini 1-5
+- [x] Down the Preserve is a 2D side-scrolling race (public/js/kayak.js): each phone paddles its own side, strokes together = surge, a surge hops logs/rocks/Gary the turtle, one-sided paddling wobbles, rapids rock you, race Austin & Alex to the walking bridge. tests/kayak.mjs ALL PASS; docs/qa/minis/kayak-*.png.
+- [x] Two Passports reworked (public/js/passport.js): 7 fast rounds (~16 s, was a 45 s cap), Officer Wren at 2x in her booth, coffee pause, "...psych." fake-out, Gerald the rubber duck (do NOT stamp Gerald), IN SYNC pops, stamps land in scattered spots; each phone judges its own tap on its own clock (no latency penalty). tests/passport.mjs ALL PASS; docs/qa/minis/passport-*.png.
+- [x] The French Market Ring is a build (public/js/ring.js): band, setting, charm, engraving across both phones; a part locks only when both pick the same; Evie nudges on split picks; still awards m419 + jewelCharm, and saves progress.ring. tests/ring.mjs ALL PASS; docs/qa/minis/ring-*.png.
+- [x] Rooftops polish: alleys under every gap, speed lines, the thief always in view with a distance readout, labels clear of HOLD and the progress bar. Please Wait polish: a tap hurries the banter, the stuck-99% ticker (99.4%... 98%), tips, the bar cracks per kick. tests/polish-shots.mjs ALL PASS; docs/qa/minis/rooftops-*.png, loading-*.png.
+- [x] Every mini scored 1-5 with proposed fixes for the weak ones: docs/qa/mini-scores.md (nothing swapped; needs Jim's OK).
+
+## Jump sounds (Jim t181u)
+- [x] A plain jump is silent everywhere (own, partner, online, ladders, Luna, the minis). Footsteps unchanged. The landing thud only fires on landing.
+- [x] Jumping off your partner's head: a soft two-layer recorded cue (hat flop + soft pong), both phones. Thrown high by your partner: a different soft cue (cloth swoosh + soft chime), both phones, once each.
+- [x] Bug found on the way: with James's cap knocked off, Act did the cap gag instead of tossing a rider on his head. The toss wins now.
+- Tests: tests/jump-sfx.mjs + tests/jump-sfx-online.mjs ALL PASS.
+
+## Streetcar: pinch-to-zoom + the sightseeing pass
+- [x] Pinch the window to zoom (this phone only, 1x-3x, about your fingers); window taps fire on release so a pinch never waves or points; a zoom badge resets to 1x; +/- keys on desktop.
+- [x] Six tiny details only spottable at >= 1.6x (cat, parrot, praline cart, second-line umbrella, pelican, J + S carved in an oak); they sparkle once you are zoomed enough; SIGHTS n/14 counter; synced to both phones; the result counts them.
+- Tests: tests/streetcar-zoom.mjs (WebKit, two-finger touches through the real canvas touch handlers) ALL PASS; docs/qa/streetcar/.
+
+## Also
+- [x] Aging grid labels redone (row names, chapter/moment, age, GRAY n/10 meter): docs/qa/aging/aging-sheet.png.
+- [x] storm-split THE RODS + together checks de-flaked (3 runs clean).
+- [x] Stale tests fixed: minis.mjs (hold is Only Up now), paths.mjs (steps by id; retired 5-1 skipped).

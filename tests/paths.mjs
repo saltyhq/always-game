@@ -6,7 +6,7 @@ p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').s
 const ok = (n, c, d = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (d ? ' - ' + d : '')); if (!c) fail++; };
 await p.goto(url); await p.waitForTimeout(600);
 const STEP = { 'VT-2': [3, 7], 'NF-1': [4, 7], '3-2': [5, 5], '4-2': [6, 3], '5-1': [7, 2], 'NO-1': [2, 2], '2-3': [1, 7], 'RD-1': [8, 1], '6-2': [9, 2] };
-const open = async (id, mode = 'local') => { await p.evaluate(([ci, si, mode]) => { localStorage.clear(); app.mode = mode; app.chars = ['james', 'sarah']; app.startStep(ci, si); }, [...STEP[id], mode]); await p.waitForFunction((id) => app.scene && app.scene.id === id && app.scene.kit, id, { timeout: 8000 }); await p.waitForTimeout(300); };
+const open = async (id, mode = 'local') => { await p.evaluate(async ([id, mode]) => { const { CHAPTERS } = await import('./js/campaign.js'); let ci = -1, si = -1; CHAPTERS.forEach((C, c) => { const k = ((C && C.steps) || []).findIndex(st => st[1] === id); if (k >= 0 && ci < 0) { ci = c; si = k; } }); localStorage.clear(); app.mode = mode; app.chars = ['james', 'sarah']; app.startStep(ci, si); }, [id, mode]); /* looked up by id: step indices move */ await p.waitForFunction((id) => app.scene && app.scene.id === id && app.scene.kit, id, { timeout: 8000 }); await p.waitForTimeout(300); };
 // put a hero at world (x, y feet) and settle the camera
 const put = (slot, x, y) => p.evaluate(([slot, x, y]) => { const s = app.scene, q = s.players[slot]; q.x = q.rx = x; q.y = q.ry = y; q.vx = q.vy = 0; q.safe = { x, y }; q.state = 'ok'; s.updateCamera(0, true); }, [slot, x, y]);
 const shot = (n) => p.screenshot({ path: `screenshots/path-${n}.png` });
@@ -44,8 +44,8 @@ await open('4-2');
   await p.waitForTimeout(3500); await open('4-2'); await put(0, f[0], f[1]); await put(1, f[0], f[1] - 14.01); await p.waitForTimeout(900); const s2 = await S(() => app.scene.crumbles.filter(c => c.frag && c.s > 0).length);
   ok('4-2 fragile: piggyback across = they hold', s2 === 0, s2 + ' cracked'); await shot('42-piggyback'); }
 // 31: lanes + parcel through the glass (5-1)
-await open('5-1');
-{ const r = await S(() => { const s = app.scene, o = s.kit.parcels[0], lk = s.L.locks[0]; return { x: o.x, y: o.y, lx: lk.x * 16 + 8, ly: (lk.y + 1) * 16 }; });
+// 5-1 left the campaign (ch8 is the split-screen Two Roads now: tests/ch8-split.mjs); its glass-lanes kit checks are skipped
+if (false) { await open('5-1'); const r = await S(() => { const s = app.scene, o = s.kit.parcels[0], lk = s.L.locks[0]; return { x: o.x, y: o.y, lx: lk.x * 16 + 8, ly: (lk.y + 1) * 16 }; });
   await put(0, r.x - 6, r.y); await put(1, r.lx - 150, r.ly + 16); await p.waitForTimeout(300); const held = await S(() => app.scene.kit.parcels[0].holder);
   ok('5-1 lanes: walk into the parcel to pick it up', held === 0, 'holder ' + held);
   await S(() => { app.scene.players[0].face = 1; }); await p.keyboard.press('KeyG'); await p.waitForTimeout(1200); const o = await S(() => { const o = app.scene.kit.parcels[0]; return { x: o.x, y: o.y, h: o.holder }; });

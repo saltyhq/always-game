@@ -29,9 +29,9 @@ if (mus) { await p.evaluate(([ci, si]) => app.startStep(ci, si), mus); await p.w
   const r = await p.evaluate(b0 => ({ toasts: app.toasts.length - b0, notes: app.scene.fx.parts ? app.scene.fx.parts.length : -1 }), before); await p.screenshot({ path: 'screenshots/egg-musician.png' });
   ok('E3', 'Musician NPC plays a melody when you talk (' + mus[3] + ' in ' + mus[2] + ')', r.toasts > 0, 'walk up and press ACT'); } else ok('E3', 'Musician NPC melody', false, 'no musician NPC in a level');
 // E4: the cap swap - in Separate Ways Sarah wears James's cap
-const c8 = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const ci = CHAPTERS.findIndex(c => c.capSwap); return [ci, CHAPTERS[ci].steps.findIndex(s => s[0] === 'level')]; });
+const c8 = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const ci = CHAPTERS.findIndex(c => c.capSwap); const st = CHAPTERS[ci].steps; let si = st.findIndex(s => s[0] === 'level'); if (si < 0) si = st.findIndex(s => s[1] === 'split1'); return [ci, si]; }); // ch8 is split paths now (no plain level)
 await p.evaluate(([ci, si]) => app.startStep(ci, si), c8); await p.waitForTimeout(1300); await p.evaluate(() => { app.scene.titleT = 0; }); await p.waitForTimeout(200); await p.screenshot({ path: 'screenshots/egg-capswap.png' });
-ok('E4', 'Cap swap: Sarah wears James\'s cap in Ch' + (c8[0] + 1), await p.evaluate(() => app.heroSprites.sarah === app.heroSprites.sarah_cap && app.heroSprites.james === app.heroSprites.james_nocap), 'start a Separate Ways level');
+ok('E4', 'Cap swap: Sarah wears James\'s cap in Ch' + (c8[0] + 1), await p.evaluate(() => app.heroSprites.sarah === app.heroSprites.sarah_cap && app.heroSprites.james === app.heroSprites.james_nocap), 'start a Separate Ways step');
 // E5: Please Wait - the fourth-wall loading screen (a mini) exists and completes
 const ld = await find('mini', 'loading'); await p.evaluate(([ci, si]) => app.startStep(ci, si), ld); await p.waitForTimeout(1500); await p.screenshot({ path: 'screenshots/egg-loading.png' });
 ok('E5', 'Please Wait: the stuck loading screen that needs both players', await p.evaluate(() => app.scene && /Loading|Please|loading/i.test(app.scene.constructor.name + (app.scene.def && app.scene.def.title || ''))), 'Ch6 step');

@@ -165,7 +165,7 @@ export class Companions {
         if (L.still > 1.6 && Math.abs(dx) < 40 && L.onG) { L.mode = L.still > 9 ? 'curl' : L.still > 5.5 ? 'lick' : 'loaf'; L.moving = false; }
         else { L.mode = 'walk'; sp = far ? 150 : 90; if (Math.abs(dx) > 5) { want = Math.sign(dx); L.face = want; } }
         // hop up to a friend standing on a ledge right above her (cats jump; they don't levitate)
-        if (L.onG && lead.onGround && lead.y < L.y - 14 && Math.abs(lead.x - L.x) < 40) { const h = L.y - lead.y + 8; L.vy = -Math.min(470, Math.sqrt(2 * G * h)); L.vx = Math.sign(lead.x - L.x || 1) * 60; L.onG = false; Audio.sfx('jump2', 1.25, 0.35); }
+        if (L.onG && lead.onGround && lead.y < L.y - 14 && Math.abs(lead.x - L.x) < 40) { const h = L.y - lead.y + 8; L.vy = -Math.min(470, Math.sqrt(2 * G * h)); L.vx = Math.sign(lead.x - L.x || 1) * 60; L.onG = false; /* Luna jumps silently too (Jim t181u) */ }
       }
     }
     L.moving = false;

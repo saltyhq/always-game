@@ -43,7 +43,12 @@ for (const vp of [{ width: 852, height: 393 }, { width: 956, height: 440 }]) {
   ok(self === 'ok', W + ': downed alone -> you get yourself back up (' + self + ')'); await god(p);
   // THE RODS (per half)
   await p.evaluate(() => { const B = app.scene.boss; B.hp = 7; B.inv = 0; B.c.forEach(c => { c.st = 'drift'; c.t = 0.5; }); }); await p.waitForTimeout(2300); await god(p);
-  const rods = await p.evaluate(async () => { const B = app.scene.boss; B.c.forEach(c => { c.st = 'drift'; c.t = 0.5; }); B.strikes.push({ x: B.rods[0].x + 10, t: 0.05, side: 0 }); await new Promise(r => setTimeout(r, 1400)); return [B.c[0].st, B.c[1].st, B.phaseName(1)]; });
+  // de-flaked (Dec 6): the right half's OWN strikes could land on its rod during the wait. Park the right player away from rod 2, clear
+  // stray strikes and charges, then poll for the left half's dip and read the right half at that moment.
+  const rods = await p.evaluate(async () => { const sc = app.scene, B = sc.boss; B.strikes = []; B.rods.forEach(r => r.ch = 0); const q1 = sc.players.find(q => q.rx >= B.W / 2) || sc.players[1]; q1.x = q1.rx = Math.round(B.W * 0.58);
+    B.c.forEach(c => { c.st = 'drift'; c.t = 0.5; }); B.strikes.push({ x: B.rods[0].x + 10, t: 0.05, side: 0 }); let r1 = null;
+    for (let k = 0; k < 40 && !r1; k++) { await new Promise(r => setTimeout(r, 50)); B.strikes = B.strikes.filter(s2 => s2.side !== 1); if (B.c[0].st === 'dip') r1 = [B.c[0].st, B.c[1].st, B.phaseName(1)]; }
+    return r1 || [B.c[0].st, B.c[1].st, B.phaseName(1)]; });
   ok(rods[0] === 'dip' && rods[1] === 'drift', W + ': THE RODS: a strike on YOUR rod drags YOUR half down only (' + rods.join(',') + ')');
   await p.screenshot({ path: Q + W + '-split-rods.png' });
   // ONE SKY: the wall collapses
@@ -60,7 +65,7 @@ for (const vp of [{ width: 852, height: 393 }, { width: 956, height: 440 }]) {
   const jx2 = await p.evaluate(() => app.scene.players.find(q => q.char === 'james').x);
   ok(jx2 > wall, W + ': James can cross now (' + Math.round(jx2) + ')');
   await p.screenshot({ path: Q + W + '-one-sky.png' });
-  const together = await p.evaluate(async () => { const B = app.scene.boss; B.rods.forEach(r => r.ch = 0); B.strikes = []; app.scene.players.forEach((q, i) => { q.x = q.rx = B.W / 2 - 10 + i * 20; }); B.target = () => ({ rx: B.W / 2 }); B.st = 'drift'; B.t = 0.5; B.strikes.push({ x: B.rods[0].x + 10, t: 0.05 }); await new Promise(r => setTimeout(r, 1300)); const one = B.st; for (const r of B.rods) B.strikes.push({ x: r.x + 12, t: 0.05 }); await new Promise(r => setTimeout(r, 1300)); delete B.target; return [one, B.st]; });
+  const together = await p.evaluate(async () => { const B = app.scene.boss; B.rods.forEach(r => r.ch = 0); B.strikes = []; app.scene.players.forEach((q, i) => { q.x = q.rx = B.W / 2 - 10 + i * 20; }); B.target = () => ({ rx: B.W / 2 }); B.st = 'drift'; B.t = 0.5; B.strikes.push({ x: B.rods[0].x + 10, t: 0.05 }); await new Promise(r => setTimeout(r, 1300)); const one = B.st; for (const r of B.rods) B.strikes.push({ x: r.x + 12, t: 0.05 }); let two = B.st; for (let k = 0; k < 70 && two !== 'dip'; k++) { await new Promise(r => setTimeout(r, 30)); two = B.st; } delete B.target; return [one, two]; }); /* de-flaked: sample the dip the moment it happens (a hit during the dip can send it back to drift) */
   ok(together[0] === 'drift' && together[1] === 'dip', W + ': together: one rod is not enough, both drag it down (' + together.join(' -> ') + ')');
   await p.screenshot({ path: Q + W + '-together-dip.png' });
   await p.evaluate(() => { const B = app.scene.boss; B.hp = 1; B.inv = 0; B.st = 'dip'; B.hit('shot', 'eye'); }); await p.waitForTimeout(600);

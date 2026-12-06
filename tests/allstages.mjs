@@ -9,7 +9,7 @@ const out = await p.evaluate(async () => {
   const C = (await import('./js/campaign.js')); let totalW = 0, levels = 0;
   for (let ci = 0; ci < C.CHAPTERS.length; ci++) for (let si = 0; si < C.CHAPTERS[ci].steps.length; si++) {
     const [type, id] = C.CHAPTERS[ci].steps[si]; const t0 = performance.now();
-    try { app.startStep(ci, si); await sleep(120); const sc = app.scene; let info = type + ':' + id; if (sc.L) { info += ' W=' + sc.L.W + ' gems=' + sc.L.gems.length + ' en=' + (sc.enemies || []).length; if (type === 'level') { totalW += sc.L.W; levels++; } } res.push(info + ' ' + Math.round(performance.now() - t0) + 'ms'); } catch (e) { res.push('FAIL ' + type + ':' + id + ' ' + e.message); }
+    try { app.startStep(ci, si); await sleep(120); const sc = app.scene; let info = type + ':' + id; if (sc.L && sc.L.gems) { info += ' W=' + sc.L.W + ' gems=' + sc.L.gems.length + ' en=' + (sc.enemies || []).length; if (type === 'level') { totalW += sc.L.W; levels++; } } res.push(info + ' ' + Math.round(performance.now() - t0) + 'ms'); } catch (e) { res.push('FAIL ' + type + ':' + id + ' ' + e.message); }
   }
   for (const k of Object.keys(C.SECRETS)) { try { app.goto({ s: 'secret', id: k, ret: { x: 40, y: 100, ci: 0, si: 1 } }); await sleep(80); res.push('secret ' + k + ' W=' + app.scene.L.W); } catch (e) { res.push('FAIL secret ' + k + ' ' + e.message); } }
   for (const k of Object.keys(C.CHALLENGES)) { try { app.goto({ s: 'challenge', id: k }); await sleep(80); res.push('challenge ' + k + ' W=' + app.scene.L.W); } catch (e) { res.push('FAIL challenge ' + k + ' ' + e.message); } }

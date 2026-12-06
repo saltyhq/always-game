@@ -9,11 +9,15 @@ const url = process.argv[2] || 'http://localhost:8787/';
 const b = await webkit.launch(); const errs = [];
 const mk = async (n, vp) => { const p = await (await b.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage();
   p.on('pageerror', e => errs.push(n + ' PAGEERR ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(0, 2).join(' | '))); p.on('console', m => { if (m.type() === 'error' && !/audio device/i.test(m.text())) errs.push(n + ': ' + m.text()); }); return p; };
-const host = await mk('host', { width: 956, height: 440 }), guest = await mk('guest', { width: 896, height: 414 });
+const SOLO = process.argv.includes('--solo'); // --solo: one phone + the AI partner through the same flow (guest === host)
+const host = await mk('host', { width: 956, height: 440 }), guest = SOLO ? host : await mk('guest', { width: 896, height: 414 });
 await host.goto(url); await host.waitForTimeout(700);
-await host.evaluate(() => { localStorage.clear(); app.hostOnline(); }); await host.waitForFunction(() => app.Net.code, null, { timeout: 10000 });
-const code = await host.evaluate(() => app.Net.code); await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer, null, { timeout: 10000 });
-console.log('room', code, 'guest joined');
+if (SOLO) { await host.evaluate(() => { localStorage.clear(); app.mode = 'solo'; app.chars = ['james', 'sarah']; app.loadProgress && app.loadProgress(); }); console.log('solo run'); }
+else {
+  await host.evaluate(() => { localStorage.clear(); app.hostOnline(); }); await host.waitForFunction(() => app.Net.code, null, { timeout: 10000 });
+  const code = await host.evaluate(() => app.Net.code); await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer, null, { timeout: 10000 });
+  console.log('room', code, 'guest joined');
+}
 const sleep = (ms) => host.waitForTimeout(ms);
 const st = (p) => p.evaluate(() => { const s = app.scene; const d = app.desc || {}; return { s: d.s, ci: d.ci, si: d.si, id: d.id, sc: s && s.constructor.name, ph: s && s.phase, doneT: s && s.doneT, fin: s && (s.finished || s.fin), cut: s && s.id, pend: !!(s && s.pendingChoice), i: s && s.i }; });
 const tapBtn = async (p, id) => { const r = await p.evaluate((id) => { const bt = app.scene && app.scene.btn && app.scene.btn.list.find(b => b.id === id); if (!bt) return null; const c = document.querySelector('canvas').getBoundingClientRect(); const k = c.width / app.VW; return { x: c.left + (bt.x + bt.w / 2) * k, y: c.top + (bt.y + bt.h / 2) * k }; }, id); if (r) await p.touchscreen.tap(r.x, r.y); return !!r; };
@@ -88,7 +92,7 @@ const P = await host.evaluate(() => app.progress); const GP = await guest.evalua
 const { ALL } = await host.evaluate(async () => ({ ALL: (await import('./js/campaign.js')).ALL_ARTIFACT_IDS }));
 const missing = ALL.filter(a => !P.artifacts.includes(a));
 const out = { records, softlocks, lunaRevive, credits: true, guestScene: G, secretsEntered: [...secretsEntered], secretsProgress: P.secrets, challenges: chal, extras: P.extras, lunaSeen: [...lunaSeen], dogsSeen: [...dogsSeen], dogsUnlocked: P.dogs, artifactsHost: P.artifacts.length, artifactsGuest: GP.artifacts.length, totalArtifacts: ALL.length, missing, stepsDone: Object.keys(P.done).length, errors: errs };
-writeFileSync('tests/campaign-results.json', JSON.stringify(out, null, 1));
+writeFileSync(SOLO ? 'tests/campaign-solo-results.json' : 'tests/campaign-results.json', JSON.stringify(out, null, 1));
 console.log('softlocks:', softlocks.length, JSON.stringify(softlocks)); console.log('luna revive', JSON.stringify(lunaRevive)); console.log('secrets entered', secretsEntered.size, 'challenges', JSON.stringify(chal));
 console.log('artifacts host', P.artifacts.length, '/', ALL.length, 'guest', GP.artifacts.length, 'missing', missing.join(','));
 console.log('luna', [...lunaSeen].join(' ')); console.log('dogs', [...dogsSeen].slice(0, 6).join(' '), '...', dogsSeen.size);

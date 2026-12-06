@@ -26,7 +26,15 @@ const SIGHTS = [
   { id: 'kid', cwd: 2640, hw: 26, label: 'A jazz kid on the corner', fact: 'Trumpet case open. He is very good.' },
   { id: 'campus', cwd: 4150, hw: 80, label: 'Loyola and Tulane', fact: 'Stone towers and quads across from the park.' },
   { id: 'park', cwd: 5050, hw: 80, label: 'Audubon Park', fact: 'Huge old oaks, lagoons and joggers.' },
+  // sightseeing pass: TINY details you can only make out (and tap) with the window zoomed in (pinch, >= 1.6x). h = height above the sidewalk
+  { id: 'cat', tiny: 1, cwd: 1290, hw: 10, h: 26, label: 'A black cat on a porch rail', fact: 'Luna\'s New Orleans cousin. Judging you.' },
+  { id: 'parrot', tiny: 1, cwd: 2010, hw: 10, h: 34, label: 'A parrot on a balcony', fact: 'A green parrot. He says WHO DAT. Twice.' },
+  { id: 'praline', tiny: 1, cwd: 2760, hw: 12, h: 8, label: 'A praline cart', fact: 'Pralines, three dollars. You should have hopped off.' },
+  { id: 'umbrella', tiny: 1, cwd: 3460, hw: 10, h: 22, label: 'A second-line umbrella', fact: 'A second line is going by a block over. Somebody always is.' },
+  { id: 'pelican', tiny: 1, cwd: 4620, hw: 10, h: 40, label: 'A pelican on a lamp post', fact: 'A brown pelican. The state bird. Extremely serious about it.' },
+  { id: 'carving', tiny: 1, cwd: 4990, hw: 10, h: 18, label: 'Initials in an oak', fact: 'Somebody carved J + S into this oak. ...Wait.' },
 ];
+export const TINY = SIGHTS.filter(q => q.tiny).map(q => q.id), ZMIN = 1.6, ZMAX = 3;
 const ITEMS = [ // collectibles seen out the windows (f = 1 near layer, 0.55 mid layer)
   { id: 'a53', cwd: 1500, f: 1, kind: 'beads', label: 'Oak Beads' },
   { id: 'a54', cwd: 1950, f: 0.55, kind: 'postcard', label: 'Garden District Postcard' },
@@ -44,7 +52,7 @@ export function layout(VW, VH, s) {
   const by = VH - s.b - 17, labels = ['<', '>', 'STAND', 'BELL', 'WAVE', 'HOP OFF'], ws = [26, 26, 46, 40, 40, 52];
   const tot = ws.reduce((a, b) => a + b, 0) + 5 * 5; let x = Math.round((VW - tot) / 2); const btns = [];
   labels.forEach((l, i) => { btns.push({ x, y: by, w: ws[i], h: 14, k: i, label: l }); x += ws[i] + 5; });
-  return { y0, winBot, bench, floor, slots, posts, btns, gy: winBot - 14 };
+  return { y0, winBot, bench, floor, slots, posts, btns, gy: winBot - 14, btnZ: { x: VW - s.r - 44, y: y0 + 4, w: 38, h: 12 } };
 }
 
 // ---------------------------------------------------------------- scenery
@@ -106,6 +114,15 @@ function jazzKid(g, app, x, b, t, honk, night) {
   fr(g, '#d8a032', x + 3, b - 14 - (honk ? 1 : 0), 9, 2); fr(g, '#ffe27a', x + 11, b - 16 - (honk ? 1 : 0), 4, 5); fr(g, '#3a2a1a', x - 20, b - 4, 16, 4); fr(g, '#d8b848', x - 18, b - 5, 4, 1); fr(g, '#d8b848', x - 12, b - 5, 3, 1);
   if (Math.sin(t * 5) > 0.2 || honk) fx(g, '\u266a', x + 14 + Math.sin(t * 3) * 3, b - 30 - ((t * 8) % 14), '#ffd75e');
 }
+function tinyDetail(g, id, x, b, h, night, T) {
+  const y = b - h, dim = (c) => mix(c, '#14162c', night * 0.55);
+  if (id === 'cat') { fr(g, dim('#e8e0d0'), x - 8, y + 4, 16, 1); fr(g, '#14101a', x - 3, y, 6, 4); fr(g, '#14101a', x - 3, y - 2, 1, 2); fr(g, '#14101a', x + 2, y - 2, 1, 2); fr(g, '#ffd84a', x - 2, y + 1, 1, 1); fr(g, '#ffd84a', x + 1, y + 1, 1, 1); fr(g, '#14101a', x + 3 + Math.round(Math.sin(T * 3)), y + 3, 2, 1); }
+  else if (id === 'parrot') { fr(g, dim('#2a2430'), x - 7, y + 5, 14, 1); fr(g, '#3ac85a', x - 1, y, 3, 5); fr(g, '#e83a3a', x - 1, y - 1, 3, 1); fr(g, '#ffd84a', x + 2, y, 1, 1); if (Math.sin(T * 2) > 0.7) fr(g, '#3ac85a', x - 3, y + 1, 2, 2); }
+  else if (id === 'praline') { fr(g, dim('#e8e0d0'), x - 6, y - 6, 12, 6); fr(g, dim('#d8383a'), x - 7, y - 9, 14, 3); fr(g, '#2a2a30', x - 5, y, 2, 2); fr(g, '#2a2a30', x + 3, y, 2, 2); fr(g, '#c8884a', x - 3, y - 5, 2, 1); fr(g, '#c8884a', x + 1, y - 5, 2, 1); }
+  else if (id === 'umbrella') { const k = Math.round(Math.sin(T * 6) * 2); fr(g, '#2a2a30', x, y, 1, 8); for (let i = 0; i < 4; i++) fr(g, ['#e8508a', '#ffd75e', '#3aa85a', '#8a3ac8'][(i + Math.floor(T * 4)) & 3], x - 4 + i * 2 + k, y - 2 + (i === 0 || i === 3 ? 1 : 0), 2, 2); }
+  else if (id === 'pelican') { fr(g, dim('#2a3a2a'), x, y + 4, 2, h - 4); fr(g, '#8a7a6a', x - 2, y, 5, 4); fr(g, '#e8e0d0', x + 2, y - 2, 2, 2); fr(g, '#d8a03a', x + 4, y - 1, 3, 1); }
+  else if (id === 'carving') { fr(g, dim('#4a3626'), x - 4, y - 8, 8, 16); fr(g, '#e8c8a0', x - 2, y - 4, 1, 3); fr(g, '#e8c8a0', x + 1, y - 4, 1, 3); fr(g, '#e8c8a0', x - 1, y - 1, 2, 1); fr(g, '#ff7a9a', x - 1, y + 2, 2, 1); }
+}
 function fx(g, ch, x, y, col) { drawText(g, ch, Math.round(x), Math.round(y), col, { align: 'center', outline: INK }); }
 function tombs(g, x, b) { fr(g, '#d8d0c0', x, b - 10, 12, 10); fr(g, '#c0b8a8', x + 2, b - 8, 8, 1); }
 function lamp(g, x, b, night, t) {
@@ -147,6 +164,9 @@ export function drawStreetWorld(g, self, VW, y0, y1, D, mode, T) {
   if (near(2640, 40)) jazzKid(g, app, X(2640, f), gy - 3, T, self.kidHonk > 0, night);
   if (near(4150, 110)) gothic(g, X(4150, f) - 70, gy - 4, 130, 54, night, true);
   if (near(5050, 120)) { const x = X(5050, f); fr(g, mix('#4a7aa8', '#14223a', night), x - 80, gy - 8, 160, 6); fr(g, mix('#a8d0e0', '#2a3a60', night), x - 70, gy - 7, 140, 3); for (let k = 0; k < 6; k++) fr(g, '#ffd88a', x - 60 + k * 24 + ((T * 6) % 8), gy - 6, 4, 1); fr(g, '#2a3a2a', x - 90, gy - 40, 4, 38); fr(g, '#2a3a2a', x + 86, gy - 40, 4, 38); fr(g, '#2a3a2a', x - 90, gy - 42, 180, 3); drawText(g, 'AUDUBON PARK', x, gy - 50, mix('#e8f0d8', '#8a9ab8', night), { align: 'center', outline: INK }); }
+  // tiny details (sightseeing pass): drawn small; they sparkle once you have zoomed in enough to tap them
+  for (const q of SIGHTS) { if (!q.tiny) continue; const x = X(q.cwd, f), b = gy - 4; if (x < -20 || x > VW + 20) continue; tinyDetail(g, q.id, x, b, q.h, night, T);
+    if ((self.zoom || 1) >= ZMIN && !(self.seen && self.seen[q.id])) { const a = 0.45 + Math.sin(T * 4 + q.cwd) * 0.45; g.globalAlpha = a; fr(g, '#ffffff', x - 1, b - q.h - 9, 3, 1); fr(g, '#ffffff', x, b - q.h - 10, 1, 3); g.globalAlpha = 1; } }
   // walkers on the sidewalk, wave back when you wave
   for (let i = Math.floor((wd - span) / 230); i < Math.ceil((wd + span) / 230); i++) {
     const r = rng(i * 4441 + 5); if (r() < 0.35) continue; const cwd = i * 230 + Math.round(r() * 80) - T * 0; if (cwd < 300 || (cwd > 2580 && cwd < 2700)) continue; const x = X(cwd, f) + Math.round(((T * 6 * (r() < 0.5 ? 1 : -1)) % 40)), k = PEDS[Math.floor(r() * 6)], wv = self.waveBack > 0 && Math.abs(x - VW / 2) < VW / 2;
@@ -188,12 +208,16 @@ export function makeStreetcar(Duo) {
       this.D = 0; this.v = 0; this.mode = 0; this.si = 0; this.dwell = 0; this.stopReq = false; this.door = false; this.bellT = 0; this.wakeT = 0; this.found = 0; this.flip = 0; this.stud = 0;
       this.p = [{ seat: 1, sx: 1, stand: 0, out: 0, wave: 0 }, { seat: 3, sx: 3, stand: 0, out: 0, wave: 0 }];
       this.pointId = ''; this.pointWho = 0; this.pointT = 0; this.seen = {}; this.together = 0; this.waves = 0; this.bells = 0; this.waveBack = 0; this.kidHonk = 0; this.fxs = []; this.adjT = 0; this.joint = 0; this.aiT = 0; this.endT = 0; this.sat = 0;
+      this.zoom = 1; this.zfx = 0; this.zfy = 0; this.pinch = null; this.pinched = false; this.pendTap = null; this.zoomHint = 0; this.pinches = 0;
       this.hint = 'Sit together, wave at people, ring the bell, tap what you see.'; this.hintT = 0; this.lastFlip = 0; this.lastFound = 0; this.lastDoor = false; this.autoBellT = 0; this.sightN = 0; this.conduct = 0; this.banner = 0; this.bannerTxt = '';
     }
     L() { return layout(this.VW, this.VH, this.safe); }
     start() { Audio.ambience('city'); }
     // ---------------- input
-    hitSight(x, y) { const VW = this.VW, wd = wdOf(this.D); let best = null, bd = 1e9; for (const s of SIGHTS) { const sx = VW / 2 + (s.cwd - wd) * 0.55, d = Math.abs(sx - x); if (d < s.hw * 0.55 + 18 && d < bd) { best = s.id; bd = d; } } return best; }
+    toWorld(x, y) { const z = this.zoom; return [this.zfx + (x - this.zfx) / z, this.zfy + (y - this.zfy) / z]; }
+    hitSight(x, y) { const VW = this.VW, wd = wdOf(this.D), L = this.L(); let best = null, bd = 1e9; for (const s of SIGHTS) { const sx = VW / 2 + (s.cwd - wd) * 0.55, d = Math.abs(sx - x);
+      if (s.tiny) { if (this.zoom < ZMIN) continue; const sy = L.gy - 4 - s.h, r = 12 / this.zoom + 4; if (d < r && Math.abs(y - sy) < r + 4) { best = s.id; bd = -1; } continue; } /* tiny details win when zoomed */
+      if (d < s.hw * 0.55 + 18 && d < bd) { best = s.id; bd = d; } } return best; }
     hitItem(x, y) { const VW = this.VW, wd = wdOf(this.D); for (const it of ITEMS) { if (this.found & (1 << ITEM_IDS.indexOf(it.id))) continue; const sx = VW / 2 + (it.cwd - wd) * it.f; if (Math.abs(sx - x) < 26) return it.id; } return null; }
     local(inp) {
       const ev = [], L = this.L(), me = this.p[this.me];
@@ -201,9 +225,20 @@ export function makeStreetcar(Duo) {
       for (const pr of inp.presses) {
         const b = L.btns.find(q => pr.x >= q.x - 3 && pr.x <= q.x + q.w + 3 && pr.y >= q.y - 6 && pr.y <= q.y + q.h + 4);
         if (b) { ev.push(B(b.k)); this.btnFx = { k: b.k, t: 0.15 }; continue; }
-        if (pr.y >= L.y0 && pr.y <= L.winBot) { const it = this.hitItem(pr.x, pr.y); if (it) { ev.push({ a: 'I', id: it }); continue; } const sg = this.hitSight(pr.x, pr.y); if (sg) { ev.push({ a: 'P', id: sg }); continue; } ev.push({ a: 'W' }); continue; }
+        if (this.zoom > 1.05 && pr.x >= L.btnZ.x - 4 && pr.x <= L.btnZ.x + L.btnZ.w + 4 && pr.y >= L.btnZ.y - 4 && pr.y <= L.btnZ.y + L.btnZ.h + 4) { this.zoom = 1; Audio.sfx('swoosh', 1.2, 0.4); continue; } // the zoom badge resets to 1x
+        if (pr.y >= L.y0 && pr.y <= L.winBot) { this.pendTap = { x: pr.x, y: pr.y, t: this.t }; continue; } // a window tap fires on release, so a pinch never waves or points
         if (pr.y > L.winBot && pr.y < L.btns[0].y - 4) { let bi = 0, bd = 1e9; L.slots.slice(0, 4).forEach((sx, i) => { if (Math.abs(sx - pr.x) < bd) { bd = Math.abs(sx - pr.x); bi = i; } }); ev.push({ a: 'G', i: bi }); }
       }
+      // pinch to zoom the window view (this phone only): two fingers anywhere, zoom about their midpoint, 1x-3x
+      const ptrs = [...Input.pointers.entries()].filter(([, q]) => q.role === 'ui').map(([, q]) => q);
+      if (ptrs.length >= 2) { const [a, b] = ptrs, d = Math.max(8, Math.hypot(a.x - b.x, a.y - b.y)), mx = (a.x + b.x) / 2, my = clamp((a.y + b.y) / 2, L.y0, L.winBot);
+        if (!this.pinch) { this.pinch = { d0: d, z0: this.zoom }; this.pinches++; }
+        const z = clamp(this.pinch.z0 * d / this.pinch.d0, 1, ZMAX); if (z > 1.02) { this.zfx = clamp(mx, 0, this.VW); this.zfy = my; } this.zoom = z < 1.04 ? 1 : z; this.pinched = true; this.pendTap = null; }
+      else if (this.pinch) this.pinch = null;
+      if (!ptrs.length) { if (this.pendTap && !this.pinched) { const [wx, wy] = this.toWorld(this.pendTap.x, this.pendTap.y); const it = this.hitItem(wx, wy); if (it) ev.push({ a: 'I', id: it }); else { const sg = this.hitSight(wx, wy); ev.push(sg ? { a: 'P', id: sg } : { a: 'W' }); } } this.pendTap = null; this.pinched = false; }
+      else if (this.pendTap && this.t - this.pendTap.t > 0.7) this.pendTap = null; // a long press is not a tap
+      if (Input.keyPressed('Equal', 'NumpadAdd')) { if (this.zoom <= 1) { this.zfx = this.VW / 2; this.zfy = (L.y0 + L.winBot) / 2 + 20; } this.zoom = Math.min(ZMAX, this.zoom + 0.5); }
+      if (Input.keyPressed('Minus', 'NumpadSubtract')) this.zoom = Math.max(1, this.zoom - 0.5);
       if (Input.keyPressed('ArrowLeft', 'KeyA')) ev.push({ a: 'M', d: -1 }); if (Input.keyPressed('ArrowRight', 'KeyD')) ev.push({ a: 'M', d: 1 });
       if (Input.keyPressed('ArrowUp', 'KeyW', 'ArrowDown', 'KeyS')) ev.push({ a: 'T' }); if (Input.keyPressed('KeyB', 'Space', 'Enter', 'KeyZ')) ev.push({ a: 'B' });
       if (Input.keyPressed('KeyV', 'KeyE')) ev.push({ a: 'W' }); if (Input.keyPressed('KeyH', 'KeyF')) ev.push({ a: 'H' });
@@ -218,7 +253,7 @@ export function makeStreetcar(Duo) {
         if (T > 5 && Math.abs(hu.seat - me.seat) > 1 && !hu.out && Math.random() < dt * 1.5) ev.push({ a: 'M', d: hu.seat > me.seat ? 1 : -1 });
         if (Math.random() < dt * 0.09) ev.push({ a: 'W' });
         if (Math.random() < dt * 0.04) ev.push({ a: 'T' });
-        const sg = SIGHTS.find(s => Math.abs(s.cwd - wdOf(this.D)) < 40 && !this.seen[s.id]); if (sg && Math.random() < dt * 0.6) ev.push({ a: 'P', id: sg.id });
+        const sg = SIGHTS.find(s => !s.tiny && Math.abs(s.cwd - wdOf(this.D)) < 40 && !this.seen[s.id]); if (sg && Math.random() < dt * 0.6) ev.push({ a: 'P', id: sg.id });
       }
       if (this.mode === 2 && this.endT > 1.5 && Math.random() < dt) ev.push({ a: 'B' });
       return { n: ev.length, ev };
@@ -270,7 +305,7 @@ export function makeStreetcar(Duo) {
     done() {
       const n = ITEM_IDS.filter((id, k) => this.found & (1 << k)).length, mins = Math.round(this.together);
       const keys = ITEM_IDS.slice();
-      const text = (n === 4 ? 'You spotted every treasure out the window. ' : n + ' of 4 treasures spotted out the window; the conductor found the rest under a seat. ') + (mins > 4 ? 'You sat side by side for ' + mins + ' seconds. ' : '') + this.sightN + ' sights pointed out, ' + this.bells + ' bell' + (this.bells === 1 ? '' : 's') + ', ' + this.waves + ' waves. Josephine Street. Home.';
+      const text = (n === 4 ? 'You spotted every treasure out the window. ' : n + ' of 4 treasures spotted out the window; the conductor found the rest under a seat. ') + (mins > 4 ? 'You sat side by side for ' + mins + ' seconds. ' : '') + this.sightN + ' of ' + SIGHTS.length + ' sights spotted' + (TINY.every(id => this.seen[id]) ? ' (even the tiny ones)' : '') + ', ' + this.bells + ' bell' + (this.bells === 1 ? '' : 's') + ', ' + this.waves + ' waves. Josephine Street. Home.';
       this.finish({ title: 'The Pontchartrain, at last', text, key: 'a38', keys, found: n });
     }
     // ---------------- every client: animation + sound
@@ -289,12 +324,12 @@ export function makeStreetcar(Duo) {
       if (this.found !== this.lastFound) { for (let k = 0; k < 4; k++) if ((this.found & (1 << k)) && !(this.lastFound & (1 << k))) { const it = ITEMS[k]; this.say('Found: ' + it.label + '!'); for (let q = 0; q < 6; q++) this.fxs.push({ ch: '*', x: this.VW / 2 + (Math.random() - 0.5) * 60, y: L.winBot - 30, vy: -20, life: 1.4, c: '#fff6c0' }); } this.lastFound = this.found; }
       if (this.door !== this.lastDoor) { this.lastDoor = this.door; }
     }
-    pack() { const a = (p) => [p.seat, p.stand, p.out, +p.wave.toFixed(2)]; return [+this.D.toFixed(1), +this.v.toFixed(1), this.mode, this.si, +this.dwell.toFixed(1), this.stopReq ? 1 : 0, this.door ? 1 : 0, +this.bellT.toFixed(2), +this.wakeT.toFixed(1), this.found, this.flip, this.stud, this.pointId, this.pointWho, +this.pointT.toFixed(1), +this.together.toFixed(1), this.sightN, this.waves, this.bells, +this.waveBack.toFixed(1), +this.kidHonk.toFixed(1), +this.endT.toFixed(1), this.hint, +this.hintT.toFixed(1), ...a(this.p[0]), ...a(this.p[1])]; }
+    pack() { const a = (p) => [p.seat, p.stand, p.out, +p.wave.toFixed(2)]; return [+this.D.toFixed(1), +this.v.toFixed(1), this.mode, this.si, +this.dwell.toFixed(1), this.stopReq ? 1 : 0, this.door ? 1 : 0, +this.bellT.toFixed(2), +this.wakeT.toFixed(1), this.found, this.flip, this.stud, this.pointId, this.pointWho, +this.pointT.toFixed(1), +this.together.toFixed(1), this.sightN, this.waves, this.bells, +this.waveBack.toFixed(1), +this.kidHonk.toFixed(1), +this.endT.toFixed(1), this.hint, +this.hintT.toFixed(1), ...a(this.p[0]), ...a(this.p[1]), Object.keys(this.seen)]; }
     unpack(d) {
       if (!d || d.length < 32) return; const old = this.mode; [this.D, this.v, this.mode, this.si, this.dwell] = d; this.stopReq = !!d[5]; this.door = !!d[6]; const bt = this.bellT; this.bellT = d[7]; this.wakeT = d[8]; this.found = d[9]; this.flip = d[10]; this.stud = d[11]; this.pointId = d[12]; this.pointWho = d[13]; this.pointT = d[14]; this.together = d[15]; this.sightN = d[16]; this.waves = d[17]; this.bells = d[18]; this.waveBack = d[19]; this.kidHonk = d[20]; this.endT = d[21];
       if (d[22] !== this.hint) { this.hint = d[22]; this.hintT = d[23]; } if (this.bellT > bt + 0.5) { Audio.sfx('bell'); setTimeout(() => Audio.sfx('bell', 1.12), 260); }
       if (old !== this.mode && this.mode === 1) Audio.sfx('door');
-      [this.p[0].seat, this.p[0].stand, this.p[0].out, this.p[0].wave] = d.slice(24, 28); [this.p[1].seat, this.p[1].stand, this.p[1].out, this.p[1].wave] = d.slice(28, 32);
+      [this.p[0].seat, this.p[0].stand, this.p[0].out, this.p[0].wave] = d.slice(24, 28); [this.p[1].seat, this.p[1].stand, this.p[1].out, this.p[1].wave] = d.slice(28, 32); if (Array.isArray(d[32])) { this.seen = {}; for (const id of d[32]) this.seen[id] = 1; }
     }
     // ---------------- drawing
     bigHero(g, i, pose, x, yb, flip, sc, tilt = 0, fps = 4) {
@@ -304,7 +339,9 @@ export function makeStreetcar(Duo) {
     drawScene(g) {
       const VW = this.VW, VH = this.VH, s = this.safe, L = this.L(), t = this.t;
       g.imageSmoothingEnabled = false;
+      if (this.zoom > 1) { g.save(); g.beginPath(); g.rect(0, L.y0, VW, L.winBot - L.y0); g.clip(); g.translate(this.zfx, this.zfy); g.scale(this.zoom, this.zoom); g.translate(-this.zfx, -this.zfy); }
       drawStreetWorld(g, this, VW, L.y0, L.winBot, this.D, this.mode, t);
+      if (this.zoom > 1) g.restore();
       // people who hopped off, standing on the sidewalk outside the windows
       this.p.forEach((p, i) => { if (!p.out) return; const x = L.slots[i === 0 ? 1 : 3] + Math.sin(t * 2 + i) * 2; const set = this.app.heroSprites[this.app.chars[i]], arr = set[p.wave > 0 ? 'wave' : 'idle'], f = arr[Math.floor(t * 4) % arr.length][i === 0 ? 0 : 1]; g.drawImage(f, Math.round(x - f.width), L.gy - 2 - f.height * 2, f.width * 2, f.height * 2); drawText(g, this.name(i), x, L.gy - f.height * 2 - 8, this.col(i), { align: 'center', outline: INK }); });
       this.drawCar(g, L, VW, VH, s, t);
@@ -354,6 +391,9 @@ export function makeStreetcar(Duo) {
       g.globalAlpha = 0.06 + night * 0.16; g.fillStyle = night > 0.3 ? '#1a1a50' : '#ffd890'; g.fillRect(0, L.y0, VW, VH - L.y0); g.globalAlpha = 1;
       // HUD: banner, label bubble, hint, buttons
       if (this.banner > 0 && this.bannerTxt) { const w = Math.min(VW - 20, 24 + this.bannerTxt.length * 6), x = Math.round((VW - w) / 2), y = s.t + 16 + Math.round(Math.max(0, 1 - Math.min(1, (5 - this.banner) * 3)) * -22); panel(g, x, y, w, 14, '#1f5a34', '#3a8a5a'); drawText(g, this.bannerTxt, VW / 2, y + 4, '#f4f4e8', { align: 'center' }); }
+      { const z = L.btnZ, nT = TINY.filter(id => this.seen[id]).length; if (this.zoom > 1.05) { panel(g, z.x, z.y, z.w, z.h, '#1f3a5a', '#5a8ac8'); drawText(g, 'x' + this.zoom.toFixed(1) + ' 1x', z.x + z.w / 2, z.y + 3, CREAM, { align: 'center' }); }
+        drawText(g, 'SIGHTS ' + this.sightN + '/' + SIGHTS.length, z.x + z.w - 2, z.y + 16, nT ? GOLD : '#e8e0c8', { align: 'right', outline: INK });
+        if (this.phase === 'play' && this.pt > 6 && this.pt < 16 && this.pinches === 0) drawText(g, 'Pinch the window to zoom in: tiny things hide out there', VW / 2, L.y0 + 6, '#e8f0ff', { align: 'center', outline: INK }); }
       const sg = this.pointT > 0 && SIGHTS.find(q => q.id === this.pointId); if (sg) { const w = Math.min(VW - 24, 190), lines = wrapText(sg.fact, w - 12), h = 20 + lines.length * 9, x = Math.round((VW - w) / 2), y = L.winBot - h - 6; panel(g, x, y, w, h, '#2a1e3a'); drawText(g, sg.label, VW / 2, y + 4, this.col(this.pointWho), { align: 'center' }); lines.forEach((l, k) => drawText(g, l, VW / 2, y + 15 + k * 9, CREAM, { align: 'center' })); }
       if (this.phase === 'play' && this.hintT > 0 && this.hint) { g.globalAlpha = Math.min(1, this.hintT); drawText(g, this.hint, VW / 2, L.winBot + 8, '#fff6c0', { align: 'center', outline: INK }); g.globalAlpha = 1; }
       if (this.phase === 'play' || this.phase === 'done') this.drawButtons(g, L);
