@@ -30,6 +30,12 @@ Runner: tests/overnight.sh (every suite in sequence, logs in docs/qa/overnight/<
 - PREVIEW REDEPLOYED: big-build ec6bdef merged into preview (caa44cf), Render deploy dep-dcagvprrjlhs739vjmlg live at 2:34 AM EST. https://always-game-preview.onrender.com verified: gate shows, wrong password rejected, songs 401 without the cookie, right password loads the game, all 4 songs fetch AND decode/play in the page (Hypotheticals 245 s, Simple Life 136 s, Over My Head 236 s, Purple Pills 307 s), all chapters unlocked, two clients join a room and the guest follows into a step, no page errors.
 - Running: two-phone campaign (runner, :8787), solo campaign (campaign.mjs --solo, :8795), then coop-campaign.
 
+## 03:05 EST: report sent; still running
+- Two-phone campaign (runner, log docs/qa/overnight/campaign.log): past ch4 with no softlocks so far.
+- Solo campaign (log docs/qa/overnight/campaign-solo.log, results tests/campaign-solo-results.json): into ch3, cleared the ch2 Paranoia boss (a test race there was fixed).
+- coop-campaign (latency) starts after the two-phone campaign; results docs/qa/overnight/coop-campaign.log.
+- mini-scores.md: streetcar moved 3 -> 4 now that the sightseeing pass is in.
+
 ## Left
-- ui-overlap (running), pacing-estimate, story-order, music-exclusive, perf-coop, perf-scenes, coop-direct, campaign (two phones, full), coop-campaign (latency).
-- Then: commit the shots, redeploy the preview, verify, report.
+- Read the three campaign logs when they finish (SUMMARY.txt gets a DONE line).
+- Jim: approve merge to main + east deploy; decide on the proposed mini fixes (docs/qa/mini-scores.md).

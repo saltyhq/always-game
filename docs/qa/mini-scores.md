@@ -17,7 +17,7 @@ treat them as a starting point for Jim's own pass. 5 = a highlight, 4 = solid, 3
 | 3 | Kiss Cam | 4 | Funny, readable, three rounds. |
 | 3 | Chrome at the Dome (violin) | 4 | Busy and loud in a good way; split roles. |
 | 3 | Corvin's Busker | 4 | The sing-along lands; long, but it is a song. |
-| 3 | St. Charles Streetcar | 3 | Calm on purpose. It needs the queued sightseeing pass (pinch-zoom, more to spot) to earn a 4. |
+| 3 | St. Charles Streetcar | 4 | Calm on purpose, and now has pinch-to-zoom with 6 tiny hidden sights (14 total) to spot together. Was 3 before the sightseeing pass. |
 | 3 | Silver Whistle B.E.C. (sandwich) | 4 | Hold/tap timing per ingredient. Charming. |
 | 3 | Salty Popcorn | 3 | Catching with salt clumps is fine. Generic. |
 | 3 | The Old Camera (photo) | 2 | "Hold still" for ~23 s is a waiting game. The pose pick is the only choice. |
