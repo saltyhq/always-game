@@ -20,6 +20,10 @@ Runner: tests/overnight.sh (every suite in sequence, logs in docs/qa/overnight/<
 - story-order ALL PASS; tug-together + allstages re-run ALL PASS / 0 FAIL after test fixes.
 - campaign.mjs gained --solo (one phone + AI partner through the full flow) for the solo campaign run.
 
+## 02:20 EST update
+- music-exclusive: full walk, title -> all 157 campaign steps -> credits, plus rapid switches and pause/resume: never two songs at once. ALL PASS.
+- perf-coop (WebKit, DPR 3, both phones on one box): solo 60 fps everywhere (p95 17 ms); co-op 49-58 fps, p95 22-27 ms (37+ fps), above the p95 >= 30 fps bar. Lowest: host in the David boss, 48.7 fps avg. Results docs/qa/perf-overnight.json.
+
 ## Left
 - ui-overlap (running), pacing-estimate, story-order, music-exclusive, perf-coop, perf-scenes, coop-direct, campaign (two phones, full), coop-campaign (latency).
 - Then: commit the shots, redeploy the preview, verify, report.

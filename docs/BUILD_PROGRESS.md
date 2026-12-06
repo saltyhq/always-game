@@ -176,7 +176,7 @@ Escalation: boss HP 7/8/7/9/10/11/12 with tier intensity 1-7; David is the delib
 - [x] variation on repeated SFX: +/-3.5% pitch (voices +/-2%, music notes exact), small random stereo pan, 35 ms de-dupe, rapid repeats play softer
 - [x] quick volume/mute: MUSIC / SOUND / AMBIENCE / VOICES sliders and ALL SOUND mute in Settings (title + pause), M key toggles mute, all saved per phone
 - [x] single-owner music channel: every music start takes a ticket; a newer request cancels an older one still loading; a real song and its fallback theme share the channel; no bed can start under a live song; the menu theme fades when the game starts; co-op phones pick the track from the same step on both sides
-- [ ] automated WebKit walk (tests/music-exclusive.mjs): menu -> every chapter step (levels, hubs, minis, bosses, cutscenes) -> credits -> title, plus 10 rapid switch rounds and pause/resume; asserts at most one music source at every step (ch2 run ALL PASS; full run pending)
+- [x] automated WebKit walk (tests/music-exclusive.mjs; FULL run Dec 6: 157 steps, ALL PASS): menu -> every chapter step (levels, hubs, minis, bosses, cutscenes) -> credits -> title, plus 10 rapid switch rounds and pause/resume; asserts at most one music source at every step (ch2 run ALL PASS; full run pending)
 - [x] fixed: Purple Pills kept playing under a ch2 bed (the fallback-cue exemption let a bed start under a live song)
 
 ## Chrome's song is the menu song (Jim t149u: "only two times that song plays")

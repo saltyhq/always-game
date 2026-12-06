@@ -45,3 +45,5 @@
 01:45 ui-overlap rc=0 fails=7 818s | ERRORS: none
 01:45 pacing-estimate rc=0 fails=0 0s | Total: about 4.2 hours.
 01:45 story-order rc=0 fails=0 25s | ALL PASS
+02:10 music-exclusive rc=0 fails=0 1500s | walked 157 steps; ALL PASS
+02:13 perf-coop rc=0 fails=0 136s | coop boss david (server)     {"host":{"fps":48.7,"p50":20,"p95":27,"max":62,"upd":0,"rend":0,"q":0,"rafFps":48.7},"guest
