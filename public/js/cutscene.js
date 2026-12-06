@@ -5,7 +5,7 @@ import { Settings } from './ui.js';
 import { drawPontExterior, drawPontLobby, drawPontRoom, drawPontCafe, drawPontRoof } from './pont.js';
 import { SCENES } from './story.js';
 import { TILESETS, drawSolidTile, building, buildBackground, drawBackground } from './art.js';
-import { HEROES, NPCS, portrait } from './chars.js';
+import { HEROES, NPCS, portrait, heroGray } from './chars.js';
 import { mkCanvas } from './util.js';
 import { drawText, wrapText, textWidth } from './font.js';
 import { Audio, REAL_SONGS } from './audio.js';
@@ -23,17 +23,44 @@ export class CutScene {
   constructor(app, id, opts = {}) { Audio.duck(true);
     this.app = app; this.id = id; this.S = SCENES[id]; this.i = 0; this.chars = 0; this.t = 0; this.fx = new FX(); this.opts = opts;
     const S = this.S; this.bg = S.sky === 'stars' || S.interior ? null : buildBackground(S.bg, app.VH); this.ts = TILESETS[S.ts] || TILESETS.meadow;
-    this.lines = S.lines.map(l => ({ ...l }));
+    this.lines = S.lines.map(l => l.sp ? { ...(Settings.spicy !== false ? l.sp : l.tm) } : { ...l }); // SP() lines: spicy or tame, same count either way
     { const sl = this.lines.find(l => l.song); if (sl) Audio.preloadSong(sl.song); } // decode the real song ahead of its line
     this.songCard = 0;
-    this.age = opts.age || 0;
+    this.gray = opts.gray !== undefined ? opts.gray : (this.app.gray > 0 ? this.app.gray : 0); // gray-hair level of the moment shown
     this.actors = {};
     for (const k of ['james', 'sarah']) this.actors[k] = { x: (S.pos[k] ?? 8) * 16, face: k === 'james' ? 1 : -1, anim: 'idle', emote: null, et: 0, tx: null, dy: (S.dy && S.dy[k]) || 0 };
     for (const [k, v] of Object.entries(S.npc || {})) this.actors[k] = { x: v * 16, face: -1, anim: 'idle', npc: true, dy: (S.dy && S.dy[k]) || 0 };
-    this.titleT = S.title ? 2.2 : 0;
+    this.titleT = S.card ? (this.cardT = 1.6 + S.card.length * 1.1) : S.title ? 2.2 : 0; // card: a full-screen time card ("A COUPLE YEARS LATER" / "TODAY")
     this.buzz = S.buzz || 0; this.haze = S.haze || 0; this.siren = S.siren || 0; this.stink = S.stink || 0; this.snap = null; this.playing = S.play || null; this.flashT = 0; this.shoot = -1; this.choiceRects = [];
     this.drunk = S.drunk || 0; this.hands = !!S.hands; this.hics = []; this.hi5 = null; this.camT = -1; this.cam = false;
     this.ground = null; this.applyPanel();
+  }
+  // ch5 night one: an air mattress on the floor. 'mattress' (spicy): a trail of clothes from the door, a mosaic over a bouncing mattress,
+  // then it slowly deflates with a squeak. 'sleep' (tame): the two of them asleep under one blanket while it goes flat
+  drawCensor(g, ox, gy) {
+    const t = this.censorT || 0, d = this.deflateT ? Math.min(1, this.deflateT / 4) : 0, spicy = this.censor === 'mattress';
+    const cx = Math.round(ox + 14 * 16), w = 54, h = Math.max(2, Math.round(9 - d * 7)), x = cx - w / 2, y = gy - h;
+    if (spicy) { // clothes trail from the left: boots, his cap, jeans, her top, one sock
+      const C = [[ox + 2.6 * 16, '#5a3a22', 7, 4], [ox + 4.4 * 16, '#2f6fb0', 8, 3], [ox + 5.6 * 16, '#3a5a8a', 10, 3], [ox + 6.8 * 16, '#e86a8a', 9, 3], [ox + 7.9 * 16, '#fff6e0', 4, 2], [x - 6, '#5cc9b8', 8, 3]];
+      for (const [px, c, ww, hh] of C) { fr(g, '#1a1220', px - 1, gy - hh - 1, ww + 2, hh + 1); fr(g, c, px, gy - hh, ww, hh); }
+      fr(g, '#2a1e1a', ox + 4.4 * 16 + 2, gy - 5, 4, 2); // cap brim
+    }
+    const bob = spicy && !d ? Math.round(Math.abs(Math.sin(t * 7)) * 2) : 0;
+    // the mattress: blue flocked vinyl with ribs; it sags as it deflates
+    fr(g, '#1a1220', x - 1, y - 1 - bob, w + 2, h + 2 + bob); fr(g, '#4a7ad0', x, y - bob, w, h + bob); fr(g, '#7aa6f0', x, y - bob, w, 1);
+    for (let i = 6; i < w; i += 8) fr(g, '#3a62b0', x + i, y - bob + 1, 1, Math.max(1, h + bob - 2));
+    if (d > 0) { const sag = Math.round(d * 3); fr(g, '#3a62b0', x + w / 2 - 8, y - bob, 16, sag); fr(g, '#7aa6f0', x + 2, y - bob - 1 + sag, 3, 1); }
+    if (spicy) { // the mosaic: chunky shifting pixels over everything on the mattress
+      const mh = Math.round(16 - d * 6), my = y - bob - mh + 2, st = Math.floor(t * 8), P = ['#f2c29b', '#d99a74', '#e8b0c8', '#ffd0a0', '#c88a6a', '#fff6e0', '#4a7ad0'];
+      for (let yy = 0; yy < mh; yy += 4) for (let xx = 4; xx < w - 4; xx += 4) { const r = ((xx * 7 + yy * 13 + st * 5) * 2654435761 >>> 0) % 97; fr(g, P[r % P.length], x + xx, my + yy, 4, 4); }
+      g.globalAlpha = 0.9; fr(g, '#1a1220', cx - 23, my - 9, 46, 8); g.globalAlpha = 1; drawText(g, 'CENSORED', cx, my - 8, '#ff8ab0', { align: 'center' });
+      if (!d && Math.floor(t * 3) % 2 === 0) { drawText(g, '*squeak*', x + w + 4, y - 14 - bob, '#fff6e0', { outline: '#1a1220' }); }
+    } else { // asleep under one blanket, two heads poking out
+      const by = y - 5; fr(g, '#1a1220', x + 5, by - 1, w - 10, 7); fr(g, '#e86a8a', x + 6, by, w - 12, 5); fr(g, '#ffb0c8', x + 6, by, w - 12, 1);
+      fr(g, '#5a3a22', x + 3, by - 2, 6, 5); fr(g, '#f2c29b', x + 4, by - 1, 4, 3); fr(g, '#c8783a', x + w - 9, by - 2, 6, 5); fr(g, '#f2c29b', x + w - 8, by - 1, 4, 3);
+      if (Math.floor(t * 1.5) % 2 === 0) drawText(g, 'z', x + w / 2, by - 10 - Math.round((t * 4) % 6), '#c8d8ff', { outline: '#1a1220' });
+    }
+    if (d > 0 && d < 1 && Math.floor(t * 6) % 2 === 0) drawText(g, 'pfffft', x + w + 4, y - 8, '#c8d8ff', { outline: '#1a1220' });
   }
   get panel() { return this.lines[this.i]; }
   get pendingChoice() { const p = this.panel; return !!(p && p.choice && p.chosen === undefined); }
@@ -70,7 +97,9 @@ export class CutScene {
     // cinematic beats: cine: { push, fx, fy, slow, slowSec, swell, bars } or 'off'; fade: 0..1 (to black); door: a door shuts
     if (p.cine === 'off') { Cinema.reset(); } else if (p.cine) Cinema.beat(p.cine === true ? {} : p.cine);
     if (p.fade !== undefined) this.fadeT = p.fade;
-    if (p.door) Audio.sfx('door');
+    if (p.door) Audio.sfx('door_close', 1, 0.7);
+    if (p.censor) { const md = p.censor === 'keep' ? this.censor : p.censor; if (md && md !== this.censor) { this.censor = md; this.censorT = 0; } } else this.censor = null;
+    if (p.deflate && !this.deflateT) { this.deflateT = 0.001; Audio.sfx('squeak', 0.9, 0.35); }
     if (p.candle !== undefined) this.candle = p.candle;
     if (p.quake) { this.app.shake(p.quake); Audio.sfx('slam'); Audio.sfx('crumble'); }
     // face each other while talking (lying actors keep their pose)
@@ -92,6 +121,7 @@ export class CutScene {
   advance() {
     const p = this.panel; if (!p) return;
     if (this.pendingChoice) return;
+    if (this.S && this.S.card && this.titleT > 0.5) { this.titleT = 0.5; return; } // a tap fades the time card instead of skipping a line under it
     if (this.chars < p.text.length) { this.chars = p.text.length; return; }
     this.i++; Audio.sfx('select');
     if (this.i >= this.lines.length) { this.finished = true; return; }
@@ -134,6 +164,7 @@ export class CutScene {
     if (this.S.cold) for (const k of ['james', 'sarah']) { const a = this.actors[k]; if (a && Math.random() < 0.025) this.fx.add(ox + a.x + a.face * 7, gy - 18 - (a.dy || 0), a.face * 10, -6, 0.9, '#e8f0ff', 2); }
     if (this.playing && this.actors[this.playing] && Math.random() < 0.06) { const a = this.actors[this.playing]; this.fx.burst('notes', ox + a.x + 6, gy - 26); }
     this.flashT = Math.max(0, (this.flashT || 0) - dt);
+    if (this.censor) { this.censorT = (this.censorT || 0) + dt; if (this.deflateT) { this.deflateT += dt; if (this.censor === 'mattress' && this.deflateT < 3.2 && (this.sqT = (this.sqT || 0) - dt) <= 0) { this.sqT = 0.9 + Math.random() * 0.5; Audio.sfx('squeak', 0.75 + Math.random() * 0.3, 0.22); } } else if (this.censor === 'mattress' && (this.sqT = (this.sqT || 0) - dt) <= 0) { this.sqT = 0.55 + Math.random() * 0.5; Audio.sfx('squeak', 1.1 + Math.random() * 0.3, 0.16); } }
     { const ft = this.fadeT || 0; this.fadeA = (this.fadeA || 0) + (ft - (this.fadeA || 0)) * Math.min(1, dt * 2.2); }
     if (this.shoot >= 0) { this.shoot += dt; if (this.shoot > 1.6) this.shoot = this.S.sky === 'stars' ? -4 : -1; }
     else if (this.S.sky === 'stars' && this.shoot < -1) { this.shoot += dt * 0.25; if (this.shoot > -1) this.shoot = 0; }
@@ -456,14 +487,15 @@ export class CutScene {
     if (S.sky === 'stars') { g.globalAlpha = 0.25; g.fillStyle = '#0a0820'; g.fillRect(0, gy, VW, VH - gy); g.globalAlpha = 1; }
     const p0 = this.panel;
     if (p0 && p0.kiss) { const m = this.actors.james, j = this.actors.sarah; const cx = ox + (m.x + j.x) / 2, cy = gy - 8; const rr = 46 + Math.sin(this.t * 2) * 4; const grd = g.createRadialGradient(cx, cy, 2, cx, cy, rr); grd.addColorStop(0, 'rgba(255,190,220,0.55)'); grd.addColorStop(1, 'rgba(255,190,220,0)'); g.fillStyle = grd; g.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-    const age = this.age;
+    if (this.censor) this.drawCensor(g, ox, gy);
     for (const [k, a] of Object.entries(this.actors)) {
+      if (this.censor && !a.npc) continue; // the censored bit: the two of them are under the mosaic
       if (S.hideUntil && S.hideUntil[k] !== undefined && this.i < S.hideUntil[k]) continue; // e.g. still sitting in her car
       let frm;
       if (a.npc) { const spr = this.app.npcSprites[k]; if (!spr) continue; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length; const strum = !talking && spr.play && this.playing === k; const set = talking ? spr.talk : strum ? spr.play : spr.idle; frm = set[Math.floor(this.t * (talking ? 8 : strum ? 4 : 2)) % set.length]; if (a.face > 0) frm = this.app.flipped(frm); }
       else {
-        const base = k + (age ? '_old' : ''), swap = (S.capFrom !== undefined && this.i >= S.capFrom) || (S.capUntil !== undefined && this.i < S.capUntil);
-        const set = (swap && this.app.heroSprites[base + (k === 'james' ? '_nocap' : '_cap')]) || this.app.heroSprites[base] || this.app.heroSprites[k];
+        const swap = (S.capFrom !== undefined && this.i >= S.capFrom) || (S.capUntil !== undefined && this.i < S.capUntil);
+        const set = heroGray(k, this.gray, swap ? (k === 'james' ? 'nocap' : 'cap') : '');
         let an = a.walking ? 'run' : a.anim; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length;
         if (an === 'lie') { const f2 = (set.idle || set.sit)[0][a.face > 0 ? 1 : 0]; g.save(); g.translate(Math.round(ox + a.x), gy - Math.round(f2.width / 2) + 1 - (a.dy || 0)); g.rotate(a.face > 0 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(f2, -Math.round(f2.width / 2), -Math.round(f2.height / 2)); g.restore(); this.drawEmote(g, a, ox + a.x + a.face * 8, gy - 22); continue; }
         if (an === 'idle' && talking) an = 'talk';
@@ -532,6 +564,10 @@ export class CutScene {
     this.drawSongCard(g, VW, VH);
     // dialogue box
     const p = this.panel; const safe = this.app.safe;
+    if (this.titleT > 0 && S.card) { // time card: black screen, the lines fade in one after another, then the scene fades up
+      const el = this.cardT - this.titleT; g.globalAlpha = Math.min(1, this.titleT / 0.6); g.fillStyle = '#0c0812'; g.fillRect(0, 0, VW, VH);
+      S.card.forEach((ln, k) => { const a = Math.max(0, Math.min(1, (el - 0.3 - k * 1.0) / 0.5)) * Math.min(1, this.titleT / 0.6); if (a <= 0) return; g.globalAlpha = a; drawText(g, ln, VW / 2, Math.round(VH / 2 - 10 - (S.card.length - 1) * 11 + k * 22), k ? '#ffd75e' : '#fff6e0', { align: 'center', scale: 2, shadow: '#3a2a3a' }); });
+      g.globalAlpha = 1; return; }
     if (this.titleT > 0) { g.globalAlpha = Math.min(1, this.titleT); g.fillStyle = '#140c1c'; g.fillRect(0, VH / 2 - 18, VW, 34); drawText(g, S.title, VW / 2, VH / 2 - 8, '#ffd75e', { align: 'center', scale: 2, shadow: '#5a3a2a' }); g.globalAlpha = 1; return; }
     if (!p) return;
     const bx = safe.l + 6, bw = VW - safe.l - safe.r - 12, bh = 46, by = Math.max(4, safe.t + 4);
@@ -543,8 +579,8 @@ export class CutScene {
     } else {
       const who = p.who; const def = HEROES[who] || NPCS[who]; const name = def ? def.name : who;
       g.fillStyle = '#1a1220'; g.fillRect(bx - 1, by - 1, bw + 2, bh + 2); g.fillStyle = '#fff6e0'; g.fillRect(bx, by, bw, bh); g.fillStyle = '#e8d8c0'; g.fillRect(bx, by + bh - 3, bw, 3);
-      const pk = who + (p.mood || 'smile') + (HEROES[who] && this.age ? 'old' : ''); let por = this.app.portraits[pk];
-      if (!por && def) { const d = HEROES[who] && this.age ? this.app.oldDefs[who] : def; por = this.app.portraits[pk] = portrait(d, (this.chars < p.text.length) ? 'talk' : (p.mood || 'smile')); }
+      const pk = who + (p.mood || 'smile') + (HEROES[who] ? 'g' + this.gray : ''); let por = this.app.portraits[pk];
+      if (!por && def) { const d = HEROES[who] ? { ...def, gray: this.gray } : def; por = this.app.portraits[pk] = portrait(d, (this.chars < p.text.length) ? 'talk' : (p.mood || 'smile')); }
       if (por) { g.drawImage(por, bx + 4, by + 4, 38, 38); }
       const col = who === 'james' ? '#22716d' : who === 'sarah' ? '#7a4a2a' : '#5a3a8a';
       g.fillStyle = col; g.fillRect(bx + 46, by + 3, textWidth(name) + 6, 9); drawText(g, name, bx + 49, by + 4, '#fff6e0');
@@ -583,7 +619,7 @@ export class CutScene {
       this.kT = 0; for (const a of Object.values(this.actors)) if (a.kdy0 !== undefined) { a.dy = a.kdy0; delete a.kdy0; if (!a.keep) a.anim = 'idle'; }
       this.kLeft = true;
     }
-    if (this.kLeft && Audio.songKey === 'hypo') { const el = Audio.songElapsed(), beat = REAL_SONGS.hypo.beat || 75; if (el !== null && el >= beat) { Audio.stopSong(true, 3); this.kLeft = false; } }
+    // (Hypotheticals used to fade at its 75 s mark once the sing-along ended; Jim t174u: it now always plays out to its natural end)
   }
   sing(who) {
     const a = this.actors[who] || this.actors.james; if (!a) return; const gy = this.groundY || (this.app.VH - 34), ox = Math.round((this.app.VW - 22 * 16) / 2);
@@ -653,8 +689,22 @@ export class CutScene {
     else if (snap === 'SPRINGS') { fr(g, '#6a7a8a', ix, iy + ih - 18, iw, 18); fr(g, '#7ad0e8', ix + 20, iy + ih - 14, iw - 40, 10); for (let i = 0; i < 6; i++) fr(g, '#ffffff', ix + 26 + i * 12, iy + ih - 22 - ((this.t * 8 + i * 5) % 18), 2, 2); for (let i = 0; i < 20; i++) fr(g, '#ffffff', ix + (i * 23) % iw, iy + (i * 7) % 30, 1, 1); }
     else if (snap === 'REDWOODS') { for (let i = 0; i < 7; i++) { fr(g, '#8a3a22', ix + 6 + i * 17, iy, 7, ih); fr(g, '#3e6a3a', ix + i * 17, iy + (i % 2) * 6, 19, 14); } fr(g, '#5a7a3a', ix, iy + ih - 6, iw, 6); }
     else if (snap === 'BADLANDS') { for (let i = 0; i < 26; i++) fr(g, '#ffffff', ix + (i * 37) % iw, iy + (i * 13) % 30, 1, 1); for (let i = 0; i < 5; i++) { fr(g, '#c8704a', ix + i * 26, iy + ih - 18 - (i % 2) * 8, 26, 18 + (i % 2) * 8); } }
+    else if (snap === 'THE PARKING LOT') { // flashback: the first night, so they are drawn young (gray 0)
+      fr(g, '#0e0c26', ix, iy, iw, ih); fr(g, '#1c1840', ix, iy + ih - 34, iw, 14); for (let i = 0; i < 34; i++) fr(g, i % 5 ? '#c8c8f0' : '#ffffff', ix + (i * 41) % iw, iy + (i * 17) % (ih - 30), 1, 1);
+      fr(g, '#3a3a48', ix, iy + ih - 20, iw, 20); for (let i = 0; i < 4; i++) fr(g, '#e8e0a0', ix + 8 + i * 30, iy + ih - 10, 12, 1);
+      fr(g, '#5a2a3a', ix + 12, iy + ih - 27, 34, 8); fr(g, '#7a3a4a', ix + 18, iy + ih - 33, 20, 6); fr(g, '#9ac8e8', ix + 21, iy + ih - 32, 6, 4); fr(g, '#9ac8e8', ix + 29, iy + ih - 32, 6, 4); fr(g, '#1a1220', ix + 16, iy + ih - 20, 6, 3); fr(g, '#1a1220', ix + 36, iy + ih - 20, 6, 3);
+      g.drawImage(heroGray('james', 0).idle[0][0], ix + 62, iy + ih - 25); g.drawImage(heroGray('sarah', 0).idle[0][1], ix + 76, iy + ih - 25);
+      g.globalAlpha = 0.18; fr(g, '#f0c890', ix, iy, iw, ih); g.globalAlpha = 1; // faded print
+    }
+    else if (snap === 'THE COTTAGE') { // the self-timer photo at the fence post: them now (gentle salt-and-pepper)
+      for (let r = 0; r < ih; r++) fr(g, r < ih * 0.55 ? '#ffb87a' : '#ffd8a0', ix, iy + r, iw, 1);
+      fr(g, '#6aa048', ix, iy + ih - 16, iw, 16); fr(g, '#4a7a38', ix, iy + ih - 16, iw, 1);
+      fr(g, '#f4ead8', ix + 10, iy + ih - 40, 36, 24); fr(g, '#a84a32', ix + 6, iy + ih - 48, 44, 9); fr(g, '#8a3a26', ix + 10, iy + ih - 52, 36, 4); fr(g, '#6a4a32', ix + 24, iy + ih - 30, 8, 14); fr(g, '#ffe8a0', ix + 14, iy + ih - 34, 7, 6); fr(g, '#8a7a6a', ix + 38, iy + ih - 58, 4, 8);
+      for (let i = 0; i < 5; i++) { fr(g, '#8a6a4a', ix + 52 + i * 12, iy + ih - 24, 2, 9); } fr(g, '#8a6a4a', ix + 52, iy + ih - 21, 50, 1);
+      g.drawImage(heroGray('james', 10).idle[0][0], ix + 64, iy + ih - 27); g.drawImage(heroGray('sarah', 10).idle[0][1], ix + 80, iy + ih - 27);
+    }
     else { fr(g, '#d8c070', ix, iy + ih - 16, iw, 16); for (let i = 0; i < 3; i++) fr(g, '#ffffff', ix + 10 + i * 36, iy + 10 + (i % 2) * 6, 22, 5); }
-    const vb = building('van'); g.drawImage(vb, ix + iw - 50, iy + ih - 22, 36, 20);
+    if (snap !== 'THE PARKING LOT' && snap !== 'THE COTTAGE') { const vb = building('van'); g.drawImage(vb, ix + iw - 50, iy + ih - 22, 36, 20); }
     drawText(g, snap, w / 2, h - 13, '#3a2018', { align: 'center' }); g.restore();
   }
   drawPostcard(g, VW, VH, title) {

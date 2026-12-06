@@ -4,27 +4,49 @@ import { CUT_KEEPS, MINI_KEEPS, LEVEL_KEEPS, HUBS, HUB_LINES, ALL_KEEPS } from '
 export const ACTS = ['ACT I: TOGETHER', 'ACT II: APART', 'ACT III: HOME'];
 
 export const CHAPTERS = [
-  { id: 1, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
+  { id: 1, gray: 0, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
     steps: [['cut', 'intro'], ['level', '1-1'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'trail_walk'], ['cut', 'car_kiss'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['cut', 'lot_back'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'his_bag'], ['cut', 'frontstep'], ['cut', 'sleepover'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
-  { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
+  { id: 2, gray: 0, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
     steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'luna_meet'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end']] },
-  { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'nola', color: '#ffb05a',
+  { id: 3, gray: 1, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'nola', color: '#ffb05a',
     steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'jewel_stall'], ['mini', 'jewel'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints_in'], ['cut', 'saints'], ['mini', 'kisscam'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'circus'], ['mini', 'busker'], ['cut', 'sc_board'], ['mini', 'streetcar'], ['cut', 'pont_arrive'], ['cut', 'pont_lobby'], ['cut', 'pont_roof'], ['cut', 'pont_room'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
-  { id: 4, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'vermont', color: '#c8603a',
+  { id: 4, gray: 1, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'vermont', color: '#c8603a',
     steps: [['cut', 'vt_arrive'], ['level', 'VT-1'], ['cut', 'vt_cabin'], ['mini', 'fire'], ['mini', 'vtstars'], ['cut', 'vt_night'], ['level', 'VT-2'], ['cut', 'vt_summit'], ['level', 'VT-3'], ['mini', 'hammock'], ['cut', 'vt_sunset'], ['cut', 'vt_postcard']] },
-  { id: 5, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'deli', color: '#9ae86a',
-    steps: [['cut', 'niagara_border'], ['mini', 'passport'], ['cut', 'niagara_arrive'], ['cut', 'hottub'], ['mini', 'hottub'], ['cut', 'falls_in'], ['level', 'NF-1'], ['cut', 'zipline_wish'], ['mini', 'zipline'], ['cut', 'niagara_postcard'], ['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'luna_goodbye'], ['cut', 'deli_night']] },
-  { id: 6, act: 0, title: 'Night Watch', age: 'Age 32', music: 'nightwatch', color: '#7ab0ff',
+  { id: 5, gray: 1, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'deli', color: '#9ae86a',
+    steps: [['cut', 'niagara_border'], ['mini', 'passport'], ['cut', 'niagara_arrive'], ['cut', 'hottub'], ['mini', 'hottub'], ['cut', 'falls_in'], ['level', 'NF-1'], ['cut', 'zipline_wish'], ['mini', 'zipline'], ['cut', 'niagara_postcard'], ['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'luna_goodbye'], ['cut', 'deli_night']] },
+  { id: 6, gray: 2, act: 0, title: 'Night Watch', age: 'Age 32', music: 'nightwatch', color: '#7ab0ff',
     steps: [['mini', 'loading'], ['cut', 'robbery'], ['mini', 'rooftops'], ['level', '3-1'], ['level', '3-2'], ['level', '3-3'], ['boss', 'kingpin'], ['cut', 'ch3end']] },
-  { id: 7, act: 1, title: 'The Fall', age: 'Age 35', music: 'fall', color: '#c09070',
-    steps: [['cut', 'thefall'], ['mini', 'hold'], ['level', '4-1'], ['level', '4-2'], ['cut', 'rockbottom'], ['mini', 'kitchen'], ['level', '4-3'], ['boss', 'weight'], ['cut', 'ch4end']] },
-  { id: 8, act: 1, capSwap: true, title: 'Separate Ways', age: 'Age 41', music: 'ch5', color: '#90a8c8',
-    steps: [['cut', 'goodbye'], ['level', '5-1'], ['cut', 'phonecall'], ['mini', 'duet'], ['level', '5-2'], ['boss', 'storm'], ['level', '5-3'], ['cut', 'reunion']] },
-  { id: 9, act: 2, title: 'Life on the Road', age: 'Age 50', music: 'road', color: '#ffc06a', old: true,
+  { id: 7, gray: 3, act: 1, title: 'The Fall', age: 'Age 35', music: 'fall', color: '#c09070',
+    steps: [['cut', 'thefall'], ['mini', 'hold'], ['level', '4-1'], ['level', '4-2'], ['cut', 'rockbottom'], ['mini', 'kitchen'], ['level', '4-3'], ['boss', 'weight'], ['cut', 'ch4end'], ['cut', 'goodbye']] }, // the end of summer: two trains, back to their parents' houses
+  { id: 8, gray: 3, act: 1, capSwap: true, title: 'Separate Ways', age: 'Ages 37-39', music: 'ch5', color: '#90a8c8', // Jim t161u-t166u: their real present day. A couple years back at their parents' houses; Sarah works at Spartaints (still does), James drives a delivery route. Opens on Spartaints, then the split screen: two roads that intertwine, their nights together implied, and the halves merge as he pulls up in a van of their own
+    steps: [['cut', 'years_later'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['mini', 'split1'], ['cut', 'phonecall'], ['mini', 'split2'], ['mini', 'split3'], ['boss', 'storm'], ['mini', 'split4'], ['cut', 'reunion']] },
+  { id: 9, gray: 7, act: 2, future: true, title: 'Life on the Road', age: 'Someday (50)', music: 'road', color: '#ffc06a', old: true,
     steps: [['cut', 'road_start'], ['level', 'RD-1'], ['cut', 'road_diner'], ['mini', 'roadtrip'], ['cut', 'road_montage'], ['level', 'RD-3'], ['level', 'RD-2'], ['cut', 'road_postcard']] },
-  { id: 10, act: 2, title: 'Overgrown', age: 'Age 58', music: 'overgrown', color: '#8ad070', old: true,
+  { id: 10, gray: 9, act: 2, future: true, title: 'Overgrown', age: 'Someday (58)', music: 'overgrown', color: '#8ad070', old: true,
     steps: [['cut', 'overgrown'], ['level', '6-1'], ['level', '6-2'], ['cut', 'campfire'], ['mini', 'drive'], ['level', '6-3'], ['level', '6-4'], ['boss', 'collapse'], ['cut', 'cottage'], ['mini', 'harvest'], ['cut', 'ending']] },
 ];
+
+// GRAY HAIR (Jim t151u/t152u): the gray level (0..10, see chars.js) for every story step. Each chapter has a base level;
+// the beats where the story jumps forward years step it up from that step on. Small creep up to today (Spartaints, ch8 end:
+// still modest), then the big jumps are the future chapters (Act III: Someday), gentle salt-and-pepper at the cottage. Replays and the album use the level of the moment.
+export const GRAY_BEATS = [
+  // [chapter index, step id, level from this step on, why]
+  [4, 'deli_arrive', 2, '"A couple of years later: moving day." (Brooklyn Deli)'],
+  [7, 'years_later', 4, '"A COUPLE YEARS LATER": the years at their parents\' houses (ch8 opens here, Spartaints)'],
+  [7, 'split2', 5, 'Ch8 split screen, Long Distance: a little more gray on both roads (Jim t161u: it ages them just a little)'],
+  [9, 'cottage', 10, 'The cottage: thirty years after the first night'],
+];
+export const TIME_SKIPS = [ // chapter openers that jump years (their chapter base level steps up)
+  ['rooftop', 'Ch2 Cloud Nine', '"A year later."', 0], ['nola_arrive', 'Ch3 The Big Easy', '"A year of Thursdays later."', 1],
+  ['deli_arrive', 'Ch5 Brooklyn Deli', '"A couple of years later: moving day."', 2], ['thefall', 'Ch7 The Fall', '"Three years later."', 3],
+  ['years_later', 'Ch8 Separate Ways', '"A COUPLE YEARS LATER" (their present day)', 4], ['road_start', 'Ch9 Life on the Road', '"SOMEDAY..." (Act III, the future)', 7],
+  ['overgrown', 'Ch10 Overgrown', '"Years on the road."', 9], ['cottage', 'Ch10 the cottage', '"Thirty years."', 10],
+];
+export function grayAt(ci, si = 0) {
+  const C = CHAPTERS[ci]; if (!C) return 0; let L = C.gray || 0;
+  for (const [bc, id, lv] of GRAY_BEATS) if (bc === ci) { const k = C.steps.findIndex(s => s[1] === id); if (k >= 0 && si >= k) L = Math.max(L, lv); }
+  return L;
+}
 
 // Enemy slots per level: [e, f, j, k]
 export const LEVELS = {
@@ -44,17 +66,17 @@ export const LEVELS = {
   'NF-1': { name: 'Behind the Falls', ts: 'cave', bg: 'fallstunnel', en: ['frog', 'bat', 'snail', 'critter'], len: 16, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['mistwalk', 'currentrail', 'mistwalk'], npc: 'wren', wet: true, falls: true, poncho: true, dark: true, artifact: 'a52', music: 'falls', gemSkin: 'drop' },
   'BD-2': { name: 'Fire Escape Nights', ts: 'night', bg: 'delinight', en: ['thug', 'onion', 'critter', 'thug'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['moverchain', 'timedoors', 'lanes'], npc: 'walt', stink: true, sirens: true, artifact: 'a45', music: 'deli' },
   'RD-1': { hammock: true, name: 'Desert Highway', ts: 'desert', bg: 'desert', en: ['critter', 'snail', 'crow', 'frog'], len: 17, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['vanhop', 'bridgebutton', 'vanhop'], npc: 'nell', landmark: 'diner', gemSkin: 'postcard', artifact: 'a46', music: 'road' },
-  'RD-3': { hammock: true, name: 'Redwood Giants', ts: 'highland', bg: 'wild', en: ['crow', 'bat', 'critter', 'beetle'], len: 19, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['vanhop', 'belay', 'vmover'], landmark: 'van', gemSkin: 'postcard', artifact: 'a50', music: 'overgrown' },
+  'RD-3': { hammock: true, name: 'Redwood Giants', ts: 'highland', bg: 'redwoods', en: ['crow', 'bat', 'critter', 'beetle'], len: 19, mix: { flow: 6, coop: 3, solo: 1 }, sig: ['vanhop', 'belay', 'vmover'], landmark: 'van', gemSkin: 'postcard', artifact: 'a50', music: 'road' },
   'RD-2': { hammock: true, name: 'Coastal Highway', ts: 'meadow', bg: 'coast', en: ['crow', 'frog', 'critter', 'snapper'], len: 17, mix: { flow: 6, coop: 3, hard: 1 }, sig: ['bridge', 'vanhop', 'currentrail'], landmark: 'lighthouse', gemSkin: 'postcard', artifact: 'a47', music: 'road' },
-  '3-1': { name: 'Back Alleys', ts: 'night', bg: 'alley', en: ['thug', 'drone', 'critter', 'thug'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['plategate', 'cratestep'], npc: 'ruiz', artifact: 'a07', secret: 's05', music: 'ch3' },
-  '3-2': { chase: true, name: 'Rooftop Chase', ts: 'night', bg: 'rooftop', en: ['thug', 'drone', 'pigeon', 'thug'], len: 19, mix: { flow: 6, coop: 2, solo: 1, hard: 2 }, sig: ['spotroof', 'timedoors', 'spotroof', 'moverchain'], artifact: 'a08', music: 'ch3', pv: true },
-  '3-3': { name: 'The Docks', ts: 'city', bg: 'docks', en: ['thug', 'drone', 'frog', 'snail'], len: 19, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridge', 'lanes', 'doubleplate'], npc: 'otto', artifact: 'a09', secret: 's06', music: 'ch3' },
-  '4-1': { name: 'Over My Head', ts: 'rubble', bg: 'collapse', grade: ['#ff6a2a', 0.28], en: [], escape: true, exitBld: 'roadsign', seq: ['start', 'esc_street', 'esc_street', 'esc_gap', 'esc_street', 'esc_rubble', 'esc_crack', 'esc_cp', 'esc_gap', 'esc_bridge', 'esc_street', 'esc_rubble', 'esc_gap', 'esc_cp', 'esc_toss', 'esc_crack', 'esc_boost', 'esc_gap', 'esc_street', 'esc_bridge', 'esc_cp', 'esc_rubble', 'esc_crack', 'esc_gap', 'esc_street', 'esc_bridge', 'esc_rubble', 'esc_cp', 'esc_gap', 'esc_crack', 'esc_boost', 'esc_street', 'esc_bridge', 'esc_gap', 'esc_rubble', 'esc_street', 'esc_ledge'], artifact: 'a10', music: 'fall', noLuna: true },
-  '4-2': { name: 'Rock Bottom', ts: 'cave', bg: 'cave', en: ['beetle', 'bat', 'frog', 'snail'], len: 17, dark: true, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['fragile', 'plategate', 'fragile'], npc: 'maya', artifact: 'a11', secret: 's07', music: 'ch4' },
-  '4-3': { name: 'The Climb', ts: 'highland', bg: 'climb', en: ['beetle', 'bat', 'crow', 'snail'], len: 19, mix: { flow: 5, coop: 4, hard: 1 }, sig: ['towerclimb', 'tosstower', 'fragile', 'vmover'], artifact: 'a12', music: 'ch4', pv: true },
-  '5-1': { name: 'Two Roads', ts: 'highland', bg: 'station', en: ['crow', 'bee', 'frog', 'snail'], len: 17, mix: { flow: 3, solo: 6 }, sig: ['lanes', 'split', 'lanes'], npc: 'conductor', artifact: 'a13', secret: 's08', music: 'ch5' },
-  '5-2': { luna: true, name: 'Long Distance', ts: 'highland', bg: 'storm', en: ['crow', 'bat', 'frog', 'beetle'], len: 19, wind: 18, mix: { flow: 5, solo: 4, hard: 2 }, sig: ['split2', 'moverchain'], artifact: 'a14', music: 'ch5' },
-  '5-3': { name: 'The Way Back', ts: 'meadow', bg: 'dawnroad', en: ['critter', 'bee', 'frog', 'pigeon'], len: 19, mix: { flow: 6, coop: 4, solo: 1 }, sig: ['mover', 'doubleplate', 'currentrail'], pvEnd: true, npc: 'lupe', artifact: 'a15', secret: 's09', music: 'ch5' },
+  '3-1': { name: 'Back Alleys', ts: 'night', bg: 'alley', en: ['thug', 'drone', 'critter', 'thug'], len: 17, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['plategate', 'cratestep'], npc: 'ruiz', artifact: 'a07', secret: 's05', music: 'nightwatch' },
+  '3-2': { chase: true, name: 'Rooftop Chase', ts: 'night', bg: 'rooftoprain', en: ['thug', 'drone', 'pigeon', 'thug'], len: 19, mix: { flow: 6, coop: 2, solo: 1, hard: 2 }, sig: ['spotroof', 'timedoors', 'spotroof', 'moverchain'], artifact: 'a08', music: 'spy', pv: true },
+  '3-3': { name: 'The Docks', ts: 'city', bg: 'docks', en: ['thug', 'drone', 'frog', 'snail'], len: 19, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['bridge', 'lanes', 'doubleplate'], npc: 'otto', artifact: 'a09', secret: 's06', music: 'nightwatch' },
+  '4-1': { name: 'Over My Head', ts: 'rubble', bg: 'collapse', grade: ['#ff6a2a', 0.28], en: [], escape: true, exitBld: 'roadsign', seq: ['chase_run', 'esc_ledge'], artifact: 'a10', music: 'fall', noLuna: true },
+  '4-2': { name: 'Rock Bottom', ts: 'cave', bg: 'cave', en: ['beetle', 'bat', 'frog', 'snail'], len: 17, dark: true, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['fragile', 'plategate', 'fragile'], npc: 'maya', artifact: 'a11', secret: 's07', music: 'grief' },
+  '4-3': { name: 'The Climb', ts: 'highland', bg: 'climb', en: ['beetle', 'bat', 'crow', 'snail'], len: 19, mix: { flow: 5, coop: 4, hard: 1 }, sig: ['towerclimb', 'tosstower', 'fragile', 'vmover'], artifact: 'a12', music: 'strings', pv: true },
+  '5-1': { name: 'Two Roads', ts: 'highland', bg: 'station', en: ['crow', 'bee', 'frog', 'snail'], len: 17, mix: { flow: 3, solo: 6 }, sig: ['lanes', 'split', 'lanes'], npc: 'conductor', artifact: 'a13', secret: 's08', music: 'lonely' },
+  '5-2': { luna: true, name: 'Long Distance', ts: 'highland', bg: 'storm', en: ['crow', 'bat', 'frog', 'beetle'], len: 19, wind: 18, mix: { flow: 5, solo: 4, hard: 2 }, sig: ['split2', 'moverchain'], artifact: 'a14', music: 'lonely' },
+  '5-3': { name: 'The Way Back', ts: 'meadow', bg: 'dawnroad', en: ['critter', 'bee', 'frog', 'pigeon'], len: 19, mix: { flow: 6, coop: 4, solo: 1 }, sig: ['mover', 'doubleplate', 'currentrail'], pvEnd: true, npc: 'lupe', artifact: 'a15', secret: 's09', music: 'lonely' },
   '6-1': { name: 'Reclaimed City', ts: 'ruin', bg: 'ruins', en: ['rover', 'drone', 'frog', 'snapper'], len: 19, mix: { flow: 5, coop: 3, solo: 1, hard: 1 }, sig: ['timedoors', 'fragile', 'parcelgap'], npc: 'ranger', artifact: 'a16', music: 'ch6' },
   '6-2': { name: 'Flooded Highway', ts: 'ruin', bg: 'flood', en: ['rover', 'crow', 'frog', 'snapper'], len: 19, mix: { flow: 6, coop: 3, hard: 2 }, sig: ['vinegap', 'floodpads', 'vinegap', 'floodpads'], artifact: 'a17', secret: 's10', music: 'ch6', pv: true },
   '6-3': { name: 'Wild Pass', ts: 'highland', bg: 'wild', en: ['beetle', 'crow', 'frog', 'snapper'], len: 20, mix: { flow: 5, coop: 3, solo: 1, hard: 2 }, sig: ['mover', 'mistwalk', 'split2'], npc: 'ranger', artifact: 'a18', music: 'ch6' },
@@ -66,7 +88,7 @@ export const BOSSES = {
   paranoia: { name: 'Paranoia', sub: 'It Comes at 3 AM', ts: 'haze', bg: 'cloud9', hp: 8, phaseNames: ['3 AM', '3:30 AM', '4 AM'], music: 'boss_paranoia', key: 'k4' },
   kingpin: { name: 'Big Sal, the Kingpin', sub: 'Owns Half the Docks', ts: 'night', bg: 'docks', hp: 9, phaseNames: ['THE CAR', 'THE CRANE', 'THE CREW'], music: 'boss_crime', key: 'k5' },
   weight: { name: 'The Weight', sub: 'Everything That Holds You Down', ts: 'cave', bg: 'cave', hp: 10, phaseNames: ['THE WEIGHT', 'THE CRACKS', 'THE DEBT'], music: 'boss_weight', key: 'k6', dark: true },
-  storm: { name: 'The Storm', sub: 'The Distance Between Us', ts: 'highland', bg: 'storm', hp: 11, phaseNames: ['THE DISTANCE', 'THE RODS', 'THE EYE'], music: 'boss_storm', key: 'k7' },
+  storm: { name: 'The Storm', sub: 'The Distance Between Us', ts: 'highland', bg: 'storm', hp: 11, phaseNames: ['THE DISTANCE', 'THE RODS', 'ONE SKY'], music: 'boss_storm', key: 'k7', split: true },
   david: { name: 'David', sub: 'Brooke Team - "Team" Leader', ts: 'city', bg: 'office', hp: 7, phaseNames: ['TEAMWORK!', 'EXCELLENCE!', 'PER MY LAST EMAIL'], music: 'boss_david', key: 'k13' },
   collapse: { name: 'The Collapse', sub: 'Last Guardian of the Old World', ts: 'ruin', bg: 'ruins', hp: 12, phaseNames: ['THE HANDS', 'THE CORE', 'THE DUST', 'THE ROOTS'], music: 'boss_collapse', key: 'k8' },
 };
@@ -122,7 +144,7 @@ export const ARTIFACTS = {
   a24: ['Case File #27', 'folder', '#e8c87a', '#7a5a2a', 'Subject: two civilians who keep "helping". Status: deputize them already.'],
   a25: ['Ship in a Bottle', 'bottle', '#a8d8f0', '#8a5a3a', 'Found in container 7, the only thing Big Sal never sold.'],
   a26: ['Heart Crystal', 'gem', '#ff7ab0', '#ffd0e8', 'Glows brighter when two people stand near it. Science cannot explain it. Sarah can.'],
-  a27: ['Lost Glove', 'glove', '#e85a4a', '#ffffff', 'Left on Platform 9. Its twin is in James\'s coat pocket, 2,000 miles away.'],
+  a27: ['Lost Glove', 'glove', '#e85a4a', '#ffffff', 'Left on Platform 9. Its twin is in James\'s coat pocket, back at his dad\'s.'],
   a28: ['Carved Initials', 'wood', '#c08a5a', '#6a3a2a', 'J + S, FRIENDS 4 EVER, carved into the old bench. Spelling: questionable. Meaning: clear.'],
   a29: ['Jukebox Coin', 'coin', '#ffd75e', '#b8862a', 'Plays one song. It is always the right one.'],
   a30: ['Golden Cue Tip', 'tip', '#ffd75e', '#3a7ad0', 'Awarded for shots nobody should have made. James calls it skill.'],
@@ -160,7 +182,7 @@ export const KEY_ARTIFACTS = {
   k4: ['The Lucky Lighter', 'lighter', '#5ad0a0', '#ffd75e', 'Key story artifact. From the rooftop nights. It never lights on the first try, which became the point.'],
   k5: ['Sgt. Ruiz\'s Spare Badge', 'badge', '#ffd75e', '#2f4a7a', 'Key story artifact. "Honorary. Do NOT show this to anyone." They showed everyone.'],
   k6: ['The Lantern', 'lantern', '#ffcf6a', '#5a3a2a', 'Key story artifact. What got them through rock bottom. They still light it on bad nights.'],
-  k7: ['The Train Ticket Stub', 'ticket', '#ffe8c8', '#c2453b', 'Key story artifact. One way. They taped it to the fridge after the reunion, as a joke. Mostly.'],
+  k7: ['The Train Ticket Stub', 'ticket', '#ffe8c8', '#c2453b', 'Key story artifact. One way. Sarah keeps it in her wallet, behind her license. As a joke. Mostly.'],
   k8: ['The Seed Packet', 'seed', '#8ad070', '#c08a5a', 'Key story artifact. Planted in the valley. Became a whole garden. Became a home.'],
   k9: ['The Old-Camera Tintype', 'tintype', '#c8a878', '#5a3a22', 'Key story artifact. A sepia portrait from a very old camera by the Mississippi. Sarah is laughing. James is trying very hard to hold still.'],
   k11: ['The Brooklyn Deli Key', 'delikey', '#c8a040', '#9ae86a', 'Key story artifact. Apartment 3, third floor, above a store that is neither in Brooklyn nor a deli. Their first home together: small, loud, onion-scented, and theirs.'],
@@ -168,7 +190,7 @@ export const KEY_ARTIFACTS = {
   k14: ['Fredrick & Levi\'s Leashes', 'leash', '#d83a3a', '#3a8ae8', 'Key story artifact. One red leash (Fredrick, digs), one blue leash (Levi, barks). Sarah\'s first day of dog sitting. They chose her, really.'],
   k15: ['The Unspoken Wish', 'wish', '#fff6c0', '#8ac8ff', 'Key story artifact. A shooting star over a parking lot. Two people on one blanket wished at the exact same moment. Neither has ever said what for.'],
   k16: ['Lupe\'s Recipe Card', 'recipe', '#fff6e0', '#e8402a', 'Key story artifact. "Tomatoes from your own garden. Mashed potatoes, extra butter. Serve to the people you love. Don\'t argue." In Lupe\'s handwriting, splattered from thirty years of use.'],
-  k17: ['Luna\'s Little Whisker', 'feather', '#f4efe6', '#1a1622', 'Key story artifact. One white whisker from a small black cat. Sewn into a flat cap, carried west, carried home. Sometimes the cap feels warm when nobody is wearing it.'],
+  k17: ['Luna\'s Little Whisker', 'feather', '#f4efe6', '#1a1622', 'Key story artifact. One white whisker from a small black cat. Sewn into a flat cap, carried to her mom\'s, carried back. Sometimes the cap feels warm when nobody is wearing it.'],
   k13: ['The Resignation Letter', 'paper', '#fff6e0', '#c2453b', 'Key story artifact. Four words long: "I quit, David. -S". Written on the back of a TEAMWORK poster. Framed in the Brooklyn Deli apartment, right next to the tintype.'],
   k10: ['The Two-Person Blanket', 'quilt', '#c84a5a', '#ffd75e', 'Key story artifact. One blanket, one freezing Vermont cabin, one friend burrito. Science.'],
 };

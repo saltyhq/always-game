@@ -1,20 +1,22 @@
 // ALWAYS: app shell (scaling, loop, scenes, campaign flow, saves, networking glue).
+import { Spicy } from './spicy.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { Cinema } from './cinema.js';
 import { Net } from './net.js';
 import { Perf, drawPerfHud } from './perf.js';
 import { mkCanvas, clamp } from './util.js';
-import { drawText, wrapText, textWidth } from './font.js';
+import { drawText, wrapText, textWidth, fitText } from './font.js';
 import { icon } from './icons.js';
-import { HEROES, NPCS, buildHero, buildNPC, buildEnemies, portrait, flipCanvas } from './chars.js';
-import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, artifactInfo } from './campaign.js';
+import { HEROES, NPCS, buildHero, buildNPC, buildEnemies, portrait, flipCanvas, heroGray } from './chars.js';
+import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, artifactInfo, grayAt } from './campaign.js';
 import { LevelScene } from './game.js';
 import { SCENES } from './story.js';
 import { CutScene } from './cutscene.js';
 import { Billiards } from './billiards.js';
 import { PingPong } from './pingpong.js';
 import { MiniGames } from './minis.js';
+import { SkipHold } from './skiphold.js';
 import { CUT_KEEPS, MINI_KEEPS } from './campaign.js';
 import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, SpartScene, PauseOverlay, SettingsScene, Settings, ease, badgeText, pingColor } from './ui.js';
 
@@ -28,14 +30,12 @@ const app = window.app = {
   progress: DEFAULT_PROGRESS(), toasts: [], shakeT: 0, shakeX: 0, shakeY: 0, portraits: {}, isIOS: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   standalone: window.navigator.standalone || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches,
   init() {
-    this.heroSprites = { james: buildHero(HEROES.james), sarah: buildHero(HEROES.sarah), james_old: buildHero(HEROES.james, 2), sarah_old: buildHero(HEROES.sarah, 2),
-      james_nocap: buildHero({ ...HEROES.james, nocap: true }), sarah_cap: buildHero({ ...HEROES.sarah, capOn: true }), james_old_nocap: buildHero({ ...HEROES.james, nocap: true }, 2), sarah_old_cap: buildHero({ ...HEROES.sarah, capOn: true }, 2) };
-    this.oldDefs = { james: { ...HEROES.james, age: 2 }, sarah: { ...HEROES.sarah, age: 2 } };
+    this.heroSprites = {}; this.gray = -1; this.setGray(0);
     this.npcSprites = {}; for (const k in NPCS) this.npcSprites[k] = buildNPC(NPCS[k]);
     this.enemySprites = buildEnemies();
-    this.faces = {}; for (const k of ['james', 'sarah']) { const [c, g] = mkCanvas(12, 12); g.drawImage(this.heroSprites[k].idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this.faces[k] = c; }
     this.flipCache = new Map();
-    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
+    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (typeof st.voiceVol === 'number') Audio.setVoice(st.voiceVol); if (st.muted) Audio.muted = true; if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.spicy === false) Settings.spicy = false; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
+    if (new URLSearchParams(location.search).has('fps')) Perf.show = true; // the FPS readout lives behind ?fps now (its settings slot became SPICY DIALOGUE)
     if (Perf.show || new URLSearchParams(location.search).get('perf') === '1') Perf.enableCounting(() => this.bg);
     Input.init(canvas); Input.onFirstGesture = () => Audio.unlock();
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
@@ -115,7 +115,7 @@ const app = window.app = {
       case 'credits': this.scene = new CreditsScene(this); break;
       case 'spartshift': this.scene = new SpartScene(this); break;
       case 'xmini': this.scene = MiniGames.make(d.id, this); Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv(this.scene.def || { music: d.id }, d.id); break; // postcard extras (side games no longer on the main path)
-      case 'spart': this.scene = MiniGames.make('spartaints', this); Audio.play('kitchen'); Audio.setEnv({ music: 'kitchen' }, 'spartaints'); break;
+      case 'spart': this.scene = MiniGames.make('spartaints', this); Audio.play('spart'); Audio.setEnv({ music: 'spart' }, 'spartaints'); break;
       case 'step': this.buildStep(d); break;
       case 'secret': { const cfg = SECRETS[d.id]; this.progress.secrets[d.id] = true; this.scene = new LevelScene(this, { kind: 'secret', id: 'secret-' + d.id, cfg: { ...cfg, artifact: cfg.artifact }, sub: 'Secret co-op room' }); Input.padMode = true; mus('mini'); break; }
       case 'challenge': { const cfg = CHALLENGES[d.id]; this.scene = new LevelScene(this, { kind: 'challenge', id: 'chal-' + d.id, cfg, sub: 'Challenge' }); Input.padMode = true; mus(cfg.music); Audio.setEnv(cfg, d.id); break; }
@@ -124,14 +124,28 @@ const app = window.app = {
   buildStep(d) {
     const C = CHAPTERS[d.ci]; const [type, id] = C.steps[d.si]; this.cur = { ci: d.ci, si: d.si };
     if (this.mode !== 'online' || Net.isHost) { this.progress.cur = { ci: d.ci, si: d.si }; this.save(); }
-    if (type === 'cut') { this.useOld(false, true); this.scene = new CutScene(this, id, { age: this.oldAt(d.ci) || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : (SCENES[id] && SCENES[id].music) || C.music); Audio.setEnv(SCENES[id] || {}, id); }
-    else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; if (cfg.song) Audio.playSong(cfg.song); else Audio.play(cfg.music || C.music); Audio.setEnv(cfg, id); this.useOld(this.oldAt(d.ci)); }
-    else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play(cfg.music || 'boss'); Audio.setPhase(0); Audio.setEnv(cfg, id); this.useOld(this.oldAt(d.ci)); }
-    else if (type === 'mini') { this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); if (this.scene.def && this.scene.def.quiet) Audio.stop(); else Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv((this.scene.def) || { music: id }, id); }
+    const gl = grayAt(d.ci, d.si);
+    if (type === 'cut') { this.setGray(gl, true); this.scene = new CutScene(this, id, { gray: gl }); Audio.play(id === 'ending' ? 'ending' : (SCENES[id] && SCENES[id].music) || C.music); Audio.setEnv(SCENES[id] || {}, id); }
+    else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; if (cfg.song) Audio.playSong(cfg.song); else Audio.play(cfg.music || C.music); Audio.setEnv(cfg, id); this.setGray(gl); }
+    else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play(cfg.music || 'boss'); Audio.setPhase(0); Audio.setEnv(cfg, id); this.setGray(gl); }
+    else if (type === 'mini') { this.setGray(gl); this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); if (this.scene.def && this.scene.def.quiet) Audio.stop(); else Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv((this.scene.def) || { music: id }, id); }
+    Spicy.enter(this, d, type, id); // spicy barks: is this step one of the chapter's 2-3 rolled bark spots?
+    Audio.ringDuck(type === 'cut'); // a ringing Hypotheticals ducks under the next cutscene's dialogue, not under gameplay
   },
-  oldAt(ci) { return !!(CHAPTERS[ci] && CHAPTERS[ci].old); },
-  capAt(ci) { return !!(CHAPTERS[ci] && CHAPTERS[ci].capSwap); },
-  useOld(on, noCap) { /* grey in chapters marked old; in Separate Ways Sarah wears James's cap */ const a = this.heroSprites; if (!this._young) this._young = { james: a.james, sarah: a.sarah }; const cap = !noCap && this.cur && this.capAt(this.cur.ci); const o = on ? '_old' : ''; a.james = cap ? a['james' + o + '_nocap'] : on ? a.james_old : this._young.james; a.sarah = cap ? a['sarah' + o + '_cap'] : on ? a.sarah_old : this._young.sarah; },
+  grayAt(ci, si) { return grayAt(ci, si); },
+  // ch8: Sarah wears his cap from the goodbye until the reunion hands it back (years_later and Spartaints: his again)
+  capAt(ci, si) { const C = CHAPTERS[ci]; if (C && !C.capSwap && si != null) { const g = C.steps.findIndex(s => s[1] === 'goodbye'); if (g >= 0 && si > g) return true; } if (!C || !C.capSwap) return false; const back = C.steps.findIndex(s => s[1] === 'reunion'); return si == null || back < 0 || si < back; },
+  // GRAY HAIR: point heroSprites.james / .sarah (and the cap-swap variants) at the sets for gray level L. Everything that draws
+  // the heroes (levels, minis, cutscenes, HUD faces, toasts) reads these, so the whole game shows the moment's gray.
+  // In Separate Ways Sarah wears James's cap (noCap: cutscenes handle the swap themselves).
+  setGray(L, noCap) {
+    const a = this.heroSprites, cap = !noCap && this.cur && this.capAt(this.cur.ci, this.cur.si);
+    a.james_nocap = heroGray('james', L, 'nocap'); a.sarah_cap = heroGray('sarah', L, 'cap'); a.james_base = heroGray('james', L); a.sarah_base = heroGray('sarah', L);
+    a.james = cap ? a.james_nocap : a.james_base; a.sarah = cap ? a.sarah_cap : a.sarah_base;
+    if (L === this.gray && this.faces) return; this.gray = L;
+    this.faces = { james: this.faceAt('james', L), sarah: this.faceAt('sarah', L) };
+  },
+  faceAt(k, L) { const ck = k + L; this._faces = this._faces || {}; if (!this._faces[ck]) { const [c, g] = mkCanvas(12, 12); g.drawImage(heroGray(k, L).idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this._faces[ck] = c; } return this._faces[ck]; },
   startStep(ci, si) { this.goto({ s: 'step', ci, si }); },
   restartStep() { if (this.desc) this.goto({ ...this.desc, spawn: undefined }); },
   nextStep() {
@@ -163,7 +177,7 @@ const app = window.app = {
     if (name === 'comedy') this.progress.stats.bestLaugh = Math.max(this.progress.stats.bestLaugh || 0, res.score || 0);
     if (name === 'dogs') { this.progress.dogs = true; const ans = (this.progress.stats.answers || {}).dog_pick; if (this.progress.dogPick == null) this.progress.dogPick = [3, 1, 2][ans] ?? 3; this.save(); }
     if (name === 'jewel' && res && res.charm) { this.progress.jewelCharm = res.charm; this.save(); }
-    if (name === 'spartaints') { this.progress.spartUnlocked = true; const SP = this.progress.spart = this.progress.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; SP.shifts = (SP.shifts || 0) + 1; if (res && res.shift) { SP.best[res.shift] = Math.max(SP.best[res.shift] || 0, res.score || 0); SP.stars[res.shift] = Math.max(SP.stars[res.shift] || 0, res.stars || 0); if (res.shift === 'daily') { SP.daily = SP.daily || {}; const dk = 'daily:' + new Date().toDateString(); SP.daily[dk] = Math.max(SP.daily[dk] || 0, res.score || 0); } } this.save(); if (this.desc && this.desc.s === 'spart') { this.goto({ s: 'spartshift' }); return; } }
+    if (name === 'spartaints') { this.progress.spartUnlocked = true; const SP = this.progress.spart = this.progress.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; SP.shifts = (SP.shifts || 0) + 1; if (res && res.practiced) SP.practiced = true; if (res && Array.isArray(res.dishes)) { SP.menu = SP.menu || {}; for (const k of res.dishes) SP.menu[k] = 1; } if (res && res.shift) { SP.best[res.shift] = Math.max(SP.best[res.shift] || 0, res.score || 0); SP.stars[res.shift] = Math.max(SP.stars[res.shift] || 0, res.stars || 0); if (res.shift === 'daily') { SP.daily = SP.daily || {}; const dk = 'daily:' + new Date().toDateString(); SP.daily[dk] = Math.max(SP.daily[dk] || 0, res.score || 0); } } this.save(); if (this.desc && this.desc.s === 'spart') { this.goto({ s: 'spartshift' }); return; } }
     if (res && res.key) this.gotArtifact(res.key, true);
     if (res && Array.isArray(res.keys)) for (const k of res.keys) this.gotArtifact(k, true);
     if (this.desc && this.desc.s === 'step') this.nextStep(); else if (this.desc && this.desc.s === 'xmini') { this.progress.extras['xm_' + name] = true; this.save(); this.goto({ s: 'map', ci: this.desc.ci || 0, tab: 'extras' }); } else this.goto({ s: 'map' });
@@ -190,11 +204,13 @@ const app = window.app = {
   lunaRevived() { const id = 'm418'; if (!this.progress.artifacts.includes(id)) { this.gotArtifact(id, true); this.keepToast(id); if (this.mode === 'online') Net.send({ t: 'keep', id }); } },
   keepToast(id) { const info = artifactInfo(id); if (!info) return; (this.keepQ = this.keepQ || []).push({ id, t: 0 }); },
   drawKeepBanner(g) {
-    const q = this.keepQ; if (!q || !q.length) return; const b = q[0]; b.t += 1 / 60; if (b.t > 2.6) { q.shift(); return; }
-    const info = artifactInfo(b.id); const VW = this.VW, s = this.safe; const label = 'Keepsake: ' + info.name; const w = Math.min(textWidth(label) + 26, VW * 0.6);
-    const k = Settings.motion ? Math.min(1, b.t / 0.25, (2.6 - b.t) / 0.3) : (b.t < 2.3 ? 1 : 0); const x = Math.round(VW - s.r - 4 - w * (Settings.motion ? k : 1)), y = s.t + 26;
-    g.globalAlpha = Settings.motion ? 1 : k; g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, 16); g.fillStyle = '#f2e4c4'; g.fillRect(x, y, w, 14); g.fillStyle = '#ffd75e'; g.fillRect(x, y, 2, 14);
-    g.drawImage(icon(info.shape, info.c1, info.c2), x + 4, y + 1); drawText(g, label, x + 19, y + 4, '#3a2018'); g.globalAlpha = 1;
+    const q = this.keepQ; if (!q || !q.length) return; const b = q[0]; const now = performance.now(); b.w0 = b.w0 || now; b.t = (now - b.w0) / 1000; if (b.t > 2.6) { q.shift(); return; } // wall clock: never stuck mid-slide
+    // stays fully inside the safe area at every size: width capped to the safe width, label fitted, a short slide (not off-screen)
+    const info = artifactInfo(b.id); const VW = this.VW, s = this.safe; const maxW = Math.min(VW * 0.6, VW - s.l - s.r - 8); const label = fitText('Keepsake: ' + info.name, maxW - 26); const w = Math.min(textWidth(label) + 26, maxW);
+    const k = Settings.motion ? Math.min(1, b.t / 0.25, (2.6 - b.t) / 0.3) : (b.t < 2.3 ? 1 : 0); const x = Math.round(VW - s.r - 4 - w + (Settings.motion ? (1 - k) * 10 : 0)), y = s.t + (this.scene && this.scene.players && ((this.toasts && this.toasts[0]) || this.scene.titleT > 0) ? 70 : 26); // under a dialogue toast, never on top of it
+    g.save(); g.beginPath(); g.rect(s.l, 0, VW - s.l - s.r, this.VH); g.clip();
+    g.globalAlpha = Math.max(0, k); g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, 16); g.fillStyle = '#f2e4c4'; g.fillRect(x, y, w, 14); g.fillStyle = '#ffd75e'; g.fillRect(x, y, 2, 14);
+    g.drawImage(icon(info.shape, info.c1, info.c2), x + 4, y + 1); drawText(g, label, x + 19, y + 4, '#3a2018'); g.globalAlpha = 1; g.restore();
   },
   awardStepKeep(ci, si) { const st = CHAPTERS[ci] && CHAPTERS[ci].steps[si]; if (!st) return; const k = st[0] === 'cut' ? CUT_KEEPS[st[1]] : st[0] === 'mini' ? MINI_KEEPS[st[1]] : null; if (k && !this.progress.artifacts.includes(k.id)) { this.gotArtifact(k.id, true); this.keepToast(k.id); if (this.mode === 'online') Net.send({ t: 'keep', id: k.id }); } },
   save() {
@@ -202,7 +218,7 @@ const app = window.app = {
     try { localStorage.setItem('always_progress', JSON.stringify(this.progress)); } catch (e) {}
     if (this.mode === 'online') Net.sendCtl({ c: 'save', data: this.progress });
   },
-  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed, showFps: Perf.show, quality: Perf.qualityPref })); } catch (e) {} },
+  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, voiceVol: Audio.voiceVol, muted: Audio.muted, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed, spicy: Settings.spicy, showFps: Perf.show, quality: Perf.qualityPref })); } catch (e) {} },
   // ---------------- online ----------------
   hostOnline() { this.openRoom(false); },
   hostDirect() { this.openRoom(true); },
@@ -246,7 +262,7 @@ const app = window.app = {
     Net.on('sync', (m) => { if (Net.isHost) return; this.hostKey = m.k; const sc = this.scene; if (m.i !== undefined && sc instanceof CutScene && this.hostKey === this.descKey(this.desc) && sc.i < m.i) { let n = 0; while (sc.i < m.i && !sc.finished && n++ < 200) { if (sc.pendingChoice) sc.choose(0); sc.chars = 1e9; sc.advance(); } } });
     Net.on('ev2', (m) => { if (!Net.isHost) return; if (m.e === 'resync' && this.desc) { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, gp }); return; } if (m.e === 'swapchars') this.swapChars(); if (m.e === 'adv' && this.scene instanceof CutScene) this.cutAdvance(); if (m.e === 'skip' && this.scene instanceof CutScene) this.cutSkip(); if (m.e === 'choice' && this.scene instanceof CutScene && this.scene.i === m.i) { this.scene.choose(m.k); Net.send({ t: 'cutchoice', i: m.i, k: m.k }); } });
     for (const t of ['s', 'g', 'ev']) Net.on(t, (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
-    Net.on('mg', (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
+    Net.on('mg', (m) => { if (SkipHold.onNet(m)) return; if (Spicy.onNet(this, m)) return; if (this.scene && this.scene.onNet) this.scene.onNet(m); });
   },
   cutAdvance() { const sc = this.scene; sc.advance(); if (this.mode === 'online') Net.send({ t: 'cut', i: sc.i }); if (sc.finished) this.nextStep(); },
   cutChoose(k) { const sc = this.scene; if (!sc.pendingChoice || !sc.canPick()) return; if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'choice', i: sc.i, k }, true); return; } sc.choose(k); if (this.mode === 'online') Net.send({ t: 'cutchoice', i: sc.i, k }); },
@@ -262,6 +278,8 @@ const app = window.app = {
     if (this._inFrame) { this._queue(); return; }
     if (this.lastFrameAt && t - this.lastFrameAt < 4) { this._queue(); return; }
     this._inFrame = true; this.lastFrameAt = t;
+    Audio.setPauseDim(!!this.paused); // pause menu: music dips right down and returns where it was
+    if (Input.keyPressed && Input.keyPressed('KeyM')) { Audio.toggleMute(); this.saveSettings(); }
     try {
       if (!this._fromPump) Perf.tickRaf(t);
       const T0 = performance.now();
@@ -315,7 +333,8 @@ const app = window.app = {
       else if (taps.length || Input.keyPressed('Space', 'Enter', 'KeyZ', 'KeyX')) { if (this.mode === 'online' && !Net.isHost) Net.send({ t: 'ev2', e: 'adv' }); else this.cutAdvance(); }
     }
     if (this.toasts.length && sc.players) { const taps = Input.taps; for (let i = taps.length - 1; i >= 0; i--) if (taps[i].y > this.VH - 50 && taps[i].x > this.VW * 0.3 && taps[i].x < this.VW * 0.7) { this.toasts.shift(); taps.splice(i, 1); break; } }
-    Cinema.update(dt); sc.update(Cinema.scale(dt));
+    SkipHold.update(this, dt); // HOLD TO SKIP corner for minis (captures its own pointers before the mini reads input)
+    Cinema.update(dt); sc.update(Cinema.scale(dt)); Spicy.update(this, dt);
     if (sc.players) Input.consumeTaps();
     this.updateToasts(dt);
     if (this.shakeT > 0) { this.shakeT -= dt; this.shakeX = (Math.random() - 0.5) * this.shakeMag; this.shakeY = (Math.random() - 0.5) * this.shakeMag; } else this.shakeX = this.shakeY = 0;
@@ -354,7 +373,7 @@ const app = window.app = {
     const w = Math.min(300, VW - s.l - s.r - 120), x = Math.round(VW / 2 - w / 2), h = 34, y = this.scene && this.scene.players ? s.t + 32 : this.desc && this.desc.s === 'map' ? s.t + 4 : VH - h - 6; // on the map the bottom row is buttons
     const k = Math.min(1, t.t * 6, (t.dur - t.t) * 6); g.globalAlpha = k;
     g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = t.who === 'narr' ? '#2a1e3a' : '#fff6e0'; g.fillRect(x, y, w, h);
-    let tx = x + 5; if (t.who !== 'narr') { const def = HEROES[t.who] || NPCS[t.who]; const key = t.who + (t.mood || 'smile'); if (def) { const p = this.portraits[key] || (this.portraits[key] = portrait(def, t.mood || 'smile')); g.drawImage(p, x + 3, y + 3, 28, 28); tx = x + 35; drawText(g, def.name, tx, y + 3, '#8a4a2a'); } }
+    let tx = x + 5; if (t.who !== 'narr') { const def = HEROES[t.who] || NPCS[t.who]; const hero = !!HEROES[t.who], key = t.who + (t.mood || 'smile') + (hero ? 'g' + this.gray : ''); if (def) { const p = this.portraits[key] || (this.portraits[key] = portrait(hero ? { ...def, gray: this.gray } : def, t.mood || 'smile')); g.drawImage(p, x + 3, y + 3, 28, 28); tx = x + 35; drawText(g, def.name, tx, y + 3, '#8a4a2a'); } }
     const lines = wrapText(t.text, w - (tx - x) - 4); lines.slice(0, 3).forEach((ln, i) => drawText(g, ln, tx, y + (t.who === 'narr' ? 5 : 12) + i * 8, t.who === 'narr' ? '#fff1c8' : '#3a2a40'));
     g.globalAlpha = 1;
   },
@@ -362,8 +381,11 @@ const app = window.app = {
     const g = this.bg, sc = this.scene; if (!g || !sc) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
     const zoomed = sc.players ? Cinema.begin(g, this.VW, this.VH) : false; sc.draw(g); if (zoomed) g.setTransform(1, 0, 0, 1, 0, 0); // cutscenes push their own camera (dialogue stays put)
-    if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
+    if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe);
+    else SkipHold.draw(g, this); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
     if (sc.drawHUD) sc.drawHUD(g, this.VW, this.VH, this.safe);
+    Spicy.drawOverlay(g, this); // ch8 texts on the phone overlay (split minis)
+    if (sc.players && sc.esc && sc.esc.hard) SkipHold.draw(g, this); // the Over My Head chase: HOLD TO SKIP over the level HUD
     if (sc.players) this.drawControls(g);
     this.drawToast(g);
     this.drawKeepBanner(g);

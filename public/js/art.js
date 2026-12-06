@@ -308,8 +308,9 @@ export const BGS = {
   rooftop:  { sky: ['#14123a', '#2e2a6a', '#7a5aa0'], moon: true, stars: true, clouds: '#6a5a9a', layers: [['skylineLit', '#3a3068', 80, 0.1], ['skylineLit', '#262048', 110, 0.25], ['rooftops', '#1c1834', 140, 0.45]] },
   cloud9:   { sky: ['#a8d8ff', '#f0c8ff', '#ffe0f0'], sun: '#fffbe0', clouds: '#ffffff', layers: [['cloudbank', '#ffffff', 90, 0.1], ['cloudbank', '#f8e8ff', 120, 0.25], ['cloudbank', '#f0d8f8', 150, 0.45]], haze: true },
   munchies: { sky: ['#ff9a6a', '#ffc88a', '#fff0b0'], sun: '#fffbe0', clouds: '#fff6ee', layers: [['mountains', '#e0a08a', 80, 0.08], ['skyline', '#c0806a', 105, 0.2], ['palms', '#6a8a4a', 140, 0.45]] },
-  alley:    { sky: ['#0e0e24', '#22223e', '#3a2e50'], stars: true, clouds: '#2e2a48', layers: [['skylineLit', '#2a2640', 70, 0.1], ['skylineLit', '#1e1c30', 100, 0.25], ['fireescape', '#16141f', 130, 0.45]], rain: false },
-  docks:    { sky: ['#1a2040', '#2e3a6a', '#5a6aa0'], moon: true, stars: true, clouds: '#3e4a7a', layers: [['skyline', '#2a3050', 70, 0.08], ['cranes', '#1e2440', 100, 0.2], ['sea', '#2a4a7a', 150, 0.35]] },
+  alley:    { sky: ['#0e0e24', '#22223e', '#3a2e50'], stars: true, clouds: '#2e2a48', layers: [['skylineLit', '#2a2640', 70, 0.1], ['skylineLit', '#1e1c30', 100, 0.25], ['fireescape', '#16141f', 130, 0.45]], rain: true, siren: true },
+  rooftoprain: { sky: ['#0a1420', '#16283a', '#2a4050'], clouds: '#22344a', layers: [['skylineLit', '#1e2a3a', 80, 0.1], ['skylineLit', '#16202e', 110, 0.25], ['rooftops', '#10161f', 140, 0.45]], rain: true, siren: true }, // ch6 Night Watch: noir rain, siren wash
+  docks:    { sky: ['#1a2040', '#2e3a6a', '#5a6aa0'], moon: true, stars: true, clouds: '#3e4a7a', layers: [['skyline', '#2a3050', 70, 0.08], ['cranes', '#1e2440', 100, 0.2], ['sea', '#2a4a7a', 150, 0.35]], siren: true },
   quarry:   { sky: ['#8a6a7a', '#c08a7a', '#e8b08a'], sun: '#ffd8a8', clouds: '#e8c0b0', layers: [['cliffs', '#9a6a5a', 70, 0.1], ['cliffs', '#7a5048', 110, 0.25], ['rocks', '#5a3a38', 145, 0.45]] },
   cave:     { sky: ['#0e0c16', '#1a1626', '#241e34'], cave: true, layers: [['stalactites', '#2a2438', 0, 0.15], ['caverocks', '#1e1a2a', 120, 0.3], ['stalactites', '#16121e', 0, 0.45]], dark: true },
   climb:    { sky: ['#6a8ab8', '#a8b8d8', '#e0d8e8'], sun: '#fff8e0', clouds: '#f8f8ff', layers: [['cliffs', '#8a8aa8', 60, 0.1], ['cliffs', '#6a6a88', 100, 0.25], ['pines', '#4a5a6a', 135, 0.45]] },
@@ -339,6 +340,7 @@ export const BGS = {
   fallsdusk:{ sky: ['#4a4a98', '#e8888a', '#ffd08a'], sun: '#fff0b0', clouds: '#ffc0b0', layers: [['mountains', '#7a6a9a', 55, 0.05], ['falls', '#b8c8e0', 70, 0.1], ['sea', '#3a6a98', 128, 0.18], ['hills', '#4a6a58', 140, 0.3], ['trees', '#2e5a40', 150, 0.45]], mist: true },
   fallsnight:{ sky: ['#0c1028', '#1a2458', '#3a4a7a'], moon: true, stars: true, clouds: '#2a3060', layers: [['mountains', '#1e2448', 60, 0.05], ['falls', '#3a5068', 75, 0.1], ['sea', '#1a3a58', 132, 0.2], ['trees', '#101828', 150, 0.45]], mist: true },
   fallstunnel:{ sky: ['#0e1420', '#1a2838', '#2a4050'], cave: true, dark: true, layers: [['stalactites', '#2a3848', 0, 0.12], ['falls', '#8ab0c8', 40, 0.2], ['caverocks', '#1a242e', 120, 0.35], ['stalactites', '#12181e', 0, 0.5]], mist: true },
+  redwoods: { sky: ['#3e6a5a', '#8ab890', '#e8e0b0'], sun: '#fff4c8', clouds: '#d8e8c8', layers: [['redwoods', '#5a6a5a', 150, 0.08], ['redwoods', '#6a4a3a', 160, 0.22], ['redwoods', '#4a2e24', 170, 0.45]], haze: true, birds: true },
   valley:   { sky: ['#7ac0f0', '#bfe4f8', '#fff4d8'], sun: '#fffbe0', clouds: '#ffffff', layers: [['mountains', '#a8c0e0', 70, 0.06], ['sea', '#6ab0d8', 120, 0.12], ['hills', '#88c878', 120, 0.22], ['trees', '#5aa060', 145, 0.45]], birds: true },
 };
 const BW = 512;
@@ -363,6 +365,14 @@ function layerCanvas(type, col, baseY, H, seed) {
       for (let y = 0; y < h; y++) wrapRect(g, x + (y % 3 === 0 ? 1 : 0), baseY - 8 + y, w - (y % 5 === 0 ? 1 : 0), 1);
     }
     g.fillStyle = shade(col, 0.35); for (let x = 0; x < BW; x += 3) wrapRect(g, x, baseY - 10 - (x * 3) % 5, 2, 3);
+  } else if (type === 'redwoods') { // ch9 Redwood Giants: trunks that run off the top of the screen, bark grooves, fern floor
+    g.fillRect(0, baseY, BW, H);
+    let x = r.int(0, 20); while (x < BW) { const w = r.int(10, 20);
+      g.fillStyle = col; wrapRect(g, x, 0, w, baseY + 2); g.fillStyle = hi; wrapRect(g, x + 1, 0, 2, baseY);
+      g.fillStyle = lo; for (let k = 4; k < w - 2; k += r.int(3, 5)) wrapRect(g, x + k, 0, 1, baseY);
+      wrapRect(g, x - 2, baseY - 3, w + 4, 3); // root flare
+      x += w + r.int(14, 40); }
+    g.fillStyle = shade(col, 0.2); for (let i = 0; i < BW; i += 3) { const hh = 2 + ((i * 7) % 5); wrapRect(g, i, baseY - hh, 2, hh); } // ferns
   } else if (type === 'pines' || type === 'trees' || type === 'palms') {
     g.fillRect(0, baseY, BW, H);
     let x = 0; while (x < BW) {

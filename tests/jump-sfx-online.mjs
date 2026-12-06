@@ -1,0 +1,28 @@
+// Jump SFX in co-op (Jim t157u): on two phones, each phone hears its own jump at full level and the partner's jump softer.
+import { webkit } from 'playwright';
+const url = process.argv[2] || 'http://127.0.0.1:8787/';
+const b = await webkit.launch(); const errs = [];
+const mk = async (name, vp) => { const c = await b.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); const p = await c.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message)); return p; };
+const host = await mk('host', { width: 956, height: 440 }), guest = await mk('guest', { width: 852, height: 393 });
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+await host.goto(url); await host.waitForFunction(() => window.app && app.scene);
+await host.evaluate(() => { localStorage.removeItem('sbs_room'); localStorage.removeItem('always_progress'); app.hostOnline(); });
+await host.waitForFunction(() => app.Net.code, null, { timeout: 8000 }); const code = await host.evaluate(() => app.Net.code);
+await guest.goto(url + '?room=' + code); await host.waitForFunction(() => app.Net.peer, null, { timeout: 10000 });
+const spy = () => import('./js/audio.js').then(({ Audio }) => { window.__calls = []; const o = Audio.sfx.bind(Audio); Audio.sfx = (n, pi, v, pan) => { if (/^(jump|jump2|land)$/.test(n)) __calls.push([n, v === undefined ? 0.9 : v]); return o(n, pi, v, pan); }; });
+await host.evaluate(spy); await guest.evaluate(spy);
+await host.evaluate(() => app.startStep(0, 2)); await guest.waitForFunction(() => app.scene && app.scene.L && app.scene.players, null, { timeout: 10000 }); await host.waitForTimeout(2500);
+const jump = async (pg) => { for (let i = 0; i < 3; i++) { await pg.evaluate(() => { app.Input.keys.add('Space'); app.Input.pressedKeys.add('Space'); }); await pg.waitForTimeout(90); await pg.evaluate(() => app.Input.keys.delete('Space')); await pg.waitForTimeout(700); } };
+await host.evaluate(() => __calls.length = 0); await guest.evaluate(() => __calls.length = 0);
+await guest.bringToFront(); await jump(guest); await host.waitForTimeout(500);
+const h1 = await host.evaluate(() => __calls.slice()), g1 = await guest.evaluate(() => __calls.slice());
+console.log('  guest jumps -> guest heard', JSON.stringify(g1), '| host heard', JSON.stringify(h1));
+ok(g1.some(([n, v]) => /jump/.test(n) && v >= 0.85), 'the jumping phone hears its own jump at full level');
+ok(h1.some(([n, v]) => /jump/.test(n) && v < 0.6) && !h1.some(([n, v]) => /jump/.test(n) && v > 0.6), "the partner's phone hears it softer (vol " + (h1.find(([n]) => /jump/.test(n)) || [0, '-'])[1] + ')');
+await host.evaluate(() => __calls.length = 0); await guest.evaluate(() => __calls.length = 0);
+await host.bringToFront(); await jump(host); await guest.waitForTimeout(500);
+const h2 = await host.evaluate(() => __calls.slice()), g2 = await guest.evaluate(() => __calls.slice());
+console.log('  host jumps -> host heard', JSON.stringify(h2), '| guest heard', JSON.stringify(g2));
+ok(h2.some(([n, v]) => /jump/.test(n) && v >= 0.85) && g2.some(([n, v]) => /jump/.test(n) && v < 0.6), 'and the other way round');
+ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
+console.log(fails ? 'FAILURES: ' + fails : 'ALL PASS'); await b.close(); process.exit(fails ? 1 : 0);

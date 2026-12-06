@@ -330,42 +330,112 @@ class Weight extends Boss {
     g.globalAlpha = 1;
   }
 }
-// 5) The Storm: telegraphed lightning columns and gusts. When it dips low, stomp its eye from the high ledges.
+// 5) The Storm, THE DISTANCE BETWEEN US (ch8, Jim's call: it closes the split screen). It opens as a true split screen:
+//    a wall of storm down the middle, James on his half, Sarah on hers, each under their own half of the cloud. You fight
+//    alone: lightning marks follow YOU, your half of the cloud dips on its own clock (phase 1) or when you lure a strike
+//    onto YOUR rod (phase 2). Downed? Nobody can reach you, so you get yourself back up. When the last phase hits, the
+//    wall collapses (slow-mo, white flash, the two clouds slam into one) and the screen becomes one: ONE SKY. Together
+//    now: marks on both of you, both rods must be charged to drag the eye down. Slow-mo kill as every boss.
 class Storm extends Boss {
-  constructor(sc) { super('storm', sc, 8); this.x = this.W / 2; this.y = 90; this.firstState = 'drift'; this.strikes = []; this.rods = [0.2, 0.8].map(k => ({ x: Math.round(this.W * k), ch: 0 })); this.arc = 0; }
+  constructor(sc) {
+    super('storm', sc, 11); this.x = this.W / 2; this.y = 90; this.firstState = 'drift'; this.strikes = []; this.rods = [0.2, 0.8].map(k => ({ x: Math.round(this.W * k), ch: 0 })); this.arc = 0;
+    this.split = true; this.mergeT = -1; this.wallX = this.W / 2;
+    this.c = [0, 1].map(i => ({ x: this.W * (0.25 + i * 0.5), y: 88, st: 'drift', t: i * 1.3, tx: 0, ty: 0 }));
+    for (const p of sc.players) if (this.sideOf(p) === 1) { p.x = p.rx = this.W - 4 * 16 - (p.slot ? 0 : 14); p.safe = { x: p.x, y: p.y }; p.face = -1; }
+  }
+  sideOf(p) { return p && p.char === 'sarah' ? 1 : 0; }
+  // the camera split: k 0 = two halves, 1 = one screen; crack builds as the wall weakens
+  splitView() { if (this.mergeT < 0) return this.split ? { k: 0, crack: this.phase() >= 1 ? 0.5 : 0 } : null; const k = clamp((this.mergeT - 0.7) / 0.9, 0, 1); return k >= 1 ? null : { k, crack: 1 + this.mergeT * 2 }; }
+  clampPlayer(p) { if (!this.split) return; const side = this.sideOf(p), m = 7; if (side === 0 && p.x > this.wallX - m) { p.x = this.wallX - m; if (p.vx > 0) p.vx = 0; } if (side === 1 && p.x < this.wallX + m) { p.x = this.wallX + m; if (p.vx < 0) p.vx = 0; } }
+  onRespawn() { for (const p of this.sc.players) if (this.split && this.sideOf(p) === 1) { p.x = p.rx = this.W - 64 - (p.slot ? 0 : 14); p.safe = { x: p.x, y: p.y }; } }
+  aiGoal(p) { if (!this.split) return null; const side = this.sideOf(p), lo = side ? this.W / 2 + 14 : 14, hi = side ? this.W - 14 : this.W / 2 - 14;
+    const mark = this.strikes.find(s => s.side === side && s.t < 0.95 && Math.abs(s.x - p.x) < 22); if (mark) return clamp(p.x + (p.x < mark.x ? -46 : 46), lo, hi); // dodge
+    const c = this.c[side]; return clamp(c.st === 'dip' ? c.x : lo + (hi - lo) / 2 + Math.sin(this.t * 0.5 + side) * (hi - lo) * 0.3, lo, hi); }
+  playerOn(side) { return this.sc.players.find(p => this.sideOf(p) === side && p.state === 'ok') || null; }
   think(dt) {
     const ph = this.phase();
     for (const s of this.strikes) s.t += dt; this.strikes = this.strikes.filter(s => s.t < 1.3);
+    // THE WALL FALLS: the last phase begins
+    if (this.split && ph >= 2 && this.mergeT < 0) { this.mergeT = 0; this.rods.forEach(r => r.ch = 0); this.st = 'merge'; this.t = 0; this.strikes = []; this.sc.wind = 0; Audio.sfx('thunder'); Audio.sfx('roar'); this.sc.app.shake(8); this.sc.flash = 0.35;
+      Cinema.beat({ push: 0.07, fx: 0.5, fy: 0.45, slow: 0.4, slowSec: 1.2, swell: 1.4, hold: 2.2 });
+      this.sc.app.toast([{ who: 'narr', text: 'The wall between them came down. Same storm. One sky.' }], true); }
+    if (this.mergeT >= 0 && this.st === 'merge') {
+      this.mergeT += dt; const k = clamp(this.mergeT / 1.6, 0, 1);
+      for (const c of this.c) { c.x += (this.W / 2 - c.x) * Math.min(1, dt * 3); c.y += (84 - c.y) * Math.min(1, dt * 3); }
+      if (this.mergeT > 0.9 && this.split) { this.split = false; Audio.sfx('thunder'); this.sc.flash = 0.3; this.sc.fx.burst('lightning', this.W / 2, this.floor); }
+      this.x = this.W / 2; this.y = 84;
+      if (k >= 1 && this.mergeT > 2.4) { this.st = 'drift'; this.t = 0; this.sc.app.toast([['sarah', 'Hi.'], ['james', 'Hi. Rods. Both of them. Together this time.']], true); }
+      return;
+    }
+    if (this.split) return this.thinkSplit(dt, ph);
+    // ONE SKY (together): the classic storm, marks on both of you, both rods to drag it down
     if (this.st === 'drift') {
       this.x = this.W / 2 + Math.sin(this.t * 0.7) * this.W * 0.35; this.y = 90 + Math.sin(this.t * 1.7) * 6;
-      if (this.t % (1.3 - ph * 0.22) < dt) { const tg = this.target(); this.strikes.push({ x: Math.round(tg.rx + (Math.random() - 0.5) * 40), t: 0 }); if (ph >= 2) { const o = this.sc.players.find(p => p !== tg && p.state === 'ok'); this.strikes.push({ x: Math.round((o || tg).rx + (Math.random() - 0.5) * 60), t: -0.25 }); } }
-      this.sc.wind = Math.sin(this.t * 0.8) * (30 + ph * 15);
-      if (this.t > (ph ? 9 : 7)) { this.st = 'dip'; this.t = 0; this.sc.wind = 0; }
+      if (this.t % 0.9 < dt) { const tg = this.target(); this.strikes.push({ x: Math.round(tg.rx + (Math.random() - 0.5) * 40), t: 0 }); const o = this.sc.players.find(p => p !== tg && p.state === 'ok'); if (o) this.strikes.push({ x: Math.round(o.rx + (Math.random() - 0.5) * 60), t: -0.25 }); }
+      this.sc.wind = Math.sin(this.t * 0.8) * 45;
+      if (this.t > 11) { this.st = 'dip'; this.t = 0; this.sc.wind = 0; }
     } else if (this.st === 'dip') { this.y = Math.min(122, this.y + 80 * dt); if (this.t > 4.5) { this.st = 'drift'; this.t = 0; } }
-    // THE RODS (phase 2+): a mark near a rod gets pulled onto it and charges it; two charged rods arc and drag the storm down
-    if (ph >= 1) for (const s of this.strikes) if (s.t > 0 && s.t < 0.5 && !s.rod) { const r = this.rods.find(r => Math.abs(r.x - s.x) < 30); if (r) { s.x = r.x; s.rod = 1; } }
-    for (const s of this.strikes) if (s.t > 0.9 && !s.boom) { s.boom = true; Audio.sfx('thunder'); this.sc.flash = 0.12; this.sc.fx.burst('lightning', s.x, this.floor); const r = s.rod && this.rods.find(r => r.x === s.x); if (r && !r.ch) { r.ch = 1; Audio.sfx('zap'); } }
-    if (this.arc > 0) this.arc -= dt;
-    if (this.rods.every(r => r.ch) && this.st === 'drift') { this.rods.forEach(r => r.ch = 0); this.arc = 0.8; this.st = 'dip'; this.t = -0.6; this.sc.wind = 0; Audio.sfx('thunder'); this.sc.app.shake(6); this.sc.app.toast([['james', 'The rods dragged it down! NOW!']], true); }
+    for (const s of this.strikes) if (s.t > 0 && s.t < 0.5 && !s.rod) { const r = this.rods.find(r => Math.abs(r.x - s.x) < 30); if (r) { s.x = r.x; s.rod = 1; } }
+    this.boom();
+    if (this.rods.every(r => r.ch) && this.st === 'drift') { this.rods.forEach(r => r.ch = 0); this.arc = 0.8; this.st = 'dip'; this.t = -0.6; this.sc.wind = 0; Audio.sfx('thunder'); this.sc.app.shake(6); this.sc.app.toast([['james', 'Both rods! It\'s coming down! NOW!']], true); }
+    this.c.forEach(c => { c.x = this.x; c.y = this.y; c.st = this.st; });
   }
-  onHit() { if ((this.max - this.hp) % 3 === 0) { this.st = 'drift'; this.t = 0; } }
-  vulnerable() { return this.st === 'dip'; }
-  hurtboxes() { const hb = this.strikes.filter(s => s.t > 0.9 && s.t < 1.2).map(s => [s.x - 6, 0, 12, this.floor + 4]); if (this.st !== 'dip') hb.push([this.x - 28, this.y - 14, 56, 24]); return hb; }
-  weakpoints() { return this.st === 'dip' ? [[this.x - 30, this.y - 20, 60, 22, 'eye', 'any']] : []; }
-  extra() { return { s: this.strikes.map(s => [s.x, +s.t.toFixed(2)]), w: Math.round(this.sc.wind), r: this.rods.map(r => r.ch), a: +this.arc.toFixed(2) }; }
-  unextra(b) { this.strikes = b.s.map(([x, t]) => ({ x, t, boom: t > 0.9 })); this.sc.wind = b.w; (b.r || []).forEach((c, i) => this.rods[i].ch = c); this.arc = b.a || 0; }
+  // THE DISTANCE / THE RODS (alone): each half of the cloud hunts its own player on its own half
+  thinkSplit(dt, ph) {
+    this.c.forEach((c, i) => {
+      c.t += dt; const lo = i ? this.W / 2 : 0, cx0 = lo + this.W / 4, me = this.playerOn(i);
+      if (c.st === 'drift') {
+        c.x = cx0 + Math.sin(c.t * 0.8 + i * 1.7) * this.W * 0.14; c.y = 88 + Math.sin(c.t * 1.7 + i) * 5;
+        if (me && c.t % (1.35 - ph * 0.2) < dt) this.strikes.push({ x: Math.round(clamp(me.rx + (Math.random() - 0.5) * 40, lo + 10, lo + this.W / 2 - 10)), t: 0, side: i });
+        if (ph === 0 && c.t > 6.5 + i * 0.8) { c.st = 'dip'; c.t = 0; Audio.sfx('wind'); }
+        // THE RODS: the rod on your half charges when a mark lands on it, and your half of the cloud comes down
+        if (ph >= 1 && this.rods[i].ch) { this.rods[i].ch = 0; c.st = 'dip'; c.t = -0.4; c.arc = 0.8; Audio.sfx('thunder'); this.sc.app.shake(4); }
+        if (ph >= 1 && c.t > 14) { c.st = 'dip'; c.t = 0; } // never stuck: it dips on its own eventually
+      } else if (c.st === 'dip') { c.y = Math.min(122, c.y + 80 * dt); if (c.t > 4.2) { c.st = 'drift'; c.t = 0; } }
+      if (c.arc > 0) c.arc -= dt;
+    });
+    if (ph >= 1) for (const s of this.strikes) if (s.t > 0 && s.t < 0.5 && !s.rod) { const r = this.rods[s.side]; if (r && Math.abs(r.x - s.x) < 30) { s.x = r.x; s.rod = 1; } }
+    this.sc.wind = Math.sin(this.t * 0.8) * (25 + ph * 10);
+    this.boom();
+    this.x = (this.c[0].x + this.c[1].x) / 2; this.y = Math.min(this.c[0].y, this.c[1].y); this.st = this.c.some(c => c.st === 'dip') ? 'splitdip' : 'drift';
+  }
+  boom() { for (const s of this.strikes) if (s.t > 0.9 && !s.boom) { s.boom = true; Audio.sfx('thunder'); this.sc.flash = 0.1; this.sc.fx.burst('lightning', s.x, this.floor); const r = s.rod && this.rods.find(r => r.x === s.x); if (r && !r.ch) { r.ch = 1; Audio.sfx('zap'); } } if (this.arc > 0) this.arc -= 1 / 60; }
+  update(dt, host) { super.update(dt, host); if (!host) { if (this.mergeT >= 0) this.mergeT += dt; for (const s of this.strikes) s.t += dt; this.smooth(dt); for (const c of this.c) if (c.tx) { c.x += (c.tx - c.x) * Math.min(1, dt * 12); c.y += (c.ty - c.y) * Math.min(1, dt * 12); } } }
+  onHit(part) {
+    if (this.split) { const i = part === 'eye1' ? 1 : 0, c = this.c[i]; c.hits = (c.hits || 0) + 1; if (c.hits % 2 === 0) { c.st = 'drift'; c.t = 0; } return; }
+    if ((this.max - this.hp) % 3 === 0) { this.st = 'drift'; this.t = 0; }
+  }
+  vulnerable(part) { if (this.st === 'merge') return false; if (this.split) { const c = this.c[part === 'eye1' ? 1 : 0]; return c.st === 'dip'; } return this.st === 'dip'; }
+  hurtboxes() { const hb = this.strikes.filter(s => s.t > 0.9 && s.t < 1.2).map(s => [s.x - 6, 0, 12, this.floor + 4]);
+    if (this.split) { for (const c of this.c) if (c.st !== 'dip') hb.push([c.x - 20, c.y - 12, 40, 20]); } else if (this.st !== 'dip' && this.st !== 'merge') hb.push([this.x - 28, this.y - 14, 56, 24]); return hb; }
+  weakpoints() { if (this.split) return this.c.map((c, i) => c.st === 'dip' ? [c.x - 24, c.y - 18, 48, 20, 'eye' + i, 'any'] : null).filter(Boolean); return this.st === 'dip' ? [[this.x - 30, this.y - 20, 60, 22, 'eye', 'any']] : []; }
+  // solo partner / gun aim: only at the cloud on that player's half while the wall stands
+  aimFor(slot) { if (!this.split) return null; const p = this.sc.players[slot]; const side = this.sideOf(p); return this.weakpoints().filter(w => w[4] === 'eye' + side); }
+  extra() { return { s: this.strikes.map(s => [s.x, +s.t.toFixed(2)]), w: Math.round(this.sc.wind), r: this.rods.map(r => r.ch), a: +this.arc.toFixed(2), sp: this.split ? 1 : 0, mt: +this.mergeT.toFixed(2), c: this.c.map(c => [Math.round(c.x), Math.round(c.y), c.st === 'dip' ? 1 : 0, +(c.arc || 0).toFixed(2)]) }; }
+  unextra(b) { this.strikes = b.s.map(([x, t]) => ({ x, t, boom: t > 0.9 })); this.sc.wind = b.w; (b.r || []).forEach((c, i) => this.rods[i].ch = c); this.arc = b.a || 0;
+    const was = this.split; this.split = !!b.sp; if (b.mt >= 0 && this.mergeT < 0) { Cinema.beat({ push: 0.07, fx: 0.5, fy: 0.45, slow: 0.4, slowSec: 1.2, swell: 1.4, hold: 2.2 }); Audio.sfx('thunder'); this.sc.flash = 0.35; } this.mergeT = b.mt == null ? -1 : b.mt; if (was && !this.split) this.sc.flash = 0.3;
+    (b.c || []).forEach((q, i) => { const c = this.c[i]; c.tx = q[0]; c.ty = q[1]; c.st = q[2] ? 'dip' : 'drift'; c.arc = q[3]; if (Math.abs(c.x - q[0]) > 60) { c.x = q[0]; c.y = q[1]; } }); }
+  drawCloud(g, x, y, sc, fl, t, dip) {
+    const c = fl ? '#ffffff' : '#4a4e68', c2 = '#6a6e88', n = sc < 1 ? 5 : 7, s = Math.round(18 * sc);
+    for (let i = 0; i < n; i++) { const ox = (i - (n - 1) / 2) * Math.round(10 * sc), oy = Math.sin(t * 2 + i) * 3; px(g, i % 2 ? c : c2, x + ox - s / 2, y - 14 + oy, s, s); }
+    const w = Math.round(68 * sc); px(g, c, x - w / 2, y - 6, w, 14); px(g, '#2a2e40', x - w / 2 + 4, y + 6, w - 8, 3);
+    px(g, '#fff6e0', x - 8, y - 6, 16, 8); px(g, dip ? '#ff5a6a' : '#4a7ad0', x - 3, y - 5, 6, 6); px(g, '#1a1220', x - 1, y - 3, 2, 2);
+    if (dip) { const a = 0.4 + Math.sin(t * 10) * 0.25; g.globalAlpha *= a; px(g, '#ffd75e', x - 12, y - 9, 24, 1); px(g, '#ffd75e', x - 12, y + 3, 24, 1); g.globalAlpha /= a; }
+  }
   draw(g, cx, cy) {
-    this.smooth(1 / 60); this.hint = this.st === 'dip' ? 'It dipped low! Stomp the eye!' : this.phase() >= 1 ? 'Lure the lightning onto BOTH rods!' : 'Watch the lightning marks!';
-    { const fy = this.floor - cy; for (const r of this.rods) { const x = Math.round(r.x - cx), live = this.phase() >= 1; px(g, '#1a1220', x - 5, fy - 4, 10, 4); px(g, '#5a5e70', x - 1, fy - 42, 3, 40); px(g, '#8a8ea8', x - 1, fy - 42, 1, 40); px(g, live ? '#c8a050' : '#5a5e70', x - 3, fy - 46, 7, 4); if (r.ch) { const f = Math.floor(this.t * 14) % 2; px(g, f ? '#ffffe0' : '#7ae0ff', x - 4, fy - 48, 9, 7); g.globalAlpha = 0.3; px(g, '#7ae0ff', x - 9, fy - 52, 19, 16); g.globalAlpha = 1; } }
-      if (this.arc > 0) { g.lineCap = 'square'; for (const [lw, col] of [[3, 'rgba(122,224,255,0.45)'], [1, '#ffffe0']]) { g.strokeStyle = col; g.lineWidth = lw; for (const r of this.rods) { const x0 = r.x - cx + 0.5, y0 = fy - 46, tx = this.x - cx, ty = this.y - cy; g.beginPath(); g.moveTo(x0, y0); for (let i = 1; i <= 9; i++) { const q = i / 9, j = i < 9 ? (Math.sin(this.t * 60 + i * 7 + r.x) * 6) : 0; g.lineTo(Math.round(x0 + (tx - x0) * q + j) + 0.5, Math.round(y0 + (ty - y0) * q + j * 0.4) + 0.5); } g.stroke(); } } g.lineWidth = 1; } }
-    if (!this.sc.host) for (const s of this.strikes) s.t += 1 / 60;
-    for (const s of this.strikes) { const sx = s.x - cx; if (s.t < 0.9) { if (Math.floor(s.t * 12) % 2) { px(g, '#ffff80', sx - 6, this.floor - cy - 2, 12, 2); px(g, '#ffff80', sx - 1, this.floor - cy - 8, 2, 4); } } else if (s.t < 1.2) { let yy = this.y - cy; let xx = sx; g.fillStyle = '#ffffe0'; while (yy < this.floor - cy) { const nx = xx + (Math.random() - 0.5) * 8; g.fillRect(Math.round(Math.min(xx, nx)), Math.round(yy), Math.max(2, Math.abs(nx - xx)), 6); xx = nx; yy += 6; } } }
-    const x = this.x - cx, y = this.y - cy; if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
-    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2; const c = fl ? '#ffffff' : '#4a4e68', c2 = '#6a6e88';
-    for (let i = 0; i < 7; i++) { const ox = (i - 3) * 10, oy = Math.sin(this.t * 2 + i) * 3; px(g, i % 2 ? c : c2, x + ox - 9, y - 14 + oy, 18, 18); }
-    px(g, c, x - 34, y - 6, 68, 14); px(g, '#2a2e40', x - 30, y + 6, 60, 3);
-    px(g, '#fff6e0', x - 8, y - 6, 16, 8); px(g, '#4a7ad0', x - 3, y - 5, 6, 6); px(g, '#1a1220', x - 1, y - 3, 2, 2);
-    if (this.st !== 'dip' && Math.random() < 0.2) this.sc.fx.add(this.x + (Math.random() - 0.5) * 60, this.y + 8, 0, 120, 0.4, '#a8b8d8', 1);
+    const ph = this.phase();
+    this.hint = this.st === 'merge' ? '' : this.split ? (this.c.some((c, i) => c.st === 'dip') ? 'Your half dipped low! Hit the eye!' : ph >= 1 ? 'Lure the lightning onto YOUR rod!' : 'Alone on your half. Dodge the marks!') : this.st === 'dip' ? 'It dipped low! Hit the eye - together!' : 'Lure the lightning onto BOTH rods!';
+    { const fy = this.floor - cy; for (const r of this.rods) { const x = Math.round(r.x - cx), live = ph >= 1; px(g, '#1a1220', x - 5, fy - 4, 10, 4); px(g, '#5a5e70', x - 1, fy - 42, 3, 40); px(g, '#8a8ea8', x - 1, fy - 42, 1, 40); px(g, live ? '#c8a050' : '#5a5e70', x - 3, fy - 46, 7, 4); if (r.ch) { const f = Math.floor(this.t * 14) % 2; px(g, f ? '#ffffe0' : '#7ae0ff', x - 4, fy - 48, 9, 7); g.globalAlpha = 0.3; px(g, '#7ae0ff', x - 9, fy - 52, 19, 16); g.globalAlpha = 1; } }
+      const arcs = this.split ? this.c.map((c, i) => c.arc > 0 ? [this.rods[i], c] : null).filter(Boolean) : this.arc > 0 ? this.rods.map(r => [r, this]) : [];
+      if (arcs.length) { g.lineCap = 'square'; for (const [lw, col] of [[3, 'rgba(122,224,255,0.45)'], [1, '#ffffe0']]) { g.strokeStyle = col; g.lineWidth = lw; for (const [r, tg] of arcs) { const x0 = r.x - cx + 0.5, y0 = fy - 46, tx = tg.x - cx, ty = tg.y - cy; g.beginPath(); g.moveTo(x0, y0); for (let i = 1; i <= 9; i++) { const q = i / 9, j = i < 9 ? (Math.sin(this.t * 60 + i * 7 + r.x) * 6) : 0; g.lineTo(Math.round(x0 + (tx - x0) * q + j) + 0.5, Math.round(y0 + (ty - y0) * q + j * 0.4) + 0.5); } g.stroke(); } } g.lineWidth = 1; } }
+    // the wall of storm down the middle (world space: the seam each half's camera stops at)
+    if (this.split || (this.mergeT >= 0 && this.mergeT < 1.6)) { const wx = Math.round(this.wallX - cx), a = this.split ? 0.55 : Math.max(0, 1 - this.mergeT); g.globalAlpha = a * 0.5; px(g, '#2a3050', wx - 6, 0, 12, this.floor - cy); g.globalAlpha = a; for (let y = 0; y < this.floor - cy; y += 5) { const j = Math.round(Math.sin(y * 0.4 + this.t * 11) * 2); px(g, (Math.floor(this.t * 10 + y) % 4) ? '#9ab8e8' : '#ffffe0', wx - 1 + j, y, 2, 5); } g.globalAlpha = 1; }
+    for (const s of this.strikes) { const sx = s.x - cx; const top = (this.split && s.side != null ? this.c[s.side].y : this.y) - cy; if (s.t < 0.9) { if (Math.floor(s.t * 12) % 2) { px(g, '#ffff80', sx - 6, this.floor - cy - 2, 12, 2); px(g, '#ffff80', sx - 1, this.floor - cy - 8, 2, 4); } } else if (s.t < 1.2) { let yy = top; let xx = sx; g.fillStyle = '#ffffe0'; while (yy < this.floor - cy) { const nx = xx + (Math.sin(yy * 1.3 + s.x) * 4); g.fillRect(Math.round(Math.min(xx, nx)), Math.round(yy), Math.max(2, Math.abs(nx - xx)), 6); xx = nx; yy += 6; } } }
+    if (this.dead) g.globalAlpha = Math.max(0, 1 - this.t / 2);
+    const fl = this.flash > 0 && Math.floor(this.t * 30) % 2;
+    if (this.split || (this.st === 'merge' && this.mergeT < 1.6)) this.c.forEach((c, i) => this.drawCloud(g, Math.round(c.x - cx), Math.round(c.y - cy), 0.72, fl, this.t + i, c.st === 'dip'));
+    else this.drawCloud(g, Math.round(this.x - cx), Math.round(this.y - cy), 1, fl, this.t, this.st === 'dip');
+    if (!this.sc._dup && this.st !== 'dip' && this.st !== 'splitdip' && Math.random() < 0.2) this.sc.fx.add(this.x + (Math.random() - 0.5) * 60, this.y + 8, 0, 120, 0.4, '#a8b8d8', 1);
     g.globalAlpha = 1;
   }
 }

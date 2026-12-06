@@ -1,5 +1,7 @@
 // Platformer scene: levels, boss arenas and secret rooms. Host simulates the world; each phone simulates its own hero.
 import { rollBark } from './barks.js';
+import { Spicy, SPANK_REACT, BUMP_REACT, speech } from './spicy.js';
+import { Settings } from './ui.js';
 import { jamesCapSet, CAP_LINES, CAP_SORRY, HAIR_TIES } from './caps.js';
 import { buildLevel, buildArena, LH } from './levelgen.js';
 // [soft-light color, alpha, optional screen haze color, haze alpha] per chapter index
@@ -61,7 +63,7 @@ export class LevelScene {
     this.guns = this.boss && this.boss.id !== 'david' ? new BossGuns(this) : null; // A: real boss guns (David stays gun-free: that fight is Sarah's punches)
     this.title = cfg.name || (this.boss && this.boss.name) || ''; this.titleT = 5;
     { const na = L.artifacts.length, nk = L.keeps.length, bits = []; if (na) bits.push(na + ' artifact'); if (nk) bits.push(nk + ' keepsake' + (nk > 1 ? 's' : ''));
-      this.goal = this.boss ? 'Goal: hit the glowing weak spots - together' : cfg.hub ? 'Explore! Find ' + nk + ' keepsakes, then walk right' : this.kind === 'secret' ? 'Goal: grab the hidden artifact' : this.kind === 'challenge' ? 'Challenge: reach the flag, grab the artifact' : 'Goal: reach the flag together'; this.goal2 = !this.boss && !cfg.hub && this.kind === 'level' && bits.length ? bits.join(' + ') + ' hidden' : ''; }
+      this.goal = cfg.escape ? 'Goal: ONE perfect run. Any slip, both restart' : this.boss ? 'Goal: hit the glowing weak spots - together' : cfg.hub ? 'Explore! Find ' + nk + ' keepsakes, then walk right' : this.kind === 'secret' ? 'Goal: grab the hidden artifact' : this.kind === 'challenge' ? 'Challenge: reach the flag, grab the artifact' : 'Goal: reach the flag together'; this.goal2 = !this.boss && !cfg.hub && this.kind === 'level' && bits.length ? bits.join(' + ') + ' hidden' : ''; }
     this.idleT = 0;
     this.netAcc = 0; this.snapVer = 0; this.gcVer = 0;
     this.stats = { gems: 0, revives: 0, falls: 0, capKnocks: 0, capSaves: 0, capFlips: 0 };
@@ -146,6 +148,7 @@ export class LevelScene {
         p.vx = 0;
       }
     }
+    if (this.boss && this.boss.clampPlayer) this.boss.clampPlayer(p); // ch8 storm: each fights their own half until the wall falls
   }
   landOn(p, prevBot) {
     // returns surface y if landing this frame
@@ -194,7 +197,7 @@ export class LevelScene {
       if (inp.jp && !(this.kit.parcels.length && this.kit.heavy(p))) p.jbuf = 0.12; else p.jbuf -= dt; // can't jump holding a heavy parcel
       if (p.jbuf > 0 && inp.d && ground && p.groundWhat === 'plank') { p.drop = 0.25; p.jbuf = 0; p.onGround = false; }
       else if (p.jbuf > 0 && p.coyote > 0) {
-        p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; Audio.sfx(p.slot ? 'jump2' : 'jump'); this.fx.burst('dust', p.x, p.y);
+        p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; Audio.sfx(p.slot ? 'jump2' : 'jump', 1, this.app.mode === 'online' || p.slot === 0 ? 0.9 : 0.5); this.fx.burst('dust', p.x, p.y); // solo: the AI partner's jump sits softer than yours
         if (p.standOn && p.standOn.partner) p.vy -= 20;
       }
       if (p.jumpHeld && !inp.j && p.vy < -120) { p.vy *= 0.5; p.jumpHeld = false; }
@@ -214,7 +217,7 @@ export class LevelScene {
     if (p.vy >= 0) {
       const s = this.landOn(p, prevBot);
       if (s) {
-        if (!ground && p.vy > 200) { this.fx.burst('land', p.x, s.y); Audio.sfx('land'); p.landed = 0.12; }
+        if (!ground && p.vy > 200) { this.fx.burst('land', p.x, s.y); Audio.sfx('land', 1, this.app.mode === 'online' || p.slot === 0 ? 0.9 : 0.5); p.landed = 0.12; }
         if (!ground && typeof s.what === 'object' && s.what.partner) this.headLanding(p, s.what.partner, p.vy);
         p.y = s.y; p.vy = 0; p.onGround = true; p.groundWhat = typeof s.what === 'string' ? s.what : 'obj'; p.standOn = typeof s.what === 'object' ? s.what : null;
         if (s.what === 'solid' && !p.climb) { const tx = Math.floor(p.x / T); const ty = Math.floor(s.y / T); if (!this.crumbleAt(tx, ty) && this.solidTile(tx - 1, ty) && this.solidTile(tx + 1, ty)) p.safe = { x: p.x, y: p.y }; }
@@ -270,7 +273,7 @@ export class LevelScene {
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
     const sp = d > 200 ? 140 : 45;
     p.vx = dx / d * sp + ((inp.r ? 1 : 0) - (inp.l ? 1 : 0)) * 40; p.vy = dy / d * sp + Math.sin(this.t * 3) * 10 + ((inp.d ? 1 : 0) - (inp.u ? 1 : 0)) * 40;
-    p.x += p.vx * dt; p.y += p.vy * dt; p.y = Math.min(p.y, this.L.H * T - 20);
+    p.x += p.vx * dt; p.y += p.vy * dt; p.y = Math.min(p.y, this.L.H * T - 20); if (this.boss && this.boss.clampPlayer) this.boss.clampPlayer(p);
     p.rx = p.x; p.ry = p.y;
   }
   // ---- James and his cap ----
@@ -319,7 +322,7 @@ export class LevelScene {
   drawCap(g, p, cx, cy) {
     if (!(p.char === 'james' && this.capOK)) return;
     if (p.cap === 0) { if (p.wink > 0) { const x = Math.round(p.rx - cx) + p.face * 5, y = Math.round(p.ry - cy) - 21 - Math.round((0.7 - p.wink) * 6); g.fillStyle = '#ffffff'; g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1); g.globalAlpha = 0.6; g.fillRect(x - 1, y - 1, 3, 3); g.globalAlpha = 1; } return; }
-    const S = jamesCapSet(p.skin || 0, this.app.oldAt && this.app.oldAt(this.opts.ci) ? 2 : 0); const fr = S.idle[0][0];
+    const S = jamesCapSet(p.skin || 0, this.app.gray > 0 ? this.app.gray : 0); const fr = S.idle[0][0];
     const x = Math.round(p.cx - cx), y = Math.round(p.cy - cy);
     g.save(); g.translate(x, y); if (p.cap === 1) g.rotate(this.t * 18 * Math.sign(p.cvx || 1)); else if (p.cvy) g.rotate(this.t * 9);
     g.drawImage(fr, 3, 0, 14, 6, -7, -3, 14, 6); g.restore();
@@ -348,6 +351,7 @@ export class LevelScene {
   hurt(p, dmg, kx) {
     if (this.road && this.road.rest > 0) return; // nobody gets hurt in the hammock
     if (p.inv > 0 || p.state !== 'ok') return;
+    if (this.esc && this.esc.hard && this.esc.state === 'run' && this.owns(p.slot)) { this.esc.onHurt(p); return; } // the chase: any hit restarts the run
     p.hp -= dmg; p.inv = 1.4; p.vy = -230; p.vx = (kx || -p.face) * 110; p.onGround = false; Audio.sfx('hurt'); this.fx.burst('hitspark', p.x, p.y - 8);
     this.app.shake(4);
     if (p.hp <= 0) this.toBubble(p);
@@ -448,6 +452,7 @@ export class LevelScene {
       if (inp.sw) this.swap();
       inputs[this.ctrl] = inp; inputs[1 - this.ctrl] = this.aiInput(this.players[1 - this.ctrl], this.players[this.ctrl]);
     } else { const mine = Net.isHost ? 0 : 1; inputs[mine] = Input.pad('any', touch); }
+    if (this.esc && this.esc.bot) for (const p of this.players) if (this.owns(p.slot)) inputs[p.slot] = this.esc.botInput(p, this.esc.jit ? this.esc.jit(p) : 0); // test pilot (perfect inputs)
     for (const p of this.players) p.lastRx = p.rx;
     for (const p of this.players) if (this.owns(p.slot)) { const ip = inputs[p.slot] || NOINPUT; /* never crash on a missing pad (e.g. a level opened with no mode set) */ this.stepPlayer(p, ip, dt); this.localInteractions(p, ip); }
     // remote player smoothing
@@ -466,6 +471,7 @@ export class LevelScene {
     if (this.boss) this.boss.update(dt, this.host);
     if (this.guns) this.guns.step(dt);
     this.fx.update(dt);
+    this.spankStep(dt); // before Luna's tap check takes the touches
     if (!this.comp) this.comp = new Companions(this); this.comp.tapCheck();
     this.ambient(dt);
     this.updateCamera(dt);
@@ -479,6 +485,8 @@ export class LevelScene {
   aiInput(p, leader) {
     const inp = { l: false, r: false, u: false, d: false, j: false, jp: false, a: false, ap: false };
     if (p.state === 'bubble' || p.state === 'exit') return inp;
+    const goal = this.boss && this.boss.aiGoal ? this.boss.aiGoal(p) : null; // ch8 storm: alone on its own half, the partner fights its own fight
+    if (goal != null) { const gx = goal - p.x; if (Math.abs(gx) > 8) { inp.r = gx > 0; inp.l = gx < 0; } if (p.wallHit && p.onGround) { inp.jp = true; inp.j = true; } return inp; }
     const dx = leader.x - p.x, dy = leader.y - p.y, d = Math.hypot(dx, dy);
     if (this.partnerMode === 'wait') { if (d > 320 && leader.onGround) { this.partnerMode = 'follow'; this.teleportNear(p, leader); } return inp; }
     if (leader.state !== 'ok') return inp;
@@ -544,6 +552,8 @@ export class LevelScene {
     // revive: an ok player touching a bubble friend
     const [a, b] = this.players;
     for (const [p, q] of [[a, b], [b, a]]) { p.reviveCool = Math.max(0, (p.reviveCool || 0) - dt); if (p.state === 'bubble' && q.state === 'ok' && !(p.reviveCool > 0) && Math.hypot(p.rx - q.rx, (p.ry) - (q.ry - 8)) < 20) this.revive(p); }
+    // split storm: nobody can reach you across the wall, so you get yourself back up (a short count, alone)
+    if (this.boss && this.boss.split) for (const p of this.players) { if (p.state === 'bubble') { p.selfT = (p.selfT || 0) + dt; if (p.selfT > 3.2) { p.selfT = 0; this.revive(p); } } else p.selfT = 0; }
     const activeSlots = this.app.mode === 'online' && !Net.peer ? [0] : [0, 1];
     if (activeSlots.every(i => this.players[i].state === 'bubble') && !this.done) { this.bothDownT = (this.bothDownT || 0) + dt; if (this.bothDownT > 1.2) { this.bothDownT = 0; this.respawnAll(); } } else this.bothDownT = 0;
     // plates
@@ -688,7 +698,8 @@ export class LevelScene {
     const L = B[B.length - 1], dt = Math.min(0.15, (rt - L.ts) / 1000); // late: extrapolate a little, then hold
     return [L.x + L.vx * dt, L.og ? L.y : L.y + Math.min(L.vy, 400) * dt];
   }
-  unpackP(p, a, ts) { p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] };
+  unpackP(p, a, ts) { if (p.net && p.net.og && !a[8] && a[3] < -150) Audio.sfx(p.slot ? 'jump2' : 'jump', 1, 0.45, 0); // co-op: hear your partner's jump, softer than your own
+    p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] };
     { const B = p.nbuf || (p.nbuf = []); const t = ts || Net.now(); const late = Net.now() - t; const D = p.nlate || (p.nlate = []); D.push(Math.max(0, late)); if (D.length > 60) D.shift(); if (B.length && t < B[B.length - 1].ts) B.length = 0; B.push({ ts: t, x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8] }); while (B.length > 24 || (B.length > 2 && B[1].ts < Net.now() - 1000)) B.shift(); }
     if (a.length > 16) { p.onPartner = a[16]; if (a[16]) p.onPartnerAt = Net.now(); } p.face = a[4]; if (p.anim !== a[5]) p.at = 0; p.anim = a[5]; p.hp = a[6]; p.state = a[7]; p.onGround = !!a[8]; p.flash = a[10]; p.vx = a[2]; p.vy = a[3]; p.inDir = a[9]; if (a.length > 11) { p.cap = a[11]; p.cx = a[12]; p.cy = a[13]; p.skin = a[14]; p.cvy = p.cap === 2 && a[15] ? 1 : 0; p.cvx = p.cvx || 1; } }
   onNet(m) {
@@ -715,6 +726,8 @@ export class LevelScene {
     } else if (m.t === 'ev') {
       if (m.e === 'toss') { this.recvToss(m); return; }
       if (m.e === 'bump') { this.recvBump(m); return; }
+      if (m.e === 'escfail') { if (Net.isHost && this.esc) { this.esc.failMsg = String(m.why || '').slice(0, 40); this.esc.restart(); } return; }
+      if (m.e === 'escrestart') { if (this.esc && !Net.isHost) this.esc.remoteRestart(m); return; }
       if (Net.isHost) this.onEvent(m);
       else this.onHostEvent(m);
     }
@@ -754,7 +767,7 @@ export class LevelScene {
     if (Perf.level >= 2 || (Perf.level === 1 && ((this._amb = (this._amb | 0) + 1) & 1))) return; // quality governor: thin out / drop ambient weather particles
     const B = this.bg.def, cx = this.cam.x, cy = this.cam.y, VW = this.app.VW, VH = this.app.VH;
     if (B.fireflies && Math.random() < 0.15) this.fx.add(cx + Math.random() * VW, cy + Math.random() * VH, (Math.random() - 0.5) * 6, -4, 2.5, '#e8ff8a', 1, 0, 1);
-    if (B.rain) for (let i = 0; i < 3; i++) this.fx.add(cx + Math.random() * (VW + 60), cy - 4, -60, 260, 0.9, '#a8b8d8', 1);
+    if (B.rain) for (let i = 0; i < 3; i++) this.fx.add(cx + Math.random() * (VW + 60), cy - 4 - Math.random() * 40, -60, 280, 1.0, '#9fb4d8', 1, 0, 7);
     if (B.haze && Math.random() < 0.05) this.fx.add(cx + Math.random() * VW, cy + VH, 0, -10, 6, '#ffffff', 2, 0, 3);
     if ((B.mist || (this.cfg && this.cfg.falls)) && Math.random() < 0.35) this.fx.add(cx + Math.random() * VW, cy + VH * 0.35 + Math.random() * VH * 0.5, (Math.random() - 0.5) * 20, -8 - Math.random() * 12, 1.6, '#e8f4ff', 2, 0, 2);
     if ((B.mist || (this.cfg && this.cfg.falls)) && Math.random() < 0.003) Audio.sfx('roar', 0.55);
@@ -765,12 +778,44 @@ export class LevelScene {
   }
   // ---------- drawing ----------
   draw(g) {
+    const sk = this.boss && this.boss.splitView ? this.boss.splitView() : null; // ch8 storm: a true split screen until the wall falls
+    if (sk && !this._inSplit) return this.drawSplit(g, sk);
+    return this.drawOne(g);
+  }
+  splitCamX(side) { const VW = this.app.VW, W = this.L.W * T, half = VW / 2, p = this.players.find(q => this.boss.sideOf(q) === side) || this.players[side]; const lo = side ? W / 2 : 0, hi = side ? W : W / 2; return clamp(p.rx, lo + half / 2, hi - half / 2) - (side * half + half / 2); }
+  aimCam() { const sk = this.boss && this.boss.splitView ? this.boss.splitView() : null; if (!sk || sk.k > 0.5) return this.cam; const me = this.players[this.app.mode === 'online' ? (Net.isHost ? 0 : 1) : this.ctrl]; return { x: this.splitCamX(this.boss.sideOf(me)), y: this.cam.y }; }
+  drawSplit(g, sk) {
+    const VW = this.app.VW, VH = this.app.VH, W = this.L.W * T, half = VW / 2, save = { x: this.cam.x, y: this.cam.y }, fl = this.flash;
+    const mix = sk.k; // 0 = fully split, 1 = one screen
+    if (mix > 0) { this._inSplit = true; this.drawOne(g); this._inSplit = false; this.flash = fl; }
+    if (mix < 1) {
+      g.save(); g.globalAlpha = 1 - mix;
+      for (const side of [0, 1]) {
+        const p = this.players.find(q => this.boss.sideOf(q) === side) || this.players[side]; const lo = side ? W / 2 : 0, hi = side ? W : W / 2;
+        this.cam.x = this.splitCamX(side);
+        g.save(); g.beginPath(); g.rect(Math.round(side * half), 0, Math.ceil(half), VH); g.clip(); this._inSplit = true; this._dup = side === 1; this.drawOne(g); this._inSplit = false; this._dup = false; g.restore();
+        this.flash = fl;
+        // the other's half is a little darker: you only really see your own road
+        const mine = this.app.mode === 'online' ? (Net.isHost ? 0 : 1) : this.ctrl; if (this.boss.sideOf(this.players[mine]) !== side) { g.fillStyle = '#140c1c'; g.globalAlpha = (1 - mix) * 0.18; g.fillRect(Math.round(side * half), 0, Math.ceil(half), VH); g.globalAlpha = 1 - mix; }
+        drawText(g, (p.char === 'james' ? 'JAMES' : 'SARAH'), Math.round(half + (side ? 6 : -6)), Math.round(VH * 0.44), p.char === 'james' ? '#5cc9b8' : '#ffd76a', { align: side ? 'left' : 'right', outline: '#1a1220' }); // names hug the seam, clear of the hearts / gun HUD / dialogue
+      }
+      this.cam.x = save.x; this.cam.y = save.y;
+      // the seam: a jagged bolt of storm between the halves, cracking as the wall weakens
+      const t = this.t, x0 = Math.round(half); g.fillStyle = '#1a1220'; g.fillRect(x0 - 2, 0, 4, VH);
+      for (let y = 0; y < VH; y += 6) { const j = Math.round(Math.sin(y * 0.31 + t * 9) * 1.5 + (sk.crack ? Math.sin(y * 1.7 + t * 40) * sk.crack * 3 : 0)); g.fillStyle = (Math.floor(t * 12 + y) % 5) ? '#7ae0ff' : '#ffffe0'; g.fillRect(x0 - 1 + j, y, 2, 6); }
+      g.restore();
+    }
+    this.flash = Math.max(0, fl - 1 / 60);
+  }
+  drawOne(g) {
     const VW = this.app.VW, VH = this.app.VH; const bz = this.cfg && this.cfg.buzz ? this.cfg.buzz : 0;
     const cx = Math.round(this.cam.x + (this.app.shakeX || 0) + (bz ? Math.sin(this.t * 1.3) * 3 * bz : 0)), cy = Math.round(this.cam.y + (this.app.shakeY || 0) + (bz ? Math.sin(this.t * 0.9) * 2 * bz : 0));
     drawBackground(g, this.bg, cx, cy, VW, VH, this.t);
     if (this.esc) this.esc.drawBack(g, cx, cy, VW, VH);
     // per-chapter color grade on the background only (keeps each chapter's sky family distinct; sprites/tiles untouched)
     { const G = Perf.level >= 2 ? null : (this.cfg.grade || GRADE[this.opts.ci]); if (G) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = G[1]; g.fillStyle = G[0]; g.fillRect(0, 0, VW, VH); if (G[2]) { g.globalCompositeOperation = 'screen'; g.globalAlpha = G[3]; g.fillStyle = G[2]; g.fillRect(0, 0, VW, VH); } g.restore(); } }
+    // ch6 Night Watch signature: a slow red/blue siren wash at the screen edges (somewhere a cruiser is always two blocks over)
+    if (this.bg.def.siren && Perf.level < 2) { const ph = (this.t * 0.9) % 2, a = 0.13 * (0.6 + 0.4 * Math.sin(this.t * 6)); g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = a; g.fillStyle = ph < 1 ? '#ff3a4a' : '#3a6aff'; const w = Math.round(VW * 0.22); g.fillRect(ph < 1 ? 0 : VW - w, 0, w, VH); g.restore(); }
     // static segments
     const segW = 256; const s0 = Math.floor(cx / segW), s1 = Math.floor((cx + VW) / segW);
     for (let s = s0; s <= s1; s++) if (this.segs[s]) g.drawImage(this.segs[s], s * segW - cx, -cy);
@@ -826,6 +871,7 @@ export class LevelScene {
     if (!this.comp) this.comp = new Companions(this); this.comp.draw(g, cx, cy, this.t);
     for (const e of this.enemies) if (e.alive && e.stun > 0) for (let i = 0; i < 3; i++) { const an = this.t * 6 + i * 2.1; g.fillStyle = '#ffe066'; g.fillRect(Math.round(e.x - cx + Math.cos(an) * 6), Math.round(e.y - cy - 16 + Math.sin(an) * 2), 2, 2); }
     for (const p of this.players) { this.drawPlayer(g, p, cx, cy); this.drawCap(g, p, cx, cy); }
+    this.drawSpank(g, cx, cy); Spicy.drawLevel(g, this, cx, cy); // spicy barks + the smack, over the heroes
     if (this.kit.any) this.kit.drawFront(g, cx, cy);
     if (this.guns) this.guns.drawArms(g, cx, cy);
     this.fx.draw(g, cx, cy);
@@ -848,7 +894,7 @@ export class LevelScene {
     }
     // darkness with lantern light around heroes
     if (this.dark) this.drawDark(g, cx, cy, VW, VH);
-    if (this.flash > 0) { this.flash -= 1 / 60; g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    if (this.flash > 0) { if (!this._inSplit) this.flash -= 1 / 60; g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
     // sign text
     if (this.signNear) { const s = this.signNear; this.bubbleHint(g, s.x - cx, s.y - cy - 24, s.text); }
     // waiting at exit
@@ -870,6 +916,55 @@ export class LevelScene {
     if (c.crowd && Math.random() < 0.08) { const cols = ['#e8c040', '#1a1a1a', '#ffffff']; this.fx.add(cx + Math.random() * VW, cy - 4, (Math.random() - 0.5) * 20, 30, 3, cols[Math.floor(Math.random() * 3)], 2, 10); }
     if (c.crowd && !this.crowd && Math.floor(t / 6) % 2 === 0 && t % 6 < 1.2) this.bubbleHint(g, VW / 2, 50, 'WHO DAT! (distant roaring)');
   }
+  // THE BUTT SMACK (Jim: "when we're close sometimes I give Sarah a spank on the butt and sometimes vice versa").
+  // Ambient: standing together (within ~1 tile, both on the ground, nobody hurt, no enemy close), rarely, either direction,
+  // at least 60-90 s apart. Manual: tap your partner while you're next to them (short anti-spam cooldown); shows on both phones.
+  // Never in bosses, the 4-1 chase, minis or cutscenes (levels only), never touches input. Spicy OFF: a hip bump instead.
+  spankOk() {
+    if (this.boss || this.esc || this.kind !== 'level' || this.done || this.titleT > 0 || this.app.paused) return false;
+    const [a, b] = this.players; if (!a || !b || a.state !== 'ok' || b.state !== 'ok' || !a.onGround || !b.onGround || a.inv > 0 || b.inv > 0) return false;
+    if (Math.abs(a.x - b.x) > 18 || Math.abs(a.y - b.y) > 8) return false;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; for (const e of this.enemies) if (e.alive && Math.abs((e.rx ?? e.x) - mx) < 90 && Math.abs((e.ry ?? e.y) - my) < 60) return false; // danger nearby
+    return true;
+  }
+  spankStep(dt) {
+    const a = this.app, now = performance.now() / 1000; if (a.spankAt === undefined) a.spankAt = now + 40 + Math.random() * 40;
+    if (this.spk && this.spk.fx) { this.spk.fx.t += dt; if (this.spk.fx.t > 2.2) this.spk.fx = null; }
+    this.spk = this.spk || { fx: null, near: 0, man: 0 }; this.spk.man = Math.max(0, this.spk.man - dt);
+    const ok = this.spankOk(); this.spk.near = ok ? this.spk.near + dt : 0;
+    // manual: a tap on your partner while you're adjacent (or H on a keyboard)
+    const mine = a.mode === 'online' ? (Net.isHost ? 0 : 1) : a.mode === 'solo' ? this.ctrl : -1;
+    let hit = -1; const downs = Input.downs;
+    for (let i = 0; i < downs.length && hit < 0; i++) { const d = downs[i], wx = d.x + this.cam.x, wy = d.y + this.cam.y;
+      for (const p of this.players) { if (p.slot === mine || p.state !== 'ok') continue; if (Math.abs(wx - p.x) < 11 && wy > p.y - 28 && wy < p.y + 3) { hit = p.slot; downs.splice(i, 1); break; } } }
+    if (hit < 0 && Input.keyPressed && Input.keyPressed('KeyH') && mine >= 0) hit = 1 - mine;
+    if (hit >= 0 && ok && this.spk.man <= 0 && !(this.spk.fx && this.spk.fx.t < 0.9)) { this.spk.man = 2.5; this.spankFx(1 - hit, true); a.spankAt = Math.max(a.spankAt, now + 30); return; }
+    // ambient: host rolls (solo/local: this phone)
+    if (!this.host || !ok || now < a.spankAt || this.spk.near < 1.0) return;
+    if (Math.random() < dt * 0.3) { a.spankAt = now + 60 + Math.random() * 30; this.spankFx(Math.random() < 0.5 ? 0 : 1, true); }
+  }
+  spankFx(giver, send, r) {
+    const rec = this.players[1 - giver]; if (!rec) return; const spicy = Settings.spicy !== false;
+    if (r === undefined) r = Math.floor(Math.random() * 4);
+    this.spk = this.spk || { fx: null, near: 0, man: 0 }; this.spk.fx = { g: giver, t: 0, r, spicy };
+    if (this.owns(rec.slot) && rec.onGround && rec.state === 'ok') { rec.vy = -120; rec.onGround = false; } // the recipient hops (their own phone moves them; the net carries it)
+    Audio.sfx(spicy ? 'pat' : 'bump', spicy ? 1.15 : 1, spicy ? 0.3 : 0.35); this.fx.burst('hearts', rec.x, rec.y - 22);
+    if (send && this.app.mode === 'online') Net.send({ t: 'mg', e: 'spk', g: giver, r });
+  }
+  drawSpank(g, cx, cy) {
+    const f = this.spk && this.spk.fx; if (!f) return; const gv = this.players[f.g], rc = this.players[1 - f.g]; if (!gv || !rc) return;
+    const x = Math.round(rc.rx - cx), y = Math.round(rc.ry - cy), back = -(rc.face || 1), spicy = Settings.spicy !== false;
+    if (spicy) {
+      if (f.t < 0.22) { const hx = x + back * 7 - 2, hy = y - 11; g.fillStyle = '#1a1220'; g.fillRect(hx - 1, hy - 1, 6, 6); g.fillStyle = '#f2c29b'; g.fillRect(hx, hy, 4, 4); g.fillStyle = '#d99a74'; g.fillRect(hx, hy + 3, 4, 1); // the hand
+        g.fillStyle = '#fff6e0'; for (const [dx, dy] of [[-4, -3], [4, -4], [0, -6], [5, 2]]) g.fillRect(hx + 2 + dx * (1 + f.t * 4), hy + 2 + dy * (1 + f.t * 4), 1, 1); }
+      if (f.t < 0.7) drawText(g, 'smack!', x + back * 9, y - 22 - Math.round(f.t * 10), '#ff8ab0', { align: 'center', outline: '#1a1220' });
+    } else {
+      if (f.t < 0.3) { g.fillStyle = '#fff6e0'; for (let i = 0; i < 3; i++) g.fillRect(x + back * (7 + i * 2), y - 9 + i * 2, 2, 1); }
+      if (f.t < 0.7) drawText(g, 'bump!', x + back * 9, y - 22 - Math.round(f.t * 10), '#ffd76a', { align: 'center', outline: '#1a1220' });
+    }
+    if (f.t < 1.4) { g.fillStyle = '#ff7a9a'; g.fillRect(x + (rc.face || 1) * 2 - 3, y - 17, 2, 1); g.fillRect(x + (rc.face || 1) * 2 + 2, y - 17, 2, 1); } // blush
+    if (f.t > 0.35 && f.t < 2.0) { const R = spicy ? SPANK_REACT : BUMP_REACT; speech(g, this.app, x, y - 30, R[f.r % R.length], rc.char === 'james' ? '#5cc9b8' : '#ffd76a', f.t - 0.35, 1.65); }
+  }
   bubbleHint(g, x, y, text) {
     const w = textWidth(text) + 8; const bx = Math.round(clamp(x - w / 2, 2, this.app.VW - w - 2)), by = Math.round(y - 12);
     g.fillStyle = '#1a1220'; g.fillRect(bx - 1, by - 1, w + 2, 13); g.fillStyle = '#fff6e0'; g.fillRect(bx, by, w, 11); g.fillStyle = '#1a1220'; g.fillRect(Math.round(x) - 1, by + 11, 3, 2);
@@ -877,8 +972,8 @@ export class LevelScene {
   }
   drawPlayer(g, p, cx, cy) {
     let set = this.app.heroSprites[p.char]; if (!set) return;
-    const capMode = p.char === 'james' && this.capOK; const old = capMode && this.app.oldAt && this.app.oldAt(this.opts.ci);
-    if (capMode) set = p.cap ? (old ? this.app.heroSprites.james_old_nocap : this.app.heroSprites.james_nocap) : p.skin ? jamesCapSet(p.skin, old ? 2 : 0) : set;
+    const capMode = p.char === 'james' && this.capOK; const gl = this.app.gray > 0 ? this.app.gray : 0; // the moment's gray (app.setGray)
+    if (capMode) set = p.cap ? this.app.heroSprites.james_nocap : p.skin ? jamesCapSet(p.skin, gl) : set;
     const x = Math.round(p.rx - cx), y = Math.round(p.ry - cy);
     if (p.state === 'exit') return;
     if (p.state === 'bubble') {
@@ -947,7 +1042,7 @@ export class LevelScene {
       if (me && ex && !this.boss && this.idleT > 6) { const sx = ex.x - this.cam.x, sy = ex.y - 16 - this.cam.y; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const right = sx > VW / 2, ax = right ? VW - safe.r - 22 : safe.l + 14, ay = clamp(sy, 50, VH - 60); g.globalAlpha = 0.55 + 0.35 * Math.sin(this.t * 5); g.fillStyle = '#1a1220'; for (let k = 0; k < 6; k++) g.fillRect(ax + (right ? k : 6 - k) - 1, ay - 6 + k - 1, 3, 14 - 2 * k + 2); g.fillStyle = '#ffd75e'; for (let k = 0; k < 6; k++) g.fillRect(ax + (right ? k : 6 - k), ay - 6 + k, 1, 12 - 2 * k); drawText(g, 'FLAG', ax + (right ? -18 : 10), ay - 3, '#ffd75e', { outline: '#1a1220' }); g.globalAlpha = 1; } } }
     // off-screen partner arrow (online)
     if (this.app.mode === 'online') {
-      const q = this.players[Net.isHost ? 1 : 0]; if (Net.peer && q) { const sx = q.rx - this.cam.x, sy = q.ry - this.cam.y - 8; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const ax = clamp(sx, safe.l + 14, VW - safe.r - 14), ay = clamp(sy, 40, VH - 40); g.drawImage(this.app.faces[q.char], ax - 6, ay - 6); g.drawImage(icon(sx < 0 ? 'arrowL' : sx > VW ? 'arrowR' : sy < 0 ? 'arrowU' : 'arrowD', '#fff6e0'), ax + (sx < 0 ? -14 : sx > VW ? 6 : -6), ay + (sy < 0 ? -14 : sy > VH ? 6 : -6)); } }
+      const q = this.players[Net.isHost ? 1 : 0]; if (Net.peer && q && !(this.boss && this.boss.split)) { const sx = q.rx - this.cam.x, sy = q.ry - this.cam.y - 8; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const ax = clamp(sx, safe.l + 14, VW - safe.r - 14), ay = clamp(sy, 40, VH - 40); g.drawImage(this.app.faces[q.char], ax - 6, ay - 6); g.drawImage(icon(sx < 0 ? 'arrowL' : sx > VW ? 'arrowR' : sy < 0 ? 'arrowU' : 'arrowD', '#fff6e0'), ax + (sx < 0 ? -14 : sx > VW ? 6 : -6), ay + (sy < 0 ? -14 : sy > VH ? 6 : -6)); } }
       if (!Net.peer) drawText(g, Net.isHost ? 'Friend disconnected - they can rejoin from the same link' : 'Reconnecting...', VW / 2, VH - safe.b - 50, '#ffd75e', { align: 'center', outline: '#1a1220' });
     }
     if (this.guns) this.guns.drawHud(g, VW, VH, safe);

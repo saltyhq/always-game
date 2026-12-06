@@ -18,6 +18,11 @@ import { makeSandwich } from './sandwich.js';
 import { makeViolin } from './violin.js';
 import { rollBark } from './barks.js';
 import { Cinema } from './cinema.js';
+import { spartPlus } from './spart_plus.js';
+import { makeSplitPaths } from './splitpaths.js';
+import { makeOnlyUp } from './climb.js';
+import { LEVEL_KEEPS } from './keepsakes.js';
+import { SP_ING, SP_DISHES, SP_SECTIONS, SP_SHIFT_DEFS, SP_STORY_DEF, PAN_TOPS, dishNeeds } from './spart_menu.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
 function box(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = edge; g.fillRect(x, y, w, 1); }
@@ -30,7 +35,7 @@ class Duo {
     this.prevPtr = new Set(); Input.downs.length = 0; this.inbox = { n: 0, ev: [], h: false, x: null, y: null }; this.pend = { n: 0, ev: [] }; this.res = null; this.doneT = 0; this.parts = []; this.shakeT = 0;
     this.bg = def.bg ? buildBackground(def.bg, app.VH) : null;
     Input.padMode = false; Input.btnDown = {}; Input.stick = null;
-    if (app.useOld) app.useOld(!!(app.oldAt && app.cur && app.oldAt(app.cur.ci)));
+    if (app.setGray) app.setGray(app.cur && app.grayAt ? app.grayAt(app.cur.ci, app.cur.si) : 0); // gray hair of this moment
     this.init();
   }
   init() {}
@@ -57,8 +62,8 @@ class Duo {
     this.t += dt; const inp = this.readInput(); Input.consumeTaps();
     if (this.shakeT > 0) this.shakeT -= dt;
     if (this.phase === 'intro') {
-      if (inp.n && !this.rdy[this.me] && this.t > 0.4) { this.rdy[this.me] = true; Audio.sfx('confirm'); if (!this.host) Net.send({ t: 'mg', e: 'rdy' }, true); }
-      if (this.host && !this.aiOn && this.t > 75 && this.rdy[0]) this.rdy[1] = true; // a silent friend never holds the game hostage
+      if (inp.n && !this.rdy[this.me] && this.t > 0.4 && !(this.introTap && this.introTap(inp))) { this.rdy[this.me] = true; Audio.sfx('confirm'); if (!this.host) Net.send({ t: 'mg', e: 'rdy' }, true); }
+      if (this.host && !this.aiOn && this.t > Math.max(75, this.introWall ? this.introWall() - 10 : 0) && this.rdy[0]) this.rdy[1] = true; // a silent friend never holds the game hostage
       if (this.host && this.aiOn && this.t > 0.9) this.rdy[1] = true;
       if (this.host && this.rdy[0] && this.rdy[1]) { this.phase = 'count'; this.cd = 3; this.lastCd = 4; }
     } else if (this.phase === 'count') {
@@ -115,16 +120,18 @@ class Duo {
     const age = (now - this.born) / 1000;
     // intro/count must not wait on a crawling rAF clock or a silent friend: after 20s wall, both are ready and play starts
     if (this.phase === 'intro' || this.phase === 'count') {
-      if (age > 20) { this.rdy[0] = this.rdy[1] = true; if (this.phase === 'intro') { this.phase = 'count'; this.cd = 0; } }
-      if (age > 24 && this.phase !== 'play') { this.phase = 'play'; this.pt = this.pt || 0; this.wall0 = this.wall0 || now; if (!this._started) { this._started = true; Audio.sfx('confirm'); this.start(); } }
+      const iw = this.introWall ? this.introWall() : 20; // a mini with a long tutorial (Spartaints) gets longer before the wall clock starts it
+      if (age > iw) { this.rdy[0] = this.rdy[1] = true; if (this.phase === 'intro') { this.phase = 'count'; this.cd = 0; } }
+      if (age > iw + 4 && this.phase !== 'play') { this.phase = 'play'; this.pt = this.pt || 0; this.wall0 = this.wall0 || now; if (!this._started) { this._started = true; Audio.sfx('confirm'); this.start(); } }
       return false;
     }
     if (this.phase === 'play') {
       if (!this.wall0) this.wall0 = this.born;
       // cap from play start AND from scene birth, so a long intro cannot eat the whole budget
       if ((now - this.wall0) / 1000 <= this.wallLimit() && age <= this.wallLimit() + 25) return false;
-      this.finish({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key });
-    } else if (this.phase === 'done' && !this.fin && this.doneT > 8) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); return true; }
+      this.finish2({ title: 'Close enough.', text: 'Some things you just keep doing together until they are done. That counts.', key: this.def.key }); // forced end skips the high-five beat
+    } else if (this.phase === 'together' && this.tog && now - (this.tog.wall || now) > 8000) { this.finish2(this.tog.res || {}); // the beat never waits on a frozen rAF
+    } else if (this.phase === 'done' && !this.fin && this.host && (this.doneT > 8 || now - (this.doneWall || (this.doneWall = now)) > 9000)) { this.fin = true; this.app.miniDone(this.def.id, this.res || {}); return true; } // wall clock too: a frozen rAF can't strand the results card
     else return false;
     if (this.online) Net.send({ t: 'mg', e: 'st', ts: Math.round(Net.now()), ph: this.phase, cd: 0, rdy: this.rdy, pt: +this.pt.toFixed(3), res: this.res, d: this.pack() });
     return true;
@@ -132,7 +139,7 @@ class Duo {
   // 6: every mini ends on a short "together" beat: both phones tap at the same moment (a high-five). Never a fail: 5 s and it moves on.
   finish(res) {
     if (this.phase === 'done' || this.phase === 'together') return;
-    if (!this.def.noTogether && !this.tog && this.phase === 'play' && this.host !== false) { this.tog = { res, t: 0, tap: [-1, -1], ok: false }; this.phase = 'together'; Audio.sfx('select'); return; }
+    if (!this.def.noTogether && !this.tog && this.phase === 'play' && this.host !== false) { this.tog = { res, t: 0, tap: [-1, -1], ok: false, wall: Date.now() }; this.phase = 'together'; Audio.sfx('select'); return; }
     this.finish2(res);
   }
   togStep(dt, inp) {
@@ -174,8 +181,9 @@ class Duo {
   }
   drawTogether(g) {
     const VW = this.VW, VH = this.VH, gt = this.tog, t = this.t, both = gt.tap[0] >= 0 && gt.tap[1] >= 0;
-    g.globalAlpha = 0.45; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
+    g.globalAlpha = 0.6; g.fillStyle = '#140c1c'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
     const cy = Math.round(VH / 2 + 6);
+    { const pw = Math.min(VW - 40, 330), px = Math.round(VW / 2 - pw / 2), py = cy - 70; box(g, px, py, pw, 104, '#221830'); } // own card: the beat never sits on top of scene text
     // two hands sliding in from each side; they meet in the middle when both have tapped
     for (const i of [0, 1]) { const side = i === 0 ? -1 : 1, tapped = gt.tap[i] >= 0, x = Math.round(VW / 2 + side * (tapped ? (both ? 9 : 22) : 60)), col = this.col(i);
       g.fillStyle = INK; g.fillRect(x - 8, cy - 12, 16, 22); g.fillStyle = col; g.fillRect(x - 7, cy - 11, 14, 20); g.fillStyle = '#ffe0c8'; g.fillRect(x - 6, cy - 18, 12, 9); for (let f = 0; f < 4; f++) g.fillRect(x - 6 + f * 3, cy - 24, 2, 7);
@@ -249,7 +257,7 @@ class Tug extends Duo {
   }
 }
 
-// ---------------------------------------------------------------- 2. Hold On: both thumbs on the glass (The Fall)
+// ---------------------------------------------------------------- 2. Hold On (RETIRED: replaced by Only Up, climb.js; kept for reference)
 class Hold extends Duo {
   init() { this.prog = 0; this.grip = [0.6, 0.6]; this.inside = [false, false]; this.aiSlip = 0; }
   tgt(i) { const VW = this.VW, VH = this.VH; const k = clamp(this.pt / 14, 0.15, 1); const sp = 0.55 + i * 0.17 + this.pt * 0.008;
@@ -1050,7 +1058,7 @@ class Stars extends Duo {
     if (this.pt > this.dur) this.end();
   }
   end() { const vt = this.v === 'vtstars'; this.finish(vt ? { title: this.caught ? 'Wished together, teeth chattering' : 'Too cold to wish, too beautiful to care', text: 'Twenty-two degrees. One blanket. Every star in Vermont. Two constellations, joined into one: the Moose Who Stole the Pinecone.', score: this.caught ? 100 : 60, key: this.def.key }
-    : { title: this.caught ? 'You wished at the exact same time' : 'The stars will come back', text: 'Two constellations, drawn on the sky by two people lying on one blanket in a field by the path. Neither of you says what you wished for.', score: this.caught ? 100 : 60, key: this.def.key }); }
+    : { title: this.caught ? 'You wished at the exact same time' : 'The stars will come back', text: 'Two constellations, drawn on the sky by two people lying on one blanket in a field by the path. Neither of you says what you wished for.', score: this.caught ? 100 : 60, key: this.def.key, keys: ['m005'] }); } // The Star They Both Picked (its old 'kiss' cutscene folded into car_kiss)
   pack() { return [this.prog[0], this.prog[1], this.shoot ? +this.shoot.t0.toFixed(2) : 0, this.tries, this.caught, this.jp, this.mid[0] > 0 ? 1 : 0, this.mid[1] > 0 ? 1 : 0]; }
   unpack(d) { if (d.length) { this.prog = [d[0], d[1]]; this.shoot = d[2] ? { t0: d[2] } : null; this.tries = d[3]; this.caught = d[4]; if (d[5] === 3 && this.jp < 3) this.confetti(this.VW / 2, this.VH * 0.25, 24); this.jp = d[5] || 0; this.midSeen = [d[6], d[7]]; } }
   drawScene(g) {
@@ -1147,7 +1155,9 @@ class Busker extends Duo {
   sings(i, who) { return who === 2 || who === i; }
   micRect() { return { x: 4 + this.safe.l, y: this.safe.t + 15, w: 56, h: 13 }; }
   skipRect() { const m = this.micRect(); return { x: m.x, y: m.y + 17, w: 78, h: 13 }; }
-  onSkip(p) { const r = this.skipRect(); return this.phase === 'play' && this.skipT < 0 && p && p.x >= r.x - 3 && p.x <= r.x + r.w + 3 && p.y >= r.y - 3 && p.y <= r.y + r.h + 3; }
+  // the old tap-to-vote SKIP button is replaced by the shared HOLD TO SKIP corner (skiphold.js); a both-phones hold lands here
+  skipNow() { if (this.phase !== 'play') { this.finish2({ title: 'Gotta get goin\'', text: 'James: "' + RAVEN_SKIP_LINE + '"', key: this.def.key, skipped: true }); return; } this.votes = [true, true]; }
+  onSkip(p) { return false; const r = this.skipRect(); return this.phase === 'play' && this.skipT < 0 && p && p.x >= r.x - 3 && p.x <= r.x + r.w + 3 && p.y >= r.y - 3 && p.y <= r.y + r.h + 3; }
   votesNeed() { return this.aiOn ? 1 : 2; }
   onMic(p) { const r = this.micRect(); return p && p.x >= r.x - 3 && p.x <= r.x + r.w + 3 && p.y >= r.y - 3 && p.y <= r.y + r.h + 3; }
   toggleMic() {
@@ -1239,7 +1249,7 @@ class Busker extends Duo {
     // HUD: song progress, mic button, sing bars, karaoke panel
     const bw = Math.min(200, VW - 140), bx = Math.round(cx - bw / 2), by = s.t + 17; g.fillStyle = INK; g.fillRect(bx - 1, by - 1, bw + 2, 5); g.fillStyle = '#4a3a66'; g.fillRect(bx, by, bw, 3); g.fillStyle = '#ffb85a'; g.fillRect(bx, by, Math.round(bw * Math.min(1, pt / RAVEN_CUT_END)), 3); drawText(g, '' + this.coins, bx + bw + 8, by - 3, GOLD, { outline: INK }); g.drawImage(icon('coin', GOLD, '#fff6c0'), bx + bw + 8 + textWidth('' + this.coins) + 3, by - 4, 8, 8);
     const mr = this.micRect(), mo = this.mic.on; box(g, mr.x, mr.y - 2, mr.w, mr.h, mo ? '#3a2a4a' : '#2a1e3a', mo ? '#7affb0' : '#4a3a66'); drawText(g, mo ? (this.mic.cal < 0.8 ? 'MIC...' : 'MIC ON') : 'MIC', mr.x + mr.w / 2, mr.y + 1, mo ? '#7affb0' : '#c8b8d0', { align: 'center' }); if (mo) { g.fillStyle = '#7affb0'; g.fillRect(mr.x + 2, mr.y + mr.h - 3, Math.round(Math.min(1, this.mic.level * 8) * (mr.w - 4)), 1); } else if (this.mic.err) drawText(g, this.mic.err, mr.x + mr.w + 6, mr.y + 1, '#c8b8d0', { outline: INK });
-    if (this.skipT < 0) { const sr = this.skipRect(), mv = this.votes[this.me], nv = this.votes.filter(Boolean).length, need = this.votesNeed(); box(g, sr.x, sr.y - 2, sr.w, sr.h, mv ? '#3a2a4a' : '#2a1e3a', mv ? GOLD : '#4a3a66'); drawText(g, need > 1 ? 'SKIP ' + nv + '/2' : 'SKIP SONG', sr.x + sr.w / 2, sr.y + 1, mv ? GOLD : '#c8b8d0', { align: 'center' }); if (mv && nv < need) drawText(g, 'waiting for ' + this.name(this.them), sr.x, sr.y + 13, '#8a7a9a', { outline: INK }); }
+    if (this.skipT < 0 && this.legacySkip) { const sr = this.skipRect(), mv = this.votes[this.me], nv = this.votes.filter(Boolean).length, need = this.votesNeed(); box(g, sr.x, sr.y - 2, sr.w, sr.h, mv ? '#3a2a4a' : '#2a1e3a', mv ? GOLD : '#4a3a66'); drawText(g, need > 1 ? 'SKIP ' + nv + '/2' : 'SKIP SONG', sr.x + sr.w / 2, sr.y + 1, mv ? GOLD : '#c8b8d0', { align: 'center' }); if (mv && nv < need) drawText(g, 'waiting for ' + this.name(this.them), sr.x, sr.y + 13, '#8a7a9a', { outline: INK }); }
     const ph = Math.round(VH - 50), pw = Math.min(VW - 16, 420), px0 = Math.round(cx - pw / 2);
     if (fin && this.li < 0) return; g.globalAlpha = 0.82; g.fillStyle = '#140c24'; g.fillRect(px0, ph, pw, 44); g.globalAlpha = 1; g.fillStyle = '#4a3a66'; g.fillRect(px0, ph, pw, 1);
     // who sings this line
@@ -1434,11 +1444,11 @@ class KissCam extends Duo {
 // ---------------------------------------------------------------- shared: little sprite helpers for the new outdoor minis
 function npcFrame(app, k, flip, t, pose = 'idle') { const S = app.npcSprites && app.npcSprites[k]; if (!S) return null; const A = S[pose] || S.idle; const f = A[Math.floor(t * 3) % A.length]; return Array.isArray(f) ? (flip ? f[1] || f[0] : f[0]) : f; }
 const UW = new Map(); // underwear sprite sets (cartoon boxers / undies; PG)
-function undies(app, who) { if (UW.has(who)) return UW.get(who); let S;
-  if (who === 'james') S = buildHero({ ...HEROES.james, shirt: '#f2c29b', shirtD: '#d99a74', shirtL: '#f2c29b', pants: '#e86a9a', pantsD: '#c84a7a' });
-  else if (who === 'sarah') S = buildHero({ ...HEROES.sarah, shirt: '#9ad0ff', shirtD: '#6ab0e8', shirtL: '#c8e8ff', pants: '#ff9ac8', pantsD: '#e87aa8' });
+function undies(app, who) { const gl = app.gray > 0 ? app.gray : 0, uk = who + ':' + gl; if (UW.has(uk)) return UW.get(uk); let S;
+  if (who === 'james') S = buildHero({ ...HEROES.james, shirt: '#f2c29b', shirtD: '#d99a74', shirtL: '#f2c29b', pants: '#e86a9a', pantsD: '#c84a7a' }, gl);
+  else if (who === 'sarah') S = buildHero({ ...HEROES.sarah, shirt: '#9ad0ff', shirtD: '#6ab0e8', shirtL: '#c8e8ff', pants: '#ff9ac8', pantsD: '#e87aa8' }, gl);
   else { const N = NPCS[who]; S = buildNPC({ ...N, shirt: N.skin, shirtD: N.skinD, pants: who === 'austin' ? '#ffd75e' : '#9a7ad8', pantsD: who === 'austin' ? '#d8b03a' : '#7a5ab8', hat: null }); }
-  UW.set(who, S); return S; }
+  UW.set(uk, S); return S; }
 function drawSet(g, S, pose, x, y, flip, t, fps = 6) { if (!S) return; const A = S[pose] || S.idle; const f0 = A[Math.floor(t * fps) % A.length]; const f = Array.isArray(f0) ? (flip ? f0[1] || f0[0] : f0[0]) : f0; g.drawImage(f, Math.round(x - f.width / 2), Math.round(y - f.height)); }
 function birdV(g, x, y, t, c = '#2a1e3a') { const w = Math.round(Math.sin(t * 8) * 1.5); g.fillStyle = c; g.fillRect(x - 3, y - w, 1, 1); g.fillRect(x - 2, y - w + 1, 1, 1); g.fillRect(x - 1, y + 1, 2, 1); g.fillRect(x + 1, y - w + 1, 1, 1); g.fillRect(x + 2, y - w, 1, 1); }
 
@@ -1539,7 +1549,7 @@ class Hammock extends Duo {
 
 // ---------------------------------------------------------------- Kayak the Preserve: one tandem kayak, two paddles. Each phone paddles its own side; strokes together go straight and fast.
 class Kayak extends Duo {
-  init() { const r = rng(hashStr('preserve-kayak')); this.end = 2100; this.d = 0; this.x = 0; this.vx = 0; this.v = 40; this.syncs = 0; this.bumps = 0; this.turtles = 0; this.lastS = [-9, -9]; this.hit = new Set(); this.say = null; this.sayI = 0;
+  init() { const r = rng(hashStr('preserve-kayak')); this.end = 1600; this.d = 0; this.x = 0; this.vx = 0; this.v = 40; this.syncs = 0; this.bumps = 0; this.turtles = 0; this.lastS = [-9, -9]; this.hit = new Set(); this.say = null; this.sayI = 0;
     this.obs = []; for (let d = 260; d < this.end - 120; d += 70 + r() * 70) { const u = r(); this.obs.push({ d, o: (r() - 0.5) * 70, k: u < 0.22 ? 'turtle' : u < 0.5 ? 'log' : 'rock' }); }
     this.lilies = []; for (let i = 0; i < 40; i++) this.lilies.push({ d: r() * this.end, o: (r() < 0.5 ? -1 : 1) * (40 + r() * 16) }); }
   cx(d) { return Math.sin(d * 0.0042) * 62 + Math.sin(d * 0.011 + 1) * 18; }
@@ -1595,6 +1605,7 @@ class Kayak extends Duo {
     g.fillStyle = '#2a1e3a'; g.fillRect(x - 3, y - 12, 6, 7); g.fillRect(x - 3, y + 3, 6, 7);
     // riders: tiny top-down heads
     const heads = ours ? [this.app.chars[0], this.app.chars[1]] : npcs; heads.forEach((h, i) => { const hy = y - 10 + i * 15; const hair = h === 'james' ? '#5e3a22' : h === 'sarah' ? '#8a5432' : h === 'austin' ? '#e8e0d0' : '#2a1e1a'; disc(g, x, hy, 3, hair); if (h === 'james') { g.fillStyle = '#6e5e50'; g.fillRect(x - 3, hy - 2, 6, 3); } if (h === 'sarah') { g.fillStyle = '#8a5432'; g.fillRect(x - 1, hy + 2, 2, 4); }
+      if (ours && this.app.gray >= 2) { g.fillStyle = h === 'james' ? '#aea79f' : '#cec7bf'; if (h === 'james') g.fillRect(x + 2, hy + 1, 1, 1); else if (h === 'sarah') g.fillRect(x, hy + 3, 1, 2); } // a little gray, even from above
       // paddle: alternates sides with strokes
       const st = ours ? (i === 0 ? clamp(0.3 - (this.pt - this.lastS[0]), 0, 0.3) : clamp(0.3 - (this.pt - this.lastS[1]), 0, 0.3)) : (Math.sin(t * 4 + i) > 0 ? 0.2 : 0); const side = ours ? (i === 0 ? -1 : 1) : (Math.sin(t * 2 + i * 1.6) > 0 ? 1 : -1); const sweep = Math.round(st * 20);
       g.fillStyle = '#c8a070'; for (let k = -9; k <= 9; k++) g.fillRect(x + k, hy + 1 + Math.round(k * side * 0.3) - (k * side > 0 ? sweep * 0.2 : 0), 1, 1); g.fillStyle = col === '#d84a4a' ? '#ffd75e' : '#d84a4a'; g.fillRect(x + side * 9 - 1, hy - 1 + (st > 0 ? sweep / 4 : 0), 3, 4); g.fillRect(x - side * 9 - 1, hy - 1, 3, 4);
@@ -1604,7 +1615,7 @@ class Kayak extends Duo {
 
 // ---------------------------------------------------------------- Bridge Jump: all four off the footbridge in their undies (PG, cartoon). Tap at the top of the bounce, tap again to TUCK right before the water.
 class BridgeJump extends Duo {
-  init() { this.order = ['austin', 'alex', 0, 1, 'austin', 'alex', 0, 1]; this.j = 0; this.st = 'ready'; this.stT = 0; this.score = { austin: 0, alex: 0, 0: 0, 1: 0 }; this.lastS = null; this.npcScores = { austin: [6.5, 7.5], alex: [5, 9] }; this.cap = null; }
+  init() { this.order = ['austin', 'alex', 0, 1, 0, 1]; /* trimmed (Jim t150u): the friends once, you two twice */ this.j = 0; this.st = 'ready'; this.stT = 0; this.score = { austin: 0, alex: 0, 0: 0, 1: 0 }; this.lastS = null; this.npcScores = { austin: [6.5, 7.5], alex: [5, 9] }; this.cap = null; }
   get who() { return this.order[this.j]; }
   bounce() { return (Math.sin(this.stT * 5.2) + 1) / 2; }
   local(inp) { const ev = []; if (inp.n && this.who === this.me) ev.push(this.st === 'ready' ? 'jump' : this.st === 'air' ? 'tuck' : ''); return { n: inp.n, ev: ev.filter(Boolean) }; }
@@ -1615,6 +1626,7 @@ class BridgeJump extends Duo {
       if (this.st === 'ready' && this.stT > 1.2) { this.st = 'air'; this.stT = 0; this.pow = 0.8; Audio.sfx('jump'); }
       else if (this.st === 'air' && this.stT > 1.1) { this.splash(this.npcScores[w][this.j < 4 ? 0 : 1], w); } }
     else { const evs = ins[w].ev || [];
+      if (this.st === 'ready' && !evs.includes('jump') && this.stT > 5) evs.push('jump'); // nobody tapped: you jump anyway (no dead air)
       if (this.st === 'ready' && evs.includes('jump')) { this.pow = this.bounce(); this.st = 'air'; this.stT = 0; Audio.sfx('jump'); if (this.app.chars[w] === 'james' && this.j < 4) this.cap = { x: 0, y: 0, t: 0 }; }
       else if (this.st === 'air' && evs.includes('tuck') && !this.tucked) { this.tucked = this.airY(); Audio.sfx('swoosh'); }
       else if (this.st === 'air' && this.stT > 1.1) { const tk = this.tucked ? clamp(1 - Math.abs(this.tucked - 0.86) * 4, 0, 1) : 0; const sc = Math.round((2 + this.pow * 4 + tk * 4) * 2) / 2; this.splash(sc, w); } }
@@ -1656,7 +1668,7 @@ class BridgeJump extends Duo {
 // ---------------------------------------------------------------- Gone Fishing: calm. Tap to cast, wait for the bobber to dip, tap to hook, hold to reel (ease off when the line strains).
 const FISH = [['Bluegill', '#6a9ad8', 1], ['Sunfish', '#e8c040', 1], ['Smallmouth Bass', '#7a8a5a', 2], ['Rainbow Trout', '#d88aa8', 2], ['A Very Old Boot', '#6a4a38', 1], ['Alex\'s Lost Sunglasses', '#2a2a3a', 1], ['Catfish (He Has Whiskers)', '#8a7a6a', 3]];
 class Fishing extends Duo {
-  init() { this.rnd = rng(hashStr('preserve-fishing')); this.R = [this.rod(), this.rod()]; this.caught = [[], []]; this.dur = 70; this.log = null; }
+  init() { this.rnd = rng(hashStr('preserve-fishing')); this.R = [this.rod(), this.rod()]; this.caught = [[], []]; this.dur = 55; this.log = null; }
   rod() { return { st: 'idle', t: 0, wait: 0, prog: 0, ten: 0, fish: 0 }; }
   local(inp) { return { n: inp.n, ev: inp.n ? ['t'] : [], h: inp.h }; }
   ai(dt) { const R = this.R[this.them]; this.aiT = (this.aiT || 0) + dt; let ev = [], h = false; if (R.st === 'idle' && this.aiT > 1.4) { ev = ['t']; this.aiT = 0; } if (R.st === 'bite' && R.t > 0.25) ev = ['t']; if (R.st === 'reel') h = R.ten < 0.7; return { ev, h }; }
@@ -1702,57 +1714,50 @@ class Fishing extends Duo {
 // ---------------------------------------------------------------- SPARTAINTS: the Greek-Italian pizza bar on the corner (a loving parody of a Waterbury, CT institution).
 // Two phones, two halves of one kitchen. PREP (left): pantry crates + boards (chop, roll dough, build pizzas). LINE (right): oven, stoves, fryer, beer tap, plates, the window.
 // Everything crosses the pass counter in the middle. Tap a station to walk there and use it; tap again to keep chopping/pouring.
-export const SP_ITEMS = { dough: ['Dough', '#f0dcb0', 'DOUGH'], cheese: ['Mozzarella', '#fff0a8', 'MOZZ'], pepperoni: ['Pepperoni', '#d84a3a', 'PEPPI'], sausage: ['Sausage', '#a8603a', 'SAUSG'], meatball: ['Meatball', '#8a4a30', 'MEATB'], ham: ['Ham', '#f0a0a8', 'HAM'], pineapple: ['Pineapple', '#ffe060', 'PINE'], feta: ['Feta', '#ffffff', 'FETA'], onion: ['Onion', '#e8d8f0', 'ONION'], peppers: ['Green Peppers', '#5aa84a', 'PEPRS'], chicken: ['Chicken Cutlet', '#d8a868', 'CHIKN'], eggplant: ['Eggplant', '#7a4a9a', 'EGGPL'], bread: ['Grinder Roll', '#d8a060', 'ROLL'], wings: ['Wings', '#b8603a', 'WINGS'], mozz: ['Mozz Sticks', '#ffd070', 'STIX'] };
-const CHOP = new Set(['onion', 'peppers', 'eggplant']), STOVE = new Set(['meatball', 'chicken', 'eggplant']), FRY = new Set(['wings', 'mozz']);
-// real dish names from the menu; kind: pizza (built on a board, baked), plate (assembled on the line), beer (poured)
-export const SP_MENU = {
-  mozzpie: { name: 'MOZZARELLA PAN PIZZA', short: 'MOZZ PIE', kind: 'pizza', top: ['cheese'], $: 14 },
-  hawaiian: { name: 'HAWAIIAN PIZZA', short: 'HAWAIIAN', kind: 'pizza', top: ['ham', 'pineapple'], $: 18 },
-  badabing: { name: 'BADA-BING PIZZA', short: 'BADA-BING', kind: 'pizza', top: ['sausage', 'pepperoni'], $: 19 },
-  greek: { name: 'MY BIG FAT GREEK PIZZA', short: 'BIG FAT GREEK', kind: 'pizza', top: ['feta', 'onion'], $: 18 },
-  special: { name: 'SPARTAN SPECIAL PIZZA', short: 'SPARTAINT SPECIAL', kind: 'pizza', top: ['pepperoni', 'onion', 'peppers'], $: 21 },
-  cheesepep: { name: 'CHEESE & PEPPERS GRINDER', short: 'CHEESE & PEPS', kind: 'plate', parts: ['bread', 'cheese', 'peppers'], $: 9 },
-  meatparm: { name: 'MEATBALL PARM GRINDER', short: 'MEATBALL PARM', kind: 'plate', parts: ['bread', 'meatball'], $: 13 },
-  chixparm: { name: 'CHICKEN PARM GRINDER', short: 'CHICKEN PARM', kind: 'plate', parts: ['bread', 'chicken'], $: 13 },
-  eggparm: { name: 'EGGPLANT PARM GRINDER', short: 'EGGPLANT PARM', kind: 'plate', parts: ['bread', 'eggplant'], $: 12 },
-  frmozz: { name: 'FRIED MOZZARELLA', short: 'FRIED MOZZ', kind: 'plate', parts: ['mozz'], $: 9 },
-  wings: { name: 'BUFFALO WINGS', short: 'WINGS', kind: 'plate', parts: ['wings'], $: 12 },
-  beer: { name: 'DRAFT BEER', short: 'DRAFT', kind: 'beer', $: 6 },
-};
-export const SP_SHIFTS = [
-  { id: 'lunch', name: 'Lunch Rush', blurb: 'Two things on the menu. How hard can it be?', menu: ['mozzpie', 'cheesepep'], dur: 120, gap: 15, life: 62, stars: [60, 120, 185] },
-  { id: 'happy', name: 'Happy Hour', blurb: 'The tap is open. The fryer is hot. Nobody is calm.', menu: ['mozzpie', 'cheesepep', 'beer', 'frmozz'], dur: 130, gap: 12, life: 58, stars: [80, 160, 240] },
-  { id: 'grinder', name: 'Grinder Night', blurb: 'Parm, parm, parm. The stoves are yours now.', menu: ['meatparm', 'chixparm', 'cheesepep', 'beer'], dur: 135, gap: 12, life: 56, stars: [90, 170, 260] },
-  { id: 'pizza', name: 'Pizza Friday', blurb: 'Hawaiian. Bada-Bing. My Big Fat Greek. The oven never sleeps.', menu: ['mozzpie', 'hawaiian', 'badabing', 'greek', 'beer'], ovens: 2, dur: 140, gap: 11, life: 55, stars: [110, 220, 340] },
-  { id: 'game', name: 'Big Game Night', blurb: 'Wings by the bucket. The whole bar is yelling at the TV.', menu: ['wings', 'beer', 'frmozz', 'badabing', 'meatparm'], dur: 150, gap: 9.5, life: 50, stars: [120, 240, 370] },
-  { id: 'double', name: 'The Saturday Double', blurb: 'Everything. All of it. Gus is "running to the bank."', menu: ['special', 'eggparm', 'hawaiian', 'chixparm', 'wings', 'beer', 'greek'], ovens: 2, dur: 170, gap: 8.5, life: 50, stars: [140, 280, 440] },
-  { id: 'daily', name: 'Daily Special', blurb: 'A new menu and a new disaster, every day.', daily: true, dur: 140, gap: 10.5, life: 54, stars: [100, 210, 330] },
-  { id: 'endless', name: 'Endless Rush', ovens: 2, blurb: 'Tickets never stop. Three walkouts and Gus closes early.', endless: true, dur: 9999, gap: 13, life: 52, stars: [150, 300, 500] },
-];
-export const SP_STORY = { id: 'story', name: 'Saturday Double (Story)', menu: ['mozzpie', 'meatparm', 'beer'], dur: 120, gap: 14, life: 60, stars: [60, 120, 190] };
+// Jim t158u: only the real Spartan Restaurant & Bar menu (public/js/spart_menu.js, source in docs/spartaints-menu.md)
+export const SP_ITEMS = Object.fromEntries(Object.entries(SP_ING).map(([k, v]) => [k, [v[0], v[1], v[2]]]));
+const CHOP = new Set(Object.keys(SP_ING).filter(k => /chop/.test(SP_ING[k][3]))), STOVE = new Set(Object.keys(SP_ING).filter(k => /stove/.test(SP_ING[k][3]))), FRY = new Set(Object.keys(SP_ING).filter(k => SP_ING[k][3] === 'fry'));
+export const SP_MENU = Object.fromEntries(Object.entries(SP_DISHES).map(([k, D]) => [k, { ...D, short: D.name }]));
+// stars are earned (Jim t156u); tuned with AI runs in tests/tmp/sptune.mjs: a sharp pair reaches 3, a steady pair 2, a casual pair 1
+// star goals from tests/tmp/sptune.mjs (Dec 5): 3 stars sits between a flawless bot pair and a sharp human pair (~0.6 s per
+// action); 2 stars is a steady pair (~1 s per action); 1 star means the doors stayed open. Retune with the same script.
+const SP_STARS = { lunch: [90, 190, 290], happy: [150, 340, 480], salad: [110, 220, 310], wraps: [150, 290, 430], deli: [140, 320, 470], grinder: [160, 360, 500], pizza: [120, 250, 340], grill: [180, 330, 480], greekital: [170, 240, 410], fish: [150, 330, 490], game: [180, 330, 490], double: [190, 410, 560], daily: [140, 280, 400], endless: [120, 450, 800], story: [120, 260, 390] };
+const waveMenu = (S) => S.w ? [...new Set(S.w.flat())] : [];
+export const SP_SHIFTS = SP_SHIFT_DEFS.map(S => ({ ...S, menu: waveMenu(S), stars: SP_STARS[S.id] }));
+export const SP_STORY = { ...SP_STORY_DEF, menu: waveMenu(SP_STORY_DEF), stars: SP_STARS.story };
 const SP_MODS = [['OVEN RUNS HOT', 'Everything bakes (and burns) faster.'], ['HALF-PRICE WINGS', 'Half of Waterbury wants wings.'], ['BACHELORETTE PARTY', 'Tickets arrive in pairs. Tips are huge.'], ['HEALTH INSPECTOR', 'Walkouts cost double. Do not set anything on fire.'], ['SLOW TUESDAY', 'Fewer tickets, longer patience.']];
 const SP_FOLKS = ['TWO COPS ON BREAK', 'SGT. RUIZ (OFF DUTY)', 'AUSTIN ("AUSTIN STYLE")', 'ALEX (ALLERGIC TO NOTHING)', 'GUY WHO KNOWS THE OWNER', 'TABLE 6 (STILL WAITING)', 'LUPE (HERE TO JUDGE)', 'A MAN NAMED GRINDER', 'BACHELORETTE PARTY', 'DAVID FROM BROOKE TEAM', 'BIG SAL', 'YOUR MOM (KIDDING)', 'WATERBURY\'S #1 FAN', 'GUY IN A SAINTS JERSEY', 'THE "REGULAR"', OLD_LADY.full.toUpperCase(), 'TABLE OF 12, 1 CHECK'];
 const SP_SERVE = ['"BADA-BING, BADA-BOOM."', '"Now THAT\'S a grinder."', '"Tell Gus I said hi."', '"Five stars. Six if you had napkins."', '"I\'ve been coming here 40 years. Still good."', '"This is the best day of my life."', '"Excellence! Teamwork!" (It\'s David.)', '"Same time tomorrow."'];
 const SP_WALK = ['"I\'ll go to the other Spartaints." (There is no other.)', '"I\'m writing a Yelp review. In CAPS."', '"I\'ll just eat my napkin."', '"Tell Gus his kitchen is haunted."'];
 function spDay() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
-export function spShift(id) { if (id === 'story') return SP_STORY; const S = SP_SHIFTS.find(s => s.id === id) || SP_SHIFTS[0]; if (!S.daily) return S; const r = rng(spDay()); const pool = Object.keys(SP_MENU).filter(k => k !== 'beer'); const menu = []; while (menu.length < 4) { const k = pool[Math.floor(r() * pool.length)]; if (!menu.includes(k)) menu.push(k); } menu.push('beer'); const mod = Math.floor(r() * SP_MODS.length); return { ...S, menu, mod, modName: SP_MODS[mod][0], modText: SP_MODS[mod][1] }; }
-export function spStations(SH) { const kinds = new Set((SH.menu || []).map(k => SP_MENU[k].kind)); const parts = (SH.menu || []).flatMap(k => SP_MENU[k].parts || []); const out = []; if (kinds.has('pizza')) out.push(SH.ovens > 1 ? 'TWO OVENS' : 'OVEN'); if (parts.some(x => STOVE.has(x))) out.push('STOVES'); if (parts.some(x => FRY.has(x))) out.push('FRYER'); if (kinds.has('beer')) out.push('BEER TAP'); return out; }
+export function spShift(id) { if (id === 'story') return SP_STORY; const S = SP_SHIFTS.find(s => s.id === id) || SP_SHIFTS[0]; if (!S.daily && !S.rotate) return S;
+  // Daily Special: two real menu sections, picked by the date; The Saturday Double: three sections, a new mix every run
+  const r = rng(spDay() + (S.daily ? 0 : 7919)); /* both phones derive the same mix */ const secs = SP_SECTIONS.filter(x => x.ids.length >= 3).slice(); const pick = []; while (pick.length < (S.daily ? 2 : 3)) { const q = secs.splice(Math.floor(r() * secs.length), 1)[0]; pick.push(q); }
+  const w = [[], [], []]; pick.forEach((q, n) => { const ids = q.ids.slice(); ids.forEach((k, m) => w[Math.min(2, Math.floor(m / Math.ceil(ids.length / 3)))].push(k)); });
+  const out = { ...S, w, menu: [...new Set(w.flat())], secs: pick.map(q => q.sub), ovens: w.flat().some(k => SP_MENU[k].kind === 'pizza') ? 1 : 0 };
+  if (S.daily) { const mod = Math.floor(r() * SP_MODS.length); Object.assign(out, { mod, modName: SP_MODS[mod][0], modText: SP_MODS[mod][1] }); } return out; }
+export function spStations(SH) { const ds = (SH.menu || []).map(k => SP_MENU[k]).filter(Boolean); const parts = ds.flatMap(D => D.kind === 'pizza' ? D.top : D.parts); const out = []; if (ds.some(D => D.kind === 'pizza')) out.push(SH.ovens > 1 ? 'TWO OVENS' : 'OVEN'); if (parts.some(x => STOVE.has(x))) out.push('STOVES'); if (parts.some(x => FRY.has(x))) out.push(ds.filter(D => D.kind === 'plate' && D.parts.some(x => FRY.has(x))).length > 6 ? 'TWO FRYERS' : 'FRYER'); if (parts.some(x => CHOP.has(x))) out.push('CHOPPING'); return out; }
 export function spUnlocked(prog, id) { const st = (prog.spart && prog.spart.stars) || {}; const i = SP_SHIFTS.findIndex(s => s.id === id); if (i <= 0) return true; if (id === 'daily' || id === 'endless') return (st.happy || 0) >= 1; return (st[SP_SHIFTS[i - 1].id] || 0) >= 1; }
 const keyOf = it => { if (!it) return ''; if (it.startsWith('PZ:')) return 'PZ:' + it.slice(3).split('+').filter(Boolean).sort().join('+'); if (it.startsWith('plate:')) return 'PL:' + it.slice(6).split('+').filter(Boolean).sort().join('+'); return it; };
 const recKey = r => r.kind === 'pizza' ? 'PZ:' + r.top.slice().sort().join('+') : r.kind === 'plate' ? 'PL:' + r.parts.slice().sort().join('+') : 'beer';
 class Spartaints extends Duo {
-  init() { const d = this.app.desc; this.SH = spShift(d && d.s === 'spart' ? d.shift : 'story'); if (this.SH.endless) { const m = Object.keys(SP_MENU).filter(k => SP_SHIFTS.slice(0, 6).some(x => spUnlocked(this.app.progress, x.id) && x.menu.includes(k))); this.SH = { ...this.SH, menu: m.length ? m : SP_SHIFTS[0].menu }; } const SH = this.SH; this.rnd = rng(hashStr('spartaints-' + SH.id + (SH.daily ? spDay() : ''))); this.dur = SH.dur; this.score = 0; this.served = 0; this.expired = 0; this.wrong = 0; this.streak = 0; this.best = 0; this.tix = []; this.nextTix = 2; this.tixId = 0; this.yell = null; this.botBoth = false; this.fires = 0;
-    this.hot = SH.mod === 0 ? 0.75 : 1; const need = new Set(); for (const k of SH.menu) { const R = SP_MENU[k]; if (R.kind === 'pizza') { need.add('dough'); R.top.forEach(x => need.add(x)); } if (R.kind === 'plate') R.parts.forEach(x => need.add(x)); }
-    this.has = { oven: SH.menu.some(k => SP_MENU[k].kind === 'pizza'), stove: [...need].some(x => STOVE.has(x)), fry: [...need].some(x => FRY.has(x)), tap: SH.menu.includes('beer'), plates: SH.menu.some(k => SP_MENU[k].kind === 'plate') };
+  init() { const d = this.app.desc; this.SH = spShift(d && d.s === 'spart' ? d.shift : 'story'); if (this.SH.endless) { const m = Object.keys(SP_MENU).filter(k => SP_SHIFTS.some(x => x.w && !x.rotate && spUnlocked(this.app.progress, x.id) && x.menu.includes(k))); this.SH = { ...this.SH, menu: m.length ? m : SP_SHIFTS[0].menu }; } const SH = this.SH; this.rnd = rng(hashStr('spartaints-' + SH.id + (SH.daily ? spDay() : ''))); this.dur = SH.dur; this.score = 0; this.served = 0; this.expired = 0; this.wrong = 0; this.streak = 0; this.best = 0; this.tix = []; this.nextTix = 2; this.tixId = 0; this.yell = null; this.botBoth = false; this.fires = 0;
+    this.hot = SH.mod === 0 ? 0.75 : 1; const need = new Set(); for (const k of SH.menu) { const D = SP_MENU[k]; if (!D) continue; dishNeeds(D).forEach(x => need.add(x)); if (D.pan) need.add('pepperoni'); }
+    const plates = SH.menu.filter(k => SP_MENU[k] && SP_MENU[k].kind === 'plate'), fried = plates.filter(k => SP_MENU[k].parts.some(x => FRY.has(x))).length;
+    this.has = { oven: SH.menu.some(k => SP_MENU[k] && SP_MENU[k].kind === 'pizza'), stove: [...need].some(x => STOVE.has(x) && plates.some(k => SP_MENU[k].parts.includes(x))), fry: [...need].some(x => FRY.has(x)), fry2: fried > 6, tap: false, plates: plates.length > 0 };
+    // Jim t158u: the menu walks through whole sections, so the pantry can't hold everything at once. Twelve crate slots get
+    // restocked as tickets come in (a crate only changes when no open ticket needs it). They start with the doors-open dishes.
+    const nSlots = Math.min(12, need.size), w0 = (SH.w && SH.w[0]) || SH.menu, start = []; for (const k of w0) for (const x of dishNeeds(SP_MENU[k])) if (!start.includes(x)) start.push(x); for (const x of need) if (!start.includes(x)) start.push(x);
     const VW = this.VW, VH = this.VH, cx = Math.round(VW / 2), y0 = 52, H = VH - y0 - 12; const st = (k, type, x, y, side, extra = {}) => ({ k, type, x: Math.round(x), y: Math.round(y), side, item: null, ...extra });
-    const crates = [...need]; this.S = crates.map((k, i) => st(k, 'crate', Math.max((this.safe ? this.safe.l : 0) + 16, cx - 180) + (i % 3) * 30, y0 + 6 + Math.floor(i / 3) * Math.min(26, (H - 6) / Math.max(1, Math.ceil(crates.length / 3) - 1 || 1)), 0));
+    const crates = start.slice(0, nSlots), rows = Math.ceil(crates.length / 3); this.S = crates.map((k, i) => st(k, 'crate', Math.max((this.safe ? this.safe.l : 0) + 16, cx - 182) + (i % 3) * 33, y0 + 6 + Math.floor(i / 3) * Math.min(26, (H - 14) / Math.max(1, rows - 1)), 0, { newT: 0 }));
     this.S.push(st('board1', 'board', cx - 52, y0 + H * 0.22, 0, { prog: 0 }), st('board2', 'board', cx - 52, y0 + H * 0.78, 0, { prog: 0 }), st('trash0', 'trash', cx - 98, y0 + H - 2, 0));
     this.S.push(st('c1', 'counter', cx, y0 + H * 0.06, 2), st('c2', 'counter', cx, y0 + H * 0.36, 2), st('c3', 'counter', cx, y0 + H * 0.66, 2), st('c4', 'counter', cx, y0 + H * 0.96, 2));
     const cook = (k, type, x, y) => st(k, type, x, y, 1, { pan: [], t: 0, fire: false });
-    if (this.has.oven) this.S.push(cook('oven', 'oven', cx + 48, y0 + 8)); if (this.has.oven && SH.ovens > 1) this.S.push(cook('oven2', 'oven', cx + 94, y0 + H - 14)); if (this.has.stove) { this.S.push(cook('stove1', 'stove', cx + 92, y0 + 8), cook('stove2', 'stove', cx + 124, y0 + 8)); } if (this.has.fry) this.S.push(cook('fryer', 'fryer', cx + 92, y0 + H * 0.55));
+    if (this.has.oven) this.S.push(cook('oven', 'oven', cx + 48, y0 + 8)); if (this.has.oven && SH.ovens > 1) this.S.push(cook('oven2', 'oven', cx + 94, y0 + H - 14)); if (this.has.stove) { this.S.push(cook('stove1', 'stove', cx + 92, y0 + 8), cook('stove2', 'stove', cx + 124, y0 + 8)); } if (this.has.fry) this.S.push(cook('fryer', 'fryer', cx + 92, y0 + H * 0.55)); if (this.has.fry2) this.S.push(cook('fryer2', 'fryer', cx + 124, y0 + H * 0.55));
     if (this.has.tap) this.S.push(st('tap', 'tap', cx + 124, y0 + H * 0.55, 1, { pour: 0, by: -1 })); if (this.has.plates) this.S.push(st('plates', 'plates', cx + 48, y0 + H - 2, 1), st('shelf', 'shelf', cx + 48, y0 + H * 0.52, 1));
     const rx = Math.min(cx + 172, VW - (this.safe ? this.safe.r : 0) - 14); this.S.push(st('window', 'window', rx, y0 + H * 0.45, 1), st('ext', 'ext', Math.min(cx + 140, rx - 30), y0 + H - 2, 1, { here: true }), st('trash1', 'trash', rx, y0 + 4, 1));
     this.C = [{ x: cx - 80, y: y0 + H * 0.5, held: null, go: -1 }, { x: cx + 70, y: y0 + H * 0.5, held: null, go: -1 }]; }
+  rec(t) { const D = SP_MENU[t.r]; return t.top ? { ...D, top: t.top } : D; }
   get me() { return this.online ? (Net.isHost ? 0 : 1) : (this.app.spartRole || 0); }
   reach(i, s) { return s.side === 2 || s.side === i; }
   stAt(i, x, y) { let best = -1, bd = 26; this.S.forEach((s, j) => { if (!this.reach(i, s)) return; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = j; } }); return best; }
@@ -1762,25 +1767,26 @@ class Spartaints extends Duo {
   idx(n) { return this.S.findIndex(s => s.k === n); } all(type) { return this.S.map((s, j) => j).filter(j => this.S[j].type === type); }
   // ---- practice partner brain (also drives both chefs in tests)
   pipeline() { const have = [], pz = []; const add = it => { if (!it) return; if (it.startsWith('pz:') || it.startsWith('PZ:')) pz.push(it.slice(3).split('+').filter(Boolean)); else if (it.startsWith('plate:')) have.push(...it.slice(6).split('+').filter(Boolean)); else if (!['ext', 'burnt', 'foam'].includes(it)) have.push(it.replace('*', '')); }; this.C.forEach(c => add(c.held)); this.S.forEach(s => { add(s.item); if (s.pan) s.pan.forEach(add); }); return { have, pz }; }
-  wants() { const { have, pz } = this.pipeline(); const out = { parts: [], pizzas: [] }; const H = have.slice(), P = pz.slice(); for (const t of this.tix) { const R = SP_MENU[t.r]; if (R.kind === 'pizza') { const q = P.findIndex(p => p.every(x => R.top.includes(x))); if (q >= 0) P.splice(q, 1); else out.pizzas.push(R.top); } else if (R.kind === 'plate') for (const x of R.parts) { const q = H.indexOf(x); if (q >= 0) H.splice(q, 1); else out.parts.push(x); } } return out; }
+  wants() { const { have, pz } = this.pipeline(); const out = { parts: [], pizzas: [] }; const H = have.slice(), P = pz.slice().sort((a, b) => b.length - a.length); /* most-built pies claim their ticket first */ for (const t of this.tix) { const R = this.rec(t); if (R.kind === 'pizza') { const q = P.findIndex(p => p.every(x => R.top.includes(x))); if (q >= 0) P.splice(q, 1); else out.pizzas.push(R.top); } else if (R.kind === 'plate') for (const x of R.parts) { const q = H.indexOf(x); if (q >= 0) H.splice(q, 1); else out.parts.push(x); } } return out; }
   plan(i) { const C = this.C[i], h = C.held, S = this.S; const slots = this.all('counter'), free = slots.find(j => !S[j].item);
     if (i === 0) { const boards = this.all('board'); const W = this.wants();
-      const pzBoard = boards.find(j => S[j].item && S[j].item.startsWith('pz:')); const pzTop = pzBoard !== undefined ? S[pzBoard].item.slice(3).split('+').filter(Boolean) : null; const target = pzTop ? this.tix.map(t => SP_MENU[t.r]).find(R => R.kind === 'pizza' && pzTop.every(x => R.top.includes(x))) : null; const missing = target ? target.top.filter(x => !pzTop.includes(x)) : [];
-      if (h) { const base = h.replace('*', ''); if (h.startsWith('pz:')) { const tp = h.slice(3).split('+').filter(Boolean); return this.tix.some(t => SP_MENU[t.r].kind === 'pizza' && tp.every(x => SP_MENU[t.r].top.includes(x))) ? (free ?? -1) : this.idx('trash0'); } if ((CHOP.has(h) || h === 'dough')) { const b = boards.find(j => !S[j].item); return b ?? this.idx('trash0'); } if (pzBoard !== undefined && missing.includes(base) && (!CHOP.has(base) || h.endsWith('*'))) return pzBoard; return free ?? -1; }
+      const pzBoard = boards.find(j => S[j].item && S[j].item.startsWith('pz:')); const pzTop = pzBoard !== undefined ? S[pzBoard].item.slice(3).split('+').filter(Boolean) : null; let target = null; if (pzTop) { const { pz } = this.pipeline(); const oth = pz.slice(), me = oth.findIndex(p => p.join('+') === pzTop.join('+')); if (me >= 0) oth.splice(me, 1); oth.sort((a, b) => b.length - a.length); const open = this.tix.map(t => this.rec(t)).filter(R => R.kind === 'pizza'); for (const p of oth) { const q = open.findIndex(R => p.every(x => R.top.includes(x))); if (q >= 0) open.splice(q, 1); } target = open.find(R => pzTop.every(x => R.top.includes(x))) || null; } const missing = target ? target.top.filter(x => !pzTop.includes(x)) : [];
+      if (h) { const base = h.replace('*', ''); if (h.startsWith('pz:')) { const tp = h.slice(3).split('+').filter(Boolean); return this.tix.some(t => this.rec(t).kind === 'pizza' && tp.every(x => this.rec(t).top.includes(x))) ? (free ?? -1) : this.idx('trash0'); } if ((CHOP.has(h) || h === 'dough')) { const b = boards.find(j => !S[j].item); return b ?? this.idx('trash0'); } if (pzBoard !== undefined && missing.includes(base) && (!CHOP.has(base) || h.endsWith('*'))) return pzBoard; const wanted = this.tix.some(t => { const R = this.rec(t); return (R.kind === 'pizza' ? R.top : R.parts || []).includes(base); }); return wanted ? (free ?? -1) : this.idx('trash0'); }
       const raw = boards.find(j => S[j].item && (CHOP.has(S[j].item) || S[j].item === 'dough')); if (raw !== undefined) return raw;
       if (pzBoard !== undefined && !target && pzTop.length) return pzBoard;
       if (pzBoard !== undefined && target && !missing.length && free !== undefined) return pzBoard;
       const chopped = boards.find(j => S[j].item && S[j].item.endsWith('*')); if (chopped !== undefined && (free !== undefined || (pzBoard !== undefined && missing.includes(S[chopped].item.slice(0, -1))))) return chopped;
-      if (pzBoard !== undefined && missing.length) { const m = missing[0]; return this.idx(m); }
+      if (pzBoard !== undefined && missing.length) { const cs = slots.find(j => { const it = S[j].item; return it && !it.startsWith('pz') && !it.startsWith('plate') && missing.includes(it.replace('*', '')) && (!CHOP.has(it.replace('*', '')) || it.endsWith('*')); }); if (cs !== undefined) return cs; const m = missing[0]; return this.idx(m); }
       if (W.pizzas.length && boards.some(j => !S[j].item) && pzBoard === undefined) return this.idx('dough');
-      const nFree = slots.filter(j => !S[j].item).length; if (W.parts.length && nFree >= (W.pizzas.length ? 2 : 1)) { const m = W.parts.find(x => this.idx(x) >= 0); if (m) return this.idx(m); } return -1; }
+      const nFree = slots.filter(j => !S[j].item).length; if (W.parts.length && nFree >= (W.pizzas.length ? 2 : 1)) { const m = W.parts.find(x => this.idx(x) >= 0); if (m) return this.idx(m); }
+      if (nFree <= 2) { const junk = slots.find(j => { const it = S[j].item; if (!it || it.startsWith('pz') || it.startsWith('plate') || it === 'ext') return false; const b = it.replace('*', ''); return !this.tix.some(t => { const R = this.rec(t); return (R.kind === 'pizza' ? R.top : R.parts || []).includes(b); }); }); if (junk !== undefined) return junk; } return -1; }
     const ovens = this.all('oven'), stoves = this.all('stove'), fry = this.all('fryer'), cooks = [...ovens, ...stoves, ...fry];
     const fire = cooks.find(j => S[j].fire); if (fire !== undefined) return h === 'ext' ? fire : h ? this.idx('trash1') : this.idx('ext');
     if (h === 'ext') return this.idx('ext'); if (h === 'burnt' || h === 'foam') return this.idx('trash1');
-    const matches = it => this.tix.some(t => recKey(SP_MENU[t.r]) === keyOf(it));
+    const matches = it => this.tix.some(t => recKey(this.rec(t)) === keyOf(it));
     if (h && (h.startsWith('PZ:') || h === 'beer')) return matches(h) ? this.idx('window') : this.idx('trash1');
     const done = j => S[j].pan.length && S[j].t >= this.cookT(S[j]) && S[j].t < this.burnT(S[j]);
-    const sh = this.idx('shelf'), shelf = sh >= 0 ? S[sh].item : null; const plateTgt = it => { const items = it.slice(6).split('+').filter(Boolean); return this.tix.map(t => SP_MENU[t.r]).find(R => R.kind === 'plate' && items.every(x => R.parts.includes(x))); };
+    const sh = this.idx('shelf'), shelf = sh >= 0 ? S[sh].item : null; const plateTgt = it => { const items = it.slice(6).split('+').filter(Boolean); return this.tix.map(t => this.rec(t)).find(R => R.kind === 'plate' && items.every(x => R.parts.includes(x))); };
     const usable = it => { if (!it) return null; const b = it.replace('*', ''); if (STOVE.has(b) || FRY.has(b) || it.startsWith('pz') || (CHOP.has(b) && !it.endsWith('*'))) return null; return b; };
     if (h && h.startsWith('plate:')) { if (h.length > 6 && matches(h)) return this.idx('window'); const tgt = plateTgt(h); if (!tgt) return this.idx('trash1'); const items = h.slice(6).split('+').filter(Boolean), miss = tgt.parts.filter(x => !items.includes(x));
       const cs = [...stoves, ...fry].find(j => done(j) && miss.includes(S[j].pan[0].replace('*', ''))); if (cs !== undefined) return cs; const sl = slots.find(j => miss.includes(usable(S[j].item))); if (sl !== undefined) return sl; return sh >= 0 && !shelf ? sh : -1; }
@@ -1792,7 +1798,7 @@ class Spartaints extends Duo {
     const tp = this.idx('tap'); if (tp >= 0) { const T = S[tp]; if (T.by === i && T.pour > 0) return T.pour >= 0.78 ? tp : (C.go === tp ? -1 : tp); if (this.tix.some(t => t.r === 'beer') && !this.C.some(c => c.held === 'beer') && T.by < 0) return tp; }
     if (shelf && shelf.length > 6 && matches(shelf)) return sh;
     if (shelf) { const tgt = plateTgt(shelf); if (!tgt) return sh; const miss = tgt.parts.filter(x => !shelf.slice(6).split('+').includes(x)); if ([...stoves, ...fry].some(j => done(j) && miss.includes(S[j].pan[0].replace('*', '')))) return sh; const sl = slots.find(j => miss.includes(usable(S[j].item))); if (sl !== undefined) return sl; }
-    else if (this.idx('plates') >= 0 && ([...stoves, ...fry].some(j => done(j)) || this.tix.some(t => { const R = SP_MENU[t.r]; return R.kind === 'plate' && R.parts.some(x => slots.some(j => usable(S[j].item) === x)); }))) return this.idx('plates');
+    else if (this.idx('plates') >= 0 && ([...stoves, ...fry].some(j => done(j)) || this.tix.some(t => { const R = this.rec(t); return R.kind === 'plate' && R.parts.some(x => slots.some(j => usable(S[j].item) === x)); }))) return this.idx('plates');
     const pzs = slots.find(j => S[j].item && S[j].item.startsWith('pz:')); if (pzs !== undefined && ovens.some(j => !S[j].pan.length && !S[j].fire)) return pzs;
     const raw = slots.find(j => { const it = S[j].item; if (!it) return false; const b = it.replace('*', ''); if (STOVE.has(b) && (!CHOP.has(b) || it.endsWith('*'))) return stoves.some(q => !S[q].pan.length && !S[q].fire); if (FRY.has(b)) return fry.some(q => !S[q].pan.length && !S[q].fire); return false; }); if (raw !== undefined) return raw;
     return -1; }
@@ -1800,7 +1806,7 @@ class Spartaints extends Duo {
   tgt(i, j) { const s = this.S[j]; return [s.x + (s.side === 2 ? (i ? 13 : -13) : s.type === 'crate' ? (i ? -6 : 14) : 0), s.y + (s.type === 'crate' || s.type === 'window' || s.side === 2 ? 0 : 12)]; }
   interact(i, j) { const C = this.C[i], s = this.S[j], h = C.held; const say = t => { if (i === this.me || this.botBoth) this.tip = { s: t, t: 1.3 }; }; const base = h ? h.replace('*', '') : null;
     if (s.type === 'crate') { if (!h) { C.held = s.k; Audio.sfx('select'); } else say('Hands full! Put it down first.'); return; }
-    if (s.type === 'board') { if (s.item && s.item.startsWith('pz:') && h && SP_ITEMS[base] && base !== 'dough' && base !== 'bread' && (!CHOP.has(base) || h.endsWith('*'))) { const tops = s.item.slice(3).split('+').filter(Boolean); if (tops.length >= 3) { say('That pizza is FULL.'); return; } if (tops.includes(base)) { say('Already has ' + SP_ITEMS[base][0] + '.'); return; } s.item += (tops.length ? '+' : '') + base; C.held = null; Audio.sfx('heart', 1.2); return; }
+    if (s.type === 'board') { if (s.item && s.item.startsWith('pz:') && h && SP_ITEMS[base] && base !== 'dough' && base !== 'bread' && (!CHOP.has(base) || h.endsWith('*'))) { const tops = s.item.slice(3).split('+').filter(Boolean); if (tops.length >= 7) { say('That pizza is FULL.'); return; } if (tops.includes(base)) { say('Already has ' + SP_ITEMS[base][0] + '.'); return; } s.item += (tops.length ? '+' : '') + base; C.held = null; Audio.sfx('heart', 1.2); return; }
       if (h && !s.item && (CHOP.has(h) || h === 'dough')) { s.item = h; s.prog = 0; C.held = null; Audio.sfx('crate'); return; }
       if (!h && s.item && (CHOP.has(s.item) || s.item === 'dough')) { s.prog += s.item === 'dough' ? 0.26 : 0.34; Audio.sfx('chop'); this.parts.push({ x: s.x, y: s.y - 4, vx: (Math.random() - 0.5) * 60, vy: -40, g: 160, life: 0.4, c: SP_ITEMS[s.item][1] }); if (s.prog >= 1) { s.item = s.item === 'dough' ? 'pz:' : s.item + '*'; Audio.sfx('confirm'); } return; }
       if (!h && s.item) { C.held = s.item; s.item = null; Audio.sfx('select'); return; }
@@ -1812,7 +1818,7 @@ class Spartaints extends Duo {
       if (!s.pan.length && ok) { s.pan = [h]; s.t = 0; C.held = null; Audio.sfx(s.type === 'oven' ? 'crate' : 'sizzle'); return; }
       if (s.pan.length && s.t >= this.burnT(s) && (!h)) { C.held = 'burnt'; s.pan = []; s.t = 0; return; }
       if (s.pan.length && s.t >= this.cookT(s)) { if (s.type === 'oven' && !h) { C.held = 'PZ:' + s.pan[0].slice(3); s.pan = []; s.t = 0; Audio.sfx('confirm'); return; } if (s.type !== 'oven' && h && h.startsWith('plate:')) { C.held = h + (h.length > 6 ? '+' : '') + s.pan[0].replace('*', ''); s.pan = []; s.t = 0; Audio.sfx('heart'); return; } say(s.type === 'oven' ? 'Empty hands to pull the pizza.' : 'Grab a plate first!'); return; }
-      if (s.pan.length) { say('Not done yet!'); return; } say(s.type === 'oven' ? 'Ovens take topped pizzas.' : s.type === 'fryer' ? 'Fryer: wings or mozz sticks.' : 'Stove: meatballs, chicken, chopped eggplant.'); return; }
+      if (s.pan.length) { say('Not done yet!'); return; } say(s.type === 'oven' ? 'Ovens take topped pizzas.' : s.type === 'fryer' ? 'Fryer: the breaded and fried stuff.' : 'Stove: meats, pasta, soup, eggs.'); return; }
     if (s.type === 'tap') { if (h) { say('Empty hands to pour.'); return; } if (s.by < 0) { s.by = i; s.pour = 0.01; Audio.sfx('sizzle', 0.6); return; } if (s.by === i) { if (s.pour >= 0.7 && s.pour <= 1) { C.held = 'beer'; s.by = -1; s.pour = 0; Audio.sfx('confirm'); this.yell = s.pour > 0.92 ? null : this.yell; } else say('Keep pouring... stop in the gold!'); } return; }
     if (s.type === 'shelf') { if (h && h.startsWith('plate:') && !s.item) { s.item = h; C.held = null; Audio.sfx('crate'); return; } if (!h && s.item) { C.held = s.item; s.item = null; Audio.sfx('select'); return; }
       if (h && s.item && SP_ITEMS[base] && !STOVE.has(base) && !FRY.has(base) && base !== 'dough' && (!CHOP.has(base) || h.endsWith('*'))) { const parts = s.item.slice(6).split('+').filter(Boolean); if (parts.includes(base)) { say('Already on the plate.'); return; } s.item += (parts.length ? '+' : '') + base; C.held = null; Audio.sfx('heart'); return; }
@@ -1820,8 +1826,8 @@ class Spartaints extends Duo {
     if (s.type === 'plates') { if (!h) { C.held = 'plate:'; Audio.sfx('select'); } else say('Hands full.'); return; }
     if (s.type === 'trash') { if (h && h !== 'ext') { C.held = null; Audio.sfx('whiff'); } return; }
     if (s.type === 'ext') { if (!h && s.here) { C.held = 'ext'; s.here = false; } else if (h === 'ext') { C.held = null; s.here = true; } return; }
-    if (s.type === 'window') { if (!h || h === 'plate:' || h === 'ext') { say('Bring a finished order here.'); return; } const k = keyOf(h); const ti = this.tix.findIndex(t => recKey(SP_MENU[t.r]) === k);
-      if (ti >= 0) { const t = this.tix[ti], R = SP_MENU[t.r]; this.streak++; this.best = Math.max(this.best, this.streak); const tip = Math.round(t.life / t.max * 8) + Math.min(10, (this.streak - 1) * 2) + (this.SH.mod === 2 ? 4 : 0); this.score += R.$ + tip; this.served++; this.tix.splice(ti, 1); Audio.sfx('clear'); this.yell = { s: R.short + ' UP! +$' + (R.$ + tip) + (this.streak > 2 ? '  STREAK x' + this.streak : ''), t: 1.4, q: SP_SERVE[Math.floor(this.rnd() * SP_SERVE.length)] }; this.confetti(s.x, s.y, 10); }
+    if (s.type === 'window') { if (!h || h === 'plate:' || h === 'ext') { say('Bring a finished order here.'); return; } const k = keyOf(h); const ti = this.tix.findIndex(t => recKey(this.rec(t)) === k);
+      if (ti >= 0) { const t = this.tix[ti], R = this.rec(t); this.streak++; this.best = Math.max(this.best, this.streak); const tip = Math.round(t.life / t.max * 8) + Math.min(10, (this.streak - 1) * 2) + (this.SH.mod === 2 ? 4 : 0); this.score += R.$ + tip; this.served++; this.tix.splice(ti, 1); Audio.sfx('clear'); this.yell = { s: R.short + ' UP! +$' + (R.$ + tip) + (this.streak > 2 ? '  STREAK x' + this.streak : ''), t: 1.4, q: SP_SERVE[Math.floor(this.rnd() * SP_SERVE.length)] }; this.confetti(s.x, s.y, 10); }
       else { this.wrong++; this.streak = 0; this.score = Math.max(0, this.score - 5); Audio.sfx('error'); this.yell = { s: 'NOBODY ORDERED THAT.', t: 1.4, q: '"Is this... a mozzarella stick on a grinder?"' }; } C.held = null; } }
   spawn() { const SH = this.SH; const pool = SH.menu; let r = pool[Math.floor(this.rnd() * pool.length)]; if (SH.mod === 1 && pool.includes('wings') && this.rnd() < 0.5) r = 'wings'; const life = SH.life * (SH.mod === 4 ? 1.25 : 1) * (SH.endless ? Math.max(0.6, 1 - this.pt / 600) : 1); this.tix.push({ id: this.tixId++, r, life, max: life, who: SP_FOLKS[Math.floor(this.rnd() * SP_FOLKS.length)] }); Audio.sfx('bell'); }
   sim(dt, ins) { const SH = this.SH;
@@ -1836,9 +1842,9 @@ class Spartaints extends Duo {
     if (this.pt >= this.dur || (SH.endless && this.expired >= 3)) { const stars = this.score >= SH.stars[2] ? 3 : this.score >= SH.stars[1] ? 2 : this.score >= SH.stars[0] ? 1 : 0; this.stars = stars; const SPp = this.app.progress.spart || { best: {}, stars: {} }, pb = (SPp.best || {})[SH.id] || 0, idx = SP_SHIFTS.findIndex(x => x.id === SH.id), nxt = idx >= 0 && idx < 5 ? SP_SHIFTS[idx + 1] : null, wasLocked = nxt && !spUnlocked(this.app.progress, nxt.id), opens = stars >= 1 && wasLocked ? '  NOW OPEN: ' + nxt.name.toUpperCase() + (SH.id === 'happy' ? ', DAILY SPECIAL & ENDLESS RUSH' : '') + '!' : ''; this.finish({ title: (stars ? stars + (stars > 1 ? ' STARS' : ' STAR') : 'NO STARS') + '  -  $' + this.score + (SH.id !== 'story' && this.score > pb && pb > 0 ? '  NEW BEST!' : ''), opens, text: SH.name + ': ' + this.served + ' orders up, ' + this.expired + ' walkouts, best streak ' + this.best + (this.fires ? ', ' + this.fires + ' fire' + (this.fires > 1 ? 's' : '') : '') + '. Gus: "' + ['You are both fired. You are also hired. Come back Tuesday."', 'Food was technically food. I\'ll allow it."', 'Good shift! Take a Bada-Bing home."', 'BEST NIGHT IN SPARTAINTS HISTORY. I am crying into the marinara."'][stars] + opens, stars, score: this.score, shift: SH.id }); }
   }
   after(dt) { for (const k of ['yell', 'tip', 'tapFx']) if (this[k]) { this[k].t -= dt; if (this[k].t <= 0) this[k] = null; } if (!this.host) for (const s of this.S) { if (s.pan && s.pan.length && !s.fire) s.t += dt; if (s.type === 'tap' && s.by >= 0) s.pour += dt * 0.42; } }
-  pack() { const cx = this.VW / 2, Hh = this.VH - 64; return [this.C.map(c => [Math.round(c.x - cx), +((c.y - 52) / Hh).toFixed(3), c.held || 0, c.go, c.walk ? 1 : 0]), this.S.map(s => s.pan ? [s.pan.join('|'), +s.t.toFixed(1), s.fire ? 1 : 0] : s.type === 'board' ? [s.item || 0, +s.prog.toFixed(2)] : s.type === 'ext' ? [s.here ? 1 : 0] : s.type === 'tap' ? [s.by, +s.pour.toFixed(2)] : [s.item || 0]), this.tix.map(t => [t.id, t.r, Math.round(t.life), Math.round(t.max), t.who]), this.score, this.served, this.expired, this.wrong, this.streak, this.yell ? [this.yell.s, this.yell.q || ''] : 0]; }
-  unpack(d) { if (!d.length) return; const cx = this.VW / 2, Hh = this.VH - 64; d[0].forEach((a, i) => { const C = this.C[i]; C.x = a[0] + cx; C.y = 52 + a[1] * Hh; C.held = a[2] || null; C.go = a[3]; C.walk = !!a[4]; if (C.go >= 0 && this.S[C.go]) { const [tx, ty] = this.tgt(i, C.go); C.arr = !C.walk && Math.hypot(C.x - tx, C.y - ty) < 6; } }); d[1].forEach((a, j) => { const s = this.S[j]; if (!s) return; if (s.pan) { const wasFire = s.fire; s.pan = a[0] ? a[0].split('|') : []; if (Math.abs(s.t - a[1]) > 0.5) s.t = a[1]; s.fire = !!a[2]; if (!wasFire && s.fire) { Audio.sfx('fire'); this.shakeT = 0.4; } } else if (s.type === 'board') { if (s.item && a[0] && a[1] > s.prog) Audio.sfx('chop'); s.item = a[0] || null; s.prog = a[1]; } else if (s.type === 'ext') s.here = !!a[0]; else if (s.type === 'tap') { s.by = a[0]; if (Math.abs(s.pour - a[1]) > 0.08) s.pour = a[1]; } else s.item = a[0] || null; });
-    const prevN = this.tix.length; this.tix = d[2].map(([id, r, life, max, who]) => ({ id, r, life, max, who })); if (this.tix.length > prevN) Audio.sfx('bell'); if (d[3] > this.score) Audio.sfx('clear'); this.score = d[3]; this.served = d[4]; this.expired = d[5]; this.wrong = d[6]; this.streak = d[7]; if (d[8] && (!this.yell || this.yell.s !== d[8][0])) this.yell = { s: d[8][0], q: d[8][1], t: 1.8 }; }
+  pack() { const cx = this.VW / 2, Hh = this.VH - 64; return [this.C.map(c => [Math.round(c.x - cx), +((c.y - 52) / Hh).toFixed(3), c.held || 0, c.go, c.walk ? 1 : 0]), this.S.map(s => s.pan ? [s.pan.join('|'), +s.t.toFixed(1), s.fire ? 1 : 0] : s.type === 'board' ? [s.item || 0, +s.prog.toFixed(2)] : s.type === 'ext' ? [s.here ? 1 : 0] : s.type === 'tap' ? [s.by, +s.pour.toFixed(2)] : s.type === 'crate' ? [s.k] : [s.item || 0]), this.tix.map(t => [t.id, t.r, Math.round(t.life), Math.round(t.max), t.who, t.top ? t.top.join('+') : 0]), this.score, this.served, this.expired, this.wrong, this.streak, this.yell ? [this.yell.s, this.yell.q || ''] : 0]; }
+  unpack(d) { if (!d.length) return; const cx = this.VW / 2, Hh = this.VH - 64; d[0].forEach((a, i) => { const C = this.C[i]; C.x = a[0] + cx; C.y = 52 + a[1] * Hh; C.held = a[2] || null; C.go = a[3]; C.walk = !!a[4]; if (C.go >= 0 && this.S[C.go]) { const [tx, ty] = this.tgt(i, C.go); C.arr = !C.walk && Math.hypot(C.x - tx, C.y - ty) < 6; } }); d[1].forEach((a, j) => { const s = this.S[j]; if (!s) return; if (s.pan) { const wasFire = s.fire; s.pan = a[0] ? a[0].split('|') : []; if (Math.abs(s.t - a[1]) > 0.5) s.t = a[1]; s.fire = !!a[2]; if (!wasFire && s.fire) { Audio.sfx('fire'); this.shakeT = 0.4; } } else if (s.type === 'board') { if (s.item && a[0] && a[1] > s.prog) Audio.sfx('chop'); s.item = a[0] || null; s.prog = a[1]; } else if (s.type === 'ext') s.here = !!a[0]; else if (s.type === 'tap') { s.by = a[0]; if (Math.abs(s.pour - a[1]) > 0.08) s.pour = a[1]; } else if (s.type === 'crate') { if (a[0] && s.k !== a[0]) { s.k = a[0]; s.newT = 1.2; } } else s.item = a[0] || null; });
+    const prevN = this.tix.length; this.tix = d[2].map(([id, r, life, max, who, top]) => top ? ({ id, r, life, max, who, top: top.split('+') }) : ({ id, r, life, max, who })); if (this.tix.length > prevN) Audio.sfx('bell'); if (d[3] > this.score) Audio.sfx('clear'); this.score = d[3]; this.served = d[4]; this.expired = d[5]; this.wrong = d[6]; this.streak = d[7]; if (d[8] && (!this.yell || this.yell.s !== d[8][0])) this.yell = { s: d[8][0], q: d[8][1], t: 1.8 }; }
   drawItem(g, it, x, y) { if (!it) return; x = Math.round(x); y = Math.round(y); const R2 = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); };
     if (it === 'ext') { R2(INK, -3, -7, 7, 10); R2('#e84a4a', -2, -6, 5, 8); R2('#2a2a3a', -1, -9, 4, 2); return; }
     if (it === 'burnt' || it === 'foam') { disc(g, x, y, 4, it === 'foam' ? '#ffffff' : '#2a2228'); if (it === 'foam') { disc(g, x - 3, y - 2, 3, '#f0f0f8'); disc(g, x + 3, y - 1, 3, '#f8f8ff'); } else { g.globalAlpha = 0.5; R2('#8a8890', -1, -8 - Math.floor(this.t * 6) % 4, 2, 2); g.globalAlpha = 1; } return; }
@@ -1847,13 +1853,39 @@ class Spartaints extends Duo {
     if (it.startsWith('plate:')) { disc(g, x, y, 6, INK); disc(g, x, y, 5, '#fff6e0'); const parts = it.slice(6).split('+').filter(Boolean); if (parts.includes('bread')) { R2(INK, -5, -2, 11, 5); R2('#d8a060', -4, -1, 9, 3); } parts.filter(n => n !== 'bread').forEach((n, k) => { R2(SP_ITEMS[n] ? SP_ITEMS[n][1] : '#888', -3 + k * 3, -2 + (k % 2), 3, 3); }); return; }
     const chopped = it.endsWith('*'), n = it.replace('*', ''), I = SP_ITEMS[n]; if (!I) return; const c = I[1];
     if (chopped) { for (const [a, b] of [[-3, -1], [0, -2], [2, 0], [-1, 1]]) { R2(INK, a - 1, b - 1, 4, 4); R2(c, a, b, 2, 2); } return; }
-    if (n === 'bread') { R2(INK, -6, -3, 12, 6); R2(c, -5, -2, 10, 4); R2('#f0c890', -4, -2, 8, 1); return; }
-    if (n === 'dough') { disc(g, x, y, 5, INK); disc(g, x, y, 4, c); R2('#ffffff', -2, -2, 1, 1); return; }
-    if (n === 'cheese') { R2(INK, -5, -3, 10, 7); R2(c, -4, -2, 8, 5); R2('#e8d070', -2, 0, 1, 1); R2('#e8d070', 1, -1, 1, 1); return; }
-    if (n === 'wings' || n === 'mozz') { for (const [a, b] of [[-4, -1], [0, -3], [1, 1]]) { R2(INK, a - 1, b - 1, 6, 4); R2(c, a, b, 4, 2); } return; }
-    if (n === 'chicken' || n === 'ham') { R2(INK, -5, -3, 10, 7); R2(c, -4, -2, 8, 5); R2('#ffffff', -3, -2, 2, 1); return; }
-    if (n === 'feta' || n === 'pineapple') { for (const [a, b] of [[-3, -2], [1, -2], [-1, 1], [3, 1]]) { R2(INK, a - 1, b - 1, 4, 4); R2(c, a, b, 2, 2); } return; }
-    disc(g, x, y, 4, INK); disc(g, x, y, 3, c); if (n === 'pepperoni') { R2('#a83020', -1, -1, 1, 1); R2('#a83020', 1, 1, 1, 1); } else R2('#ffffff', -2, -2, 1, 1); }
+    // one readable pixel icon per ingredient family (shape from spart_menu.js), in the ingredient's own colours
+    const shp = SP_ING[n] ? SP_ING[n][4] : 'ball', c2 = (SP_ING[n] && SP_ING[n][5]) || '#ffffff', O = (a, b, w, h) => { R2(INK, a - 1, b - 1, w + 2, h + 2); R2(c, a, b, w, h); };
+    switch (shp) {
+      case 'dough': disc(g, x, y, 5, INK); disc(g, x, y, 4, c); R2('#ffffff', -2, -2, 1, 1); return;
+      case 'cheese': O(-4, -2, 8, 5); R2(c2, -2, 0, 1, 1); R2(c2, 1, -1, 1, 1); R2(c2, 2, 1, 1, 1); return;
+      case 'bread': O(-5, -2, 10, 4); R2('#f8e0b0', -4, -2, 8, 1); R2('#a87040', -5, 1, 10, 1); return;
+      case 'roll': O(-6, -2, 12, 4); R2('#f0c890', -4, -2, 8, 1); R2('#a8703a', -3, -1, 1, 1); R2('#a8703a', 1, -1, 1, 1); return;
+      case 'wrap': O(-5, -3, 10, 6); R2(c2 === '#ffffff' ? '#d8b878' : c2, -5, 1, 10, 1); R2('#ffffff', -3, -2, 3, 1); return;
+      case 'slab': O(-4, -2, 8, 5); R2('#ffffff', -3, -2, 2, 1); R2(c2 === '#ffffff' ? INK : c2, 1, 1, 2, 1); return;
+      case 'strip': for (const b of [-2, 1]) { O(-5, b, 10, 2); } R2(c2, -3, -2, 2, 1); R2(c2, 1, 1, 2, 1); return;
+      case 'steak': O(-5, -3, 9, 6); R2('#ffffff', 2, -2, 2, 2); R2('#4a1a12', -4, 0, 5, 1); return;
+      case 'patty': disc(g, x, y, 5, INK); disc(g, x, y, 4, c); R2('#3a1a0e', -2, -1, 1, 1); R2('#3a1a0e', 1, 1, 1, 1); return;
+      case 'link': O(-5, -1, 10, 3); R2('#ffffff', -3, -1, 2, 1); return;
+      case 'ball': disc(g, x, y, 4, INK); disc(g, x, y, 3, c); R2('#ffffff', -2, -2, 1, 1); return;
+      case 'pepperoni': disc(g, x, y, 4, INK); disc(g, x, y, 3, c); R2('#701818', -1, -1, 1, 1); R2('#701818', 1, 1, 1, 1); return;
+      case 'bits': for (const [a, b] of [[-3, -2], [1, -2], [-1, 1], [3, 1]]) O(a, b, 2, 2); return;
+      case 'sticks': for (const [a, b] of [[-4, -2], [-1, -3], [2, -1]]) O(a, b, 2, 6); return;
+      case 'fries': O(-4, 0, 8, 4); R2('#d83a2a', -4, 0, 8, 4); for (const [a, h] of [[-3, 5], [-1, 6], [1, 5], [3, 4]]) R2(c, a, -h + 1, 1, h); return;
+      case 'rings': for (const [a, b] of [[-2, -1], [2, 1]]) { ring(g, x + a, y + b, 3, INK); ring(g, x + a, y + b, 2, c); } return;
+      case 'wing': for (const [a, b] of [[-4, -1], [0, -3], [1, 1]]) O(a, b, 4, 2); return;
+      case 'leaf': disc(g, x, y, 4, INK); disc(g, x, y, 3, c); R2(c2 === '#ffffff' ? '#1a5a1a' : c2, 0, -3, 1, 6); return;
+      case 'shell': O(-4, -1, 8, 4); R2('#ffffff', -3, -1, 6, 1); R2(INK, -1, 0, 1, 3); return;
+      case 'shrimp': R2(INK, -5, -3, 10, 7); R2(c, -4, -2, 6, 2); R2(c, 1, 0, 3, 3); R2('#ffffff', -3, -2, 1, 1); return;
+      case 'fish': O(-5, -2, 8, 4); R2(INK, 3, -3, 3, 6); R2(c, 4, -2, 1, 4); R2(INK, -3, -1, 1, 1); return;
+      case 'egg': disc(g, x, y, 5, INK); disc(g, x, y, 4, '#ffffff'); disc(g, x, y, 2, '#ffc020'); return;
+      case 'noodle': O(-5, -2, 10, 5); R2('#e0c070', -4, -1, 8, 1); R2('#e0c070', -3, 1, 6, 1); return;
+      case 'bowl': R2(INK, -6, -2, 12, 6); R2('#fff6e0', -5, -1, 10, 4); R2(c, -4, -1, 8, 2); return;
+      case 'cup': R2(INK, -4, -3, 8, 7); R2('#fff6e0', -3, -2, 6, 5); R2(c, -3, -2, 6, 2); return;
+      case 'scoop': disc(g, x, y + 1, 4, INK); disc(g, x, y + 1, 3, c); R2('#ffffff', -1, -1, 2, 1); return;
+      case 'chips': for (const [a, b] of [[-4, 0], [0, -3], [1, 1]]) { R2(INK, a - 1, b - 1, 6, 5); R2(c, a, b, 4, 3); R2('#ffe080', a, b, 2, 1); } return;
+      case 'wedge': R2(INK, -4, -2, 8, 5); R2(c, -3, -1, 6, 3); R2('#ffffff', -3, 1, 6, 1); return;
+    }
+    disc(g, x, y, 4, INK); disc(g, x, y, 3, c); R2('#ffffff', -2, -2, 1, 1); }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, t = this.t, s = this.safe, cx = Math.round(VW / 2), top = 42;
     g.fillStyle = '#2a1e2a'; g.fillRect(0, 0, VW, VH);
@@ -1882,7 +1914,7 @@ class Spartaints extends Duo {
     for (const i of [0, 1]) { const C = this.C[i]; this.hero(g, i, C.walk ? 'run' : 'idle', C.x, C.y + 8, C.go >= 0 && this.S[C.go] && this.S[C.go].x < C.x, C.walk ? 10 : 3); const hx = Math.round(C.x), hy = Math.round(C.y - 13); g.fillStyle = INK; g.fillRect(hx - 5, hy - 7, 11, 8); g.fillStyle = '#ffffff'; g.fillRect(hx - 4, hy - 6, 9, 6); g.fillRect(hx - 3, hy - 8, 7, 3); if (C.held) { g.fillStyle = INK; g.globalAlpha = 0.25; g.fillRect(Math.round(C.x) - 1, Math.round(C.y) - 26, 13, 12); g.globalAlpha = 1; this.drawItem(g, C.held, C.x + 6, C.y - 20); } if (i === this.me) drawText(g, 'YOU', C.x, C.y - 38, GOLD, { align: 'center', outline: INK }); }
     // ticket rail: dish, who ordered it, what goes in it, patience
     g.fillStyle = '#1a1220'; g.fillRect(0, 0, VW, top - 4); const tw = Math.min(78, Math.floor((VW - s.l - s.r - 60) / Math.max(4, this.tix.length)) - 3);
-    this.tix.forEach((tk, k) => { const R = SP_MENU[tk.r]; const x = s.l + 4 + k * (tw + 3), y = 2; const u = tk.life / tk.max; const urgent = u < 0.25 && Math.floor(t * 4) % 2; g.fillStyle = INK; g.fillRect(x - 1, y - 1, tw + 2, 35); g.fillStyle = urgent ? '#ffd8d0' : '#fff6e0'; g.fillRect(x, y, tw, 33); const fit = str => { let o = str || ''; while (o.length > 1 && textWidth(o) > tw - 4) o = o.slice(0, -1); return o; }; drawText(g, fit(R.short), x + 2, y + 1, INK); drawText(g, fit(tk.who), x + 2, y + 9, '#8a7a6a');
+    this.tix.forEach((tk, k) => { const R = this.rec(tk); const x = s.l + 4 + k * (tw + 3), y = 2; const u = tk.life / tk.max; const urgent = u < 0.25 && Math.floor(t * 4) % 2; g.fillStyle = INK; g.fillRect(x - 1, y - 1, tw + 2, 35); g.fillStyle = urgent ? '#ffd8d0' : '#fff6e0'; g.fillRect(x, y, tw, 33); const fit = str => { let o = str || ''; while (o.length > 1 && textWidth(o) > tw - 4) o = o.slice(0, -1); return o; }; drawText(g, fit(R.short), x + 2, y + 1, INK); drawText(g, fit(tk.who), x + 2, y + 9, '#8a7a6a');
       const parts = R.kind === 'pizza' ? ['pz:' + R.top.join('+')] : R.kind === 'plate' ? R.parts.map(p => CHOP.has(p) ? p + '*' : p) : ['beer']; if (R.kind === 'pizza') { this.drawItem(g, 'pz:', x + 9, y + 23); R.top.forEach((p, q) => this.drawItem(g, CHOP.has(p) ? p + '*' : p, x + 24 + q * 13, y + 23)); } else parts.forEach((p, q) => this.drawItem(g, p, x + 9 + q * 13, y + 23));
       g.fillStyle = u > 0.5 ? '#9ad0ff' : u > 0.25 ? GOLD : '#ff6a6a'; g.fillRect(x, y + 31, Math.round(tw * u), 2); });
     const SH = this.SH; const stars = this.score >= SH.stars[2] ? 3 : this.score >= SH.stars[1] ? 2 : this.score >= SH.stars[0] ? 1 : 0; drawText(g, '$' + this.score, VW - s.r - 4, 3, GOLD, { align: 'right', outline: INK }); for (let k = 0; k < 3; k++) g.drawImage(icon('star', k < stars ? '#ffd23a' : '#5a4a60', k < stars ? '#fff6c0' : '#3a3040'), VW - s.r - 40 + k * 12, 12);
@@ -1895,6 +1927,8 @@ class Spartaints extends Duo {
   }
 }
 
+
+spartPlus(Spartaints, { Duo, box, disc, ring, INK, CREAM, GOLD, CHOP, STOVE, FRY, SP_ITEMS, SP_MENU, SP_SHIFTS, SP_SERVE, SP_WALK, SP_FOLKS, keyOf, recKey, spUnlocked, PAN_TOPS, dishNeeds });
 
 class Jewel extends Duo {
   init() {
@@ -2206,24 +2240,31 @@ class Zipline extends Duo {
 
 
 const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo), Violin = makeViolin(Duo);
+const SplitPaths = makeSplitPaths({ Duo, LEVEL_KEEPS });
+const OnlyUp = makeOnlyUp(Duo, { box, INK, CREAM, GOLD });
+const SPLIT_HOW = ['The screen splits in two. James\'s road on one half, Sarah\'s on the other. Each phone walks its OWN half.', 'TAP to hop (potholes, puddles, cones). HOLD to hurry. Grab the little things that remind you of each other.', 'When a ring appears, TAP as it closes: his packages, her plates, a selfie with her sister.', 'Some nights the roads cross. Nobody has to do anything but get there.'];
 export const DEFS = {
+  split1: { cls: SplitPaths, seg: 1, title: 'TWO ROADS', noTitle: true, noTogether: true, sub: 'Chapter 8 - his route, her shift, one split screen', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
+  split2: { cls: SplitPaths, seg: 2, title: 'LONG DISTANCE', noTitle: true, noTogether: true, sub: 'Rain on his windshield, sun on her steps', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
+  split3: { cls: SplitPaths, seg: 3, title: 'THE WAY BACK', noTitle: true, noTogether: true, sub: 'Two roads, bending the same way', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW.slice(0, 3).concat(['Somewhere ahead, a storm is building over both roads.']) },
+  split4: { cls: SplitPaths, seg: 4, title: 'ONE ROAD', noTitle: true, sub: 'After the storm - out of room between you', bg: null, music: 'split', maxT: 0, how: ['The storm is gone. Two halves of the screen, one last stretch.', 'Each phone walks its own half. HOLD to hurry.', 'When the halves meet: tap together.'] },
   jewel: { cls: Jewel, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - pick a charm together', bg: 'nola', music: 'ch2', maxT: 40, how: ['Miss Evie will make a custom ring while you wait.', 'Each phone taps a charm: the cat, the star, the moon, or the lucky nine.', 'When you both pick the SAME one and confirm, she sets it. It only counts if you both like it.'] },
   passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
   zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Hold the left or right side of the screen to keep your balance.', 'When you are both steady, TAP TOGETHER to grab hands: you fly faster and keep each other level.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
-  spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'kitchen', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
-  hammock: { noTogether: true, cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 240, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
-  kayak: { cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
-  bridgejump: { cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },
-  fishing: { cls: Fishing, title: 'GONE FISHING', sub: 'The old dock - late afternoon', bg: 'preserve', music: 'sunset', how: ['The slow part of a perfect day.', 'Tap to cast. When the bobber dips (!), tap to hook it.', 'Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low.'] },
+  spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'spart', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
+  hammock: { noTogether: true, cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 150, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
+  kayak: { maxT: 80, cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
+  bridgejump: { maxT: 75, cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },
+  fishing: { maxT: 65, cls: Fishing, title: 'GONE FISHING', sub: 'The old dock - late afternoon', bg: 'preserve', music: 'sunset', how: ['The slow part of a perfect day.', 'Tap to cast. When the bobber dips (!), tap to hook it.', 'Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low.'] },
   tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.', 'Once per round: HOLD your thumb down, then LET GO for a fake pull. They flinch and miss.', 'Dead even at the buzzer? You split it.'] },
-  hold: { noTogether: true, cls: Hold, title: 'HOLD ON', sub: 'The Fall - both thumbs, two phones', bg: 'storm', how: ['Sarah slipped over the edge. James has her hand.', 'Keep your thumb inside YOUR glowing circle. It drifts. If either of you lets go, you slide back.', 'Only when you BOTH hold on does the climb go up.'] },
-  duet: { cls: Duet, title: 'LONG DISTANCE DUET', sub: 'A phone call, two cities apart', bg: 'parknight', how: ['You each sing your own part. Your notes slide into YOUR ring: tap the screen right as they arrive.', 'First you take turns. At the end, the pink notes need both of you at once.'] },
-  kitchen: { cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Lupe gave you both a shift at Puerta Vallarta. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
+  hold: { cls: OnlyUp, title: 'ONLY UP', sub: 'The Fall - the climb back, one wall each', bg: null, music: 'fall', maxT: 160, how: ['The street split open under you. The only way out is up: two walls side by side, one yours, one your friend\'s, climbing through everything you had.', 'HOLD to crouch and charge. LET GO to jump. Where your thumb is aims it: left third, middle, right third. (Keys: hold Space, arrows aim.)', 'Miss and you drop to whatever is below, but never under your last glowing checkpoint. Four flights of memories to the roof.', 'First one up makes the other\'s jumps 10% stronger. Get there together.'] },
+  duet: { cls: Duet, title: 'LONG DISTANCE DUET', sub: 'A phone call, two houses apart', bg: 'parknight', how: ['You each sing your own part. Your notes slide into YOUR ring: tap the screen right as they arrive.', 'First you take turns. At the end, the pink notes need both of you at once.'] },
+  kitchen: { maxT: 80, cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Lupe gave you both a shift at Puerta Vallarta. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
   rooftops: { cls: Rooftops, title: 'THIEF ON THE ROOFS', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
-  drive: { cls: Drive, title: 'NIGHT DRIVE', sub: 'An old truck, an overgrown road', bg: null, how: ['One of you drives in the fog. The other has the map and sees which fork is safe.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
+  drive: { maxT: 80, cls: Drive, title: 'NIGHT DRIVE', sub: 'An old truck, an overgrown road', bg: null, how: ['One of you drives in the fog. The other has the map and sees which fork is safe.', 'Driver: hold the left or right side to steer. Navigator: tap LEFT or RIGHT to call the turn. Halfway, you switch seats.'] },
   comedy: { cls: Comedy, title: 'BREWHAHA OPEN MIC', sub: 'First official date - a stand-up duet', bg: null, how: ['Sarah put both your names on the open mic list. As a duo. Surprise!', 'You take turns: one phone taps to deliver the SETUP, which arms the other phone\'s PUNCHLINE.', 'The drummer goes BA... DUM... - land the punchline on the TSS. Too soon steps on it; too late is dead air.', 'Hecklers pop up in the crowd: whoever isn\'t mid-line taps them to zing them.'] },
-  violin: { cls: Violin, title: 'CHROME', sub: 'Outside the Superdome - a metal violinist', bg: null, music: 'nola_violin', maxT: 150, how: ['Chrome is shredding a metal song on a chrome electric violin, looping sick beats through a little amp. Sarah is LOSING it.', 'One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah\'s headbang on the beat, and toss cash into the case.', 'At the drop, you swap. Fill the hype meter. Make her ecstatic!'] },
+  violin: { cls: Violin, title: 'CHROME', sub: 'Outside the Superdome - a metal violinist', bg: null, music: 'nola_violin', maxT: 120, how: ['Chrome is shredding on a chrome electric violin over a heavy trap beat from a little amp. Sarah is LOSING it.', 'One phone hits the violin riffs and the drops. The other works the crowd: tap Sarah\'s headbang on the beat, and toss cash into the case.', 'At the drop, you swap. Fill the hype meter. Make her ecstatic!'] },
   photo: { cls: Photo, title: 'THE OLD CAMERA', sub: 'New Orleans - a tintype by the Mississippi', bg: null, how: ['Mr. Ansel\'s camera is older than the river (almost).', 'First, each of you picks a pose. Then put a thumb on your screen and HOLD STILL. Both of you.', 'If either of you moves or lets go, the photo blurs.'] },
   fire: { cls: Fire, title: 'KEEP THE FIRE GOING', sub: 'Vermont - a primitive cabin, 22 degrees', bg: null, how: ['No heat. One stove. One blanket. The night keeps getting colder.', 'CHOPPER: tap when the swinging axe is over the log to split kindling.', 'TENDER: feed the stove (left) and tuck the blanket (right). Halfway, you swap jobs.'] },
   couch: { cls: Couch, title: 'MOVING DAY', sub: 'Brooklyn Deli - one couch, three flights', bg: null, how: ['Your first home together is on the third floor. The couch from the curb is coming with you.', 'HOLD your screen to lift your end. Let go to lower it. Both lift and keep it LEVEL to climb.', 'At each landing: PIVOT! One end goes high, the other goes low.'] },
@@ -2231,16 +2272,16 @@ export const DEFS = {
   dogs: { cls: Dogs, title: 'DOG SITTING', sub: 'Brooklyn Deli - Sarah\'s new gig', bg: null, how: ['Sarah quit David and started dog sitting. Today: Fredrick, Levi, Rosa\'s pup Biscuit, and Pickles from 4B.', 'Each of you walks two dogs. Tap the TOP or BOTTOM of the screen to change lanes and dodge puddles, benches and squirrels.', 'Cross over your partner and the leashes TANGLE. Then you BOTH tap together to spin free.'] },
   stars: { noTogether: true, cls: Stars, title: 'STARGAZING', sub: 'The field by the canal trail - a blanket from the trunk', bg: null, variant: 'stars', key: 'k15', how: ['Sarah pulled a blanket out of her trunk. You lie in the grass of the field beside the canal trail and look up.', 'Each of you draws your own constellation: tap YOUR stars in order (the glowing one is next).', 'Then a shooting star. BOTH tap while it crosses the sky to make a wish together.'] },
   vtstars: { noTogether: true, cls: Stars, title: 'TOO COLD TO SLEEP', sub: 'Vermont - a starry, freezing night', bg: null, variant: 'vtstars', key: 'a48', how: ['Twenty-two degrees. One blanket. More stars than either of you has ever seen.', 'Tap your constellation in order. Then join the two skies into one: three bridge stars (the middle one, both of you at once).', 'Then catch the shooting star together.'] },
-  secondline: { cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
+  secondline: { maxT: 75, cls: SecondLine, title: 'SECOND LINE', sub: 'New Orleans - Earl\'s trombone', bg: null, key: 'a40', how: ['Earl plays a phrase on his trombone. Listen!', 'Then answer it note by note. The face under each note says whose phone plays it.', 'Use the three big buttons (LEFT / UP / RIGHT). Miss one and Earl plays it again from the top.'] },
   busker: { cls: Busker, title: 'THE RAVEN\'S SONG', sub: 'New Orleans - the river steps at golden hour', bg: 'mississippi', ts: 'river', quiet: true, maxT: 200, key: 'a39', how: ['Corvin plays an old river song, "House of the Rising Sun". Sing along as the words light up!', 'YOUR LINE: HOLD your thumb to sing (the bar fills) and tap to strum. Trade lines, and sing the last line of each verse together.', 'No wrong notes and no losing. Tap MIC to sing out loud (optional). Tap SKIP on both phones to wrap it up early.'] },
   sandwich: { cls: Sandwich, title: 'SILVER WHISTLE B.E.C.', sub: 'New Orleans - the Pontchartrain Hotel cafe', bg: null, key: 'a49', how: ['One breakfast sandwich, built in order: applewood smoked bacon, over-medium egg, cheddar cheese, Tabasco aioli, warm brioche bun.', 'BACON and TOAST: HOLD, then let go in the gold zone. EGG: TAP to flip when the white is set (not too soon!), TAP again to plate it.', 'CHEDDAR: both of you HOLD to melt it. AIOLI: SWIPE back and forth. The ticket shows whose job each step is.'] },
   kisscam: { noTogether: true, cls: KissCam, title: 'KISS CAM', sub: 'The Saints game - Section 112, Row 39', bg: null, music: 'nola_stadium', how: ['The jumbotron is hunting the crowd for couples. Three rounds.', 'HUNT: hold and drag on YOUR phone to lean YOUR hero out of the frame. Getting caught mid-chew costs a little.', 'When it LOCKS ON to Row 39: sit back and BOTH tap to kiss. Tap close together for a PERFECT KISS. Then tap the popcorn raining down.'] },
   popcorn: { cls: Popcorn, title: 'SALTY POPCORN', sub: 'The Saints game - Section 112, Row 39', bg: null, how: ['The loud fan in Row 40 forgave the penalty. Now he\'s tossing popcorn over the row.', 'Hold and drag on YOUR phone to move YOUR hero under the bucket.', 'Fluffy kernels: +1. Golden buttery ones: +3. Big white SALT clumps: pucker, -1.'] },
   harvest: { cls: Harvest, title: 'TOMATOES & MASHED POTATOES', sub: 'The cottage - dinner for two', bg: null, key: 'k16', how: ['A small cottage. Not one that\'s spacious and wide. A home full of joy and laughter.', 'PICKER: tap the RED tomatoes. Green ones aren\'t ready yet.', 'MASHER: tap to mash the potatoes. Steady! Too fast and it splats. Halfway, you swap.'] },
-  streetcar: { cls: Streetcar, title: 'ST. CHARLES STREETCAR', sub: 'New Orleans - out to the park and back to the Pontchartrain', bg: null, music: 'nola', ts: 'nola', key: 'a38', maxT: 300, how: ['A calm ride on the green streetcar. No hurry, nothing to fail.', 'SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows.', 'At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel.'] },
+  streetcar: { cls: Streetcar, title: 'ST. CHARLES STREETCAR', sub: 'New Orleans - out to the park and back to the Pontchartrain', bg: null, music: 'nola', ts: 'nola', key: 'a38', maxT: 200, how: ['A calm ride on the green streetcar. No hurry, nothing to fail.', 'SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows.', 'At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel.'] },
   loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, maxT: 40, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
-export const MINI_NAMES = { kisscam: 'Kiss Cam', streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
+export const MINI_NAMES = { kisscam: 'Kiss Cam', streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Only Up', split1: 'Two Roads', split2: 'Long Distance', split3: 'The Way Back', split4: 'One Road', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
 export const MiniGames = {
   ids: Object.keys(DEFS),
   make(id, app) { const d = DEFS[id]; if (!d) throw new Error('unknown mini ' + id); return new d.cls(app, { id, ...d }); },

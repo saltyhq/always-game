@@ -10,3 +10,4 @@ docs/reference/raven-busker-real.jpg
 docs/reference/jim-map-bug.png
 public/audio/songs/*.m4a
 public/audio/songs/*.mp3
+tests/tmp/

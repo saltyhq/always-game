@@ -28,12 +28,11 @@ for (let i = 0; i < 40; i++) {
 }
 console.log('kitchen plates host:', await host.evaluate(() => app.scene.plates), 'guest:', await guest.evaluate(() => app.scene.plates), 'misses', await host.evaluate(() => app.scene.miss));
 await guest.screenshot({ path: 'screenshots/online-kitchen-guest.png' }); await host.screenshot({ path: 'screenshots/online-kitchen-host.png' });
-// hold (ch4 step 1): both hold space
+// hold = ONLY UP now (The Fall step 2): each phone charge-jumps its own climber (hold Space, let go)
 await host.evaluate(() => app.startStep(6, 1)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'hold');
-await readyBoth(); await host.keyboard.down('Space'); await guest.keyboard.down('Space'); await host.waitForTimeout(5000);
-console.log('hold progress host', await host.evaluate(() => app.scene.prog.toFixed(2)), 'guest', await guest.evaluate(() => app.scene.prog.toFixed(2)), 'grips', await host.evaluate(() => app.scene.grip.join(',')));
-await guest.keyboard.up('Space'); await host.waitForTimeout(2500); console.log('guest let go -> grips', await host.evaluate(() => app.scene.grip.join(',')));
-await host.keyboard.up('Space');
+await readyBoth(); await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 15000 });
+await host.keyboard.down('Space'); await guest.keyboard.down('Space'); await host.waitForTimeout(400); await host.keyboard.up('Space'); await guest.keyboard.up('Space'); await host.waitForTimeout(1500);
+console.log('only up best host', await host.evaluate(() => app.scene.c.map(c => c.best).join(',')), 'guest', await guest.evaluate(() => app.scene.c.map(c => c.best).join(',')));
 // drive (ch6 step 4): guest navigates first half
 await host.evaluate(() => app.startStep(9, 4)); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'drive');
 await readyBoth(); await guest.waitForTimeout(1500); await guest.keyboard.press('ArrowLeft'); await host.waitForTimeout(400);

@@ -330,13 +330,23 @@
     "bytes": 2064582
   },
   {
-    "slug": "hyper-violin-beats",
-    "title": "Hyper Violin Beats",
-    "author": "John Bartmann",
-    "source": "https://freemusicarchive.org/music/John_Bartmann/audio-drama-soundtracks-album-four/hyper-violin-beats-1/",
-    "license": "CC0 1.0",
-    "file": "music/hyper-violin-beats.m4a",
-    "duration": 120.0,
-    "bytes": 1496542
+    "slug": "bushwick-tarantella",
+    "title": "Bushwick Tarantella",
+    "author": "Kevin MacLeod",
+    "source": "https://incompetech.com",
+    "license": "CC BY 4.0",
+    "file": "music/bushwick-tarantella.m4a",
+    "duration": 203.64,
+    "bytes": 2480086
+  },
+  {
+    "slug": "dreamer",
+    "title": "Dreamer",
+    "author": "Kevin MacLeod",
+    "source": "https://incompetech.com",
+    "license": "CC BY 4.0",
+    "file": "music/dreamer.m4a",
+    "duration": 204.1,
+    "bytes": 2493595
   }
 ]

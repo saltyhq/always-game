@@ -14,7 +14,7 @@ const res = [];
 const check = (name, ok, extra) => { res.push({ name, ok, ...extra }); console.log(ok ? 'PASS' : 'FAIL', name, extra || ''); };
 
 // Start the popcorn mini (dur 32s, default maxT 180 + 25 wall). Then freeze rAF on both phones and rewind wall0 so the backstop is already due.
-await host.evaluate(() => app.startStep(2, 8));
+await host.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const ci = CHAPTERS.findIndex(c => c.steps.some(s => s[1] === 'secondline')); app.startStep(ci, CHAPTERS[ci].steps.findIndex(s => s[1] === 'secondline')); }); // popcorn folded into kisscam; any clocked campaign mini works
 await sleep(800);
 // skip intro on both
 for (const p of [host, guest]) await p.evaluate(() => { const s = app.scene; if (s && s.rdy) { s.rdy[0] = s.rdy[1] = true; } });

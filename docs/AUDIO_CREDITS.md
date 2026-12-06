@@ -23,6 +23,7 @@ If a file is missing, each moment falls back to the game's own score (Over My He
 All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 
 - "Two Together" — https://incompetech.com
+- "Dreamer" — https://incompetech.com (ch8 split screen, Jim t161u)
 - "Almost New" — https://incompetech.com
 - "Easy Lemon" — https://incompetech.com
 - "DarxieLand" — https://incompetech.com
@@ -37,6 +38,7 @@ All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC 
 - "Local Forecast - Elevator" — https://incompetech.com
 - "Majestic Hills" — https://incompetech.com
 - "Hot Swing" — https://incompetech.com
+- "Bushwick Tarantella" — https://incompetech.com (Spartaints kitchen, CC BY 4.0)
 - "Whiskey on the Mississippi" — https://incompetech.com
 - "Covert Affair" — https://incompetech.com
 - "Spy Glass" — https://incompetech.com
@@ -61,7 +63,7 @@ Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed 
 
 - **"Violin Nostalgic Rap | Aura 2026 Viral Trending Rap"** by **Watermelon_Beats**, via [Pixabay](https://pixabay.com/music/trap-violin-nostalgic-rap-aura-2026-viral-trending-rap-473482/). Licensed under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free commercial use in a public web game; attribution not required, credited anyway). Do not redistribute the audio as a standalone music file.
 - Changes: loop excerpt 1:36 (from 0:39.69 to 2:15.69 of the source, chosen so the start and end line up for a crossfade), loudness-normalised to about −16 LUFS, encoded to AAC at 96 kb/s. The violin intro before the 808s is omitted so the title bed can loop on the beat.
-- In game: cue `title` -> `music/violin-nostalgic-rap.m4a` (title screen, lobby, chapter map). The `always` cue still plays Kevin MacLeod's "Two Together" for reunion / cottage callbacks.
+- In game: cue `title` -> `music/violin-nostalgic-rap.m4a` (title screen, lobby, chapter map) and cue `nola_violin` (Chrome the violinist outside the Superdome: the `violin_spot` cutscene and the CHROME mini). Jim's rule (t149u): this song plays in exactly those two places, nowhere else; unknown cues never fall back to it. The CHROME chart is set to it: 140 BPM, beat 0 at 0.221 s, roles swap at the first drop (beat 64, 27.6 s), breakdown from beat 99, build from 131, the big drop on beat 163 (70.1 s). The `always` cue still plays Kevin MacLeod's "Two Together" for reunion / cottage callbacks.
 
 ## The Raven's Song (sing-along, with vocals)
 
@@ -69,18 +71,16 @@ Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed 
 - Changes: trimmed to verses 1-4 (about 2:48), faded in/out, loudness-normalised and the highs softened (same recipe as the other music), encoded to AAC. Lyrics are the traditional public-domain words as sung on the recording; line timings were set by hand against it.
 - In game: cue `raven` -> `music/raven-song.m4a`; credited on the credits screen.
 
-- **"Hyper Violin Beats"** by **John Bartmann**. Licensed under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (no NC/ND, attribution not required; we credit him anyway). Source and license verified on the Free Music Archive track page (`creativecommons.org/publicdomain/zero/1.0/`): https://freemusicarchive.org/music/John_Bartmann/audio-drama-soundtracks-album-four/hyper-violin-beats-1/ (file `WdKlFpjigWXDM8uUPUxoN3wZlUxAZtIl0AkmzvOR.mp3`). Direct file: https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WdKlFpjigWXDM8uUPUxoN3wZlUxAZtIl0AkmzvOR.mp3
-- Changes: excerpt starts at 0:06 (just as the beat comes in) and runs 2:00, covering the first drop at ~0:37 of the original (~0:31 of the excerpt). Faded in/out, loudness-normalised and the highs softened (same recipe as the other music), encoded to AAC. Beat chart is aligned to 128 BPM with the drop on beat 66.
-- In game: cue `nola_violin` -> `music/hyper-violin-beats.m4a`; credited on the credits screen. (Kevin MacLeod's "String Impromptu Number 1" remains in the music folder but is no longer cued.)
+- (Removed: John Bartmann's "Hyper Violin Beats" used to play at Chrome's spot. Chrome now plays the title theme above, so the file and its credit are gone.)
 
 
 ## Sound effects and ambience
 
 - **14FPanskaBubik_Lukas** (CC0): Ping pong hit — https://freesound.org/people/14FPanskaBubik_Lukas/
-- **aijikl** (CC0): bell_01, bell_02, bell_03, dishes_01, gong_01, hit_01, hit_03, paper_02, plop_01, slam_02, splash_01, spring_03, wooden_01 — https://opengameart.org/content/100-cc0-sfx
+- **aijikl** (CC0): bell_01, bell_02, bell_03, dishes_01, gong_01, hit_01, hit_03, paper_02, plop_01 (also the source of the soft jump_soft / jump2_soft one-shots), slam_02, splash_01, spring_03, wooden_01 — https://opengameart.org/content/100-cc0-sfx
 - **AmberdeMeillon** (CC0): Pool_Table_Ball_Hit_Sink — https://freesound.org/people/AmberdeMeillon/
 - **applauseav** (CC0): BACON FRYING SIZZLE POP — https://freesound.org/people/applauseav/
-- **avas_ter** (CC BY 3.0): boots footstep — https://opengameart.org/content/footsteps-on-different-surfaces
+- **avas_ter** (CC BY 3.0): boots footstep (also the source of the soft land_soft thump) — https://opengameart.org/content/footsteps-on-different-surfaces
 - **avas_ter (from swuing)** (CC BY 3.0): water footstep — https://opengameart.org/content/footsteps-on-different-surfaces
 - **BaggoNotes** (CC0): CarHorn_Takes — https://freesound.org/people/BaggoNotes/
 - **BorzSounds** (CC0): Eating Sound Effects (Chomp, Bite, Chewing) — https://freesound.org/people/BorzSounds/

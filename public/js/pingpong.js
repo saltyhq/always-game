@@ -11,6 +11,7 @@ export class PingPong {
     this.w = Math.min(VW - 60, 320); this.h = Math.min(VH - 50, 130); this.ox = Math.round((VW - this.w) / 2); this.oy = Math.round((VH - this.h) / 2) + 8;
     this.pad = [this.h / 2, this.h / 2]; this.ph = 26; this.score = [0, 0]; this.rally = 0; this.best = 0; this.serve(0); this.netAcc = 0; this.state = 'play'; this.wall0 = Date.now(); this.maxT = 120;
   }
+  skipNow() { if (this.state === 'done') return; this.state = 'play'; this.wall0 = 1; this.wallCheck(); } // HOLD TO SKIP: ends on the current score
   wallCheck() {
     const host = this.app.mode !== 'online' || Net.isHost;
     if (!host || this.state !== 'play') return false;

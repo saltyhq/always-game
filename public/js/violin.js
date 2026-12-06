@@ -1,49 +1,58 @@
 // CHROME: a hype rhythm mini outside the Superdome. One phone hits the electric-violin
 // riffs and drops; the other works the crowd (Sarah's headbang, cash in the case).
-// Roles swap at the drop. No fail state, no harsh SFX. Synced to Hyper Violin Beats.
+// Roles swap at the first drop. No fail state, no harsh SFX. Synced to Violin Nostalgic Rap (the title theme; Jim t149u).
 import { Audio } from './audio.js';
 import { Input } from './input.js';
 import { drawText } from './font.js';
 import { clamp, rng } from './util.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
-export const BPM = 128, BEAT = 60 / BPM, DROP = 66 * BEAT, SONG = 120;
-const fr = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.max(1, w | 0), Math.max(1, h | 0)); };
-function disc(g, cx, cy, r, c) { g.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); } }
-function glow(g, x, y, r, col, a) { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
-function ring(g, cx, cy, r, col) { g.fillStyle = col; for (let a = 0; a < 48; a++) { const t = a / 48 * Math.PI * 2; g.fillRect(Math.round(cx + Math.cos(t) * r), Math.round(cy + Math.sin(t) * r), 2, 2); } }
-
-// Beat-synced chart. Drop lands on beat 66 (~30.94s), matching the energy jump in the excerpt.
+// Chart for "Violin Nostalgic Rap" (96 s loop excerpt, 140 BPM). Measured from the file's kick onsets
+// (pattern repeats every 16 beats from 0.221 s): first drop on beat 64 (27.6 s) after a half-second bass cut,
+// breakdown (no 808s) beats 99-130, build 131-162, the big drop on beat 163 (70.1 s).
+export const BPM = 140, BEAT = 60 / BPM, OFF = 0.221, SONG = 96;
+export const bt = (b) => OFF + b * BEAT;
+export const DROP = bt(64), DROP2 = bt(163);
 export function violinChart() {
   const notes = [];
-  const add = (t, k) => notes.push({ i: notes.length, t, k });
-  for (let b = 8; b < 66; b++) {
-    if (b % 2 === 0) add(b * BEAT, 'riff');
-    if (b % 8 === 5) add((b + 0.5) * BEAT, 'riff');
-    if (b % 16 === 14) add((b + 0.5) * BEAT, 'riff');
+  const add = (b, k) => notes.push({ i: notes.length, t: bt(b), k });
+  for (let b = 4; b < 64; b++) { // verse: riffs on the even beats, a pickup every other bar
+    if (b % 2 === 0) add(b, 'riff');
+    if (b % 8 === 5) add(b + 0.5, 'riff');
+    if (b % 16 === 14) add(b + 0.5, 'riff');
   }
-  add(DROP, 'drop');
-  const last = Math.floor((SONG - 6) / BEAT);
-  for (let b = 68; b < last; b++) {
-    if (b % 2 === 0) add(b * BEAT, (b % 32 === 0) ? 'drop' : 'riff');
-    if (b % 4 === 1) add(b * BEAT, 'riff');
-    if (b % 8 === 3) add((b + 0.5) * BEAT, 'riff');
-    if (b % 16 === 10) add((b + 0.5) * BEAT, 'riff');
+  add(64, 'drop'); // first drop: the phones swap
+  for (let b = 66; b < 99; b++) { // full band
+    if (b % 2 === 0) add(b, b === 96 ? 'drop' : 'riff');
+    if (b % 4 === 1) add(b, 'riff');
+    if (b % 8 === 3) add(b + 0.5, 'riff');
+  }
+  for (let b = 99; b < 131; b++) if (b % 4 === 3) add(b, 'riff'); // breakdown: the 808s drop out, room to breathe
+  for (let b = 131; b < 163; b++) { // build: every other beat, then every beat into the drop
+    if (b < 147 ? b % 2 === 1 : true) add(b, 'riff');
+  }
+  add(163, 'drop'); // THE big drop
+  const last = Math.floor((SONG - 3 - OFF) / BEAT);
+  for (let b = 165; b < last; b++) {
+    if (b % 2 === 1) add(b, (b - 163) % 16 === 0 ? 'drop' : 'riff');
+    if (b % 4 === 2) add(b, 'riff');
+    if (b % 8 === 0) add(b + 0.5, 'riff');
   }
   return notes;
 }
 export function crowdChart() {
   const bangs = [], cash = [];
-  const last = Math.floor((SONG - 4) / BEAT);
-  for (let b = 8; b < last; b++) {
-    if (b % 2 === 0) bangs.push({ i: bangs.length, t: b * BEAT });
-  }
+  const last = Math.floor((SONG - 2 - OFF) / BEAT);
+  for (let b = 4; b < last; b += 2) if (b < 99 || b >= 131 || b % 4 === 0) bangs.push({ i: bangs.length, t: bt(b) }); // headbang on the beat, slower in the breakdown
   let ci = 0;
-  for (let b = 12; b < last - 4; b += (b % 16 === 0 ? 6 : 8)) {
-    cash.push({ i: ci++, t: b * BEAT });
-  }
+  for (let b = 8; b < last - 4; b += 8) cash.push({ i: ci++, t: bt(b) });
   return { bangs, cash };
 }
+
+const fr = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.max(1, w | 0), Math.max(1, h | 0)); };
+function disc(g, cx, cy, r, c) { g.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, 1); } }
+function glow(g, x, y, r, col, a) { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
+function ring(g, cx, cy, r, col) { g.fillStyle = col; for (let a = 0; a < 48; a++) { const t = a / 48 * Math.PI * 2; g.fillRect(Math.round(cx + Math.cos(t) * r), Math.round(cy + Math.sin(t) * r), 2, 2); } }
 
 function drawDome(g, cx, baseY, pulse, flash) {
   const H = 52, R = 70;
@@ -104,7 +113,7 @@ export function makeViolin(Duo) {
       this.swapped = false; this.swapFx = 0; this.dropFx = 0; this.flash = 0; this.light = 0;
       this.judgeTxt = null; this.prevE = 0; this.bills = []; this.spark = 0;
       this.endT = SONG + 0.6; this.finale = false; this.hh = this.bh; // alias for older tests
-      if (Audio.ctx) Audio.load('music/hyper-violin-beats.m4a');
+      if (Audio.ctx) Audio.load('music/violin-nostalgic-rap.m4a'); // usually already warm: it is the menu song
     }
     start() { this.began = true; Audio.stop(); Audio.playOnce('nola_violin'); }
     jamesSlot() { return this.app.chars[0] === 'james' ? 0 : 1; }
@@ -188,6 +197,10 @@ export function makeViolin(Duo) {
         this.swapped = true; this.swapFx = 2.2; this.dropFx = 1.4; this.flash = 0.5; this.light = 1;
         Audio.sfx('cheer'); this.confetti(this.VW / 2, this.VH * 0.4, 28);
       }
+      if (!this.bigDrop && this.pt >= DROP2) { // the song's big drop: no swap, just the moment
+        this.bigDrop = true; this.dropFx = 1.6; this.flash = 0.6; this.light = 1; this.app.shake && this.app.shake(4);
+        Audio.sfx('cheer'); this.confetti(this.VW / 2, this.VH * 0.35, 36);
+      }
       for (const s of [0, 1]) for (const e of ins[s].ev || []) {
         const kind = e[0], i = parseInt(e.slice(1), 10);
         if (kind === 'n') this.hits[i] = e.slice(-1);
@@ -198,7 +211,7 @@ export function makeViolin(Duo) {
       for (const b of this.bangs) if (this.bh[b.i] === '.' && this.pt - b.t > 0.18) this.bh[b.i] = 'n';
       for (const c of this.cash) if (this.ch[c.i] === '.' && this.pt - c.t > 1.4) this.ch[c.i] = 'n';
       const e = this.energy();
-      if (e >= 78 && !this.finale && this.pt > DROP + 8) { this.finale = true; this.confetti(this.VW * 0.7, this.VH * 0.55, 24); Audio.sfx('cheer', 0.95); }
+      if (e >= 78 && !this.finale && this.pt > DROP2 + 2) { this.finale = true; this.confetti(this.VW * 0.7, this.VH * 0.55, 24); Audio.sfx('cheer', 0.95); }
       if (this.pt > this.endT) {
         const title = e >= 75 ? 'SARAH IS ECSTATIC!' : e >= 45 ? 'Encore! Encore!' : 'A late-night jam';
         const text = e >= 75
@@ -229,7 +242,7 @@ export function makeViolin(Duo) {
     }
     drawScene(g) {
       const VW = this.VW, VH = this.VH, s = this.safe, t = this.t, now = this.pt;
-      const beatK = (now % BEAT) / BEAT, pulse = beatK < 0.22 ? 1 - beatK / 0.22 : 0;
+      const beatK = ((((now - OFF) % BEAT) + BEAT) % BEAT) / BEAT, pulse = beatK < 0.22 ? 1 - beatK / 0.22 : 0;
       const e = this.energy(), fid = this.fiddler(), hyp = this.crowd(), flash = Math.max(this.flash, this.dropFx, this.light);
       const gy = VH - 28;
       // night plaza

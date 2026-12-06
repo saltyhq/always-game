@@ -51,6 +51,7 @@ export class FX {
       else if (q.kind === 1 && a > 0.5) { g.fillRect(x, y - 1, 1, 3); g.fillRect(x - 1, y, 3, 1); }
       else if (q.kind === 4) { g.fillRect(x, y, 1, 4); g.fillRect(x - 2, y + 3, 3, 2); g.fillRect(x, y, 3, 1); }
       else if (q.kind === 5) { g.fillRect(x, y, 3, 1); g.fillRect(x + 1, y + 1, 1, 1); g.fillRect(x, y + 2, 3, 1); }
+      else if (q.kind === 7) { g.fillRect(x, y, 1, 3); g.fillRect(x - 1, y + 3, 1, 3); } // rain streak, slanted with the wind
       else if (q.kind === 6) { const r = Math.round((1 - a) * 10); g.fillRect(x - r, y, r * 2, 1); }
       else g.fillRect(x, y, q.size, q.size);
     }

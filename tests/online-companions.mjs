@@ -12,10 +12,11 @@ const dogsAt = await find('mini', 'dogs');
 await host.evaluate(([ci, si]) => app.startStep(ci, si), dogsAt); await guest.waitForFunction(() => app.scene && app.scene.def && app.scene.def.id === 'dogs');
 await host.waitForTimeout(800); await host.keyboard.press('Space'); await guest.keyboard.press('Space');
 await host.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
-let served = 0;
-for (let i = 0; i < 60; i++) { const need = await guest.evaluate(() => app.scene.active().length); if (need) { await guest.keyboard.press('Space'); served++; } await host.waitForTimeout(200); }
-const h = await host.evaluate(() => ({ nRes: app.scene.nRes, hap: app.scene.hap, walker: app.scene.walker() })), g = await guest.evaluate(() => ({ nRes: app.scene.nRes, hap: app.scene.hap, me: app.scene.me }));
-console.log('guest caretaker taps:', served, 'host served count:', [...h.nRes].filter(c => c === '1').length, 'host hap', h.hap, 'guest hap', g.hap, 'guest slot', g.me, 'walker', h.walker);
+let served = 0; // Dogs rewrite: the guest walks its own pair (lane switches over the network); host stays authoritative
+for (let i = 0; i < 30; i++) { await guest.keyboard.press(i % 2 ? 'ArrowUp' : 'ArrowDown'); served++; await host.waitForTimeout(250); }
+await host.waitForTimeout(400);
+const h = await host.evaluate(() => ({ hap: Math.round(app.scene.hap), L: app.scene.L.join(','), d: Math.round(app.scene.d) })), g = await guest.evaluate(() => ({ hap: Math.round(app.scene.hap), L: app.scene.L.join(','), d: Math.round(app.scene.d), me: app.scene.me }));
+console.log('guest lane taps:', served, 'host', JSON.stringify(h), 'guest', JSON.stringify(g), 'in sync:', Math.abs(h.hap - g.hap) <= 3 && Math.abs(h.d - g.d) < 40);
 await guest.screenshot({ path: 'screenshots/online-dogsit-guest.png' });
 // level with companions
 await host.evaluate(() => { app.progress.dogs = true; app.progress.dogPick = 3; app.startStep(6, 3); });

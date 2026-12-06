@@ -39,7 +39,7 @@ await p.waitForTimeout(900); await p.screenshot({ path: 'screenshots/boss-weight
 ok('the floor cracks under both of them (phase 3 adds one more)', await p.evaluate(() => app.scene.boss.cracks.length >= 3), await p.evaluate(() => app.scene.boss.cracks.length));
 await p.waitForTimeout(500); ok('it slams twice in phase 3', await p.evaluate(() => app.scene.boss.didSlam2 === true || app.scene.boss.st === 'walk'));
 // Storm: rods
-await startBoss('storm'); await p.waitForTimeout(3000); await god(); await p.evaluate(() => { app.scene.boss.hp = 7; });
+await startBoss('storm'); await p.waitForTimeout(3000); await god(); await p.evaluate(() => { app.scene.boss.hp = 3; }); await p.waitForTimeout(3200); await god(); // ch8: the wall falls at ONE SKY; both rods together
 const rods = await p.evaluate(async () => { const B = app.scene.boss; B.st = 'drift'; B.t = 0.5; for (const r of B.rods) B.strikes.push({ x: r.x + 12, t: 0.05 }); await new Promise(r => setTimeout(r, 1300)); return { st: B.st, ch: B.rods.map(r => r.ch) }; });
 await p.screenshot({ path: 'screenshots/boss-storm-rods.png' });
 ok('lightning near the rods snaps onto them; both charged drags the storm down', rods.st === 'dip', JSON.stringify(rods));
