@@ -36,6 +36,15 @@ Runner: tests/overnight.sh (every suite in sequence, logs in docs/qa/overnight/<
 - coop-campaign (latency) starts after the two-phone campaign; results docs/qa/overnight/coop-campaign.log.
 - mini-scores.md: streetcar moved 3 -> 4 now that the sightseeing pass is in.
 
+## 04:10 EST: campaign results
+- TWO-PHONE CAMPAIGN (tests/campaign.mjs, host 956x440 + guest 896x414, finished 03:52, rc=0, 78 min): reached the CREDITS after 227 screens with the guest on the credits too; all 6 challenges cleared; Luna revive ok; 8 secret rooms entered by door (s08/s09 are unlocked by keys in the split stretches and were marked found); 281/287 album items on both phones; ERRORS: none.
+- SOLO CAMPAIGN (campaign.mjs --solo, finished ~04:05, rc=0): reached the CREDITS after 227 screens; all 6 challenges; Luna revive ok; 280/287 album items; ERRORS: none.
+- Missing album items, checked one by one:
+  - REAL BUG, FIXED (792c46f): m057 "The Song They Both Hummed" belonged to the Long Distance Duet mini, which left the campaign when ch8 became split paths, so nobody could ever get it (and 100% was impossible). Long Distance (split2) awards it now. New tests/orphans.mjs checks that every album item has a source in the current campaign and that split2 awards m057 + a14 live (it fails on the old code with "orphans m057").
+  - Not bugs: a14/m147/m148 (two-phone) come from Long Distance's finish and lane pickups, and the runner force-ended that stretch; a53/a54/m117/m118 (solo) are streetcar window pickups, and the runner force-ended the streetcar; a27/a28 are the s08/s09 secret rooms, which the split stretches unlock for Extras and the runner only enters secret rooms by level doors.
+- "Softlocks" logged by the runner: two-phone violin, vt_summit, kayak, hold (Only Up), split2; solo secondline, streetcar, spartaints. All logged as "stuck in phase=done" (the results card), on different minis each run. Not reproduced: in isolation on a fresh server, with the same random two-phone input, violin, kayak and Only Up reached done and moved on 3 s later, and a forced finish moves on within 8-13 s for violin/kayak/hold/split2/tug. The results card also has a working wall-clock exit (new guard tests/done-wall.mjs: it leaves at 9 s even with a frozen frame clock). The 270-580 s gaps mean the runner's own loop was starved: up to four WebKit browsers on the box at once, and the two-phone run used the stale :8787 server. Treated as test environment, not a game bug.
+- COOP-CAMPAIGN (latency) still running from overnight.sh.
+
 ## Left
 - Read the three campaign logs when they finish (SUMMARY.txt gets a DONE line).
 - Jim: approve merge to main + east deploy; decide on the proposed mini fixes (docs/qa/mini-scores.md).
