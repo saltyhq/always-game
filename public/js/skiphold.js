@@ -14,12 +14,12 @@ const SKIP_KEYS = { photo: ['k9'], fire: ['k10'], couch: ['k11'], dogs: ['k14'],
 
 export const SkipHold = {
   H: [false, false], fill: 0, sent: null, sendT: 0, done: false, scene: null, lastSeen: 0,
-  id(sc) { return sc && (sc.def ? sc.def.id : sc.constructor && sc.constructor.name === 'Billiards' ? 'billiards' : sc.constructor && sc.constructor.name === 'PingPong' ? 'pingpong' : null); },
+  id(sc) { return sc && (sc.esc && sc.esc.hard ? 'escape' : sc.def ? sc.def.id : sc.constructor && sc.constructor.name === 'Billiards' ? 'billiards' : sc.constructor && sc.constructor.name === 'PingPong' ? 'pingpong' : null); },
   // the longest this mini can run: anything over 30 s gets the control
-  maxLen(sc) { const d = sc.def; if (!d) return sc.maxT || 120; if (d.maxT === 0) return sc.dur || 180; return d.maxT || sc.dur || 180; },
-  phaseOk(sc) { if (sc.def) return sc.phase === 'intro' || sc.phase === 'count' || sc.phase === 'play'; if (sc.constructor.name === 'Billiards') return sc.phase !== 'done'; return sc.state !== 'done'; },
+  maxLen(sc) { if (sc.esc && sc.esc.hard) return 70; const d = sc.def; if (!d) return sc.maxT || 120; if (d.maxT === 0) return sc.dur || 180; return d.maxT || sc.dur || 180; },
+  phaseOk(sc) { if (sc.esc && sc.esc.hard) return (sc.esc.state === 'ready' || sc.esc.state === 'run') && !sc.done && !(this.app && this.app.paused); if (sc.def) return sc.phase === 'intro' || sc.phase === 'count' || sc.phase === 'play'; if (sc.constructor.name === 'Billiards') return sc.phase !== 'done'; return sc.state !== 'done'; },
   eligible(app) { const sc = app.scene; const id = this.id(sc); return !!id && !this.done && this.maxLen(sc) > 30 && this.phaseOk(sc); },
-  rect(app) { const s = app.safe; return { x: s.l + 3, y: s.t + 3, w: 30, h: 30, cx: s.l + 16, cy: s.t + 16 }; },
+  rect(app) { const sc = app.scene; if (sc && sc.esc && sc.esc.hard) return sc.esc.skipRect(app); const s = app.safe; return { x: s.l + 3, y: s.t + 3, w: 30, h: 30, cx: s.l + 16, cy: s.t + 16 }; },
   reset(sc) { this.scene = sc; this.H = [false, false]; this.fill = 0; this.sent = null; this.done = false; this.sendT = 0; this.remote = false; },
   get online() { return this.app && this.app.mode === 'online'; },
   get me() { return this.online ? (Net.isHost ? 0 : 1) : 0; },
@@ -60,6 +60,7 @@ export const SkipHold = {
     const sc = app.scene, id = this.id(sc); this.done = true; this.fill = 1; Input.skipZone = null; Audio.sfx('confirm');
     if (this.online) Net.send({ t: 'mg', e: 'skf', h: [1, 1], f: 1, go: 1 }, true);
     this.cleanAudio();
+    if (sc.esc && sc.esc.hard) { sc.esc.skipNow(); return; } // the Over My Head chase: level + artifact, never the One Take keepsake
     if (sc.skipNow) { sc.skipNow(); return; } // a mini with its own graceful wrap (Raven's Song, Billiards, Ping Pong)
     const keys = SKIP_KEYS[id] || [];
     const res = { title: 'Skipped, together.', text: 'You both held SKIP, so you skipped it together. It still counts: keepsakes saved, story goes on.', key: sc.def && sc.def.key, keys, skipped: true, score: 50 };

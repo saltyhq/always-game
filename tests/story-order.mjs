@@ -9,7 +9,7 @@ await p.goto(url); await p.waitForFunction(() => window.app && app.scene); await
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const order = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); return CHAPTERS.map(c => c.steps.map(s => s[1])); });
 ok(!order[4].some(s => /spartaints/.test(s)), 'ch5 has no Spartaints steps');
-const c8 = order[7]; ok(c8.join(',') === 'years_later,spartaints_in,spartaints,spartaints_out,split1,phonecall,split2,split3,reunion', 'ch8 (Jim t163u/t166u): years_later > Spartaints > split screen > reunion (' + c8.join(',') + ')'); ok(order[6].includes('goodbye'), 'goodbye closes ch7');
+const c8 = order[7]; ok(c8.join(',') === 'years_later,spartaints_in,spartaints,spartaints_out,split1,phonecall,split2,split3,storm,split4,reunion', 'ch8 (Jim t163u/t166u): years_later > Spartaints > split screen > reunion (' + c8.join(',') + ')'); ok(order[6].includes('goodbye'), 'goodbye closes ch7');
 const shot = async (ci, id, name, waits) => { const si = order[ci].indexOf(id); await p.evaluate(([ci, si]) => app.startStep(ci, si), [ci, si]); await p.waitForFunction(() => app.scene && app.scene.constructor.name === 'CutScene', null, { timeout: 8000 });
   for (const [ms, suf] of waits) { await p.waitForTimeout(ms); await p.screenshot({ path: `docs/qa/story-order/${name}${suf}.png` }); }
   return p.evaluate(() => ({ title: app.scene.titleT, card: app.scene.S.card || null, gray: app.gray, jcap: app.heroSprites.james === app.heroSprites.james_base })); };

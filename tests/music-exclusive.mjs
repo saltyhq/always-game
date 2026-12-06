@@ -47,6 +47,13 @@ for (let r = 0; r < 10; r++) {
   for (const [ci, si] of seq) { await p.evaluate(([ci, si]) => app.startStep(ci, si), [ci, si]); await p.waitForTimeout(120); }
   await settleCheck('rapid switch round ' + (r + 1), 3500);
 }
+// Jim t174u: Hypotheticals rings out through skips and step changes (only music the whole time), then the current step's track
+{ const rm = steps.find(s => s[3] === 'road_montage'); await p.evaluate(([ci, si]) => { app.cur = { ci, si }; app.startStep(ci, si); }, rm);
+  await p.evaluate(async () => { for (let i = 0; i < 40 && AU.songKey !== 'hypo'; i++) { app.scene.advance(); app.scene.advance(); await new Promise(r => setTimeout(r, 60)); } });
+  await p.waitForFunction(() => AU.songKey === 'hypo' && AU.songState === 'playing', null, { timeout: 15000 });
+  for (let k = 1; k <= 3; k++) { await p.evaluate(() => app.nextStep()); const s = await settleCheck('hypotheticals ring-out, step change ' + k, 1500); ok('hypotheticals ring-out ' + k + ': still the only music', s.length === 1 && s[0] === 'hypotheticals', JSON.stringify(s)); }
+  await p.evaluate(() => AU.seekSong((AU.songEndAt || AU.songDur) - 2)); const s = await settleCheck('after hypotheticals ends', 4200);
+  const cur = await p.evaluate(() => AU.cur); ok('after hypotheticals: the current step\'s track took over', s.length === 1 && s[0] !== 'hypotheticals' && !!cur && !/^song:/.test(cur), JSON.stringify({ s, cur })); }
 // pause dims and resumes; hidden page suspends the context
 const lv = steps.find(s => s[3] === '1-1'); await p.evaluate(([ci, si]) => app.startStep(ci, si), lv); await p.waitForTimeout(2500);
 await p.evaluate(async () => { const { PauseOverlay } = await import('./js/ui.js'); app.paused = new PauseOverlay(app); }); await p.waitForTimeout(800);

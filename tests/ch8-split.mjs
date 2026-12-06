@@ -9,8 +9,8 @@ for (const [W, H] of [[852, 393], [956, 440]]) {
   p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('console', m => { if (m.type() === 'error' && !/audio device|Failed to load/.test(m.text())) errs.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.app && app.scene); await p.evaluate(() => { localStorage.clear(); app.mode = 'solo'; app.chars = ['james', 'sarah']; });
   if (W === 852) { const order = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); return CHAPTERS[7].steps.map(s => s[1]).join(','); });
-    ok(order === 'years_later,spartaints_in,spartaints,spartaints_out,split1,phonecall,split2,split3,reunion', 'ch8 order: ' + order); }
-  for (const seg of [1, 2, 3]) {
+    ok(order === 'years_later,spartaints_in,spartaints,spartaints_out,split1,phonecall,split2,split3,storm,split4,reunion', 'ch8 order: ' + order); }
+  for (const seg of [1, 2, 3, 4]) {
     await p.evaluate(async (seg) => { const { CHAPTERS } = await import('./js/campaign.js'); app.startStep(7, CHAPTERS[7].steps.findIndex(s => s[1] === 'split' + seg)); }, seg);
     await p.waitForFunction(() => app.scene && app.scene.SEG && app.scene.phase === 'intro'); await p.waitForTimeout(500);
     if (seg === 1) await p.screenshot({ path: `${out}/${W}-intro.png` });
@@ -25,9 +25,9 @@ for (const [W, H] of [[852, 393], [956, 440]]) {
       if (r.ph !== 'play') break; }
     const res = await p.evaluate(() => ({ ph: app.scene.phase, res: app.scene.res || (app.scene.tog && app.scene.tog.res), pt: app.scene.pt, L: app.scene.L.map(L => [L.perf, L.got.toString(2).split('1').length - 1]) }));
     ok(res.ph !== 'play' && res.res && res.res.split === seg, `seg ${seg} @${W}: finished in ${Math.round(res.pt)} s sim (${res.ph}) ${JSON.stringify(res.L)}`);
-    if (seg < 3) ok(seen.has('cross'), `seg ${seg}: a crossing night played`); if (seg > 1) ok(seen.has('swap'), `seg ${seg}: the lanes crossed over`); if (seg === 3) ok(seen.has('merge'), 'seg 3: the halves merged');
-    ok(seen.has('beat') && seen.has('lanes'), `seg ${seg}: beats + lanes`); ok(res.pt < 140, `seg ${seg}: under the play cap (${Math.round(res.pt)} s)`);
-    if (W === 852) { const art = await p.evaluate((seg) => app.progress.artifacts.includes(['a13', 'a14', 'a15'][seg - 1]), seg); ok(art, `seg ${seg}: its artifact landed`); }
+    if (seg < 3) ok(seen.has('cross'), `seg ${seg}: a crossing night played`); if (seg > 1 && seg < 4) ok(seen.has("swap"), `seg ${seg}: the lanes crossed over`); if (seg === 3) ok(!seen.has('merge'), 'seg 3: no merge yet (the storm comes first)'); if (seg === 4) ok(seen.has('merge'), 'seg 4 (One Road, after the storm): the halves merged');
+    ok((seg === 4 || seen.has('beat')) && seen.has('lanes'), `seg ${seg}: beats + lanes`); ok(res.pt < 140, `seg ${seg}: under the play cap (${Math.round(res.pt)} s)`);
+    if (W === 852 && seg < 4) { const art = await p.evaluate((seg) => app.progress.artifacts.includes(['a13', 'a14', 'a15'][seg - 1]), seg); ok(art, `seg ${seg}: its artifact landed`); }
     await p.evaluate(() => { app.running = true; }); await p.waitForTimeout(200); if (res.ph === 'done' || res.ph === 'together') await p.screenshot({ path: `${out}/${W}-s${seg}-results.png` });
   }
   if (W === 852) { const k = await p.evaluate(() => ['m145', 'm146', 'm147', 'm148', 'm149', 'm150'].filter(x => app.progress.artifacts.includes(x)).length + ' keepsakes, secrets ' + JSON.stringify(app.progress.secrets)); console.log('  ', k); }

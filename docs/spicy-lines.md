@@ -1,0 +1,30 @@
+# Spicy dialogue (Jim t170u / t171u). DRAFT, NOT WIRED IN, waiting for Jim's approval
+
+Rules:
+- Exactly one exchange per chapter (ch1 to ch10), at a quiet cutscene beat, never during gameplay.
+- James says something dirty and direct about what he wants to do with Sarah. Sarah answers eagerly ("mmm, yes please"),
+  sometimes teasing him or one-upping him.
+- Settings gets a **Spicy dialogue** toggle, ON by default. With it OFF, the tame line plays instead and the visual beats are skipped.
+- Visual beats (4 of the 10 chapters) are quick, comic pixel art. Shirts come off, there's underwear, or a bedsheet that barely covers.
+  A huge mosaic or censor blur covers anything more. Nothing explicit is ever drawn. Each one ends on a fade, a wink, a heart or a blush.
+- The tone is bawdy and funny, TV-MA language, with no graphic play-by-play. If Jim wants any line cruder or tamer, say which one.
+
+| Ch | Where (quiet beat) | James (spicy) | Sarah (spicy) | Tame fallback (toggle OFF) | Visual beat |
+|---|---|---|---|---|---|
+| 1 First Night | `frontstep`: the stoop, sharing a smoke after the first night out | "Real talk? I've been thinking about taking you upstairs and wrecking that bed since about the second game of pool." | "Mmm. Then put that out and stop talking, pool boy." | J: "I've been wanting to kiss you since the second game of pool." / S: "Then stop talking." | none (this is where it starts: a door closes, fade) |
+| 2 Cloud Nine | `ch2end`: night on the rooftop, city lights | "I want you up against that railing with the whole city watching. Just so the skyline knows who you're screaming for." | "Mmmm, yes please. Bring a jacket, though. For after." | J: "Best view in the city, and I'm looking at you." / S: "Smooth. Keep going." | none |
+| 3 The Big Easy | `pont_room`: the Pontchartrain hotel room after the streetcar | "This bed costs more a night than my car. I plan to get our money's worth. All night. Every inch of it." | "Mmm, then you'd better pace yourself, baby, because I'm getting a refund on nothing." | J: "This bed is fancier than my whole apartment." / S: "Then let's never leave it." | **Yes**: a pillow fight that turns into a bedsheet tangle. The sheet barely covers them, a giant pink mosaic pops over the middle, the room-service cart rolls in, the door slams, a heart, fade. |
+| 4 Cold Cabin | `vt_night`: too cold to sleep in the cabin | "Fireplace is dead. Only one way to stay warm. Clothes off, under the blankets, and I'm not letting you sleep." | "Mmmm. Body heat, the scientific way. Get in here before I start without you." | J: "Fire's out. Share the blanket?" / S: "Scoot over, cold feet incoming." | **Yes**: shirts fly off-screen, then socks, then boxers, piling onto a chair. The blanket lump wiggles with a censor bar across it, steam rises, and a moose looks in the window, mortified. Fade. |
+| 5 Brooklyn Deli | `deli_home`: first night in the apartment above the deli, boxes everywhere | "We're christening every room in this place tonight. Starting with the counter. Vic is NOT getting his knives back clean." | "Mmmm, yes please. And the fire escape. And the bathtub. I made a list." | J: "Our place. Every room. Ours." / S: "I already made a list of where the couch goes." | **Yes**: a trail of clothes from the door to the kitchen. Her bra hangs on a box marked "FRAGILE", his boxers land on the light fixture. A blur bubble covers the counter. Downstairs, Vic's ceiling lamp swings. Fade on a wink. |
+| 6 Night Watch | `ch3end`: after catching the crooks | "You know what I keep thinking about? You. Me. These cuffs. And the backseat of a cop car that's very much off duty." | "Mmm. Officer, I'd like to file a complaint. Rough handling. Twice." | J: "Partners in crime-fighting. Lunch, partner?" / S: "Only if you're buying." | none |
+| 7 The Fall | `rockbottom`: broke, no job, the apartment gone | "No job, no money, no heat. Doesn't matter. I can still make you forget your own name for a while." | "Mmmm. Prove it. Then make me forget it again." | J: "We've got nothing. Except us." / S: "Then we've got everything that counts." | none (fade only: the hardest chapter keeps it tender) |
+| 8 Separate Ways | `phonecall`: the 11:48 p.m. "you up?" text thread | (text) "you up? because I'm thinking about the last time and what I'm going to do to you when your mom's at bingo thursday." | (text) "mmmmm yes please. wear the cap. ONLY the cap." | (text) J: "you up?" / S: "always." | none (the porch light, the door and two mugs on the sill already carry it) |
+| 9 Life on the Road | `road_postcard`: the camper parked at a canyon overlook | "Best part of owning a van? The van's rocking and no one can knock. I'm keeping you in the back till sunrise." | "Mmm. Bold of you to assume you're the one doing the keeping." | J: "Best part of owning a van? Sunrise from the back." / S: "Coffee first. Then sunrise." | **Yes**: the camper rocks on its springs. A huge mosaic covers the back window, his boxers hang from the side mirror, and a family in an RV drives past and covers the kids' eyes. Fade on a heart. |
+| 10 Overgrown | `campfire`: at the campfire by the cottage, older and gray | "Fifty-eight and I still want to take you to bed and ruin the sheets. Bad hip and all." | "Mmmm, yes please. I'll get the heating pad. For after." | J: "Thirty years and I'd still pick you." / S: "Mmm. You'd better." | none (they shuffle off arm in arm, a blush, fade) |
+
+## Implementation notes (after approval)
+- The lines go into the named cutscenes as `spicy: { lines, tame }` blocks. Each cutscene picks lines by `Settings.spicy` (default true).
+- Visual beats are a new cutscene beat type, `censor`, with mosaic and blur blocks drawn over the sprites. It's skipped when the toggle is off.
+- The Settings menu gets a "Spicy dialogue: ON/OFF" row, saved in localStorage.
+- Online, each phone follows its own toggle, so a phone with it off sees the tame lines.
+- Tests check one exchange per chapter, none during gameplay, that the toggle swaps every line and skips every visual beat, and that the text fits at 852x393 and 956x440.

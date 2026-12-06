@@ -830,7 +830,7 @@ export const SCENES = {
     N('Some things don\'t need a name. Some things just need Thursday.'),
   ] },
   reunion: { music: 'always', bg: 'dawnroad', ts: 'meadow', pos: { james: 15, sarah: 6 }, capUntil: 9, props: [{ k: 'van', x: 18 }], lines: [
-    N('One morning the two halves of the screen ran out of room between them. A van pulled up at her mom\'s curb. Not a white one.'),
+    N('The storm passed. One morning the two halves of the screen ran out of room between them. A van pulled up at her mom\'s curb. Not a white one.'),
     { who: 'sarah', mood: 'shock', text: 'James. Is that a CAMPER van?', emote: { sarah: '!' } },
     { who: 'james', mood: 'happy', text: '1979. Teal. A rust spot shaped like Florida. I\'ve been fixing it up at my dad\'s every Sunday for a year.', move: { james: 11 } },
     { who: 'james', mood: 'smile', text: 'Two years driving somebody else\'s van. I figured something out. I want to drive ours.' },
@@ -995,6 +995,6 @@ export const BOSS_LINES = {
   paranoia: { intro: [{ who: 'sarah', mood: 'sad', text: 'It\'s the 3 AM feeling. It\'s huge.' }, { who: 'james', mood: 'mad', text: 'You hold the flashlight, I\'ll hit whatever it lights up. Light beats fog!' }], outro: [{ who: 'james', mood: 'happy', text: 'Turns out it was mostly fog.' }] },
   kingpin: { intro: [{ who: 'sal', mood: 'mad', text: 'You two? The bench heroes? Get outta my docks!' }, { who: 'sarah', mood: 'mad', text: 'Make him crash into a wall, then punch!' }], outro: [{ who: 'sal', mood: 'hurt', text: 'Okay okay! I\'ll go quietly!' }] },
   weight: { intro: [{ who: 'james', mood: 'sad', text: 'It\'s everything that went wrong. All in one rock.' }, { who: 'sarah', mood: 'mad', text: 'Its crystal is on top. Toss me up there!' }], outro: [{ who: 'sarah', mood: 'happy', text: 'We lifted it. Together.' }] },
-  storm: { intro: [{ who: 'sarah', mood: 'mad', text: 'The storm between us. Watch for the lightning marks!' }, { who: 'james', mood: 'mad', text: 'Hit the eye when it dips low!' }], outro: [{ who: 'james', mood: 'happy', text: 'Blue sky. I can see the road home.' }] },
+  storm: { intro: [{ who: 'narr', text: 'The same storm, over two roads. Neither of them could see the other.' }, { who: 'james', mood: 'mad', text: 'Rain on the route. Of course. Okay. Okay.' }, { who: 'sarah', mood: 'mad', text: 'Come on. Get yourself back up. Nobody\'s coming.' }], outro: [{ who: 'james', mood: 'happy', text: 'Blue sky. I can see the road home.' }, { who: 'sarah', mood: 'smile', text: 'I can see you from here.' }] },
   collapse: { intro: [{ who: 'james', mood: 'shock', text: 'The old city\'s last machine. Still trying to hold on.' }, { who: 'sarah', mood: 'mad', text: 'Stun BOTH hands at once, then hit the core!' }], outro: [{ who: 'sarah', mood: 'smile', text: 'Rest now. Let the flowers have it.' }] },
 };

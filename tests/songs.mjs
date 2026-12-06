@@ -1,5 +1,5 @@
 // Real songs (Jim's own files, behind the gate): June Christy at the cottage record player (rides on into the credits),
-// Lake Street Dive karaoke on the Ch9 van radio (sing-along taps, NEXT >>, fades ~75 s after you move on, full song if you stay).
+// Lake Street Dive karaoke on the Ch9 van radio (sing-along taps, NEXT >>; Jim t174u: it always plays out to its end, see tests/hypo-ring.mjs).
 // Also: missing file -> soft fallback theme; the song skips the dialogue duck; online both phones play + see each other sing.
 import { webkit } from 'playwright';
 const url = process.argv[2] || 'http://127.0.0.1:8787/';
@@ -50,15 +50,15 @@ ok('taps on the karaoke line sing (note bursts) instead of advancing', kk.i === 
 await p.waitForTimeout(400); await p.screenshot({ path: 'screenshots/song-karaoke.png' });
 const lyric = await p.evaluate(async () => { const { SCENES } = await import('./js/story.js'); return SCENES.road_montage.lines.map(l => l.text).join(' '); });
 ok('no song lyrics on screen', !/hypothetical/i.test(lyric.replace(/Hypotheticals/g, '')), '');
-// staying = full song; moving on = fades at ~75 s
+// staying = full song; moving on = it still rings out (let-ring)
 const stay = await p.evaluate(() => { const A = AU; A.songT0 -= 100; app.scene.update(1 / 60); const st1 = A.songKey; return st1; });
 ok('staying on the sing-along line keeps the song going past 75 s', stay === 'hypo');
 await p.evaluate(() => { AU.songT0 += 100; app.scene.chars = 1e9; });
 await p.touchscreen.tap(box.x + box.w - 30, box.y + box.h - 25); await p.waitForTimeout(150);
 const mv = await p.evaluate(() => { const sc = app.scene, A = AU; const i = sc.i; sc.update(1 / 60); const still = A.songKey; A.songT0 -= 80; sc.update(1 / 60); return { i, still, after: A.songKey }; });
-ok('NEXT >> moves on; the song then fades at ~75 s', mv.i === i0 + 1 && mv.still === 'hypo' && mv.after === null, JSON.stringify(mv));
-// leaving the road scene for a level fades a non-keep song
-await toLine(p, "!!l.song"); await p.evaluate(() => { AU.stopSong(true, 0.05); });
+ok('NEXT >> moves on; the song keeps ringing out (no fade at 75 s)', mv.i === i0 + 1 && mv.still === 'hypo' && mv.after === 'hypo', JSON.stringify(mv));
+// leaving the road scene: Hypotheticals rings out (tests/hypo-ring.mjs); the test ends it here like a quit to the title
+await toLine(p, "!!l.song"); await p.evaluate(() => { AU.ringEnd(true, 0.05); AU.stopSong(true, 0.05); }); // (Hypotheticals lets ring: only ringEnd, i.e. the title, stops it)
 // online: both phones play the song when the shared line lands, and see each other sing
 const host = await mk('host', { width: 956, height: 440 }), guest = await mk('guest', { width: 852, height: 393 });
 await host.goto(url); await host.waitForTimeout(500); await expose(host); await host.evaluate(() => { localStorage.clear(); AU.unlock(); app.hostOnline(); });
@@ -75,7 +75,7 @@ const hs0 = await host.evaluate(() => app.scene.sang || 0);
 await guest.touchscreen.tap(gb.x + gb.w * 0.4, gb.y + gb.h * 0.6); await host.waitForTimeout(400);
 ok('online: the guest sings and the host sees it', await host.evaluate(() => app.scene.sang || 0) > hs0 && await host.evaluate(() => app.scene.panel && !!app.scene.panel.karaoke));
 // Ch2 Purple Pills: level music for 2-1 and 2-2, loops, resumes between the levels, Paranoia keeps boss music, fallback ch2
-await p.evaluate(() => AU.stopSong(true, 0.05));
+await p.evaluate(() => { AU.ringEnd(true, 0.05); AU.stopSong(true, 0.05); });
 const startStep = (pg, id) => pg.evaluate(async (id) => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[1] === id); if (si >= 0) { app.startStep(ci, si); return true; } } return false; }, id);
 await startStep(p, '2-1'); await p.waitForFunction(() => AU.songState === 'playing' && AU.songKey === 'purple', null, { timeout: 20000 }).catch(() => {});
 const pp = await p.evaluate(() => ({ key: AU.songKey, st: AU.songState, loop: !!(AU.songSrc && AU.songSrc.loop), ls: AU.songSrc && +AU.songSrc.loopStart.toFixed(2), le: AU.songSrc && +AU.songSrc.loopEnd.toFixed(1), dur: Math.round(AU.songDur) }));

@@ -61,7 +61,7 @@ export class LevelScene {
     this.guns = this.boss && this.boss.id !== 'david' ? new BossGuns(this) : null; // A: real boss guns (David stays gun-free: that fight is Sarah's punches)
     this.title = cfg.name || (this.boss && this.boss.name) || ''; this.titleT = 5;
     { const na = L.artifacts.length, nk = L.keeps.length, bits = []; if (na) bits.push(na + ' artifact'); if (nk) bits.push(nk + ' keepsake' + (nk > 1 ? 's' : ''));
-      this.goal = this.boss ? 'Goal: hit the glowing weak spots - together' : cfg.hub ? 'Explore! Find ' + nk + ' keepsakes, then walk right' : this.kind === 'secret' ? 'Goal: grab the hidden artifact' : this.kind === 'challenge' ? 'Challenge: reach the flag, grab the artifact' : 'Goal: reach the flag together'; this.goal2 = !this.boss && !cfg.hub && this.kind === 'level' && bits.length ? bits.join(' + ') + ' hidden' : ''; }
+      this.goal = cfg.escape ? 'Goal: ONE perfect run. Any slip, both restart' : this.boss ? 'Goal: hit the glowing weak spots - together' : cfg.hub ? 'Explore! Find ' + nk + ' keepsakes, then walk right' : this.kind === 'secret' ? 'Goal: grab the hidden artifact' : this.kind === 'challenge' ? 'Challenge: reach the flag, grab the artifact' : 'Goal: reach the flag together'; this.goal2 = !this.boss && !cfg.hub && this.kind === 'level' && bits.length ? bits.join(' + ') + ' hidden' : ''; }
     this.idleT = 0;
     this.netAcc = 0; this.snapVer = 0; this.gcVer = 0;
     this.stats = { gems: 0, revives: 0, falls: 0, capKnocks: 0, capSaves: 0, capFlips: 0 };
@@ -146,6 +146,7 @@ export class LevelScene {
         p.vx = 0;
       }
     }
+    if (this.boss && this.boss.clampPlayer) this.boss.clampPlayer(p); // ch8 storm: each fights their own half until the wall falls
   }
   landOn(p, prevBot) {
     // returns surface y if landing this frame
@@ -270,7 +271,7 @@ export class LevelScene {
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
     const sp = d > 200 ? 140 : 45;
     p.vx = dx / d * sp + ((inp.r ? 1 : 0) - (inp.l ? 1 : 0)) * 40; p.vy = dy / d * sp + Math.sin(this.t * 3) * 10 + ((inp.d ? 1 : 0) - (inp.u ? 1 : 0)) * 40;
-    p.x += p.vx * dt; p.y += p.vy * dt; p.y = Math.min(p.y, this.L.H * T - 20);
+    p.x += p.vx * dt; p.y += p.vy * dt; p.y = Math.min(p.y, this.L.H * T - 20); if (this.boss && this.boss.clampPlayer) this.boss.clampPlayer(p);
     p.rx = p.x; p.ry = p.y;
   }
   // ---- James and his cap ----
@@ -348,6 +349,7 @@ export class LevelScene {
   hurt(p, dmg, kx) {
     if (this.road && this.road.rest > 0) return; // nobody gets hurt in the hammock
     if (p.inv > 0 || p.state !== 'ok') return;
+    if (this.esc && this.esc.hard && this.esc.state === 'run' && this.owns(p.slot)) { this.esc.onHurt(p); return; } // the chase: any hit restarts the run
     p.hp -= dmg; p.inv = 1.4; p.vy = -230; p.vx = (kx || -p.face) * 110; p.onGround = false; Audio.sfx('hurt'); this.fx.burst('hitspark', p.x, p.y - 8);
     this.app.shake(4);
     if (p.hp <= 0) this.toBubble(p);
@@ -448,6 +450,7 @@ export class LevelScene {
       if (inp.sw) this.swap();
       inputs[this.ctrl] = inp; inputs[1 - this.ctrl] = this.aiInput(this.players[1 - this.ctrl], this.players[this.ctrl]);
     } else { const mine = Net.isHost ? 0 : 1; inputs[mine] = Input.pad('any', touch); }
+    if (this.esc && this.esc.bot) for (const p of this.players) if (this.owns(p.slot)) inputs[p.slot] = this.esc.botInput(p, this.esc.jit ? this.esc.jit(p) : 0); // test pilot (perfect inputs)
     for (const p of this.players) p.lastRx = p.rx;
     for (const p of this.players) if (this.owns(p.slot)) { const ip = inputs[p.slot] || NOINPUT; /* never crash on a missing pad (e.g. a level opened with no mode set) */ this.stepPlayer(p, ip, dt); this.localInteractions(p, ip); }
     // remote player smoothing
@@ -479,6 +482,8 @@ export class LevelScene {
   aiInput(p, leader) {
     const inp = { l: false, r: false, u: false, d: false, j: false, jp: false, a: false, ap: false };
     if (p.state === 'bubble' || p.state === 'exit') return inp;
+    const goal = this.boss && this.boss.aiGoal ? this.boss.aiGoal(p) : null; // ch8 storm: alone on its own half, the partner fights its own fight
+    if (goal != null) { const gx = goal - p.x; if (Math.abs(gx) > 8) { inp.r = gx > 0; inp.l = gx < 0; } if (p.wallHit && p.onGround) { inp.jp = true; inp.j = true; } return inp; }
     const dx = leader.x - p.x, dy = leader.y - p.y, d = Math.hypot(dx, dy);
     if (this.partnerMode === 'wait') { if (d > 320 && leader.onGround) { this.partnerMode = 'follow'; this.teleportNear(p, leader); } return inp; }
     if (leader.state !== 'ok') return inp;
@@ -544,6 +549,8 @@ export class LevelScene {
     // revive: an ok player touching a bubble friend
     const [a, b] = this.players;
     for (const [p, q] of [[a, b], [b, a]]) { p.reviveCool = Math.max(0, (p.reviveCool || 0) - dt); if (p.state === 'bubble' && q.state === 'ok' && !(p.reviveCool > 0) && Math.hypot(p.rx - q.rx, (p.ry) - (q.ry - 8)) < 20) this.revive(p); }
+    // split storm: nobody can reach you across the wall, so you get yourself back up (a short count, alone)
+    if (this.boss && this.boss.split) for (const p of this.players) { if (p.state === 'bubble') { p.selfT = (p.selfT || 0) + dt; if (p.selfT > 3.2) { p.selfT = 0; this.revive(p); } } else p.selfT = 0; }
     const activeSlots = this.app.mode === 'online' && !Net.peer ? [0] : [0, 1];
     if (activeSlots.every(i => this.players[i].state === 'bubble') && !this.done) { this.bothDownT = (this.bothDownT || 0) + dt; if (this.bothDownT > 1.2) { this.bothDownT = 0; this.respawnAll(); } } else this.bothDownT = 0;
     // plates
@@ -716,6 +723,8 @@ export class LevelScene {
     } else if (m.t === 'ev') {
       if (m.e === 'toss') { this.recvToss(m); return; }
       if (m.e === 'bump') { this.recvBump(m); return; }
+      if (m.e === 'escfail') { if (Net.isHost && this.esc) { this.esc.failMsg = String(m.why || '').slice(0, 40); this.esc.restart(); } return; }
+      if (m.e === 'escrestart') { if (this.esc && !Net.isHost) this.esc.remoteRestart(m); return; }
       if (Net.isHost) this.onEvent(m);
       else this.onHostEvent(m);
     }
@@ -766,6 +775,36 @@ export class LevelScene {
   }
   // ---------- drawing ----------
   draw(g) {
+    const sk = this.boss && this.boss.splitView ? this.boss.splitView() : null; // ch8 storm: a true split screen until the wall falls
+    if (sk && !this._inSplit) return this.drawSplit(g, sk);
+    return this.drawOne(g);
+  }
+  splitCamX(side) { const VW = this.app.VW, W = this.L.W * T, half = VW / 2, p = this.players.find(q => this.boss.sideOf(q) === side) || this.players[side]; const lo = side ? W / 2 : 0, hi = side ? W : W / 2; return clamp(p.rx, lo + half / 2, hi - half / 2) - (side * half + half / 2); }
+  aimCam() { const sk = this.boss && this.boss.splitView ? this.boss.splitView() : null; if (!sk || sk.k > 0.5) return this.cam; const me = this.players[this.app.mode === 'online' ? (Net.isHost ? 0 : 1) : this.ctrl]; return { x: this.splitCamX(this.boss.sideOf(me)), y: this.cam.y }; }
+  drawSplit(g, sk) {
+    const VW = this.app.VW, VH = this.app.VH, W = this.L.W * T, half = VW / 2, save = { x: this.cam.x, y: this.cam.y }, fl = this.flash;
+    const mix = sk.k; // 0 = fully split, 1 = one screen
+    if (mix > 0) { this._inSplit = true; this.drawOne(g); this._inSplit = false; this.flash = fl; }
+    if (mix < 1) {
+      g.save(); g.globalAlpha = 1 - mix;
+      for (const side of [0, 1]) {
+        const p = this.players.find(q => this.boss.sideOf(q) === side) || this.players[side]; const lo = side ? W / 2 : 0, hi = side ? W : W / 2;
+        this.cam.x = this.splitCamX(side);
+        g.save(); g.beginPath(); g.rect(Math.round(side * half), 0, Math.ceil(half), VH); g.clip(); this._inSplit = true; this._dup = side === 1; this.drawOne(g); this._inSplit = false; this._dup = false; g.restore();
+        this.flash = fl;
+        // the other's half is a little darker: you only really see your own road
+        const mine = this.app.mode === 'online' ? (Net.isHost ? 0 : 1) : this.ctrl; if (this.boss.sideOf(this.players[mine]) !== side) { g.fillStyle = '#140c1c'; g.globalAlpha = (1 - mix) * 0.18; g.fillRect(Math.round(side * half), 0, Math.ceil(half), VH); g.globalAlpha = 1 - mix; }
+        drawText(g, (p.char === 'james' ? 'JAMES' : 'SARAH'), Math.round(half + (side ? 6 : -6)), Math.round(VH * 0.44), p.char === 'james' ? '#5cc9b8' : '#ffd76a', { align: side ? 'left' : 'right', outline: '#1a1220' }); // names hug the seam, clear of the hearts / gun HUD / dialogue
+      }
+      this.cam.x = save.x; this.cam.y = save.y;
+      // the seam: a jagged bolt of storm between the halves, cracking as the wall weakens
+      const t = this.t, x0 = Math.round(half); g.fillStyle = '#1a1220'; g.fillRect(x0 - 2, 0, 4, VH);
+      for (let y = 0; y < VH; y += 6) { const j = Math.round(Math.sin(y * 0.31 + t * 9) * 1.5 + (sk.crack ? Math.sin(y * 1.7 + t * 40) * sk.crack * 3 : 0)); g.fillStyle = (Math.floor(t * 12 + y) % 5) ? '#7ae0ff' : '#ffffe0'; g.fillRect(x0 - 1 + j, y, 2, 6); }
+      g.restore();
+    }
+    this.flash = Math.max(0, fl - 1 / 60);
+  }
+  drawOne(g) {
     const VW = this.app.VW, VH = this.app.VH; const bz = this.cfg && this.cfg.buzz ? this.cfg.buzz : 0;
     const cx = Math.round(this.cam.x + (this.app.shakeX || 0) + (bz ? Math.sin(this.t * 1.3) * 3 * bz : 0)), cy = Math.round(this.cam.y + (this.app.shakeY || 0) + (bz ? Math.sin(this.t * 0.9) * 2 * bz : 0));
     drawBackground(g, this.bg, cx, cy, VW, VH, this.t);
@@ -851,7 +890,7 @@ export class LevelScene {
     }
     // darkness with lantern light around heroes
     if (this.dark) this.drawDark(g, cx, cy, VW, VH);
-    if (this.flash > 0) { this.flash -= 1 / 60; g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    if (this.flash > 0) { if (!this._inSplit) this.flash -= 1 / 60; g.globalAlpha = this.flash * 2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
     // sign text
     if (this.signNear) { const s = this.signNear; this.bubbleHint(g, s.x - cx, s.y - cy - 24, s.text); }
     // waiting at exit
@@ -950,7 +989,7 @@ export class LevelScene {
       if (me && ex && !this.boss && this.idleT > 6) { const sx = ex.x - this.cam.x, sy = ex.y - 16 - this.cam.y; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const right = sx > VW / 2, ax = right ? VW - safe.r - 22 : safe.l + 14, ay = clamp(sy, 50, VH - 60); g.globalAlpha = 0.55 + 0.35 * Math.sin(this.t * 5); g.fillStyle = '#1a1220'; for (let k = 0; k < 6; k++) g.fillRect(ax + (right ? k : 6 - k) - 1, ay - 6 + k - 1, 3, 14 - 2 * k + 2); g.fillStyle = '#ffd75e'; for (let k = 0; k < 6; k++) g.fillRect(ax + (right ? k : 6 - k), ay - 6 + k, 1, 12 - 2 * k); drawText(g, 'FLAG', ax + (right ? -18 : 10), ay - 3, '#ffd75e', { outline: '#1a1220' }); g.globalAlpha = 1; } } }
     // off-screen partner arrow (online)
     if (this.app.mode === 'online') {
-      const q = this.players[Net.isHost ? 1 : 0]; if (Net.peer && q) { const sx = q.rx - this.cam.x, sy = q.ry - this.cam.y - 8; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const ax = clamp(sx, safe.l + 14, VW - safe.r - 14), ay = clamp(sy, 40, VH - 40); g.drawImage(this.app.faces[q.char], ax - 6, ay - 6); g.drawImage(icon(sx < 0 ? 'arrowL' : sx > VW ? 'arrowR' : sy < 0 ? 'arrowU' : 'arrowD', '#fff6e0'), ax + (sx < 0 ? -14 : sx > VW ? 6 : -6), ay + (sy < 0 ? -14 : sy > VH ? 6 : -6)); } }
+      const q = this.players[Net.isHost ? 1 : 0]; if (Net.peer && q && !(this.boss && this.boss.split)) { const sx = q.rx - this.cam.x, sy = q.ry - this.cam.y - 8; if (sx < 0 || sx > VW || sy < 0 || sy > VH) { const ax = clamp(sx, safe.l + 14, VW - safe.r - 14), ay = clamp(sy, 40, VH - 40); g.drawImage(this.app.faces[q.char], ax - 6, ay - 6); g.drawImage(icon(sx < 0 ? 'arrowL' : sx > VW ? 'arrowR' : sy < 0 ? 'arrowU' : 'arrowD', '#fff6e0'), ax + (sx < 0 ? -14 : sx > VW ? 6 : -6), ay + (sy < 0 ? -14 : sy > VH ? 6 : -6)); } }
       if (!Net.peer) drawText(g, Net.isHost ? 'Friend disconnected - they can rejoin from the same link' : 'Reconnecting...', VW / 2, VH - safe.b - 50, '#ffd75e', { align: 'center', outline: '#1a1220' });
     }
     if (this.guns) this.guns.drawHud(g, VW, VH, safe);

@@ -1,137 +1,129 @@
-// 7-1 "Over My Head": the auto-scrolling escape. The world comes down behind James and Sarah: a wave of debris rolls in
-// from the left, buildings topple in the distance, slabs drop from above and the street cracks open under them.
-// Everything is driven by ONE clock, the synced level clock (sc.lt): the debris front, the falling slabs and the song's
-// playhead are all functions of it, so both phones see the same world and the song lands with the run.
-//   - the front: wallX(lt), paced by the song's own loudness (quiet verse = steady walk, chorus = a sprint)
-//   - caught by the wave: you are thrown forward beside your partner (one heart), never sent back
-//   - both down: a rolling checkpoint just ahead of the wave, no rewind
-//   - hand in hand (close together): +12% run speed; lagging near the wave: a second wind (+15%)
-//   - pinned against a wall with the wave close: an adrenaline vault (no soft-locks, solo or co-op)
-//   - the run ends on a wide safe ledge as the last chorus rings out; the wave stops at the cliff edge
+// 7-1 "Over My Head", THE CHASE (Jim t172u): a hard, fast, beat-synced chase that takes a PERFECT run to beat.
+// The world comes down behind James and Sarah: a wall of debris (the collapse itself) rolls in from the left and never
+// stops. It runs at nearly full sprint, so slowing down, a bad jump or a bump lets it close in.
+//   - ONE run, no checkpoints: a hit (slab, rubble), a fall or getting caught by EITHER hero restarts the run instantly
+//     (under a second, no menu): both heroes back at the start, the song snaps back to the run's first bar in sync.
+//   - every obstacle sits on a beat of "Over My Head (Cable Car)" (116 BPM, measured grid): flat out, you reach each one
+//     ON its beat, so jumping on the beat is the clean line. Pace and density follow the song: the breakdown breathes,
+//     the build tightens, the final chorus is two obstacles a bar with slabs crashing at your heels.
+//   - fair: every hazard is in view at least ~4 beats ahead (camera leads the runner), rubble and slabs are telegraphed,
+//     no blind jumps, no 3-tile gaps, hurdles one tile high. Timing windows: gap ~230 ms, hurdle ~200 ms, rubble ~390 ms.
+//   - solo: the practice partner is a ghost runner (it can't fail you). Two phones: either hero failing restarts both.
+//   - HOLD TO SKIP stays (Jim's 30 s rule): a skip completes the level and its story artifact but awards NO bonus keepsake.
+//     A perfect clear awards the bonus keepsake m446 "Over My Head, One Take".
 import { Audio } from './audio.js';
 import { Cinema } from './cinema.js';
 import { drawText, textWidth } from './font.js';
 import { Net } from './net.js';
-import { CHUNKS } from './chunks.js';
+import { CHUNKS, CHASE } from './chunks.js';
 const T = 16;
-// Over My Head (Cable Car), loudness in 5 s bins (measured from Jim's file): drives the pace of the wave
-const ENV = [2176, 4262, 4506, 5736, 7553, 8247, 8355, 9790, 10293, 10181, 10243, 9911, 8633, 8091, 7974, 9269, 8692, 8709, 9391, 10402, 10137, 10228, 10445, 10138, 9946, 10156, 8192, 8367, 9065, 8403, 8135, 9148, 7626, 5459, 7340, 7944, 7060, 7891, 8898, 10450, 10131, 10154, 10926, 10249, 9516, 8991, 2690, 47];
-export const ESC = { T0: 6, ARRIVE: 210, SONG: 'overmy' }; // the wave wakes at 6 s and reaches the cliff edge at 3:30 (the last chorus)
+export const ESC = { SONG: 'overmy', INTRO: 2 * CHASE.BAR, LEAD: 112, BONUS: 'm446' }; // first entry: two bars of song (end of the bridge) with the heroes set, then GO
 const fr = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
 function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+// the wave's speed as a share of a full sprint, bar by bar (breakdown -> build -> final chorus):
+// a flat-out runner keeps a ~110-140 px lead (the wave is always on screen); any hesitation eats it, the final chorus creeps in
+const PACE = (bar) => bar < 4 ? 0.97 : bar < 15 ? 1.0 : 1.004;
 export class Escape {
   constructor(sc) {
-    this.sc = sc; const L = sc.L; this.L = L; this.W = L.W * T;
-    // ground surface per column (top-most solid from the floor up), for respawns and slab shadows
+    this.sc = sc; const L = sc.L; this.L = L; this.W = L.W * T; this.hard = true;
     this.surf = new Int16Array(L.W).fill(-1);
     for (let x = 0; x < L.W; x++) for (let y = 1; y < L.H; y++) if (L.tiles[y * L.W + x] === 1 && L.tiles[(y - 1) * L.W + x] !== 1) { this.surf[x] = y * T; break; }
-    // landmarks from the chunk sequence: where the cliff-edge ledge starts
     let ox = 1; this.ledgeX = this.W - 22 * T; for (const k of L.seq) { if (k === 'esc_ledge') { this.ledgeX = (ox + 2) * T; break; } ox += CHUNKS[k].rows[0].length; }
-    this.startX = (L.spawn[0] ? L.spawn[0].x : 40) - 90;
-    // cumulative pace curve: loudness -> speed weight, integrated per 0.5 s, normalised so the wave hits the ledge at ARRIVE
-    const dt = 0.5, n = Math.ceil((ESC.ARRIVE - ESC.T0) / dt); this.cum = new Float32Array(n + 1); let acc = 0;
-    for (let i = 0; i < n; i++) { const t = ESC.T0 + i * dt, e = ENV[Math.min(ENV.length - 1, Math.floor(t / 5))] / 10900; acc += 0.62 + 0.58 * e; this.cum[i + 1] = acc; }
-    this.cumTot = acc; this.dt = dt;
-    this.endWall = this.ledgeX - 26;
-    // falling slabs: seeded from the level id so both phones get the same list; denser in the loud sections
-    const r = rng(7331); this.slabs = []; let t = 18;
-    while (t < ESC.ARRIVE - 6) { const e = ENV[Math.floor(t / 5)] / 10900; const x = this.wallAt(t + 1.4) + 170 + r() * 150; const tx = Math.floor(x / T);
-      if (this.surf[tx] > 0) this.slabs.push({ t, x: tx * T + 8, w: 22 + Math.floor(r() * 12), seed: Math.floor(r() * 1e6), hit: false });
-      t += e > 0.85 ? 4.2 + r() * 2.5 : 6.5 + r() * 3.5; }
-    // distant towers that topple in the background (pure scenery, parallax 0.35)
-    this.towers = []; for (let i = 0; i < 26; i++) { const tt = 10 + i * 7.7 + r() * 3; this.towers.push({ t: tt, x: (this.wallAt(tt) + 260 + r() * 200) * 0.35, w: 18 + Math.floor(r() * 16), h: 70 + Math.floor(r() * 60), lean: r() < 0.5 ? -1 : 1, win: Math.floor(r() * 1e6) }); }
-    this.state = 'run'; this.lead = 300; this.handT = 0; this.vaultTip = false; this.caughtN = 0; this.rumble = 0; this.together = false;
-    this.songCheck = 0; this.safeT = 0; this.ledgeBeat = false;
-    // the song: starts with the level; its playhead follows the shared clock
-    // (started on the first frame: the level's own music call comes right after construction)
-    this.songOk = null; this.songStarted = false;
+    this.spawn = [L.spawn[0] || { x: 40, y: 208 }, L.spawn[1] || { x: 56, y: 208 }].map(s => ({ x: s.x, y: s.y }));
+    this.startX = CHASE.SPAWN - ESC.LEAD;
+    // the wave: integrated pace per 0.05 s of run time
+    const dt = 0.05, n = Math.ceil((CHASE.RUN_T + 6) / dt); this.cum = new Float32Array(n + 1); let acc = 0;
+    for (let i = 0; i < n; i++) { const t = i * dt, bar = Math.floor(t / CHASE.BAR); acc += CHASE.RUN * PACE(Math.min(bar, CHASE.BARS - 1)) * dt; this.cum[i + 1] = acc; }
+    this.dt = dt; this.endWall = this.ledgeX - 26;
+    this.rolls = CHASE.rolls.map(r => ({ ...r })); this.slabs = CHASE.slabs.map((s, i) => ({ ...s, seed: 9100 + i * 77, hit: false }));
+    const r = rng(7331); this.towers = []; for (let i = 0; i < 22; i++) { const tt = 6 + i * 3.4 + r() * 2; this.towers.push({ t: tt, x: (CHASE.SPAWN + CHASE.RUN * (tt - 8) * 0.92 + 260 + r() * 200) * 0.35, w: 18 + Math.floor(r() * 16), h: 70 + Math.floor(r() * 60), lean: r() < 0.5 ? -1 : 1, win: Math.floor(r() * 1e6) }); }
+    this.state = 'ready'; this.t0 = ESC.INTRO; this.attempt = 1; this.failT = 0; this.failMsg = ''; this.best = 0; this.rumble = 0; this.safeT = 0;
+    this.songCheck = 0; this.songStarted = false; this.songOk = null; this.bot = false; this.restartReq = 0;
   }
-  progressAt(t) { if (t <= ESC.T0) return 0; if (t >= ESC.ARRIVE) return 1; const f = (t - ESC.T0) / this.dt, i = Math.floor(f), k = f - i; const a = this.cum[i], b = this.cum[Math.min(this.cum.length - 1, i + 1)]; return (a + (b - a) * k) / this.cumTot; }
-  wallAt(t) { const p = this.progressAt(t); const pre = t < ESC.T0 ? -60 + (t / ESC.T0) * 60 : 0; return this.startX + pre + (this.endWall - this.startX) * p; }
-  get wallX() { return this.wallAt(this.sc.lt); }
-  speedNow() { return (this.wallAt(this.sc.lt + 0.5) - this.wallAt(this.sc.lt - 0.5)); }
-  front() { return this.wallX + 240; } // the screen's leading edge on the smaller phone
+  get rt() { return this.sc.lt - this.t0; }        // run clock: 0 = the downbeat of bar 78, the first step of the run
+  songPos() { return CHASE.SONG0 + this.rt; }      // the song follows the run clock (snaps back on a restart)
+  wallAt(t) { if (t <= 0) return this.startX + Math.max(-60, t * 20); const f = Math.min(this.cum.length - 1, t / this.dt), i = Math.floor(f), k = f - i; const a = this.cum[i], b = this.cum[Math.min(this.cum.length - 1, i + 1)]; return Math.min(this.endWall, this.startX + a + (b - a) * k); }
+  get wallX() { return this.wallAt(this.rt); }
+  speedNow() { return this.wallAt(this.rt + 0.5) - this.wallAt(this.rt - 0.5); }
   groundAt(x) { const tx = Math.floor(x / T); for (let k = 0; k < 6; k++) { const a = this.surf[tx + k]; if (a > 0) return { x: (tx + k) * T + 8, y: a }; } return null; }
-  safePoint(dx = 120) { const g = this.groundAt(Math.min(this.wallX + dx, this.W - 40)) || this.groundAt(this.ledgeX + 40); return g || { x: this.wallX + dx, y: (this.L.H - 2) * T }; }
   partner(p) { return this.sc.players.find(q => q !== p); }
   pos(p) { const own = this.sc.owns(p.slot); return [own ? p.x : (p.rx ?? p.x), own ? p.y : (p.ry ?? p.y)]; }
-  close(p) { const q = this.partner(p); if (!q || q.state !== 'ok' || p.state !== 'ok') return false; const [ax, ay] = this.pos(p), [bx, by] = this.pos(q); return Math.abs(ax - bx) < 28 && Math.abs(ay - by) < 10; }
-  // run-speed multiplier for this hero
-  // a pit or crumbling floor within the next few tiles (never slow a hero who needs a run-up)
-  gapAhead(x) { const t0 = Math.floor(x / T); for (let k = 0; k <= 2; k++) { const tx = t0 + k; if (tx >= this.surf.length || this.surf[tx] < 0 || this.sc.crumbles.some(c => c.x === tx)) return true; } return false; }
-  mul(p) { if (this.state !== 'run') return 1; let m = 1;
-    if (this.close(p)) m *= 1.12;                       // hand in hand
-    if (p.x < this.wallX + 80) m *= 1.15;               // second wind near the wave
-    // the leading edge: out in front you move with the scroll, except with a gap or crumbling floor coming up
-    // (a run-up and a jump in progress are never held back)
-    if (p.x > this.front() && !this.gapAhead(p.x)) { const over = p.x - this.front(); m = Math.min(m, Math.max(0.18, (this.speedNow() - Math.min(30, over * 0.25)) / 105)); }
-    return m; }
+  ghost(p) { return this.sc.app.mode === 'solo' && p.slot !== this.sc.ctrl && !this.bot; } // solo practice partner: can't fail the run
+  mul(p) { return this.state === 'ready' ? 0 : 1; } // no speed tricks: a sprint is a sprint
+  rollX(r) { return r.x + (r.t - this.rt) * 70; }   // rubble rolls left at 70 px/s and meets a flat-out runner on its beat
   step(dt) {
-    const sc = this.sc, wx = this.wallX, me = sc.players.find(p => sc.owns(p.slot)) || sc.players[0];
-    if (!this.songStarted) { this.songStarted = true; Audio.playSong(ESC.SONG, null, () => this.sc.lt).then(ok => { this.songOk = ok; }); }
-    this.together = this.close(me); this.handT = this.together ? this.handT + dt : 0;
-    // song playhead follows the shared clock (pause, lag, rejoin): re-seek when it drifts
-    this.songCheck -= dt; if (this.songCheck <= 0) { this.songCheck = 1; const el = Audio.songKey === ESC.SONG ? Audio.songElapsed() : null; if (el !== null && Math.abs(el - sc.lt) > 0.6 && sc.lt < 230) Audio.seekSong(sc.lt); }
+    const sc = this.sc;
+    if (!this.songStarted) { this.songStarted = true; Audio.playSong(ESC.SONG, null, () => this.songPos()).then(ok => { this.songOk = ok; }); }
+    this.songCheck -= dt; if (this.songCheck <= 0) { this.songCheck = 0.5; const el = Audio.songKey === ESC.SONG ? Audio.songElapsed() : null; if (el !== null && Math.abs(el - this.songPos()) > 0.25 && this.songPos() < 236) Audio.seekSong(this.songPos()); }
+    if (this.failT > 0) this.failT -= dt;
+    if (this.state === 'ready') { for (const p of sc.players) if (sc.owns(p.slot)) { p.vx = 0; } if (this.rt >= 0) { this.state = 'run'; Audio.sfx('confirm'); } return; }
+    if (this.state !== 'run') { this.safeT += dt; return; }
+    const wx = this.wallX, rt = this.rt; this.best = Math.max(this.best, rt);
     for (const p of sc.players) {
-      if (!sc.owns(p.slot)) continue;
-      if (p.state === 'bubble') { if (p.x < wx + 30) { p.x = wx + 30; p.rx = p.x; } continue; }
-      if (p.state !== 'ok') continue;
-      // the screen's leading edge: nobody outruns the camera of the smaller phone
-      // adrenaline vault: pinned against a wall with the wave right there
-      if (p.onGround && p.wallHit > 0 && p.inDir > 0 && p.x < wx + 95 && this.state === 'run') { p.vy = -610 * 0.92; p.onGround = false; sc.fx.burst('tossburst', p.x, p.y); Audio.sfx('toss'); if (!this.vaultTip) { this.vaultTip = true; sc.app.toast([{ who: 'narr', text: 'Adrenaline. When the wave is right behind you, you find a way up.' }], false); } }
-      // caught by the wave
-      if (p.x < wx + 6 && this.state === 'run') this.caught(p);
+      if (!sc.owns(p.slot) || p.state !== 'ok') continue;
+      if (this.ghost(p)) { const q = this.partner(p); if (p.x < wx + 20 || p.y > this.L.H * T - 8) { const [qx, qy] = this.pos(q); p.x = p.rx = Math.max(wx + 40, qx - 16); p.y = p.ry = qy; p.vx = p.vy = 0; } continue; }
+      if (p.x < wx + 6) { this.fail(p, 'CAUGHT BY THE COLLAPSE'); return; }
+      for (const r of this.rolls) { const x = this.rollX(r), gd = this.groundAt(x); if (!gd || Math.abs(x - p.x) > 9) continue; if (p.y > gd.y - 9 && p.y - 14 < gd.y) { this.fail(p, 'RUBBLE'); return; } }
     }
-    // slabs: warning shadow, impact, rubble
-    const lt = sc.lt;
-    for (const s of this.slabs) {
-      if (s.hit || lt < s.t) continue; s.hit = true; const g = this.groundAt(s.x); if (!g) continue;
-      sc.fx.burst('land', s.x, g.y); for (let i = 0; i < 10; i++) sc.fx.add(s.x + (Math.random() - 0.5) * s.w, g.y - 4, (Math.random() - 0.5) * 120, -60 - Math.random() * 90, 0.7, ['#8a7a72', '#5a4a48', '#c8b0a0'][i % 3], 2, 400);
-      const dist = Math.abs(me.x - s.x); if (dist < 220) { sc.app.shake(dist < 80 ? 5 : 2); Audio.sfx('land', 0.9); }
-      for (const p of sc.players) if (sc.owns(p.slot) && p.state === 'ok' && Math.abs(p.x - s.x) < s.w / 2 + 4 && p.y > g.y - 40) sc.hurt(p, 1, p.x < s.x ? -1 : 1);
-    }
-    // rumble: louder the closer the wave
-    const gap = me.x - wx; this.rumble = Math.max(0, 1 - gap / 180); if (this.state === 'run' && this.rumble > 0.55 && Math.random() < dt * 4) sc.app.shake(1 + this.rumble * 2);
-    // ash and embers drifting in the air
+    for (const s of this.slabs) { if (s.hit || rt < s.t) continue; s.hit = true; const gd = this.groundAt(s.x); if (!gd) continue;
+      sc.fx.burst('land', s.x, gd.y); for (let i = 0; i < 10; i++) sc.fx.add(s.x + (Math.random() - 0.5) * s.w, gd.y - 4, (Math.random() - 0.5) * 120, -60 - Math.random() * 90, 0.7, ['#8a7a72', '#5a4a48', '#c8b0a0'][i % 3], 2, 400);
+      const me = sc.players.find(q => sc.owns(q.slot)) || sc.players[0]; const dist = Math.abs(me.x - s.x); if (dist < 220) { sc.app.shake(dist < 80 ? 5 : 2); Audio.sfx('land', 0.9); }
+      for (const p of sc.players) if (sc.owns(p.slot) && p.state === 'ok' && !this.ghost(p) && Math.abs(p.x - s.x) < s.w / 2 + 4 && p.y > gd.y - 40) { this.fail(p, 'CRUSHED. KEEP RUNNING'); return; } }
+    const me = sc.players.find(p => sc.owns(p.slot)) || sc.players[0];
+    const gap = me.x - wx; this.rumble = Math.max(0, 1 - gap / 150); if (this.rumble > 0.55 && Math.random() < dt * 4) sc.app.shake(1 + this.rumble * 2);
     if (Math.random() < 0.6) sc.fx.add(sc.cam.x + Math.random() * (sc.app.VW + 40), sc.cam.y - 4, -14 - Math.random() * 10, 22 + Math.random() * 14, 3.5, Math.random() < 0.2 ? '#ff9a50' : '#b8a8a0', 1, 0);
-    // the end: both heroes on the ledge
-    if (this.state === 'run') {
-      const act = sc.players.filter(p => sc.app.mode !== 'online' || Net.peer || sc.owns(p.slot));
-      const onLedge = act.length && act.every(p => p.state === 'ok' && this.pos(p)[0] > this.ledgeX + 8);
-      if (onLedge || lt > ESC.ARRIVE + 4) { this.state = 'safe'; this.safeT = 0; this.onSafe(); }
-    } else this.safeT += dt;
+    const act = sc.players.filter(p => (sc.app.mode !== 'online' || Net.peer || sc.owns(p.slot)) && !this.ghost(p));
+    if (act.length && act.every(p => p.state === 'ok' && this.pos(p)[0] > this.ledgeX + 8)) { this.state = 'safe'; this.safeT = 0; this.onSafe(); }
   }
-  caught(p) {
-    const sc = this.sc, q = this.partner(p); this.caughtN++; sc.stats.falls++;
-    sc.fx.burst('poof', p.x, p.y - 8); Audio.sfx('hurt'); sc.app.shake(4);
-    this.lastCaught = { by: p.x < this.wallX + 8 ? 'wave' : 'fall', t: this.sc.lt }; if (this.lastCaught.by === 'wave') this.waveN = (this.waveN || 0) + 1;
-    // solo: your AI partner never costs you hearts; it just scrambles back up beside you
-    const aiPal = sc.app.mode === 'solo' && p.slot !== sc.ctrl;
-    if (!aiPal) p.hp -= 1; p.inv = 1.6; p.vx = 0; p.vy = -120; p.climb = false;
-    const [qx, qy] = q ? this.pos(q) : [0, 0];
-    if (q && q.state === 'ok' && qx > this.wallX + 70) { p.x = qx - 14; p.y = qy; } else { const s = this.safePoint(); p.x = s.x; p.y = s.y; }
-    p.safe = { x: p.x, y: p.y }; p.rx = p.x; p.ry = p.y;
-    if (p.hp <= 0) { p.hp = 1; if (q && q.state === 'ok') sc.toBubble(p); }
+  // the hooks game.js calls: a hit or a fall in the chase is a restart, never a heart
+  onHurt(p) { if (this.state !== 'run') return true; if (this.ghost(p)) return true; this.fail(p, 'HIT'); return true; }
+  caught(p) { if (this.ghost(p)) { const q = this.partner(p), [qx, qy] = this.pos(q); p.x = p.rx = qx - 16; p.y = p.ry = qy; p.vx = p.vy = 0; return; } if (this.state === 'run') this.fail(p, 'FELL'); else { p.x = p.rx = this.ledgeX + 40; p.y = p.ry = this.surf[Math.floor((this.ledgeX + 40) / T)] || 200; } }
+  fail(p, why) {
+    if (this.state !== 'run') return; const sc = this.sc;
+    sc.fx.burst('poof', p.x, p.y - 8); Audio.sfx('hurt'); sc.app.shake(5); sc.stats.falls++;
+    this.failMsg = (p.char === 'james' ? 'JAMES' : 'SARAH') + ': ' + why;
+    if (sc.host) this.restart(); else { this.restartReq = performance.now(); Net.send({ t: 'ev', e: 'escfail', why: this.failMsg }, true); this.localReset(); }
+  }
+  // instant restart: the host picks the new start on the shared clock, both phones reset their own hero at once
+  restart() { this.t0 = this.sc.lt + 0.02; this.attempt++; this.localReset(); if (this.sc.app.mode === 'online') Net.send({ t: 'ev', e: 'escrestart', t0: this.t0, n: this.attempt, why: this.failMsg }, true); }
+  remoteRestart(m) { this.t0 = m.t0; this.attempt = m.n; if (m.why) this.failMsg = m.why; this.localReset(); }
+  localReset() {
+    const sc = this.sc; this.state = 'run'; this.failT = 0.9; this.songCheck = 0;
+    for (const s of this.slabs) s.hit = false; for (const c of sc.crumbles) { c.s = 0; c.t = 0; }
+    for (const p of sc.players) if (sc.owns(p.slot)) { const s = this.spawn[p.slot]; p.x = p.rx = s.x; p.y = p.ry = s.y; p.vx = p.vy = 0; p.hp = p.max; p.inv = 0; p.state = 'ok'; p.climb = false; p.safe = { x: s.x, y: s.y }; p.onGround = false; }
+    if (Audio.songKey === ESC.SONG) Audio.seekSong(this.songPos());
   }
   onSafe() {
     const sc = this.sc; Audio.sfx('checkpoint'); sc.fx.burst('checkflag', this.ledgeX + 40, (this.surf[Math.floor((this.ledgeX + 40) / T)] || 200));
-    Cinema.beat({ push: 0.08, fx: 0.55, fy: 0.6, slow: 0.45, slowSec: 1.4, swell: false });
-    sc.app.shake(6);
-    if (sc.app.mode !== 'online' || sc.host) sc.app.toast([{ who: 'sarah', text: 'Is it... done?' }, { who: 'james', text: 'Behind us, it is. Hey. Look at me. We\'re okay.' }, { who: 'narr', text: 'Behind them, the last of the old city slid into the canyon. In front of them: a road nobody had built yet.' }], false);
-    setTimeout(() => { if (this.sc === sc && sc.app.scene === sc) { Cinema.release(); } }, 6000);
+    Cinema.beat({ push: 0.08, fx: 0.55, fy: 0.6, slow: 0.45, slowSec: 1.4, swell: false }); sc.app.shake(6);
+    const a = sc.app; if (a.mode !== 'online' || sc.host) { if (!a.progress.artifacts.includes(ESC.BONUS)) { a.gotArtifact(ESC.BONUS, true); a.keepToast && a.keepToast(ESC.BONUS); if (a.mode === 'online') Net.send({ t: 'keep', id: ESC.BONUS }); }
+      a.toast([{ who: 'sarah', text: 'Is it... done?' }, { who: 'james', text: 'One take. Not one slip. Hey. Look at me. We\'re okay.' }, { who: 'narr', text: 'Behind them, the last of the old city slid into the canyon. In front of them: a road nobody had built yet.' + (this.attempt > 1 ? ' (Attempt ' + this.attempt + '.)' : '') }], false); }
+    setTimeout(() => { if (this.sc === sc && sc.app.scene === sc) Cinema.release(); }, 6000);
   }
-  // spawn helper for respawnAll: a rolling checkpoint just ahead of the wave
-  respawnPos() { return this.state === 'run' ? this.safePoint(110) : { x: this.ledgeX + 40, y: this.surf[Math.floor((this.ledgeX + 40) / T)] || (this.L.H - 2) * T }; }
-  // camera: rides with the wave, follows a hero who runs ahead
-  camX(focusX, VW) { const wx = this.wallX; if (this.state !== 'run') return focusX - VW / 2; return Math.max(wx - 58, focusX - VW * 0.7); } // auto-scroll: the wave stays on screen; a hero mid-jump past the edge stays in view
-  // ---------- drawing ----------
+  // HOLD TO SKIP: the level and its story artifact, no bonus keepsake
+  skipNow() { const sc = this.sc, a = sc.app; if (sc.done) return; this.state = 'safe'; const art = sc.L.artifacts[0]; if (art && !sc.collected.has('a')) { sc.collected.add('a'); a.gotArtifact(art.id); } sc.done = true; a.levelComplete({ ...sc.summary(), skipped: true }); }
+  respawnPos() { return this.spawn[0]; }
+  skipRect(app) { const s = app.safe; return { x: s.l + 3, y: s.t + 46, w: 30, h: 30, cx: s.l + 18, cy: s.t + 61 }; } // left, under the hearts: over the wave, never over what's coming
+  // camera: leads the runner (hazards in view ~4 beats ahead), never lets the wave fall off the left when it's close
+  camX(focusX, VW) { const wx = this.wallX; if (this.state === 'safe') return focusX - VW / 2; return Math.max(Math.min(wx - 40, focusX - VW * 0.3), focusX - VW * 0.36); }
+  // test / perfect-input pilot: run flat out, jump each obstacle at the centre of its window (optional jitter in seconds)
+  botInput(p, jitter = 0) {
+    const inp = { l: false, r: this.state === 'run', u: false, d: false, j: false, jp: false, a: false, ap: false }; if (this.state !== 'run') return inp;
+    const L = this.L, tx = (x) => Math.floor(x / T), gy = Math.floor(p.y / T), solid = (x, y) => L.tiles[y * L.W + x] === 1, look = p.x + (jitter || 0) * CHASE.RUN;
+    let want = false;
+    for (let d = 0; d <= 40; d += 2) { const x = look + d, c = tx(x); if (!solid(c, gy) && !this.sc.crumbles.some(q => q.x === c && q.y === gy) && d <= 14 && d >= 6) { if (!solid(c - 1, gy) || true) want = true; } if (solid(c, gy - 1) && d >= 14 && d <= 22) want = true; }
+    for (const r of this.rolls) { const dx = this.rollX(r) - look; if (dx > 0 && dx < 34) want = true; }
+    if (p.onGround && want && !(p.botHold > 0)) { inp.jp = true; inp.j = true; p.botHold = 0.45; }
+    if (p.botHold > 0) { p.botHold -= 1 / 60; inp.j = true; }
+    return inp;
+  }
   drawBack(g, cx, cy, VW, VH) { // between the sky and the level: fire on the horizon, smoke, and towers coming down
-    const lt = this.sc.lt, t = this.sc.t, bx = cx * 0.35, hz = Math.round(VH * 0.66 - cy * 0.12);
+    const lt = this.rt + 8, t = this.sc.t, bx = cx * 0.35, hz = Math.round(VH * 0.66 - cy * 0.12);
     // the horizon burns: soft orange bands that breathe
     g.save(); g.globalCompositeOperation = 'screen';
     for (let i = 0; i < 6; i++) { g.globalAlpha = (0.16 - i * 0.022) * (0.85 + 0.15 * Math.sin(t * 1.7 + i)); g.fillStyle = i < 2 ? '#ff8a3a' : '#c8442a'; g.fillRect(0, hz - 6 - i * 9, VW, 12 + i * 4); }
     // a distant blast every few seconds (deterministic from the clock)
-    const ph = lt % 9.5; if (ph < 0.9 && lt > ESC.T0) { const fx = ((Math.floor(lt / 9.5) * 173) % (VW - 60)) + 30; g.globalAlpha = (1 - ph / 0.9) * 0.5; g.fillStyle = '#ffb060'; g.beginPath(); g.ellipse(fx, hz - 14, 60, 26, 0, 0, Math.PI * 2); g.fill(); }
+    const ph = lt % 9.5; if (ph < 0.9 && lt > 0) { const fx = ((Math.floor(lt / 9.5) * 173) % (VW - 60)) + 30; g.globalAlpha = (1 - ph / 0.9) * 0.5; g.fillStyle = '#ffb060'; g.beginPath(); g.ellipse(fx, hz - 14, 60, 26, 0, 0, Math.PI * 2); g.fill(); }
     g.restore(); g.globalAlpha = 1;
     // smoke columns rising from the city
     for (let i = 0; i < 6; i++) { const x0 = (((i * 157 + 40) - bx * 0.7) % (VW + 160) + VW + 160) % (VW + 160) - 80;
@@ -150,7 +142,11 @@ export class Escape {
     }
   }
   drawWorld(g, cx, cy, VW, VH, t) {
-    const lt = this.sc.lt, wx = this.wallX, sx = Math.round(wx - cx);
+    const lt = this.rt, wx = this.wallX, sx = Math.round(wx - cx);
+    // rolling rubble: a tumbling chunk of concrete coming at you along the ground (a '!' two beats out)
+    for (const r of this.rolls) { const x = this.rollX(r), sx2 = Math.round(x - cx); if (sx2 < -20 || sx2 > VW + 20) continue; const gd = this.groundAt(x); if (!gd) continue; const gy = Math.round(gd.y - cy), sp = (this.rt * 70 / 5) % 4;
+      fr(g, '#1a1220', sx2 - 6, gy - 11, 12, 11); fr(g, '#8a7a72', sx2 - 5, gy - 10, 10, 9); fr(g, '#c8b0a0', sx2 - 5 + (sp | 0), gy - 10, 2, 2); fr(g, '#5a4a48', sx2 + 1 - (sp | 0), gy - 5, 3, 3); fr(g, '#6a5a56', sx2 + 6, gy - 2, 3, 2);
+      const lead = (r.t - this.rt) / CHASE.BEAT; if (lead > 0 && lead < 2.5 && Math.floor(this.sc.t * 8) % 2 === 0) drawText(g, '!', sx2, gy - 22, '#ffd75e', { align: 'center', outline: '#1a1220' }); }
     // slab warnings (red shadow growing) and falling slabs
     for (const s of this.slabs) { const dt = s.t - lt; if (dt > 1.5 || dt < -0.05) continue; const gd = this.groundAt(s.x); if (!gd) continue; const px = Math.round(s.x - cx), gy = Math.round(gd.y - cy);
       const k = 1 - Math.max(0, dt) / 1.5; g.globalAlpha = 0.25 + 0.45 * k; fr(g, '#e84a3a', px - (s.w / 2) * k, gy - 1, Math.max(2, s.w * k), 2); g.globalAlpha = 1;
@@ -188,14 +184,18 @@ export class Escape {
     g.globalAlpha = 1;
   }
   drawHud(g, VW, VH, safe) {
-    if (this.sc.titleT > 3.5) return;
-    // progress strip: the cliff-edge ledge on the right, the wave and both heroes
+    if (this.sc.titleT > 0.2 && this.state === 'ready') { this.drawReady(g, VW, VH); return; } // the level's title card owns the top for its first seconds
     const w = Math.min(180, VW - safe.l - safe.r - 120), x = Math.round(VW / 2 - w / 2), y = safe.t + 6;
     const k = (v) => Math.max(0, Math.min(1, (v - this.startX) / (this.ledgeX + 40 - this.startX)));
     g.globalAlpha = 0.8; fr(g, '#1a1220', x - 2, y - 2, w + 4, 7); g.globalAlpha = 1; fr(g, '#3a2a30', x, y, w, 3);
     fr(g, '#e84a3a', x, y, Math.round(w * k(this.wallX)), 3); fr(g, '#5ad0a0', x + w - 3, y - 2, 3, 7);
     for (const p of this.sc.players) { const px = x + Math.round(w * k(this.pos(p)[0])); fr(g, p.char === 'james' ? '#6ac0ff' : '#ff8ab8', px - 1, y - 1, 3, 5); }
-    if (this.state === 'run' && this.together && this.sc.t > 5) { const s = 'HAND IN HAND  +SPEED', tw = textWidth(s) + 8; g.globalAlpha = 0.85; fr(g, '#1a1220', VW / 2 - tw / 2, y + 8, tw, 11); g.globalAlpha = 1; drawText(g, s, VW / 2, y + 10, '#ff8ab8', { align: 'center' }); }
-    else if (this.state === 'run' && this.rumble > 0.6 && Math.floor(this.sc.t * 4) % 2) { const s = 'RUN!', tw = textWidth(s) + 8; g.globalAlpha = 0.85; fr(g, '#1a1220', VW / 2 - tw / 2, y + 8, tw, 11); g.globalAlpha = 1; drawText(g, s, VW / 2, y + 10, '#ff9a50', { align: 'center' }); }
+    const tag = 'ATTEMPT ' + this.attempt + '  PERFECT RUN ONLY'; drawText(g, tag, VW / 2, y + 8, '#c8b8d0', { align: 'center', outline: '#1a1220' });
+    // the beat: a small pulse on every beat, a bigger one on the downbeat (the song is the cue)
+    if (this.state === 'run') { const bt = this.rt / CHASE.BEAT, ph = bt - Math.floor(bt), down = Math.floor(bt) % 4 === 0, a = Math.max(0, 1 - ph * 3); if (a > 0) { g.globalAlpha = a * (down ? 0.9 : 0.5); fr(g, down ? '#ffd75e' : '#fff6e0', VW / 2 - (down ? 9 : 5), y + 18, down ? 18 : 10, 2); g.globalAlpha = 1; } }
+    this.drawReady(g, VW, VH);
+    if (this.failT > 0) { const a = Math.min(1, this.failT * 3); g.globalAlpha = a * 0.25; fr(g, '#e84a3a', 0, 0, VW, VH); g.globalAlpha = a; drawText(g, 'AGAIN', VW / 2, Math.round(VH * 0.36), '#fff6e0', { align: 'center', outline: '#1a1220', scale: 3 }); drawText(g, this.failMsg, VW / 2, Math.round(VH * 0.36) + 24, '#ffd0c0', { align: 'center', outline: '#1a1220' }); g.globalAlpha = 1; }
+    else if (this.state === 'run' && this.rumble > 0.6 && Math.floor(this.sc.t * 4) % 2) drawText(g, 'RUN!', VW / 2, y + 22, '#ff9a50', { align: 'center', outline: '#1a1220' });
   }
+  drawReady(g, VW, VH) { if (this.state !== 'ready' && !(this.state === 'run' && this.rt < 0.6 && this.failT <= 0 && this.attempt === 1)) return; const c = Math.ceil(-this.rt / CHASE.BEAT); const s = c > 4 ? 'THE GROUND IS GOING. RUN ON THE BEAT.' : c > 0 ? '' + Math.min(4, c) : 'GO!'; drawText(g, s, VW / 2, Math.round(VH * 0.4), '#ffd75e', { align: 'center', outline: '#1a1220', scale: c > 4 ? 1 : 3 }); }
 }

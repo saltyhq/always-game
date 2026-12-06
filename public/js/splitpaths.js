@@ -25,9 +25,12 @@ export const SPLIT_SEGS = {
   2: { name: 'Long Distance', sub: 'Rain on his windshield. Sun on her steps.', len: 1800, cross: 1050, crossKind: 'moon', swap: [520], art: 'a14', lvl: '5-2', rain: [true, false],
     bg: ['storm', 'dawnroad'], beats: [[{ x: 300, k: 'toss', n: 4 }, { x: 1400, k: 'toss', n: 4 }], [{ x: 330, k: 'sister', n: 3 }, { x: 1420, k: 'spart', n: 4 }]],
     say: [['Wet boxes. Wrong addresses. A dog named Biscuit who hates him.', 'Her sister\'s, the white condos. The end one. Most chimney.'], ['He laughed at something on the radio. It sounded like her.', 'Her sister asked what they were. Sarah said "don\'t."']] },
-  3: { name: 'The Way Back', sub: 'Two roads, bending the same way.', len: 1500, cross: 0, swap: [420, 980], art: 'a15', lvl: '5-3', secret: ['s09', 1, 760], mirror: true, merge: true,
+  3: { name: 'The Way Back', sub: 'Two roads, bending the same way.', len: 1500, cross: 0, swap: [420, 980], art: 'a15', lvl: '5-3', secret: ['s09', 1, 760], mirror: true, storm: true,
     bg: ['twilight', 'twilight'], beats: [[{ x: 640, k: 'toss', n: 3 }], [{ x: 640, k: 'spart', n: 3 }]],
     say: [['Last stop of the day. He kept driving anyway.', 'Last table of the night. She kept the light on.'], ['Same sunset, two windshields.', 'Same sunset, one front step.']] },
+  4: { name: 'One Road', sub: 'After the storm. Two halves, out of room between them.', len: 340, cross: 0, swap: [], lvl: null, mirror: true, merge: true, coda: true,
+    bg: ['dawnroad', 'dawnroad'], beats: [[], []],
+    say: [['Blue sky. Wet road. He could see her from here.', 'Blue sky. Wet steps. She could see him from here.'], ['', '']] },
 };
 const BEAT_T = 1.15, BEAT_HIT = 0.85; // a ring closes over 1.15 s; the sweet spot is at 0.85 s
 const SPD = 40, HURRY = 60, SLOW = 18, GRAV = 520, JV = 175;
@@ -62,7 +65,7 @@ export function makeSplitPaths(H) {
       if (L.m === 1 && L.judged !== L.bn && L.bt > BEAT_HIT - 0.06 + Math.sin(L.bn * 2.1) * 0.05) ev.push('j');
       return { n: ev.length, ev, h: false };
     }
-    award(id) { const a = this.app; if (!a.progress.artifacts.includes(id)) { a.gotArtifact(id, true); a.keepToast && a.keepToast(id); if (this.online) Net.send({ t: 'keep', id }); } }
+    award(id) { if (!id) return; const a = this.app; if (!a.progress.artifacts.includes(id)) { a.gotArtifact(id, true); a.keepToast && a.keepToast(id); if (this.online) Net.send({ t: 'keep', id }); } }
     sim(dt, ins) {
       const S = this.SEG;
       if (this.mode === 'cross') { this.cT += dt; if (this.cT > 11.5) { this.mode = 'lanes'; for (const L of this.L) { L.m = 0; L.x = S.cross + 4; } this.cap = { s: S.say[1][this.laneOf(this.me)], t: 3.4 }; } return; }
@@ -94,7 +97,7 @@ export function makeSplitPaths(H) {
       const nE = l => this.ech[l].filter(e => this.L[l].got & (1 << e.id)).length, tE = l => this.ech[l].length;
       const nb = l => S.beats[l].reduce((a, b) => a + b.n, 0), kinds = l => S.beats[l].map(b => b.k);
       const jt = 'James: ' + J.perf + '/' + nb(0) + ' clean tosses, ' + nE(0) + '/' + tE(0) + ' little things of hers.', st = 'Sarah: ' + Sa.perf + '/' + nb(1) + (kinds(1).includes('sister') ? ' moments' : ' plates') + ', ' + nE(1) + '/' + tE(1) + ' little things of his.';
-      const tail = { 1: 'Some nights the roads crossed. Mornings, they went back to their own.', 2: 'Same moon, two windows. Neither of them called it anything.', 3: 'Then the two halves of the screen finally ran out of room between them.' }[this.def.seg];
+      const tail = { 1: 'Some nights the roads crossed. Mornings, they went back to their own.', 2: 'Same moon, two windows. Neither of them called it anything.', 3: 'Then the sky went dark over both roads at once. Same storm. Two halves of it.', 4: 'Then the two halves of the screen finally ran out of room between them.' }[this.def.seg];
       this.finish({ title: S.name, text: jt + ' ' + st + ' ' + tail, key: this.def.key, split: this.def.seg });
     }
     skipNow() { // HOLD TO SKIP: the stretch's keepsakes, secret and artifact still land, and the story carries on
@@ -121,7 +124,9 @@ export function makeSplitPaths(H) {
     drawLane(l) { // one road, into its own canvas: ground at gy
       const [c, g] = this.lc[l], VW = this.VW, BH = this.BH, gy = BH - 38, L = this.L[l], S = this.SEG, cam = L.x - 74, t = this.t;
       drawBackground(g, this.bgs[l], cam * 1.2, 0, VW, BH, t);
-      if (S.rain && S.rain[l]) { g.globalAlpha = 0.45; g.fillStyle = '#c8d8f0'; for (let k = 0; k < 40; k++) { const rx = (k * 53 + t * 40 * (1 + (k % 3))) % VW, ry = (k * 37 + t * 160) % BH; g.fillRect(VW - rx, ry, 1, 4); } g.globalAlpha = 1; }
+      const sk = S.storm ? clamp((L.x / S.len - 0.62) / 0.3, 0, 1) : 0; // seg 3: the same storm rolls in over BOTH roads (it becomes the boss)
+      if (sk > 0) { g.globalAlpha = sk * 0.42; fr(g, '#1a1e34', 0, 0, VW, BH); g.globalAlpha = sk * 0.9; for (let k = 0; k < 7; k++) { const cx2 = ((k * 71 - t * 9) % (VW + 80) + VW + 80) % (VW + 80) - 40; fr(g, '#3a3e58', cx2, 4 + (k % 3) * 5, 46, 9); fr(g, '#4a4e68', cx2 + 8, 1 + (k % 3) * 5, 28, 6); } g.globalAlpha = 1; if (sk > 0.6 && Math.floor(t * 7 + l * 3) % 41 === 0) { g.globalAlpha = 0.25; fr(g, '#fff8e8', 0, 0, VW, BH); g.globalAlpha = 1; } }
+      if ((S.rain && S.rain[l]) || sk > 0.35) { g.globalAlpha = 0.45; g.fillStyle = '#c8d8f0'; for (let k = 0; k < 40; k++) { const rx = (k * 53 + t * 40 * (1 + (k % 3))) % VW, ry = (k * 37 + t * 160) % BH; g.fillRect(VW - rx, ry, 1, 4); } g.globalAlpha = 1; }
       // ground: his road / her sidewalk
       if (l === 0) { fr(g, '#3a3a48', 0, gy, VW, BH - gy); fr(g, '#5a5a6a', 0, gy, VW, 1); for (let x = -((cam * 1) % 24); x < VW; x += 24) fr(g, GOLD, x, gy + 7, 10, 1); }
       else { fr(g, '#b8a898', 0, gy, VW, BH - gy); fr(g, '#d8c8b8', 0, gy, VW, 1); for (let x = -((cam) % 16); x < VW; x += 16) fr(g, '#9a8a7a', x, gy + 1, 1, BH - gy); }
@@ -241,7 +246,7 @@ export function makeSplitPaths(H) {
       if (t > 4.6) this.hero(g, jI, t > 6.4 ? 'cheer' : 'wave', vx - 34, gy, true, 6);
       if (t < 3.2) { g.globalAlpha = 1 - (t - 2.2); fr(g, '#ffe8c8', 0, 0, VW, VH); g.globalAlpha = 1; }
       const cap = t < 4.6 ? 'One road.' : t < 7 ? 'Two years in somebody else\'s van. This one was theirs.' : '';
-      if (cap) drawText(g, cap, VW / 2, VH * 0.18, CREAM, { align: 'center', outline: INK }); if (t > 4 && t < 6) Audio.sfx && !this.honked && (this.honked = true, Audio.sfx('honk', 0.4));
+      if (cap) drawText(g, fitText(cap, VW - this.safe.l - this.safe.r - 16), VW / 2, Math.round(VH * 0.34), CREAM, { align: 'center', outline: INK }); if (t > 4 && t < 6) Audio.sfx && !this.honked && (this.honked = true, Audio.sfx('honk', 0.4));
     }
   };
 }

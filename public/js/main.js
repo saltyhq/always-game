@@ -5,7 +5,7 @@ import { Cinema } from './cinema.js';
 import { Net } from './net.js';
 import { Perf, drawPerfHud } from './perf.js';
 import { mkCanvas, clamp } from './util.js';
-import { drawText, wrapText, textWidth } from './font.js';
+import { drawText, wrapText, textWidth, fitText } from './font.js';
 import { icon } from './icons.js';
 import { HEROES, NPCS, buildHero, buildNPC, buildEnemies, portrait, flipCanvas, heroGray } from './chars.js';
 import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, artifactInfo, grayAt } from './campaign.js';
@@ -126,6 +126,7 @@ const app = window.app = {
     else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; if (cfg.song) Audio.playSong(cfg.song); else Audio.play(cfg.music || C.music); Audio.setEnv(cfg, id); this.setGray(gl); }
     else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play(cfg.music || 'boss'); Audio.setPhase(0); Audio.setEnv(cfg, id); this.setGray(gl); }
     else if (type === 'mini') { this.setGray(gl); this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); if (this.scene.def && this.scene.def.quiet) Audio.stop(); else Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv((this.scene.def) || { music: id }, id); }
+    Audio.ringDuck(type === 'cut'); // a ringing Hypotheticals ducks under the next cutscene's dialogue, not under gameplay
   },
   grayAt(ci, si) { return grayAt(ci, si); },
   // ch8: Sarah wears his cap from the goodbye until the reunion hands it back (years_later and Spartaints: his again)
@@ -199,11 +200,13 @@ const app = window.app = {
   lunaRevived() { const id = 'm418'; if (!this.progress.artifacts.includes(id)) { this.gotArtifact(id, true); this.keepToast(id); if (this.mode === 'online') Net.send({ t: 'keep', id }); } },
   keepToast(id) { const info = artifactInfo(id); if (!info) return; (this.keepQ = this.keepQ || []).push({ id, t: 0 }); },
   drawKeepBanner(g) {
-    const q = this.keepQ; if (!q || !q.length) return; const b = q[0]; b.t += 1 / 60; if (b.t > 2.6) { q.shift(); return; }
-    const info = artifactInfo(b.id); const VW = this.VW, s = this.safe; const label = 'Keepsake: ' + info.name; const w = Math.min(textWidth(label) + 26, VW * 0.6);
-    const k = Settings.motion ? Math.min(1, b.t / 0.25, (2.6 - b.t) / 0.3) : (b.t < 2.3 ? 1 : 0); const x = Math.round(VW - s.r - 4 - w * (Settings.motion ? k : 1)), y = s.t + 26;
-    g.globalAlpha = Settings.motion ? 1 : k; g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, 16); g.fillStyle = '#f2e4c4'; g.fillRect(x, y, w, 14); g.fillStyle = '#ffd75e'; g.fillRect(x, y, 2, 14);
-    g.drawImage(icon(info.shape, info.c1, info.c2), x + 4, y + 1); drawText(g, label, x + 19, y + 4, '#3a2018'); g.globalAlpha = 1;
+    const q = this.keepQ; if (!q || !q.length) return; const b = q[0]; const now = performance.now(); b.w0 = b.w0 || now; b.t = (now - b.w0) / 1000; if (b.t > 2.6) { q.shift(); return; } // wall clock: never stuck mid-slide
+    // stays fully inside the safe area at every size: width capped to the safe width, label fitted, a short slide (not off-screen)
+    const info = artifactInfo(b.id); const VW = this.VW, s = this.safe; const maxW = Math.min(VW * 0.6, VW - s.l - s.r - 8); const label = fitText('Keepsake: ' + info.name, maxW - 26); const w = Math.min(textWidth(label) + 26, maxW);
+    const k = Settings.motion ? Math.min(1, b.t / 0.25, (2.6 - b.t) / 0.3) : (b.t < 2.3 ? 1 : 0); const x = Math.round(VW - s.r - 4 - w + (Settings.motion ? (1 - k) * 10 : 0)), y = s.t + (this.scene && this.scene.players && ((this.toasts && this.toasts[0]) || this.scene.titleT > 0) ? 70 : 26); // under a dialogue toast, never on top of it
+    g.save(); g.beginPath(); g.rect(s.l, 0, VW - s.l - s.r, this.VH); g.clip();
+    g.globalAlpha = Math.max(0, k); g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, 16); g.fillStyle = '#f2e4c4'; g.fillRect(x, y, w, 14); g.fillStyle = '#ffd75e'; g.fillRect(x, y, 2, 14);
+    g.drawImage(icon(info.shape, info.c1, info.c2), x + 4, y + 1); drawText(g, label, x + 19, y + 4, '#3a2018'); g.globalAlpha = 1; g.restore();
   },
   awardStepKeep(ci, si) { const st = CHAPTERS[ci] && CHAPTERS[ci].steps[si]; if (!st) return; const k = st[0] === 'cut' ? CUT_KEEPS[st[1]] : st[0] === 'mini' ? MINI_KEEPS[st[1]] : null; if (k && !this.progress.artifacts.includes(k.id)) { this.gotArtifact(k.id, true); this.keepToast(k.id); if (this.mode === 'online') Net.send({ t: 'keep', id: k.id }); } },
   save() {
@@ -377,6 +380,7 @@ const app = window.app = {
     if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe);
     else SkipHold.draw(g, this); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
     if (sc.drawHUD) sc.drawHUD(g, this.VW, this.VH, this.safe);
+    if (sc.players && sc.esc && sc.esc.hard) SkipHold.draw(g, this); // the Over My Head chase: HOLD TO SKIP over the level HUD
     if (sc.players) this.drawControls(g);
     this.drawToast(g);
     this.drawKeepBanner(g);

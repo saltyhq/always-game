@@ -82,6 +82,7 @@ export const MINI_KEEPS = {
   passport: K('m420', 'Two Stamped Passports', 'passport', '#3a5a4a', '#c84a4a', 'A shared joke of a border crossing. The officer stamped both on the same second and said "Try not to fall in." They did not fall in.'),
   hottub: K('m425', 'Deck Towel, Still Damp', 'hanky', '#6a8ab0', '#fff6e0', 'They left it on the rail under the summer stars. It smelled like chlorine and a very large amount of water.'),
   zipline: K('m424', 'Zip Line Tag', 'ziptag', '#e8c040', '#1a1622', 'The zip line they never took, until the game gave it back. Sarah was ecstatic. The tag still says ALWAYS.'),
+  onetake: K('m446', 'Over My Head, One Take', 'badge', '#ff6a2a', '#fff6e0', 'The whole run, start to finish, without a single slip. The ground fell. They didn\'t.'), // the 7-1 chase: a perfect clear only (never on a skip)
   luna_angel: K('m418', 'Angel Feather', 'feather', '#ffffff', '#ffe680', 'Left behind the first time Luna brought someone back. It weighs nothing. It glows a little when you are down.'),
   spartaints: K('m415', 'Gus\'s Pizza Peel', 'paddle', '#c8904a', '#c84a3a', 'Gus handed it over at closing: "For the Saturday double. You two run my kitchen better than me."'),
   hammock: K('m407', 'The Orange Hammock', 'hammock', '#ff8a3a', '#5a3a28', 'Two-person, orange, a little sun-faded. Tied between two trees on every good day since that summit.'),

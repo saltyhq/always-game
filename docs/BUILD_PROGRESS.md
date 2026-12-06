@@ -319,3 +319,28 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 - Gray: +1 step at split2 (4 -> 5), ch9 stays 7.
 - Test: tests/ch8-split.mjs (order, all 3 stretches at 852x393 + 956x440, crossings, swaps, merge, artifacts, no errors): ALL PASS.
   Screenshots: docs/qa/ch8-split/.
+
+## The Storm returns: "The Distance Between Us" (Dec 5, ~9:16 PM ET steering; Jim's widget answer)
+- [x] ch8 order: split1, split2, split3, **boss storm**, split4 'One Road' (the merge + camper coda, moved out of split3 so it's earned), reunion. Boss curve unchanged: The Weight -> The Storm (HP 11) -> The Collapse; key k7 restored (it was only claimed in text while the storm was cut). The duet stays cut.
+- [x] Phases THE DISTANCE / THE RODS / ONE SKY. The fight opens as a true split screen on every phone (each hero clamped to their own half, rounds die at the wall, one cloud each, per-half rods); at ONE SKY the wall falls in slow-mo, the divider collapses into one screen and the classic two-rod storm finishes it. Guns, title slam, named phases, slow-mo kill all kept.
+- [x] Keepsake banner: wall-clock timed (never stuck mid-slide), fitted to the safe width, short slide, clipped to the safe area; drops under a dialogue toast or the title card instead of overlapping it.
+- Tests: tests/storm-split.mjs (both sizes + two phones), tests/ch8-split.mjs, story-order, boss-curve. Shots: docs/qa/storm-split/.
+
+## 7-1 "Over My Head": the perfect-run chase (Jim t172u, Dec 5 ~9:38 PM ET)
+- [x] One generated run (chunks.js `CHASE` -> `chase_run`), no checkpoints. The collapse rolls in from the left at sprint pace (97% in the breakdown, 100% in the build, 100.4% in the final chorus): a flat-out runner keeps a ~110-140 px lead, so the wave is always on screen and any hesitation eats the lead.
+- [x] Synced to the song: 116 BPM, measured beat grid; the run is bars 78-109 (breakdown -> final chorus, 2:41-3:47, 66 s). Every obstacle sits on a beat for a flat-out runner. Density follows the song: breakdown 1.25/bar, build and final chorus 2/bar with slabs crashing at your heels in the chorus.
+- [x] Obstacles: 2-tile gaps (~230 ms window), 1-high hurdles (~200 ms), rolling rubble with a '!' two beats out (~390 ms), step platforms that end in a leap, crumbling floor (keep moving), slabs behind you. No 3-tile gaps, no 2-high walls, no blind jumps (camera leads the runner ~4 beats).
+- [x] Perfect run only: a hit, a fall, rubble or getting caught by EITHER hero restarts the run instantly (no menu, ~1 frame): both heroes back at the start, "AGAIN" flash with who/what, attempt counter, the song snaps back to bar 78 in sync. First entry gets a two-bar count-in. Online: the guest reports 'escfail', the host broadcasts 'escrestart' with the new start on the shared clock.
+- [x] Solo partner is a ghost runner (can't fail you). HOLD TO SKIP (left, under the hearts, never over what's coming): level + artifact a10, NO bonus keepsake. A real clear awards the new keepsake m446 "Over My Head, One Take". Keepsakes m139/m140 sit above hurdles on the line.
+- Verified (tests/escape.mjs, ALL PASS): perfect-input pilot clears it in one take at 852x393 and 956x440; with +-60 ms random timing error on every jump it still clears 10/10 (human margin); with +-160 ms it fails 6/6 (it is hard). Two phones: either hero failing restarts both on the same clock, song in sync. Shots: docs/qa/over-my-head/.
+
+## Hypotheticals lets ring (Jim t174u, Dec 5 ~9:59 PM ET) + Jim's new file (t175u, ~10:04 PM ET)
+- [x] LET-RING flag on the single-owner channel (`REAL_SONGS.hypo.ring`). Once Hypotheticals starts, cutscene skip, hold-to-skip and step changes never cut it. Later music requests are queued (only the latest is kept) and nothing else starts, so it's always the only music. At its natural end the latest request fades in (2 s).
+- [x] Exceptions: the title, menus or map (`play('title')`) stop it. A gameplay-synced one-shot (violin, Raven) or a clock-locked song (the 7-1 chase) takes the channel with a short fade. A later cutscene's dialogue ducks it to 50% (its own scene never ducks it, and gameplay doesn't). Pause/resume carries on. The old "fade at 75 s after the sing-along" is gone.
+- [x] Two phones: each plays its own copy from the shared radio line and hands off at its own natural end. Measured: started 0.17 s apart, handed off 25 ms apart, to the same track.
+- [x] Jim's new file replaces the old one: locally, in saltyhq/always-songs (661ede6), and on the preview (redeployed).
+  - Length 245.2 s (old 246.1 s). Same 109 BPM. The new file starts the music at 0.9 s, while the old one sat silent for its first 17 s, so it lines up 16.1 s earlier.
+  - The music ends at 229.5 s, followed by 15.6 s of digital silence. `endAt: 230.2` hands the channel over at the real end instead of after the silence.
+  - Loudness: -9.7 LUFS integrated, +1.6 dBTP. TRACK_GAIN 0.562 -> 0.484 (-16 LUFS target).
+  - The sing-along bob runs on its own ~110 BPM clock and has no lyric timestamps, so nothing else needed re-syncing. The preview branch keeps its older radio fade, moved 75 s -> 59 s so it lands on the same musical point.
+- Tests: tests/hypo-ring.mjs (ALL PASS: start, skip x2, only music, latest-wins, pause, end handoff at 229.5 s, cutscene duck, title stops, no doubling, two phones). The music-exclusive walk gained a Hypotheticals ring-out section.

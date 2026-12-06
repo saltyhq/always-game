@@ -144,15 +144,15 @@ export class BossGuns {
     const b0 = sc.boss, barred = b0 && b0.noGun && b0.noGun(slot); // e.g. Paranoia: the flashlight holder can't shoot
     const G = GUNS[this.gun[slot]];
     if (on && !barred) {
-      if (tapped && this.cool[slot] <= 0) { if (this.fire(slot, fireAt.x + sc.cam.x, fireAt.y + sc.cam.y, true)) this.cool[slot] = G.rate; else this.cool[slot] = 0.25; }
-      else if (holdAt && this.cool[slot] <= 0) { if (this.fire(slot, holdAt.x + sc.cam.x, holdAt.y + sc.cam.y, true)) this.cool[slot] = G.hold; else this.cool[slot] = 0.35; }
-      if (Input.keys.has('KeyF') && this.cool[slot] <= 0) { const t = this.aimPoint(); if (t) { this.fire(slot, t[0], t[1], true); this.cool[slot] = G.hold; } }
+      if (tapped && this.cool[slot] <= 0) { if (this.fire(slot, fireAt.x + (sc.aimCam ? sc.aimCam() : sc.cam).x, fireAt.y + sc.cam.y, true)) this.cool[slot] = G.rate; else this.cool[slot] = 0.25; }
+      else if (holdAt && this.cool[slot] <= 0) { if (this.fire(slot, holdAt.x + (sc.aimCam ? sc.aimCam() : sc.cam).x, holdAt.y + sc.cam.y, true)) this.cool[slot] = G.hold; else this.cool[slot] = 0.35; }
+      if (Input.keys.has('KeyF') && this.cool[slot] <= 0) { const t = this.aimPoint(false, slot); if (t) { this.fire(slot, t[0], t[1], true); this.cool[slot] = G.hold; } }
     }
     // solo: the partner backs you up with short bursts when a weak spot is open
     if (on && sc.app.mode === 'solo') {
       const o = 1 - slot, Go = GUNS[this.gun[o]]; this.aiT -= dt;
       if (this.aiT <= 0 && !(b0 && b0.noGun && b0.noGun(o))) {
-        const t = this.aimPoint(true);
+        const t = this.aimPoint(true, o);
         if (!t) this.aiT = 0.4;
         else if (this.cool[o] <= 0) { this.fire(o, t[0], t[1] + 4, true); this.cool[o] = Go.hold; this.aiBurst++; if (this.aiBurst >= (Go.auto ? 4 : 2)) { this.aiBurst = 0; this.aiT = 1.2 + Math.random() * 0.6; } }
       }
@@ -163,7 +163,8 @@ export class BossGuns {
       s.px = s.x; s.py = s.y; s.life -= dt; if (s.life <= 0) continue;
       const n = Math.max(1, Math.ceil(Math.hypot(s.vx, s.vy) * dt / 6)), h = dt / n;
       for (let k = 0; k < n && s.life > 0; k++) {
-        s.vy += s.g * h; s.x += s.vx * h; s.y += s.vy * h;
+        const ox = s.x; s.vy += s.g * h; s.x += s.vx * h; s.y += s.vy * h;
+        if (b && b.split && b.wallX && (ox - b.wallX) * (s.x - b.wallX) < 0) { s.life = 0; this.impact(s, null); break; } // ch8 storm: the wall between them eats rounds
         if (sc.solidTile && sc.solidTile(Math.floor(s.x / 16), Math.floor(s.y / 16))) { s.life = 0; this.impact(s, null); break; }
         if (!b || b.dead) continue;
         let hit = false;
@@ -187,7 +188,7 @@ export class BossGuns {
     for (const sp of this.splats) sp.life -= dt;
     this.splats = this.splats.filter(sp => sp.life > 0);
   }
-  aimPoint(openOnly) { const b = this.sc.boss; if (!b) return null; const w = b.weakpoints().find(q => q[5] === 'any'); if (w) return [w[0] + w[2] / 2, w[1] + w[3] / 2]; if (openOnly) return null; const h = b.hurtboxes()[0]; return h ? [h[0] + h[2] / 2, h[1] + h[3] / 2] : [b.x, b.y - 20]; }
+  aimPoint(openOnly, slot) { const b = this.sc.boss; if (!b) return null; const own = slot != null && b.aimFor ? b.aimFor(slot) : null; const w = (own || b.weakpoints()).find(q => q[5] === 'any'); if (w) return [w[0] + w[2] / 2, w[1] + w[3] / 2]; if (openOnly) return null; const h = b.hurtboxes()[0]; return h ? [h[0] + h[2] / 2, h[1] + h[3] / 2] : [b.x, b.y - 20]; }
   damage(slot, part) {
     const G = GUNS[this.gun[slot]]; this.chip[slot] += G.dmg;
     if (this.chip[slot] >= 1) { const b = this.sc.boss; if (b.inv > 0) { this.chip[slot] = 0.99; return; } this.chip[slot] -= 1; b._who = b.id === 'paranoia' ? slot : this.sc.players[slot].char; b.report('shot', part); }

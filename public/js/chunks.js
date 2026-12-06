@@ -480,3 +480,43 @@ export const CHUNKS = {
 // path types + teamwork kit (tag 'path': placed only through a level's sig list)
 import { PATH_CHUNKS } from './chunks_paths.js';
 Object.assign(CHUNKS, PATH_CHUNKS);
+// ---------- 7-1 "Over My Head", THE CHASE (Jim t172u): one generated run, every obstacle on a beat of the song ----------
+// The Fray, "Over My Head (Cable Car)": 116 BPM, beat grid at 0.05 s (measured from Jim's file). The run is the last part
+// of the song: from the breakdown (bar 78) through the final chorus (bar 109), 32 bars, about 66 s. A hero running flat
+// out reaches each obstacle exactly on its beat, so jumping ON the beat is the clean line.
+// Kinds: G gap (2 tiles), U hurdle (1 tile high), R rolling rubble (jump it as it meets you), S step platform (1 high,
+// 6 wide) whose far end drops into a 2-tile gap L (leap off it on the next half-bar), C crumbling floor (keep moving), X slab crashing just BEHIND a flat-out runner (punishes slowing), k keepsake
+// above a hurdle. Windows at full speed: gap ~230 ms, hurdle ~200 ms, rubble ~390 ms (see docs/BUILD_PROGRESS.md).
+export const CHASE = (() => {
+  const BPM = 116, BEAT = 60 / BPM, BAR = BEAT * 4, GRID0 = 0.05, BAR0 = 78, BARS = 32, RUN = 105, SPAWN = 40, ORIGIN = 16; // the run chunk opens the level (spawns in its first tiles)
+  const A = [[0, 'G'], [1, 'X'], [2, 'U']], B = [[0, 'R'], [2, 'G']], C = [[0, 'U'], [2, 'C']], D = [[0, 'S'], [2, 'L']], E = [[0, 'G'], [2, 'G']], F = [[0, 'U'], [2, 'R']];
+  const chart = [
+    [[2, 'G']], [[2, 'U']], [[2, 'G']], [[0, 'R'], [2, 'G']],                         // breakdown: room to breathe, one beat a bar
+    [[0, 'U'], [2, 'G']], D, [[0, 'R'], [2, 'G']], [[0, 'U', 'k'], [2, 'U']], [[0, 'G'], [2, 'C']], [[0, 'G'], [2, 'R']], // the build
+    [[0, 'U'], [2, 'G'], [3, 'X']], D, [[0, 'R'], [2, 'U']], E, F,
+    A, B, C, E, F, [[0, 'G'], [1, 'X'], [2, 'U', 'k']], D, B, E, C, F, A, B, E, D, F,   // the final chorus: two a bar, slabs at your heels
+    [],                                                                                // the last bar: run for the ledge
+  ];
+  const ev = []; chart.forEach((bar, bi) => bar.forEach(([b, k, extra]) => { const t = (bi * 4 + b) * BEAT; ev.push({ t, k, extra, x: SPAWN + RUN * t }); }));
+  const len = Math.ceil((SPAWN + RUN * BARS * BAR - ORIGIN) / 16) + 6, R = 10;
+  const g = Array.from({ length: R }, (_, j) => Array(len).fill(j >= R - 2 ? '#' : '.'));
+  const col = x => Math.floor((x - ORIGIN) / 16);
+  const rolls = [], slabs = [];
+  for (const e of ev) {
+    const c = col(e.x);
+    if (e.k === 'G') { const c0 = col(e.x + 8); for (const cc of [c0, c0 + 1]) for (const j of [R - 2, R - 1]) g[j][cc] = '.'; }
+    else if (e.k === 'U') { const c0 = col(e.x + 26); g[R - 3][c0] = '#'; if (e.extra === 'k') g[R - 5][c0] = 'o'; }
+    else if (e.k === 'S') { const c0 = col(e.x + 14); for (let i = 0; i < 6; i++) g[R - 3][c0 + i] = '#'; }
+    else if (e.k === 'L') { const c0 = col(e.x + 8); for (const cc of [c0, c0 + 1]) for (const j of [R - 3, R - 2, R - 1]) g[j][cc] = '.'; }
+    else if (e.k === 'C') { const c0 = col(e.x - 6); for (let i = 0; i < 4; i++) { g[R - 2][c0 + i] = 'x'; g[R - 1][c0 + i] = '.'; } }
+    else if (e.k === 'R') rolls.push({ t: e.t, x: e.x + 10 });
+    else if (e.k === 'X') slabs.push({ t: e.t, x: e.x - 72, w: 26 });
+    void c;
+  }
+  // a few gems on the beats between obstacles: the rhythm, drawn on the floor of the sky
+  for (let b = 2; b < BARS * 4; b += 4) { const x = SPAWN + RUN * b * BEAT, c0 = col(x); if (c0 > 1 && c0 < len - 2 && g[R - 3][c0] === '.' && g[R - 5][c0] === '.') g[R - 5][c0] = 'g'; }
+  g[R - 3][1] = '1'; g[R - 3][2] = '2';
+  const chunk = { tag: 'esc', rows: g.map(r => r.join('')) };
+  return { BPM, BEAT, BAR, GRID0, BAR0, BARS, RUN, SPAWN, ORIGIN, SONG0: GRID0 + BAR0 * BAR, RUN_T: BARS * BAR, ev, rolls, slabs, chunk };
+})();
+CHUNKS.chase_run = CHASE.chunk;

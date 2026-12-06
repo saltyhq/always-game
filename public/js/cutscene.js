@@ -587,7 +587,7 @@ export class CutScene {
       this.kT = 0; for (const a of Object.values(this.actors)) if (a.kdy0 !== undefined) { a.dy = a.kdy0; delete a.kdy0; if (!a.keep) a.anim = 'idle'; }
       this.kLeft = true;
     }
-    if (this.kLeft && Audio.songKey === 'hypo') { const el = Audio.songElapsed(), beat = REAL_SONGS.hypo.beat || 75; if (el !== null && el >= beat) { Audio.stopSong(true, 3); this.kLeft = false; } }
+    // (Hypotheticals used to fade at its 75 s mark once the sing-along ended; Jim t174u: it now always plays out to its natural end)
   }
   sing(who) {
     const a = this.actors[who] || this.actors.james; if (!a) return; const gy = this.groundY || (this.app.VH - 34), ox = Math.round((this.app.VW - 22 * 16) / 2);

@@ -44,15 +44,16 @@ export const REAL_SONGS = {
   // keep: rides on over the next scenes (the ending into the credits). Otherwise the next scene's music fades it out.
   simple: { file: 'simple-life', title: 'Give Me the Simple Life', artist: 'June Christy', fallback: 'ending', keep: true, loopFrom: 64, loopTo: 118, loopGain: 0.5 },
   overmy: { file: 'over-my-head', title: 'Over My Head (Cable Car)', artist: 'The Fray', fallback: 'fall' },
-  // Jim's karaoke (instrumental) version, 4:06: the van-radio beat plays ~60-90 s of it, the whole song only if they stay on the sing-along line
+  // Jim's new Hypotheticals file (t175u, Dec 5): 4:05, music from 0.9 s (the old file sat silent for its first 17 s), 109 BPM,
+  // audible to 229.5 s then 15.6 s of digital silence: endAt hands the channel over at the real end, not after the silence.
   // Jim's instrumental of D12's Purple Pills (5:07): ch2 level bed for 2-1 and 2-2, looped between its silences; picks up where it left off
   purple: { file: 'purple-pills', title: 'Purple Pills (Instrumental)', artist: 'D12', fallback: 'ch2', loop: true, loopFrom: 1.75, loopTo: 303.3, resume: true },
-  hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 75 },
+  hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, ring: true, endAt: 230.2 }, // LET-RING (Jim t174u): once it starts it plays to its natural end, through skips and step changes
 };
 
 // Loudness trims (linear gain) from an EBU R128 pass over every bed and song (tools: ffmpeg loudnorm), target -16 LUFS / -1 dBTP;
 // beds within ~3% of target are left at 1.0. So the menu theme, chapter beds, boss tracks and Jim's real songs all sit at one level. Filled by tools/loudness.py.
-export const TRACK_GAIN = {'dreamer': 1.35, 'bushwick-tarantella': 0.695, 'almost-new': 1.109, 'backbay-lounge': 0.968, 'circus-of-freaks': 0.947, 'clash-defiant': 1.036, 'darkest-child': 0.947, 'easy-lemon': 0.957, 'enchanted-valley': 0.918, 'folk-round': 0.856, 'hitman': 0.953, 'hot-swing': 0.887, 'lobby-time': 1.034, 'long-stroll': 0.93, 'majestic-hills': 1.174, 'our-story-begins': 0.846, 'poppers-prosecco': 1.038, 'raven-song': 0.901, 'rynos-theme': 0.897, 'spy-glass': 1.033, 'string-impromptu': 0.97, 'thatched-villagers': 0.853, 'the-descent': 0.901, 'two-together': 0.883, 'violin-nostalgic-rap': 0.959, 'whiskey-mississippi': 0.926, 'hypotheticals': 0.562, 'over-my-head': 0.385, 'purple-pills': 0.45, 'simple-life': 2.402};
+export const TRACK_GAIN = {'dreamer': 1.35, 'bushwick-tarantella': 0.695, 'almost-new': 1.109, 'backbay-lounge': 0.968, 'circus-of-freaks': 0.947, 'clash-defiant': 1.036, 'darkest-child': 0.947, 'easy-lemon': 0.957, 'enchanted-valley': 0.918, 'folk-round': 0.856, 'hitman': 0.953, 'hot-swing': 0.887, 'lobby-time': 1.034, 'long-stroll': 0.93, 'majestic-hills': 1.174, 'our-story-begins': 0.846, 'poppers-prosecco': 1.038, 'raven-song': 0.901, 'rynos-theme': 0.897, 'spy-glass': 1.033, 'string-impromptu': 0.97, 'thatched-villagers': 0.853, 'the-descent': 0.901, 'two-together': 0.883, 'violin-nostalgic-rap': 0.959, 'whiskey-mississippi': 0.926, 'hypotheticals': 0.484, 'over-my-head': 0.385, 'purple-pills': 0.45, 'simple-life': 2.402};
 // cues that duck the music for a beat so they land
 const KEY_SFX = new Set(['pv', 'artifact', 'secret', 'bosshit', 'bossdie', 'clear']);
 // rhythmic cues that are meant to repeat fast (full-auto, typing blips, notes): no repeat attenuation
@@ -185,7 +186,9 @@ export const Audio = {
       // key-SFX duck: a short dip on everything musical (beds + real songs) when a big hit lands
       this.kduck = c.createGain(); this.kduck.gain.value = 1; this.kduck.connect(this.shelf);
       this.duckG.disconnect(); this.duckG.connect(this.kduck);
-      this.songBus = c.createGain(); this.songBus.gain.value = this.musicOn ? this.musVol : 0; this.songBus.connect(this.kduck);
+      this.songBus = c.createGain(); this.songBus.gain.value = this.musicOn ? this.musVol : 0;
+      // a let-ring song outliving its own scene ducks under the NEXT scene's dialogue (its own cutscene never ducks it)
+      this.songDuckG = c.createGain(); this.songDuckG.gain.value = 1; this.songBus.connect(this.songDuckG); this.songDuckG.connect(this.kduck);
       // iOS Safari: the context can be suspended or 'interrupted' (calls, lock, background). Any later tap resumes it;
       // a hidden page suspends it so nothing keeps playing behind the lock screen.
       const wake = () => { if (this.ctx && this.ctx.state !== 'running' && !document.hidden) { const pr = this.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); } };
@@ -302,7 +305,29 @@ export const Audio = {
     k.gain.cancelScheduledValues(now); k.gain.setValueAtTime(Math.max(0.05, k.gain.value), now); k.gain.linearRampToValueAtTime(depth, now + 0.03); k.gain.setValueAtTime(depth, now + 0.03 + hold); k.gain.linearRampToValueAtTime(1, now + 0.45 + hold); },
   volLabel(v, on = true) { if (!on || v <= 0.01) return 'OFF'; return Math.round(v * 100) + '%'; },
 
-  play(name) {
+  // LET-RING: a ring song (Hypotheticals) is never cut by a skip or a step change. While it rings out, every later music
+  // request is queued (only the LATEST is kept) and nothing else starts, so there are never two songs at once. At its
+  // natural end the latest request fades in. Exceptions: the title / menus (play('title')) stop it; a gameplay-synced
+  // one-shot (playOnce) or a clock-locked song (playSong with at) takes the channel with a short fade, because its
+  // gameplay can't wait. Pause/resume just carries on (the context keeps running; the pause dim applies).
+  ringing() { const k = this.songKey; return !!(k && this.songSrc && REAL_SONGS[k] && REAL_SONGS[k].ring && !this.songLooping); },
+  ringQueue(req) { this.ringQ = req; this.ringQAt = this.ctx ? this.ctx.currentTime : 0; },
+  ringDuck(on) { const g = this.songDuckG, c = this.ctx; const v = on && this.ringing() && this.ringQ ? 0.5 : 1; this.ringDucked = v < 1; if (g && c) g.gain.setTargetAtTime(v, c.currentTime, 0.15); },
+  ringEnd(force, fade = 1.5) { // stop a ringing song now (title / takeover); the queue is dropped (the caller is the new owner)
+    if (!this.ringing()) return false; this.ringQ = null; this.afterSong = null; this._ringForce = true; this.stopSong(true, fade); this._ringForce = false; this.ringDuck(false); return true; },
+  _ringHandoff() { // natural end of a ring song: start the latest queued request (fade in from silence)
+    const q = this.ringQ; this.ringQ = null; this.ringDuck(false); this.ringHandoffAt = this.ctx ? this.ctx.currentTime : 0; this.ringHandoffs = (this.ringHandoffs || 0) + 1;
+    if (!q) return false;
+    if (q.kind === 'bed') { this.play(q.name, 2.0); return true; }
+    if (q.kind === 'song') { this.playSong(q.key, q.onEnd, q.at).then(q.resolve); return true; }
+    if (q.kind === 'silence') return true;
+    return false; },
+
+  play(name, fadeIn) {
+    if (this.ringing()) { // let-ring: the song finishes first
+      if (name === 'title') this.ringEnd(true, 1.5); // back to the menus: the title takes the channel
+      else { this.ringQueue({ kind: 'bed', name }); this.afterSong = null; return; }
+    }
     // while one of the real songs is playing, scene changes don't cut it off: the cue waits until it ends
     if (this.songKey && this.songSrc) { // (even the song's own fallback cue: a bed never starts under a live song)
       if (REAL_SONGS[this.songKey] && !REAL_SONGS[this.songKey].keep) { this.afterSong = null; this.stopSong(true, 2.5); }
@@ -321,7 +346,7 @@ export const Audio = {
     this.load('music/' + slug + '.m4a').then((buf) => {
       if (!buf || this.cur !== key || req !== this.musReq) return;
       // title: slightly longer fade-in and loop overlap so the 96s trap-violin bed eases in and crosses back on itself cleanly
-      const fade = key === 'title' ? 1.8 : 1.2, overlap = key === 'title' ? 1.8 : 1.4;
+      const fade = fadeIn || (key === 'title' ? 1.8 : 1.2), overlap = key === 'title' ? 1.8 : 1.4;
       this._startBed('mus', buf, fade, overlap);
     });
   },
@@ -329,6 +354,7 @@ export const Audio = {
   // One-shot song (no looping) whose position the game can read, for the sing-along. Returns a promise that resolves once it is playing.
   playOnce(name) {
     const key = TRACKS[name] ? name : null; if (!key) { console.warn('[audio] unknown music cue', name); return Promise.resolve(false); } const slug = TRACKS[key];
+    this.ringEnd(true, 0.8); // a gameplay-synced one-shot can't wait for a ring-out
     if (this.songKey) this.stopSong(true, 0.8);
     this.cur = key; this.onceKey = key; this.onceT0 = null; this.duck(false);
     if (!this.ctx) return Promise.resolve(false);
@@ -354,6 +380,7 @@ export const Audio = {
   playSong(key, onEnd, at) {
     const S = REAL_SONGS[key]; if (!S) return Promise.resolve(false);
     if (this.songKey === key && this.songSrc) return Promise.resolve(true);
+    if (this.ringing()) { if (at) this.ringEnd(true, 0.8); else return new Promise((resolve) => { this.ringQueue({ kind: 'song', key, onEnd, at, resolve }); this.afterSong = null; }); }
     this.stopSong(true);
     const resume = this.cur; this.songKey = key; this.songFallback = S.fallback; this.songState = 'loading'; this.afterSong = resume;
     if (!this.ctx) { this.songKey = null; this.songState = 'fallback'; this.play(S.fallback); return Promise.resolve(false); }
@@ -369,7 +396,7 @@ export const Audio = {
       this._applyVol();
       g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(S.file), now + 0.8); g.connect(this.songBus);
       const lpEnd = S.loop ? Math.min(S.loopTo || buf.duration, buf.duration) : 0; const off = at ? Math.max(0, Math.min(buf.duration - 0.5, at() || 0)) : S.loop ? ((S.resume && this.songResume[key]) || S.loopFrom || 0) : 0; const src = c.createBufferSource(); src.buffer = buf; src.connect(g);
-      if (S.loop) { src.loop = true; src.loopStart = S.loopFrom || 0; src.loopEnd = lpEnd; } src.start(now, off);
+      if (S.loop) { src.loop = true; src.loopStart = S.loopFrom || 0; src.loopEnd = lpEnd; } src.start(now, off); this.songEndAt = S.endAt || 0; if (S.endAt && S.endAt > off) src.stop(now + (S.endAt - off)); // ends where the music ends (trailing silence skipped)
       this.songBuf = buf; this.songSrc = src; this.songGain = g; this.songT0 = now - off; this.songLoopSpan = S.loop ? [S.loopFrom || 0, lpEnd] : null; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
       src.onended = (ev) => { if (this.songSrc !== ev.target) return;
         // held (ending cut -> credits): the song never runs out under the credits; it loops a soft middle stretch instead
@@ -377,7 +404,8 @@ export const Audio = {
           const ls = c.createBufferSource(); ls.buffer = buf; ls.loop = true; ls.loopStart = S.loopFrom; ls.loopEnd = Math.min(S.loopTo || buf.duration, buf.duration); ls.connect(lg); ls.start(t, S.loopFrom);
           ls.onended = () => { if (this.songSrc === ls) { this.songSrc = null; this.songGain = null; this.songKey = null; this.songState = 'ended'; } };
           this.songSrc = ls; this.songGain = lg; this.songLooping = true; this.songState = 'looping'; return; }
-        this.songSrc = null; this.songGain = null; this.songKey = null; this.songState = 'ended'; this.buffers.delete(this.songRel); const next = this.afterSong; this.afterSong = null; this.cur = null; if (onEnd) try { onEnd(); } catch (e) {} if (next) this.play(next); };
+        this.songSrc = null; this.songGain = null; this.songKey = null; this.songState = 'ended'; this.buffers.delete(this.songRel); const next = this.afterSong; this.afterSong = null; this.cur = null; if (onEnd) try { onEnd(); } catch (e) {}
+        if (S.ring && this._ringHandoff()) return; if (next) this.play(next); };
       return true;
     });
   },
@@ -389,11 +417,12 @@ export const Audio = {
   // jump the playing song to t seconds (quick crossfade); used when the level clock and the song drift apart
   seekSong(t) { const c = this.ctx, buf = this.songBuf, old = this.songSrc, og = this.songGain; if (!c || !buf || !old || this.songLooping) return; t = Math.max(0, Math.min(buf.duration - 0.3, t));
     const now = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.25); g.connect(this.songBus);
-    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(buf._slug), now + 0.25); const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.onended = old.onended; old.onended = null; src.start(now, t);
+    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(buf._slug), now + 0.25); const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.onended = old.onended; old.onended = null; src.start(now, t); if (this.songEndAt && this.songEndAt > t) src.stop(now + (this.songEndAt - t));
     og.gain.cancelScheduledValues(now); og.gain.setValueAtTime(Math.max(0.0001, og.gain.value), now); og.gain.linearRampToValueAtTime(0.0001, now + 0.25); setTimeout(() => { try { old.stop(); } catch (e) {} }, 400);
     this.songSrc = src; this.songGain = g; this.songT0 = now - t; },
   songElapsed() { return this.songSrc && this.ctx ? this.ctx.currentTime - this.songT0 : null; },
   stopSong(quiet, fade = 1.2) {
+    if (this.ringing() && !this._ringForce) return; // let-ring: skips and scene changes never cut it (ringEnd() is the only way)
     { const k = this.songKey, S = REAL_SONGS[k], sp = this.songLoopSpan; if (S && S.resume && sp && this.songSrc && this.ctx) { const t = this.ctx.currentTime - this.songT0, len = sp[1] - sp[0]; this.songResume[k] = t < sp[1] ? t : sp[0] + ((t - sp[0]) % len); } }
     const s = this.songSrc, g = this.songGain, c = this.ctx, had = !!s; this.songLooping = false; this.songSrc = null; this.songGain = null; this.songKey = null; this.songFallback = null;
     if (had) { this.songState = 'ended'; if (this.songRel) this.buffers.delete(this.songRel); }
@@ -407,6 +436,7 @@ export const Audio = {
   },
 
   stop() {
+    if (this.ringing()) { this.ringQueue({ kind: 'silence' }); this.afterSong = null; return; } // let-ring: the latest request is 'quiet'
     if (this.songKey && this.songSrc) { this.afterSong = null; return; } // a real song keeps playing over a quiet scene
     this.cur = null;
     this._stopBed('mus');
