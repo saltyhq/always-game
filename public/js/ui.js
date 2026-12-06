@@ -497,13 +497,14 @@ function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 20, cw = Math.fl
   add(6, 'set_spicy', 'SPICY DIALOGUE ' + on(Settings.spicy), { icon: 'heart', color: Settings.spicy ? '#ff9ab8' : '#b0a0a8' }); // FPS counter moved to ?fps
   add(7, 'set_qual', 'QUALITY ' + QUALITY_NAMES[Perf.qualityPref], { icon: 'star', color: Perf.qualityPref === 'auto' ? '#ffd0a0' : '#a8d0f0' });
   add(8, 'set_voice', 'VOICES ' + Audio.volLabel(Audio.voiceVol, true), { icon: 'chat', color: Audio.voiceVol > 0.01 ? '#ffd0a0' : '#b0a0a8' });
-  add(9, 'set_mute', Audio.muted ? 'ALL SOUND: MUTED' : 'ALL SOUND: ON', { icon: 'speaker', color: Audio.muted ? '#e8a0a0' : '#ffd0a0' }); return y + gap * 5 - 4; }
+  add(9, 'set_mute', Audio.muted ? 'ALL SOUND: MUTED' : 'ALL SOUND: ON', { icon: 'speaker', color: Audio.muted ? '#e8a0a0' : '#ffd0a0' }); return y + gap * 5 + 1; }
 // shared settings page (title settings + pause settings): paper, title, grid, note, back
-function settingsPage(g, btn, a, t, note) { const VW = a.VW, VH = a.VH, s = a.safe; const w = Math.min(300, VW - s.l - s.r - 16), h = 158, x = Math.round(s.l + (VW - s.l - s.r) / 2 - w / 2), y = Math.max(s.t + 6, Math.round(s.t + (VH - s.t - s.b) / 2 - h / 2)), cx = x + w / 2;
+function settingsPage(g, btn, a, t, note) { const VW = a.VW, VH = a.VH, s = a.safe; const w = Math.min(300, VW - s.l - s.r - 16), h = 154, x = Math.round(s.l + (VW - s.l - s.r) / 2 - w / 2), y = Math.max(s.t + 6, Math.round(s.t + (VH - s.t - s.b) / 2 - h / 2)), cx = x + w / 2;
   paper(g, x, y, w, h); drawText(g, 'SETTINGS', cx, y + 6, '#3a2018', { align: 'center', scale: 2 });
   btn.begin(); const yb = settingsButtons(btn, x + 10, y + 26, w - 20, a);
-  drawText(g, fitText(note || 'Saved on this phone', w - 20), cx, yb + 2, '#8a7a6a', { align: 'center' });
-  btn.add('back', cx - 40, yb + 12, 80, 18, 'BACK', { icon: 'back', color: '#e8b0c8' }); btn.draw(g, t); }
+  // the note sits beside Back (one row) so the page clears the home-indicator strip on 414/393-tall phones
+  drawText(g, fitText(note || 'Auto-saved', w / 2 - 50), cx + 46, yb + 9, '#8a7a6a');
+  btn.add('back', cx - 40, yb + 3, 80, 18, 'BACK', { icon: 'back', color: '#e8b0c8' }); btn.draw(g, t); }
 function settingsHandle(id, a) { if (!id || !id.startsWith('set_')) return false;
   if (id === 'set_music') Audio.cycleVol('mus'); if (id === 'set_sfx') Audio.cycleVol('sfx'); if (id === 'set_amb') Audio.cycleVol('amb'); if (id === 'set_voice') Audio.cycleVol('voice'); if (id === 'set_mute') Audio.toggleMute();
   if (id === 'set_hap') { Settings.haptics = !Settings.haptics; haptic(20); }
