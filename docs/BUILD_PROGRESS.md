@@ -274,10 +274,10 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 - [ ] two-client co-op campaign to credits via server (tests/coop-campaign.mjs) and Direct (tests/coop-direct.mjs)
 - [ ] solo campaign (tests/campaign.mjs)
 - [ ] every mini (tests/minis.mjs, online-minis) and boss incl. weapons
-- [ ] all secrets + artifacts reachable (tests/reach.mjs, keepsakes.mjs)
-- [ ] ui-overlap at 852x393 + 956x440 with safe areas
+- [x] all secrets + artifacts reachable (tests/reach.mjs: all 57 ok at UP=7; keepsakes.mjs clean). Fixed: ch8 cap/tie/earrings had no hub, now on the Station Platform.
+- [x] ui-overlap at 852x393 + 956x440 with safe areas (Dec 6: Settings Back fixed; 0 real violations)
 - [ ] perf WebKit: 60 fps target, p95 >= 30 fps everywhere (perf-scenes/perf-coop)
-- [ ] pacing timing per chapter logged above
+- [x] pacing timing per chapter (tests/pacing-estimate.mjs, Dec 6): ch1 27 min, ch2 21, ch3 35, ch4 20, ch5 39, ch6 21, ch7 27, ch8 13, ch9 18, ch10 32; about 4.2 h. Ch8 (split paths) is the shortest and ch5 the longest; flagged for Jim, nothing cut.
 - [ ] merge to main, deploy east, live two-client smoke
 
 ## Spartaints: the real Spartan menu, earned stars, two-phone test (Dec 5, ~9:15 PM ET)
