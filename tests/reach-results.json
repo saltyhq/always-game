@@ -946,7 +946,7 @@
     true
    ],
    [
-    "m307",
+    "m308",
     true
    ],
    [
@@ -954,16 +954,20 @@
     true
    ],
    [
-    "t307",
+    "t308",
     true
    ],
    [
     "m224",
     true
+   ],
+   [
+    "j308",
+    true
    ]
   ],
-  "keepsWanted": 5,
-  "gems": "32/32"
+  "keepsWanted": 6,
+  "gems": "31/31"
  },
  "HUB-9": {
   "exit": true,

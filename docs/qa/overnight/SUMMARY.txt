@@ -1,0 +1,44 @@
+00:31 smoke rc=0 fails=0 2s | errors: 
+00:32 mechanics rc=0 fails=0 15s | errors: 
+00:32 cap rc=0 fails=0 9s | ERRORS: none
+00:32 buttbump rc=0 fails=0 3s | ALL PASS
+00:32 spicy rc=0 fails=0 36s | ALL PASS
+00:33 jump-sfx rc=0 fails=0 17s | ALL PASS
+00:33 jump-sfx-online rc=0 fails=0 13s | ALL PASS
+00:33 passport rc=0 fails=0 27s | ALL PASS
+00:34 ring rc=0 fails=0 36s | ALL PASS
+00:34 kayak rc=0 fails=0 14s | ALL PASS
+00:34 climb rc=0 fails=0 17s | ALL PASS
+00:35 polish-shots rc=0 fails=0 3s | ALL PASS
+00:35 streetcar-zoom rc=0 fails=0 26s | ALL PASS
+00:36 hypo-ring rc=0 fails=0 47s | ALL PASS
+00:44 jewel-niagara rc=0 fails=0 485s | null is not an object (evaluating 'info.key')     at unknown (http://127.0.0.1:8787/js/ui.js:415:15)
+00:44 paths rc=0 fails=0 22s | ALL PASS
+00:45 ch8-split rc=0 fails=0 21s | ALL PASS
+00:45 escape rc=0 fails=0 25s | ALL PASS
+00:48 luna-cat rc=0 fails=0 197s | ALL PASS
+00:50 companions rc=0 fails=0 130s | ERRORS: none
+00:51 eggs rc=1 fails=0 10s | Node.js v24.22.1
+00:51 gate rc=0 fails=0 2s | ALL PASS
+00:51 fall rc=0 fails=0 3s | []
+00:51 touch rc=0 fails=0 4s | ERRORS: none
+00:52 menus rc=0 fails=1 58s | ERRORS: none
+01:16 minis rc=0 fails=0 1429s | ERRORS: none
+01:16 online rc=0 fails=0 20s | ERRORS: none
+01:17 online-minis rc=0 fails=0 61s | ERRORS: none
+01:17 online-minis2 rc=0 fails=0 32s | ALL PASS
+01:18 online-story rc=0 fails=0 53s | ERRORS: none
+01:19 online-companions rc=0 fails=0 17s | ERRORS: none
+01:19 online-billiards rc=0 fails=0 22s | ERRORS: none
+01:19 paths-online rc=0 fails=0 12s | ALL PASS
+01:21 pont-online rc=0 fails=0 90s | ERRORS: none
+01:21 violin-online rc=0 fails=0 19s | ERRORS: none
+01:24 spartaints-two-phone rc=0 fails=0 189s | ALL PASS
+01:28 tug-together rc=1 fails=0 220s | Node.js v24.22.1
+01:28 boss-guns rc=0 fails=0 22s | ALL PASS
+01:29 boss-curve rc=0 fails=0 56s | ALL PASS
+01:30 storm-split rc=0 fails=0 79s | ALL PASS
+01:30 stun-lite rc=0 fails=0 0s | 
+01:30 reach rc=0 fails=0 1s | 57 unreachable
+01:31 keepsakes rc=0 fails=0 34s | ERRORS: none
+01:31 allstages rc=0 fails=7 23s | ERRORS: none
