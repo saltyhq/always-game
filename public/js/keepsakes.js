@@ -78,7 +78,7 @@ export const CUT_KEEPS = {
 // ---- one per mini-game that had none
 export const MINI_KEEPS = {
   streetcar: K('m444', 'Brass Bell-Cord Tassel', 'bell', '#d8b048', '#c83a3a', 'The red tassel off the bell cord. The conductor let them keep it. "Ding ding. That\'s our stop."'),
-  jewel: Object.assign(K('m419', 'The French Market Ring', 'charmring', '#e8c878', '#1a1622', 'A custom ring from a stall at the edge of the French Market. You picked the charm together, on two phones. She has not taken it off since.'), { key: true }),
+  jewel: Object.assign(K('m419', 'The French Market Ring', 'charmring', '#e8c878', '#1a1622', 'A custom ring from a stall at the edge of the French Market. You built it together, on two phones: band, setting, charm, engraving. She has not taken it off since.'), { key: true }),
   passport: K('m420', 'Two Stamped Passports', 'passport', '#3a5a4a', '#c84a4a', 'A shared joke of a border crossing. The officer stamped both on the same second and said "Try not to fall in." They did not fall in.'),
   hottub: K('m425', 'Deck Towel, Still Damp', 'hanky', '#6a8ab0', '#fff6e0', 'They left it on the rail under the summer stars. It smelled like chlorine and a very large amount of water.'),
   zipline: K('m424', 'Zip Line Tag', 'ziptag', '#e8c040', '#1a1622', 'The zip line they never took, until the game gave it back. Sarah was ecstatic. The tag still says ALWAYS.'),
