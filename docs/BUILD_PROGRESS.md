@@ -273,7 +273,7 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 ## Final verification (must pass before merge/deploy)
 - [ ] two-client co-op campaign to credits via server (tests/coop-campaign.mjs) and Direct (tests/coop-direct.mjs)
 - [ ] solo campaign (tests/campaign.mjs)
-- [ ] every mini (tests/minis.mjs, online-minis) and boss incl. weapons
+- [x] every mini (tests/minis.mjs, online-minis, online-minis2 + the per-mini suites) and boss incl. weapons (boss-guns, boss-curve, storm-split) pass, Dec 6. minis.mjs stops violin at 75 s (its clock is 120 s); violin-online plays it through.
 - [x] all secrets + artifacts reachable (tests/reach.mjs: all 57 ok at UP=7; keepsakes.mjs clean). Fixed: ch8 cap/tie/earrings had no hub, now on the Station Platform.
 - [x] ui-overlap at 852x393 + 956x440 with safe areas (Dec 6: Settings Back fixed; 0 real violations)
 - [ ] perf WebKit: 60 fps target, p95 >= 30 fps everywhere (perf-scenes/perf-coop)
