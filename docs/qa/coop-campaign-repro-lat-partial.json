@@ -1,7 +1,7 @@
 {
  "tag": "repro-lat",
  "url": "http://127.0.0.1:8796/",
- "at": "2026-12-06T10:42:59.462Z",
+ "at": "2026-12-06T10:43:45.493Z",
  "records": [
   {
    "key": "5-0",
@@ -169,6 +169,52 @@
    "id": "4-3",
    "forced": false,
    "sec": 6.2
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "6-8",
+   "type": "boss",
+   "id": "weight",
+   "forced": false,
+   "sec": 21.8
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "6-9",
+   "type": "cut",
+   "id": "ch4end",
+   "forced": false,
+   "sec": 4.1
+  },
+  {
+   "key": "6-10",
+   "type": "cut",
+   "id": "goodbye",
+   "forced": false,
+   "sec": 3.9
+  },
+  {
+   "key": "6-11",
+   "type": "level",
+   "id": "HUB-8",
+   "forced": false,
+   "sec": 7.8
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
   }
  ],
  "softlocks": [
@@ -298,6 +344,34 @@
   },
   {
    "key": "6-7",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-8",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-9",
+   "ms": 2
+  },
+  {
+   "key": "6-10",
+   "ms": 2
+  },
+  {
+   "key": "6-11",
+   "ms": 3
+  },
+  {
+   "key": "results",
    "ms": 1
   }
  ],
@@ -557,8 +631,24 @@
   {
    "h": 103,
    "g": 81
+  },
+  {
+   "h": 96,
+   "g": 87
+  },
+  {
+   "h": 95,
+   "g": 91
+  },
+  {
+   "h": 92,
+   "g": 77
+  },
+  {
+   "h": 95,
+   "g": 93
   }
  ],
- "lastKey": "results::6",
+ "lastKey": "7-0",
  "checkpoint": "chapter-change"
 }
