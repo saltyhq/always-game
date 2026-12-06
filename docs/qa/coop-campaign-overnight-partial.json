@@ -1,7 +1,7 @@
 {
  "tag": "overnight",
  "url": "http://127.0.0.1:8787/",
- "at": "2026-12-06T09:53:42.231Z",
+ "at": "2026-12-06T10:09:07.386Z",
  "records": [
   {
    "key": "0-0",
@@ -779,6 +779,117 @@
    "id": "quit",
    "forced": false,
    "sec": 2.2
+  },
+  {
+   "key": "4-19",
+   "type": "cut",
+   "id": "kayak_putin",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "4-20",
+   "type": "mini",
+   "id": "kayak",
+   "forced": false,
+   "sec": 104.9
+  },
+  {
+   "key": "4-21",
+   "type": "cut",
+   "id": "bridge",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "4-22",
+   "type": "mini",
+   "id": "bridgejump",
+   "forced": true,
+   "sec": 503.7
+  },
+  {
+   "key": "4-23",
+   "type": "cut",
+   "id": "fishing_spot",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "4-24",
+   "type": "mini",
+   "id": "fishing",
+   "forced": false,
+   "sec": 107.6
+  },
+  {
+   "key": "4-25",
+   "type": "cut",
+   "id": "kayak_after",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "4-26",
+   "type": "cut",
+   "id": "dogsit",
+   "forced": false,
+   "sec": 3.2
+  },
+  {
+   "key": "4-27",
+   "type": "mini",
+   "id": "dogs",
+   "forced": false,
+   "sec": 131.7
+  },
+  {
+   "key": "4-28",
+   "type": "level",
+   "id": "BD-2",
+   "forced": false,
+   "sec": 5.9
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "4-29",
+   "type": "cut",
+   "id": "luna_goodbye",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "4-30",
+   "type": "cut",
+   "id": "deli_night",
+   "forced": false,
+   "sec": 3.5
+  },
+  {
+   "key": "5-0",
+   "type": "mini",
+   "id": "loading",
+   "forced": false,
+   "sec": 42.2
+  },
+  {
+   "key": "5-1",
+   "type": "cut",
+   "id": "robbery",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-2",
+   "type": "level",
+   "id": "HUB-6",
+   "forced": false,
+   "sec": 6.8
   }
  ],
  "softlocks": [
@@ -2474,6 +2585,25 @@
   {
    "key": "3-10",
    "what": "loop page.evaluate: TypeError: s.mark is not a function. (In 's.mark(me)', 's.mark' is undefined)"
+  },
+  {
+   "key": "4-22",
+   "type": "mini",
+   "id": "bridgejump",
+   "what": "stuck 503s in BridgeJump phase=play",
+   "diag": {
+    "pt": 0,
+    "score": {
+     "0": 0,
+     "1": 0,
+     "austin": 0,
+     "alex": 0
+    },
+    "gpt": 0,
+    "gph": "count",
+    "gdesc": "{\"s\":\"step\",\"ci\":4,\"si\":22}",
+    "gsc": "BridgeJump"
+   }
   }
  ],
  "desyncs": [
@@ -2938,6 +3068,70 @@
   {
    "key": "4-18",
    "ms": 3
+  },
+  {
+   "key": "4-19",
+   "ms": 1
+  },
+  {
+   "key": "4-20",
+   "ms": 1
+  },
+  {
+   "key": "4-21",
+   "ms": 0
+  },
+  {
+   "key": "4-22",
+   "ms": 0
+  },
+  {
+   "key": "4-23",
+   "ms": 3
+  },
+  {
+   "key": "4-24",
+   "ms": 3
+  },
+  {
+   "key": "4-25",
+   "ms": 5
+  },
+  {
+   "key": "4-26",
+   "ms": 1
+  },
+  {
+   "key": "4-27",
+   "ms": 1
+  },
+  {
+   "key": "4-28",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "4-29",
+   "ms": 1
+  },
+  {
+   "key": "4-30",
+   "ms": 0
+  },
+  {
+   "key": "5-0",
+   "ms": 1
+  },
+  {
+   "key": "5-1",
+   "ms": 1
+  },
+  {
+   "key": "5-2",
+   "ms": 1
   }
  ],
  "rttS": [
@@ -4032,8 +4226,220 @@
   {
    "h": 1,
    "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 2
+  },
+  {
+   "h": 2,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 2,
+   "g": 1
+  },
+  {
+   "h": 2,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 2,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 2
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 2,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 2,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
   }
  ],
- "lastKey": "4-19",
+ "lastKey": "results::5",
  "checkpoint": "chapter-change"
 }
