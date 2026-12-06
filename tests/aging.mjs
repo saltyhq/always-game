@@ -65,15 +65,24 @@ if (shots) {
     const C = await import('./js/chars.js'); const { CHAPTERS, grayAt } = await import('./js/campaign.js'); const { drawText } = await import('./js/font.js');
     const cols = [['CH1', 0, 0], ['CH2', 1, 0], ['CH3', 2, 0], ['CH4', 3, 0], ['CH5', 4, 0], ['DELI*', 4, 'deli_arrive', 'Age 31'], ['CH6', 5, 0], ['CH7*', 6, 0], ['CH8*', 7, 0], ['REUNION*', 7, 'reunion', 'Age 49'], ['CH9', 8, 0], ['CH10*', 9, 0], ['COTTAGE*', 9, 'cottage', 'Age 57']]
       .map(([n, ci, id, age]) => { const si = id ? CHAPTERS[ci].steps.findIndex(s => s[1] === id) : 0; return [n, grayAt(ci, si), age || CHAPTERS[ci].age]; });
-    const S = 6, cw = 27 * S, rh = 24 * S; const cv = document.createElement('canvas'); cv.width = cols.length * cw + 20; cv.height = 4 * rh + 28 * 2.8 * 2 + 90; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    // labels redone (Dec 6): a row-name column on the left, and per column three short lines that always fit: the chapter / moment,
+    // the age, and a gray meter "GRAY n/10". Text is drawn at 1x and scaled 2x (or less when it would not fit the column).
+    const S = 6, cw = 27 * S, rh = 24 * S, LW = 200, TOP = 92; const cv = document.createElement('canvas'); cv.width = LW + cols.length * cw + 10; cv.height = TOP + 4 * rh + 28 * 2.8 + 60; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     g.fillStyle = '#2a1e3a'; g.fillRect(0, 0, cv.width, cv.height);
-    const sm = document.createElement('canvas'); const sg = sm.getContext('2d');
-    const label = (t, x, y, col) => { sm.width = 400; sm.height = 10; sg.clearRect(0, 0, 400, 10); drawText(sg, t, 200, 1, col, { align: 'center' }); g.drawImage(sm, x - 400, y, 800, 20); };
-    cols.forEach(([n, L, age], i) => { const x = 10 + i * cw; g.fillStyle = i % 2 ? '#33264a' : '#2a1e3a'; g.fillRect(x, 0, cw, cv.height);
-      label(n, x + cw / 2, 8, n.endsWith('*') ? '#ff9a7a' : '#ffd75e'); label((age || '').replace('Age ', '') + ' / L' + L, x + cw / 2, 32, '#c8b8d0');
+    const { textWidth } = await import('./js/font.js');
+    const sm = document.createElement('canvas'); const sg = sm.getContext('2d'); sg.imageSmoothingEnabled = false;
+    const label = (t, x, y, col, maxW, align = 'center') => { const tw = textWidth(t) + 2, k = Math.max(1, Math.min(2, Math.floor((maxW / tw) * 4) / 4)); sm.width = tw + 2; sm.height = 10; sg.clearRect(0, 0, sm.width, 10); drawText(sg, t, 1, 1, col); const w = sm.width * k; g.drawImage(sm, align === 'center' ? Math.round(x - w / 2) : x, y, Math.round(w), Math.round(10 * k)); };
+    const MOMENT = { 'CH1': 'Ch1 Meet', 'CH2': 'Ch2', 'CH3': 'Ch3 NOLA', 'CH4': 'Ch4 Vermont', 'CH5': 'Ch5 Niagara', 'DELI*': 'Deli move', 'CH6': 'Ch6', 'CH7*': 'Ch7 The Fall', 'CH8*': 'Ch8 Apart', 'REUNION*': 'Reunion', 'CH9': 'Ch9 Road', 'CH10*': 'Ch10 Home', 'COTTAGE*': 'Cottage' };
+    const ageTxt = (a) => { a = String(a || ''); const m = a.match(/\((\d+)\)/); if (m) return 'AGE ~' + m[1]; return a.replace(/^Ages? /i, 'AGE ').toUpperCase(); };
+    ['JAMES', 'JAMES, NO CAP', 'SARAH', 'SARAH, RUNNING', 'PORTRAITS'].forEach((t, r) => label(t, 10, TOP + (r < 4 ? r * rh + rh / 2 - 10 : 4 * rh + 30), '#e8dcc8', LW - 16, 'left'));
+    label('GRAY HAIR', 10, 14, '#ffd75e', LW - 12, 'left'); label('BY CHAPTER', 10, 38, '#ffd75e', LW - 12, 'left');
+    cols.forEach(([n, L, age], i) => { const x = LW + i * cw; g.fillStyle = i % 2 ? '#33264a' : '#2a1e3a'; g.fillRect(x, 0, cw, cv.height);
+      const skip = n.endsWith('*'); label(MOMENT[n] || n, x + cw / 2, 8, skip ? '#ff9a7a' : '#ffd75e', cw - 8); label(ageTxt(age), x + cw / 2, 32, '#e8dcc8', cw - 8);
+      label('GRAY ' + L + '/10', x + cw / 2, 54, '#c8b8d0', cw - 8); g.fillStyle = '#1a1220'; g.fillRect(x + 12, 76, cw - 24, 6); g.fillStyle = '#d8d0e0'; g.fillRect(x + 13, 77, Math.round((cw - 26) * L / 10), 4);
       const fr = [C.heroGray('james', L).idle[0][0], C.heroGray('james', L, 'nocap').idle[0][0], C.heroGray('sarah', L).idle[0][1], C.heroGray('sarah', L).run[0][1]];
-      fr.forEach((f, r) => g.drawImage(f, x + 4 * S, 60 + r * rh, f.width * S, f.height * S));
-      const pj = C.portrait({ ...C.HEROES.james, gray: L }), ps = C.portrait({ ...C.HEROES.sarah, gray: L }); g.drawImage(pj, x + 3, 64 + 4 * rh, 28 * 2.8, 28 * 2.8); g.drawImage(ps, x + 3 + 28 * 2.8, 64 + 4 * rh, 28 * 2.8, 28 * 2.8); }); label('* = years-later time skip (gray steps up most)', cv.width / 2, cv.height - 26, '#ff9a7a');
+      fr.forEach((f, r) => g.drawImage(f, x + 4 * S, TOP + r * rh - 8, f.width * S, f.height * S));
+      const pj = C.portrait({ ...C.HEROES.james, gray: L }), ps = C.portrait({ ...C.HEROES.sarah, gray: L }); g.drawImage(pj, x + 3, TOP + 4 * rh, 28 * 2.8, 28 * 2.8); g.drawImage(ps, x + 3 + 28 * 2.8, TOP + 4 * rh, 28 * 2.8, 28 * 2.8); });
+    label('* RED = A YEARS-LATER TIME SKIP (GRAY STEPS UP THE MOST)', cv.width / 2, cv.height - 26, '#ff9a7a', cv.width - 40);
     return cv.toDataURL('image/png'); });
   fs.writeFileSync(OUT + 'aging-sheet.png', Buffer.from(sheet.split(',')[1], 'base64'));
 }
