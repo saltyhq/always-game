@@ -18,6 +18,7 @@ import { makeSandwich } from './sandwich.js';
 import { makeViolin } from './violin.js';
 import { rollBark } from './barks.js';
 import { Cinema } from './cinema.js';
+import { spartPlus } from './spart_plus.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
 function box(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = edge; g.fillRect(x, y, w, 1); }
@@ -57,8 +58,8 @@ class Duo {
     this.t += dt; const inp = this.readInput(); Input.consumeTaps();
     if (this.shakeT > 0) this.shakeT -= dt;
     if (this.phase === 'intro') {
-      if (inp.n && !this.rdy[this.me] && this.t > 0.4) { this.rdy[this.me] = true; Audio.sfx('confirm'); if (!this.host) Net.send({ t: 'mg', e: 'rdy' }, true); }
-      if (this.host && !this.aiOn && this.t > 75 && this.rdy[0]) this.rdy[1] = true; // a silent friend never holds the game hostage
+      if (inp.n && !this.rdy[this.me] && this.t > 0.4 && !(this.introTap && this.introTap(inp))) { this.rdy[this.me] = true; Audio.sfx('confirm'); if (!this.host) Net.send({ t: 'mg', e: 'rdy' }, true); }
+      if (this.host && !this.aiOn && this.t > Math.max(75, this.introWall ? this.introWall() - 10 : 0) && this.rdy[0]) this.rdy[1] = true; // a silent friend never holds the game hostage
       if (this.host && this.aiOn && this.t > 0.9) this.rdy[1] = true;
       if (this.host && this.rdy[0] && this.rdy[1]) { this.phase = 'count'; this.cd = 3; this.lastCd = 4; }
     } else if (this.phase === 'count') {
@@ -115,8 +116,9 @@ class Duo {
     const age = (now - this.born) / 1000;
     // intro/count must not wait on a crawling rAF clock or a silent friend: after 20s wall, both are ready and play starts
     if (this.phase === 'intro' || this.phase === 'count') {
-      if (age > 20) { this.rdy[0] = this.rdy[1] = true; if (this.phase === 'intro') { this.phase = 'count'; this.cd = 0; } }
-      if (age > 24 && this.phase !== 'play') { this.phase = 'play'; this.pt = this.pt || 0; this.wall0 = this.wall0 || now; if (!this._started) { this._started = true; Audio.sfx('confirm'); this.start(); } }
+      const iw = this.introWall ? this.introWall() : 20; // a mini with a long tutorial (Spartaints) gets longer before the wall clock starts it
+      if (age > iw) { this.rdy[0] = this.rdy[1] = true; if (this.phase === 'intro') { this.phase = 'count'; this.cd = 0; } }
+      if (age > iw + 4 && this.phase !== 'play') { this.phase = 'play'; this.pt = this.pt || 0; this.wall0 = this.wall0 || now; if (!this._started) { this._started = true; Audio.sfx('confirm'); this.start(); } }
       return false;
     }
     if (this.phase === 'play') {
@@ -1735,7 +1737,7 @@ export const SP_SHIFTS = [
   { id: 'daily', name: 'Daily Special', blurb: 'A new menu and a new disaster, every day.', daily: true, dur: 140, gap: 10.5, life: 54, stars: [100, 210, 330] },
   { id: 'endless', name: 'Endless Rush', ovens: 2, blurb: 'Tickets never stop. Three walkouts and Gus closes early.', endless: true, dur: 9999, gap: 13, life: 52, stars: [150, 300, 500] },
 ];
-export const SP_STORY = { id: 'story', name: 'Saturday Double (Story)', menu: ['mozzpie', 'meatparm', 'beer'], dur: 120, gap: 14, life: 60, stars: [60, 120, 190] };
+export const SP_STORY = { id: 'story', name: 'Saturday Night (Story)', menu: ['mozzpie', 'meatparm', 'beer'], dur: 130, gap: 14, life: 60, stars: [60, 120, 190] };
 const SP_MODS = [['OVEN RUNS HOT', 'Everything bakes (and burns) faster.'], ['HALF-PRICE WINGS', 'Half of Waterbury wants wings.'], ['BACHELORETTE PARTY', 'Tickets arrive in pairs. Tips are huge.'], ['HEALTH INSPECTOR', 'Walkouts cost double. Do not set anything on fire.'], ['SLOW TUESDAY', 'Fewer tickets, longer patience.']];
 const SP_FOLKS = ['TWO COPS ON BREAK', 'SGT. RUIZ (OFF DUTY)', 'AUSTIN ("AUSTIN STYLE")', 'ALEX (ALLERGIC TO NOTHING)', 'GUY WHO KNOWS THE OWNER', 'TABLE 6 (STILL WAITING)', 'LUPE (HERE TO JUDGE)', 'A MAN NAMED GRINDER', 'BACHELORETTE PARTY', 'DAVID FROM BROOKE TEAM', 'BIG SAL', 'YOUR MOM (KIDDING)', 'WATERBURY\'S #1 FAN', 'GUY IN A SAINTS JERSEY', 'THE "REGULAR"', OLD_LADY.full.toUpperCase(), 'TABLE OF 12, 1 CHECK'];
 const SP_SERVE = ['"BADA-BING, BADA-BOOM."', '"Now THAT\'S a grinder."', '"Tell Gus I said hi."', '"Five stars. Six if you had napkins."', '"I\'ve been coming here 40 years. Still good."', '"This is the best day of my life."', '"Excellence! Teamwork!" (It\'s David.)', '"Same time tomorrow."'];
@@ -1901,6 +1903,8 @@ class Spartaints extends Duo {
   }
 }
 
+
+spartPlus(Spartaints, { Duo, box, disc, ring, INK, CREAM, GOLD, CHOP, STOVE, FRY, SP_ITEMS, SP_MENU, SP_SHIFTS, SP_SERVE, SP_WALK, SP_FOLKS, keyOf, recKey, spUnlocked });
 
 class Jewel extends Duo {
   init() {
@@ -2217,7 +2221,7 @@ export const DEFS = {
   passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
   zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Hold the left or right side of the screen to keep your balance.', 'When you are both steady, TAP TOGETHER to grab hands: you fly faster and keep each other level.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
-  spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'kitchen', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
+  spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'spart', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
   hammock: { noTogether: true, cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 150, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
   kayak: { maxT: 80, cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
   bridgejump: { maxT: 75, cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },

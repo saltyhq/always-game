@@ -564,7 +564,7 @@ export class PauseOverlay {
 
 // ---------------------------------------------------------------- SPARTAINTS: replayable kitchen mode (title menu once the story shift is done)
 export class SpartScene {
-  constructor(app) { this.app = app; this.t = 0; this.btn = new Buttons(); this.bg = buildBackground('delinight', app.VH); const P = app.progress; P.spart = P.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; const open = SP_SHIFTS.filter(s => spUnlocked(P, s.id)); this.sel = (P.spart.last && spUnlocked(P, P.spart.last)) ? P.spart.last : open[open.length - 1].id; Audio.play('kitchen'); }
+  constructor(app) { this.app = app; this.t = 0; this.btn = new Buttons(); this.bg = buildBackground('dusk', app.VH); const P = app.progress; P.spart = P.spart || { best: {}, stars: {}, daily: {}, shifts: 0 }; const open = SP_SHIFTS.filter(s => spUnlocked(P, s.id)); this.sel = (P.spart.last && spUnlocked(P, P.spart.last)) ? P.spart.last : open[open.length - 1].id; Audio.play('spart'); }
   host() { return this.app.mode !== 'online' || Net.isHost; }
   update(dt) { this.t += dt; const a = this.app, taps = Input.consumeTaps(); const id = this.btn.handle(taps); if (!id) return;
     if (id === 'back') { if (a.mode === 'solo' && a.spartFrom === 'title') { a.spartFrom = null; a.goto({ s: 'title' }); } else if (this.host()) a.goto({ s: 'map' }); return; }
