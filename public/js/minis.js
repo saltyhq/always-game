@@ -30,7 +30,7 @@ class Duo {
     this.prevPtr = new Set(); Input.downs.length = 0; this.inbox = { n: 0, ev: [], h: false, x: null, y: null }; this.pend = { n: 0, ev: [] }; this.res = null; this.doneT = 0; this.parts = []; this.shakeT = 0;
     this.bg = def.bg ? buildBackground(def.bg, app.VH) : null;
     Input.padMode = false; Input.btnDown = {}; Input.stick = null;
-    if (app.useOld) app.useOld(!!(app.oldAt && app.cur && app.oldAt(app.cur.ci)));
+    if (app.setGray) app.setGray(app.cur && app.grayAt ? app.grayAt(app.cur.ci, app.cur.si) : 0); // gray hair of this moment
     this.init();
   }
   init() {}
@@ -1438,11 +1438,11 @@ class KissCam extends Duo {
 // ---------------------------------------------------------------- shared: little sprite helpers for the new outdoor minis
 function npcFrame(app, k, flip, t, pose = 'idle') { const S = app.npcSprites && app.npcSprites[k]; if (!S) return null; const A = S[pose] || S.idle; const f = A[Math.floor(t * 3) % A.length]; return Array.isArray(f) ? (flip ? f[1] || f[0] : f[0]) : f; }
 const UW = new Map(); // underwear sprite sets (cartoon boxers / undies; PG)
-function undies(app, who) { if (UW.has(who)) return UW.get(who); let S;
-  if (who === 'james') S = buildHero({ ...HEROES.james, shirt: '#f2c29b', shirtD: '#d99a74', shirtL: '#f2c29b', pants: '#e86a9a', pantsD: '#c84a7a' });
-  else if (who === 'sarah') S = buildHero({ ...HEROES.sarah, shirt: '#9ad0ff', shirtD: '#6ab0e8', shirtL: '#c8e8ff', pants: '#ff9ac8', pantsD: '#e87aa8' });
+function undies(app, who) { const gl = app.gray > 0 ? app.gray : 0, uk = who + ':' + gl; if (UW.has(uk)) return UW.get(uk); let S;
+  if (who === 'james') S = buildHero({ ...HEROES.james, shirt: '#f2c29b', shirtD: '#d99a74', shirtL: '#f2c29b', pants: '#e86a9a', pantsD: '#c84a7a' }, gl);
+  else if (who === 'sarah') S = buildHero({ ...HEROES.sarah, shirt: '#9ad0ff', shirtD: '#6ab0e8', shirtL: '#c8e8ff', pants: '#ff9ac8', pantsD: '#e87aa8' }, gl);
   else { const N = NPCS[who]; S = buildNPC({ ...N, shirt: N.skin, shirtD: N.skinD, pants: who === 'austin' ? '#ffd75e' : '#9a7ad8', pantsD: who === 'austin' ? '#d8b03a' : '#7a5ab8', hat: null }); }
-  UW.set(who, S); return S; }
+  UW.set(uk, S); return S; }
 function drawSet(g, S, pose, x, y, flip, t, fps = 6) { if (!S) return; const A = S[pose] || S.idle; const f0 = A[Math.floor(t * fps) % A.length]; const f = Array.isArray(f0) ? (flip ? f0[1] || f0[0] : f0[0]) : f0; g.drawImage(f, Math.round(x - f.width / 2), Math.round(y - f.height)); }
 function birdV(g, x, y, t, c = '#2a1e3a') { const w = Math.round(Math.sin(t * 8) * 1.5); g.fillStyle = c; g.fillRect(x - 3, y - w, 1, 1); g.fillRect(x - 2, y - w + 1, 1, 1); g.fillRect(x - 1, y + 1, 2, 1); g.fillRect(x + 1, y - w + 1, 1, 1); g.fillRect(x + 2, y - w, 1, 1); }
 
@@ -1599,6 +1599,7 @@ class Kayak extends Duo {
     g.fillStyle = '#2a1e3a'; g.fillRect(x - 3, y - 12, 6, 7); g.fillRect(x - 3, y + 3, 6, 7);
     // riders: tiny top-down heads
     const heads = ours ? [this.app.chars[0], this.app.chars[1]] : npcs; heads.forEach((h, i) => { const hy = y - 10 + i * 15; const hair = h === 'james' ? '#5e3a22' : h === 'sarah' ? '#8a5432' : h === 'austin' ? '#e8e0d0' : '#2a1e1a'; disc(g, x, hy, 3, hair); if (h === 'james') { g.fillStyle = '#6e5e50'; g.fillRect(x - 3, hy - 2, 6, 3); } if (h === 'sarah') { g.fillStyle = '#8a5432'; g.fillRect(x - 1, hy + 2, 2, 4); }
+      if (ours && this.app.gray >= 2) { g.fillStyle = h === 'james' ? '#aea79f' : '#cec7bf'; if (h === 'james') g.fillRect(x + 2, hy + 1, 1, 1); else if (h === 'sarah') g.fillRect(x, hy + 3, 1, 2); } // a little gray, even from above
       // paddle: alternates sides with strokes
       const st = ours ? (i === 0 ? clamp(0.3 - (this.pt - this.lastS[0]), 0, 0.3) : clamp(0.3 - (this.pt - this.lastS[1]), 0, 0.3)) : (Math.sin(t * 4 + i) > 0 ? 0.2 : 0); const side = ours ? (i === 0 ? -1 : 1) : (Math.sin(t * 2 + i * 1.6) > 0 ? 1 : -1); const sweep = Math.round(st * 20);
       g.fillStyle = '#c8a070'; for (let k = -9; k <= 9; k++) g.fillRect(x + k, hy + 1 + Math.round(k * side * 0.3) - (k * side > 0 ? sweep * 0.2 : 0), 1, 1); g.fillStyle = col === '#d84a4a' ? '#ffd75e' : '#d84a4a'; g.fillRect(x + side * 9 - 1, hy - 1 + (st > 0 ? sweep / 4 : 0), 3, 4); g.fillRect(x - side * 9 - 1, hy - 1, 3, 4);

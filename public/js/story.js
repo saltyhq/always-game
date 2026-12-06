@@ -887,9 +887,9 @@ export const SCENES = {
     { who: 'sarah', mood: 'chill', text: 'Hot springs under the stars. Okay. Best day of my life. Again.', snap: 'SPRINGS' },
     { who: 'narr', text: 'They hugged a redwood. The redwood did not hug back. They hugged it anyway.', snap: 'REDWOODS' },
     { who: 'james', mood: 'smile', text: 'The Badlands. Darkest sky in the country. Just like that first night.', snap: 'BADLANDS', emote: { james: 'star' } },
-    { who: 'sarah', mood: 'smile', text: 'You remember the parking lot?', snap: 0 },
+    { who: 'sarah', mood: 'smile', text: 'You remember the parking lot?', snap: 'THE PARKING LOT' }, // flashback photo: drawn at the first night's gray (none)
     { who: 'james', mood: 'smile', text: 'Every star. Every time.' },
-    { who: 'sarah', mood: 'happy', text: 'You take the canyon trail, I\'ll take the ridge. Van by dark?' },
+    { who: 'sarah', mood: 'happy', text: 'You take the canyon trail, I\'ll take the ridge. Van by dark?', snap: 0 },
     { who: 'james', mood: 'happy', text: 'Van by dark. Loser makes dinner.' },
     N('Some days one of them took the wheel alone for a while, just to think. Every night, the van was home.'),
     N('Past the roadblocks, the radio news got worse: towns closing, wildfire smoke on the horizon. They turned toward the clear sky and kept going.'),

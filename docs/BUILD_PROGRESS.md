@@ -26,7 +26,7 @@ Item 5 (light teamwork kit) APPROVED later (use only where it fits each chapter'
 ## Status
 - [x] 41 loss bark (barks.js; downed James bubble synced via capbark event; mini results, pingpong, billiards)
 - [x] 1 2 3 Luna (walks, no collar, smaller loaf, behaviors)
-- [x] C Raven vote-to-skip + trim (SKIP n/2 under MIC, both phones vote, solo 1 tap; James: "Hey man, that's awesome. Great song! We gotta get goin'."; song trimmed to 2 verses ~90 s; tests busker.mjs + busker-skip.mjs)
+- [x] C Raven vote-to-skip + trim (SKIP n/2 under MIC, both phones vote, solo 1 tap; James: "Hey man, that's awesome. Great song! We gotta get goin'."; song trimmed to 2 verses ~90 s; tests busker.mjs + busker-skip.mjs). SUPERSEDED by Jim t150u: the tap vote is replaced by the shared HOLD TO SKIP (see below); busker-skip.mjs retired, tests/hold-skip.mjs covers the Raven's graceful wrap
 - [x] 13 short Luna goodbye (Deli apartment, 11 lines)
 - [x] 14 17 B stadium sequence, Chrome, drunk walk (saints_in walk-in with tap high fives; saints ear beat; jumbotron prop + KISS CAM; flag shown on the jumbotron and landing on James's cap; hurricanes; violin_spot opens very tipsy and hand in hand: cutscene `drunk` sway + 'hic!', `hands` linked-hands bridge, `hi5`, `cam`, `cheer` panel fields, `fans`/`jumbotron` props; Chrome mini already bald/chrome/headbang/crowd grows with hype. Tests: nola-beats, scene-shots)
 - [x] 15 Kiss Cam mini (replaces Salty Popcorn; tests/kisscam.mjs online + solo, ALL PASS). Tuned: at most 2 close-ups per player per round (<=4 total), 1.6 s grace after one, only -0.5 each.
@@ -101,7 +101,7 @@ Method: layout pass on every level/hub (tests/fun-audit.mjs: dead stretches > 64
 - FIXED: Dogs felt stingy: a clean run with 26 dodges and 10 treats scored "Happiness 30%". Dodges now give +1, hits cost 6 instead of 7, so good play reads as good.
 - FIXED: the new high-five beat sat on top of scene text (the violin's CHROME sign, the hype labels). It now has its own card. A forced or wall-clock end skips it, so it can never stall a frozen phone.
 - FIXED: several art reads (grey-city cliffs, blue windows in burning skylines, the coast); see the art sweep.
-- Checked and kept: Couch (clear per-phone HOLD and PIVOT prompts), Busker (skip vote plus trimmed length), Hammock (240 s cap but ends on a tap), Streetcar (300 s cap, ride ends at the hotel), bosses (HP 7/8/7/9/10/11/12, named phases, final slow-mo; David has 3 phases instead of guns, so he still reads as a step up).
+- Checked and kept: Couch (clear per-phone HOLD and PIVOT prompts), Busker (trimmed length; skip is now HOLD TO SKIP), Hammock (now 150 s cap, ends on a tap), Streetcar (shorter ride, ends at the hotel), bosses (HP 7/8/7/9/10/11/12, named phases, final slow-mo; David has 3 phases instead of guns, so he still reads as a step up).
 
 ## Chapter identity (Jim t145u: every chapter its own place, mechanic and sound)
 Audit of ch1-10 for sameness (palette/backdrop, signature mechanic, music bed, ambience). Every level and hub bed is now unique to its chapter (tools check: no level/hub/boss track shared across chapters; two cutscene callbacks are on purpose: late-night-radio when ch7 opens back at the deli, whiskey-mississippi when NOLA comes up again in ch5).
@@ -178,6 +178,63 @@ Escalation: boss HP 7/8/7/9/10/11/12 with tier intensity 1-7; David is the delib
 - [x] single-owner music channel: every music start takes a ticket; a newer request cancels an older one still loading; a real song and its fallback theme share the channel; no bed can start under a live song; the menu theme fades when the game starts; co-op phones pick the track from the same step on both sides
 - [ ] automated WebKit walk (tests/music-exclusive.mjs): menu -> every chapter step (levels, hubs, minis, bosses, cutscenes) -> credits -> title, plus 10 rapid switch rounds and pause/resume; asserts at most one music source at every step (ch2 run ALL PASS; full run pending)
 - [x] fixed: Purple Pills kept playing under a ch2 bed (the fallback-cue exemption let a bed start under a live song)
+
+## Chrome's song is the menu song (Jim t149u: "only two times that song plays")
+- [x] violin-nostalgic-rap plays ONLY on the title/main menu and in Chrome at the Dome (violin_spot cutscene + violin mini); audio.js maps and every `music:` key audited; unknown cues no longer fall back to the title theme
+- [x] violin.js re-charted to it: 140 BPM, beat 0 at 0.221 s, first drop beat 64 (27.6 s), breakdown 99-130, build 131-162, big drop beat 163 (70.1 s) = the finale; preload updated
+- [x] hyper-violin-beats removed (file meta, credits, AUDIO_CREDITS); James now notices: "Hold on. I KNOW this song. Why do I know this song?"
+- [x] tests/music-exclusive.mjs asserts the song stops everywhere else (e.g. credits) and that the single channel hands off cleanly
+
+## Mini lengths and HOLD TO SKIP (Jim t150u)
+Rule: no mini drags; any mini that can run past 30 s shows a corner HOLD control (top-left inside the safe area, out of the play area) that skips only when BOTH phones hold it together for 1.5 s (solo: one hold; partner offline: one hold). Each phone shows its ring, the shared fill and a partner dot; a banner says who still needs to hold; letting go empties the ring. The host owns the decision and tells the guest (works over the server and Direct since it rides the normal `mg` channel). A skip always lands a fair result: the mini's keepsakes (def key + the ones it gives from its own finish: photo k9, fire k10, couch k11, dogs k14, stars m005), the results card, then the story moves on; the mini's music fades through the single music channel. Raven's Song, Billiards and Ping Pong use their own graceful wraps. Desktop: hold Q. The old busker tap vote is gone (one mechanic everywhere).
+| Ch | Mini | Hard cap (s) | Typical (bot run, s) | Trimmed | Hold to skip |
+|---|---|---|---|---|---|
+| 1 | Billiards | 120 | 49 | - | yes |
+| 1 | Stargazing | 40 | 11 | - | yes |
+| 1 | Brewhaha open mic | 180 | 36 | - | yes |
+| 2 | Ping pong | 120 | 123 (pre-trim run) | first to 5 wall | yes |
+| 2 | The Last Chip | 16 | 24 incl. intro | - | no (under 30 s) |
+| 3 | French Market ring | 40 | 8 | - | yes |
+| 3 | Second line | 75 | 56 | cap 75 | yes |
+| 3 | Kiss cam | 39 | 45 incl. card | - | yes |
+| 3 | Chrome at the Dome | 120 | 127 (pre-trim) | cap 120, ends after the big drop | yes |
+| 3 | The Raven's Song | 200 | 97 | 2 verses | yes (graceful wrap) |
+| 3 | Streetcar | 200 | 209 (pre-trim) | faster car, shorter route (~100 s) | yes |
+| 3 | Silver Whistle B.E.C. | 180 | 32 | - | yes |
+| 4 | Keep the fire going | 40 | 47 incl. card | - | yes |
+| 4 | Too cold to sleep | 55 | 12 | - | yes |
+| 4 | Orange hammock | 150 | 245 (pre-trim) | cap 240 -> 150 | yes |
+| 5 | Two passports | 45 | 9 | - | yes |
+| 5 | Deck at night | 22 | 24 incl. card | - | no |
+| 5 | Zip line | 35 | 23 | - | yes |
+| 5 | Moving day | 48 | 55 incl. card | - | yes |
+| 5 | Down the preserve | 80 | 43 | course 2100 -> 1600, cap 80 | yes |
+| 5 | Bridge jump | 75 | 36 | 6 jumps, auto-jump after 5 s idle, cap 75 | yes |
+| 5 | Gone fishing | 65 | 78 (pre-trim) | 55 s clock | yes |
+| 5 | Spartaints | 120 | 127 | - | yes |
+| 5 | Dog sitting | 180 | 52 | - | yes |
+| 6 | Please wait | 40 | 26 | - | yes |
+| 6 | Thief on the roofs | 48 | 39 | - | yes |
+| 7 | Hold on | 180 | 27 | - | yes |
+| 7 | Kitchen rush | 80 | 77 | cap 80 | yes |
+| 8 | Long distance duet | 180 | 39 | - | yes |
+| 9 | Road trip | 180 | 47 | - | yes |
+| 10 | Night drive | 80 | 76 | cap 80 | yes |
+| 10 | Tomatoes & mashed potatoes | 40 | 46 incl. card | - | yes |
+Typical = the full-campaign bot run (tests/campaign-results.json, includes the how-to card and results), several taken before the trims landed. Hard cap = the longest the mini can ever run (the skip shows when this is over 30 s).
+- [x] tests/hold-skip.mjs (two WebKit phones over the server): corner shows on both; one phone holding never skips; partner sees the hold; both fill the ring; letting go cancels; both 1.5 s skips on host and guest; keepsake k14 still awarded; results card clears and the next step loads on both; corner taps never reach the mini; busker old vote button gone and the hold starts James's wrap; billiards ends on the current score; solo one hold skips; a sub-30 s mini has no control; no page errors. ALL PASS x3
+
+## Gray hair across the years (Jim t151u/t152u)
+James and Sarah gray a little at a time, most at the years-later jumps. Level 0-10 per story step (campaign.js `grayAt`, `GRAY_BEATS`), hand-placed strands per level in chars.js that only land on pixels that are already hair (so they follow the cap, the ponytail swing and every pose):
+- James: sideburns/temples and the hair below his flat cap or trucker cap first, then the crown when bare-headed; from the Fall (L4) a faint jaw stubble that salts over the years. Sarah: a single silver strand in the lock framing her face that grows into a soft streak, then a strand at her part, then a few in the ponytail. Ends at gentle salt-and-pepper, never white.
+- Time skips (where it steps up most): ch1->2 rooftop "A year later." (creep, L0); ch2->3 "A year of Thursdays later." (L1); ch5 deli_arrive "A couple of years later: moving day." (L1->L2); ch7 thefall "Three years later." (L2->L4); ch8 goodbye "Six years later." (L4->L6); ch8 reunion, the years apart end, "You got old!" / "Is that a grey hair?!" (L6->L8); ch10 overgrown "Years on the road." (L8->L9); ch10 cottage "thirty years" (L9->L10, harvest, ending and credits).
+- Levels by chapter: 1:L0 2:L0 3:L1 4:L1 5:L1 then L2 6:L2 7:L4 8:L6 then L8 9:L8 10:L9 then L10.
+- [x] everywhere the heroes appear: gameplay sprites (app.setGray on every step: cut, level, boss, mini incl. Billiards/Ping Pong), Separate Ways cap swap variants, James's cap skins (jamesCapSet), cutscene actors, dialogue portraits (now centred on the face so both temples show), toast portraits, HUD faces, map chapter faces (each chapter's own level), kayak top-down heads, hot-tub swimwear sprites, credits (L10). Title and lobby show them as on the first night (L0).
+- [x] photos use the moment shown: new flashback polaroid in the road montage ("You remember the parking lot?") draws them young at the first night's lot; the cottage self-timer photo ("I got really good at holding still.") draws them now. The album holds object keepsakes (no people), so nothing to age there.
+- [x] co-op: both phones compute the same level from the same step (no extra sync)
+- [x] cost: ~18 ms (desktop WebKit) to build a new level's 4 sprite sets, once, at a chapter change; cached after
+- [x] QA: docs/qa/aging/aging-sheet.png (every chapter and in-chapter skip side by side, 6x, with portraits), chapters-side-by-side.png (in-game crops ch1-10), chNN-cut/level.png per chapter, beat-reunion / beat-flashback-photo / beat-cottage-photo / beat-cottage / beat-credits.png
+- [x] tests/aging.mjs: never goes down, ch1 none, cottage/ending grayest, skips step most, creep elsewhere, every story step's sprites + faces + cutscene actors at its level, portraits gray, photos present, no page errors. ALL PASS
 
 ## Final polish pass (Jim t133u: this release is FINAL; before verification)
 - [x] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends (all 84 scenes read; fixed: ending cap-hook continuity, dog-pick question names Fredrick+Levi now that Pickles exists, NOLA postcard line; no TODO/placeholder strings in public/js)

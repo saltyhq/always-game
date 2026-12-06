@@ -5,7 +5,7 @@ import { Settings } from './ui.js';
 import { drawPontExterior, drawPontLobby, drawPontRoom, drawPontCafe, drawPontRoof } from './pont.js';
 import { SCENES } from './story.js';
 import { TILESETS, drawSolidTile, building, buildBackground, drawBackground } from './art.js';
-import { HEROES, NPCS, portrait } from './chars.js';
+import { HEROES, NPCS, portrait, heroGray } from './chars.js';
 import { mkCanvas } from './util.js';
 import { drawText, wrapText, textWidth } from './font.js';
 import { Audio, REAL_SONGS } from './audio.js';
@@ -26,7 +26,7 @@ export class CutScene {
     this.lines = S.lines.map(l => ({ ...l }));
     { const sl = this.lines.find(l => l.song); if (sl) Audio.preloadSong(sl.song); } // decode the real song ahead of its line
     this.songCard = 0;
-    this.age = opts.age || 0;
+    this.gray = opts.gray !== undefined ? opts.gray : (this.app.gray > 0 ? this.app.gray : 0); // gray-hair level of the moment shown
     this.actors = {};
     for (const k of ['james', 'sarah']) this.actors[k] = { x: (S.pos[k] ?? 8) * 16, face: k === 'james' ? 1 : -1, anim: 'idle', emote: null, et: 0, tx: null, dy: (S.dy && S.dy[k]) || 0 };
     for (const [k, v] of Object.entries(S.npc || {})) this.actors[k] = { x: v * 16, face: -1, anim: 'idle', npc: true, dy: (S.dy && S.dy[k]) || 0 };
@@ -456,14 +456,13 @@ export class CutScene {
     if (S.sky === 'stars') { g.globalAlpha = 0.25; g.fillStyle = '#0a0820'; g.fillRect(0, gy, VW, VH - gy); g.globalAlpha = 1; }
     const p0 = this.panel;
     if (p0 && p0.kiss) { const m = this.actors.james, j = this.actors.sarah; const cx = ox + (m.x + j.x) / 2, cy = gy - 8; const rr = 46 + Math.sin(this.t * 2) * 4; const grd = g.createRadialGradient(cx, cy, 2, cx, cy, rr); grd.addColorStop(0, 'rgba(255,190,220,0.55)'); grd.addColorStop(1, 'rgba(255,190,220,0)'); g.fillStyle = grd; g.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-    const age = this.age;
     for (const [k, a] of Object.entries(this.actors)) {
       if (S.hideUntil && S.hideUntil[k] !== undefined && this.i < S.hideUntil[k]) continue; // e.g. still sitting in her car
       let frm;
       if (a.npc) { const spr = this.app.npcSprites[k]; if (!spr) continue; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length; const strum = !talking && spr.play && this.playing === k; const set = talking ? spr.talk : strum ? spr.play : spr.idle; frm = set[Math.floor(this.t * (talking ? 8 : strum ? 4 : 2)) % set.length]; if (a.face > 0) frm = this.app.flipped(frm); }
       else {
-        const base = k + (age ? '_old' : ''), swap = (S.capFrom !== undefined && this.i >= S.capFrom) || (S.capUntil !== undefined && this.i < S.capUntil);
-        const set = (swap && this.app.heroSprites[base + (k === 'james' ? '_nocap' : '_cap')]) || this.app.heroSprites[base] || this.app.heroSprites[k];
+        const swap = (S.capFrom !== undefined && this.i >= S.capFrom) || (S.capUntil !== undefined && this.i < S.capUntil);
+        const set = heroGray(k, this.gray, swap ? (k === 'james' ? 'nocap' : 'cap') : '');
         let an = a.walking ? 'run' : a.anim; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length;
         if (an === 'lie') { const f2 = (set.idle || set.sit)[0][a.face > 0 ? 1 : 0]; g.save(); g.translate(Math.round(ox + a.x), gy - Math.round(f2.width / 2) + 1 - (a.dy || 0)); g.rotate(a.face > 0 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(f2, -Math.round(f2.width / 2), -Math.round(f2.height / 2)); g.restore(); this.drawEmote(g, a, ox + a.x + a.face * 8, gy - 22); continue; }
         if (an === 'idle' && talking) an = 'talk';
@@ -543,8 +542,8 @@ export class CutScene {
     } else {
       const who = p.who; const def = HEROES[who] || NPCS[who]; const name = def ? def.name : who;
       g.fillStyle = '#1a1220'; g.fillRect(bx - 1, by - 1, bw + 2, bh + 2); g.fillStyle = '#fff6e0'; g.fillRect(bx, by, bw, bh); g.fillStyle = '#e8d8c0'; g.fillRect(bx, by + bh - 3, bw, 3);
-      const pk = who + (p.mood || 'smile') + (HEROES[who] && this.age ? 'old' : ''); let por = this.app.portraits[pk];
-      if (!por && def) { const d = HEROES[who] && this.age ? this.app.oldDefs[who] : def; por = this.app.portraits[pk] = portrait(d, (this.chars < p.text.length) ? 'talk' : (p.mood || 'smile')); }
+      const pk = who + (p.mood || 'smile') + (HEROES[who] ? 'g' + this.gray : ''); let por = this.app.portraits[pk];
+      if (!por && def) { const d = HEROES[who] ? { ...def, gray: this.gray } : def; por = this.app.portraits[pk] = portrait(d, (this.chars < p.text.length) ? 'talk' : (p.mood || 'smile')); }
       if (por) { g.drawImage(por, bx + 4, by + 4, 38, 38); }
       const col = who === 'james' ? '#22716d' : who === 'sarah' ? '#7a4a2a' : '#5a3a8a';
       g.fillStyle = col; g.fillRect(bx + 46, by + 3, textWidth(name) + 6, 9); drawText(g, name, bx + 49, by + 4, '#fff6e0');
@@ -653,8 +652,22 @@ export class CutScene {
     else if (snap === 'SPRINGS') { fr(g, '#6a7a8a', ix, iy + ih - 18, iw, 18); fr(g, '#7ad0e8', ix + 20, iy + ih - 14, iw - 40, 10); for (let i = 0; i < 6; i++) fr(g, '#ffffff', ix + 26 + i * 12, iy + ih - 22 - ((this.t * 8 + i * 5) % 18), 2, 2); for (let i = 0; i < 20; i++) fr(g, '#ffffff', ix + (i * 23) % iw, iy + (i * 7) % 30, 1, 1); }
     else if (snap === 'REDWOODS') { for (let i = 0; i < 7; i++) { fr(g, '#8a3a22', ix + 6 + i * 17, iy, 7, ih); fr(g, '#3e6a3a', ix + i * 17, iy + (i % 2) * 6, 19, 14); } fr(g, '#5a7a3a', ix, iy + ih - 6, iw, 6); }
     else if (snap === 'BADLANDS') { for (let i = 0; i < 26; i++) fr(g, '#ffffff', ix + (i * 37) % iw, iy + (i * 13) % 30, 1, 1); for (let i = 0; i < 5; i++) { fr(g, '#c8704a', ix + i * 26, iy + ih - 18 - (i % 2) * 8, 26, 18 + (i % 2) * 8); } }
+    else if (snap === 'THE PARKING LOT') { // flashback: the first night, so they are drawn young (gray 0)
+      fr(g, '#0e0c26', ix, iy, iw, ih); fr(g, '#1c1840', ix, iy + ih - 34, iw, 14); for (let i = 0; i < 34; i++) fr(g, i % 5 ? '#c8c8f0' : '#ffffff', ix + (i * 41) % iw, iy + (i * 17) % (ih - 30), 1, 1);
+      fr(g, '#3a3a48', ix, iy + ih - 20, iw, 20); for (let i = 0; i < 4; i++) fr(g, '#e8e0a0', ix + 8 + i * 30, iy + ih - 10, 12, 1);
+      fr(g, '#5a2a3a', ix + 12, iy + ih - 27, 34, 8); fr(g, '#7a3a4a', ix + 18, iy + ih - 33, 20, 6); fr(g, '#9ac8e8', ix + 21, iy + ih - 32, 6, 4); fr(g, '#9ac8e8', ix + 29, iy + ih - 32, 6, 4); fr(g, '#1a1220', ix + 16, iy + ih - 20, 6, 3); fr(g, '#1a1220', ix + 36, iy + ih - 20, 6, 3);
+      g.drawImage(heroGray('james', 0).idle[0][0], ix + 62, iy + ih - 25); g.drawImage(heroGray('sarah', 0).idle[0][1], ix + 76, iy + ih - 25);
+      g.globalAlpha = 0.18; fr(g, '#f0c890', ix, iy, iw, ih); g.globalAlpha = 1; // faded print
+    }
+    else if (snap === 'THE COTTAGE') { // the self-timer photo at the fence post: them now (gentle salt-and-pepper)
+      for (let r = 0; r < ih; r++) fr(g, r < ih * 0.55 ? '#ffb87a' : '#ffd8a0', ix, iy + r, iw, 1);
+      fr(g, '#6aa048', ix, iy + ih - 16, iw, 16); fr(g, '#4a7a38', ix, iy + ih - 16, iw, 1);
+      fr(g, '#f4ead8', ix + 10, iy + ih - 40, 36, 24); fr(g, '#a84a32', ix + 6, iy + ih - 48, 44, 9); fr(g, '#8a3a26', ix + 10, iy + ih - 52, 36, 4); fr(g, '#6a4a32', ix + 24, iy + ih - 30, 8, 14); fr(g, '#ffe8a0', ix + 14, iy + ih - 34, 7, 6); fr(g, '#8a7a6a', ix + 38, iy + ih - 58, 4, 8);
+      for (let i = 0; i < 5; i++) { fr(g, '#8a6a4a', ix + 52 + i * 12, iy + ih - 24, 2, 9); } fr(g, '#8a6a4a', ix + 52, iy + ih - 21, 50, 1);
+      g.drawImage(heroGray('james', 10).idle[0][0], ix + 64, iy + ih - 27); g.drawImage(heroGray('sarah', 10).idle[0][1], ix + 80, iy + ih - 27);
+    }
     else { fr(g, '#d8c070', ix, iy + ih - 16, iw, 16); for (let i = 0; i < 3; i++) fr(g, '#ffffff', ix + 10 + i * 36, iy + 10 + (i % 2) * 6, 22, 5); }
-    const vb = building('van'); g.drawImage(vb, ix + iw - 50, iy + ih - 22, 36, 20);
+    if (snap !== 'THE PARKING LOT' && snap !== 'THE COTTAGE') { const vb = building('van'); g.drawImage(vb, ix + iw - 50, iy + ih - 22, 36, 20); }
     drawText(g, snap, w / 2, h - 13, '#3a2018', { align: 'center' }); g.restore();
   }
   drawPostcard(g, VW, VH, title) {

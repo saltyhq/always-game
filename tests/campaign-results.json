@@ -5,14 +5,14 @@
    "type": "cut",
    "id": "intro",
    "forced": false,
-   "sec": 4.6
+   "sec": 4.9
   },
   {
    "key": "0-1",
    "type": "level",
    "id": "HUB-1",
    "forced": false,
-   "sec": 2.9
+   "sec": 3.1
   },
   {
    "key": "results::0",
@@ -25,14 +25,14 @@
    "type": "level",
    "id": "1-1",
    "forced": false,
-   "sec": 1.3
+   "sec": 1.5
   },
   {
    "key": "secret:s01:",
    "type": "secret",
    "id": "s01",
    "forced": false,
-   "sec": 1.4
+   "sec": 1.5
   },
   {
    "key": "results::",
@@ -45,7 +45,7 @@
    "type": "level",
    "id": "1-1",
    "forced": false,
-   "sec": 1.1
+   "sec": 1.2
   },
   {
    "key": "results::0",
@@ -58,7 +58,7 @@
    "type": "level",
    "id": "1-2",
    "forced": false,
-   "sec": 1.4
+   "sec": 1.5
   },
   {
    "key": "secret:s02:",
@@ -91,7 +91,7 @@
    "type": "level",
    "id": "1-3",
    "forced": false,
-   "sec": 2
+   "sec": 2.1
   },
   {
    "key": "results::0",
@@ -104,7 +104,7 @@
    "type": "boss",
    "id": "pigeon",
    "forced": false,
-   "sec": 23.6
+   "sec": 23.5
   },
   {
    "key": "results::0",
@@ -117,28 +117,28 @@
    "type": "cut",
    "id": "trail_walk",
    "forced": false,
-   "sec": 2.6
+   "sec": 2.3
   },
   {
    "key": "0-7",
    "type": "cut",
    "id": "car_kiss",
    "forced": false,
-   "sec": 3.2
+   "sec": 3
   },
   {
    "key": "0-8",
    "type": "cut",
    "id": "shooters",
    "forced": false,
-   "sec": 4.8
+   "sec": 4.9
   },
   {
    "key": "0-9",
    "type": "mini",
    "id": "billiards",
    "forced": false,
-   "sec": 51.3
+   "sec": 49.4
   },
   {
    "key": "0-10",
@@ -152,14 +152,14 @@
    "type": "cut",
    "id": "lot_back",
    "forced": false,
-   "sec": 1.2
+   "sec": 1.1
   },
   {
    "key": "0-12",
    "type": "cut",
    "id": "stars",
    "forced": false,
-   "sec": 4.2
+   "sec": 4.1
   },
   {
    "key": "0-13",
@@ -194,7 +194,7 @@
    "type": "cut",
    "id": "ch1end",
    "forced": false,
-   "sec": 1.9
+   "sec": 1.8
   },
   {
    "key": "0-18",
@@ -208,28 +208,28 @@
    "type": "mini",
    "id": "comedy",
    "forced": false,
-   "sec": 38.3
+   "sec": 36
   },
   {
    "key": "0-20",
    "type": "cut",
    "id": "brewhaha_after",
    "forced": false,
-   "sec": 2.4
+   "sec": 2.3
   },
   {
    "key": "1-0",
    "type": "cut",
    "id": "rooftop",
    "forced": false,
-   "sec": 3.4
+   "sec": 3.2
   },
   {
    "key": "1-1",
    "type": "level",
    "id": "HUB-2",
    "forced": false,
-   "sec": 3.1
+   "sec": 2.9
   },
   {
    "key": "results::1",
@@ -249,7 +249,7 @@
    "type": "secret",
    "id": "s03",
    "forced": false,
-   "sec": 1.5
+   "sec": 1.4
   },
   {
    "key": "results::",
@@ -295,7 +295,7 @@
    "type": "level",
    "id": "2-2",
    "forced": false,
-   "sec": 1.2
+   "sec": 1.1
   },
   {
    "key": "results::1",
@@ -322,41 +322,41 @@
    "type": "mini",
    "id": "pingpong",
    "forced": false,
-   "sec": 127.9
+   "sec": 122.9
   },
   {
    "key": "1-7",
    "type": "level",
    "id": "2-3",
    "forced": false,
-   "sec": 2.4
+   "sec": 2
   },
   {
    "key": "results::1",
    "type": "results",
    "forced": false,
-   "sec": 1.5
+   "sec": 1.4
   },
   {
    "key": "1-8",
    "type": "cut",
    "id": "pv_usual",
    "forced": false,
-   "sec": 2.2
+   "sec": 1.9
   },
   {
    "key": "1-9",
    "type": "mini",
    "id": "tug",
    "forced": false,
-   "sec": 23.9
+   "sec": 23.6
   },
   {
    "key": "1-10",
    "type": "boss",
    "id": "paranoia",
    "forced": false,
-   "sec": 10.6
+   "sec": 10.5
   },
   {
    "key": "results::1",
@@ -369,21 +369,21 @@
    "type": "cut",
    "id": "ch2end",
    "forced": false,
-   "sec": 1.6
+   "sec": 1.5
   },
   {
    "key": "2-0",
    "type": "cut",
    "id": "nola_arrive",
    "forced": false,
-   "sec": 2.1
+   "sec": 1.9
   },
   {
    "key": "2-1",
    "type": "level",
    "id": "HUB-3",
    "forced": false,
-   "sec": 3.1
+   "sec": 3
   },
   {
    "key": "results::2",
@@ -396,7 +396,7 @@
    "type": "level",
    "id": "NO-1",
    "forced": false,
-   "sec": 6.8
+   "sec": 2
   },
   {
    "key": "results::2",
@@ -416,56 +416,56 @@
    "type": "mini",
    "id": "jewel",
    "forced": false,
-   "sec": 8.3
+   "sec": 7.9
   },
   {
    "key": "2-5",
    "type": "cut",
    "id": "trombone",
    "forced": false,
-   "sec": 1.4
+   "sec": 1.5
   },
   {
    "key": "2-6",
    "type": "mini",
    "id": "secondline",
    "forced": false,
-   "sec": 58.1
+   "sec": 55.7
   },
   {
    "key": "2-7",
    "type": "cut",
    "id": "saints_in",
    "forced": false,
-   "sec": 1.5
+   "sec": 1.4
   },
   {
    "key": "2-8",
    "type": "cut",
    "id": "saints",
    "forced": false,
-   "sec": 2.7
+   "sec": 2.5
   },
   {
    "key": "2-9",
    "type": "mini",
    "id": "kisscam",
    "forced": false,
-   "sec": 45.9
+   "sec": 45
   },
   {
    "key": "2-10",
    "type": "cut",
    "id": "saints_leave",
    "forced": false,
-   "sec": 2.4
+   "sec": 2.2
   },
   {
    "key": "2-11",
    "type": "level",
    "id": "NO-2",
    "forced": false,
-   "sec": 2.1
+   "sec": 2
   },
   {
    "key": "results::2",
@@ -478,49 +478,49 @@
    "type": "cut",
    "id": "violin_spot",
    "forced": false,
-   "sec": 2.3
+   "sec": 2.1
   },
   {
    "key": "2-13",
    "type": "mini",
    "id": "violin",
    "forced": false,
-   "sec": 128.5
+   "sec": 126.9
   },
   {
    "key": "2-14",
    "type": "cut",
    "id": "bite",
    "forced": false,
-   "sec": 3.7
+   "sec": 3.6
   },
   {
    "key": "2-15",
    "type": "cut",
    "id": "circus",
    "forced": false,
-   "sec": 3
+   "sec": 2.9
   },
   {
    "key": "2-16",
    "type": "mini",
    "id": "busker",
    "forced": false,
-   "sec": 97.3
+   "sec": 96.5
   },
   {
    "key": "2-17",
    "type": "cut",
    "id": "sc_board",
    "forced": false,
-   "sec": 1.3
+   "sec": 1.2
   },
   {
    "key": "2-18",
    "type": "mini",
    "id": "streetcar",
    "forced": false,
-   "sec": 195.3
+   "sec": 208.8
   },
   {
    "key": "2-19",
@@ -562,7 +562,7 @@
    "type": "mini",
    "id": "sandwich",
    "forced": false,
-   "sec": 32.7
+   "sec": 32.3
   },
   {
    "key": "2-25",
@@ -576,7 +576,7 @@
    "type": "cut",
    "id": "nola_postcard",
    "forced": false,
-   "sec": 0.7
+   "sec": 0.9
   },
   {
    "key": "3-0",
@@ -590,7 +590,7 @@
    "type": "level",
    "id": "VT-1",
    "forced": false,
-   "sec": 2
+   "sec": 2.2
   },
   {
    "key": "results::3",
@@ -603,14 +603,14 @@
    "type": "cut",
    "id": "vt_cabin",
    "forced": false,
-   "sec": 1.6
+   "sec": 1.7
   },
   {
    "key": "3-3",
    "type": "level",
    "id": "HUB-4",
    "forced": false,
-   "sec": 3
+   "sec": 3.1
   },
   {
    "key": "results::3",
@@ -630,14 +630,14 @@
    "type": "mini",
    "id": "vtstars",
    "forced": false,
-   "sec": 11.4
+   "sec": 11.7
   },
   {
    "key": "3-6",
    "type": "cut",
    "id": "vt_night",
    "forced": false,
-   "sec": 2.1
+   "sec": 2
   },
   {
    "key": "3-7",
@@ -657,7 +657,7 @@
    "type": "cut",
    "id": "vt_summit",
    "forced": false,
-   "sec": 1.7
+   "sec": 1.8
   },
   {
    "key": "3-9",
@@ -676,50 +676,50 @@
    "key": "3-10",
    "type": "mini",
    "id": "hammock",
-   "forced": true,
-   "sec": 431.1
+   "forced": false,
+   "sec": 245
   },
   {
    "key": "3-11",
    "type": "cut",
    "id": "vt_sunset",
    "forced": false,
-   "sec": 2.6
+   "sec": 2
   },
   {
    "key": "3-12",
    "type": "cut",
    "id": "vt_postcard",
    "forced": false,
-   "sec": 0.8
+   "sec": 0.7
   },
   {
    "key": "4-0",
    "type": "cut",
    "id": "niagara_border",
    "forced": false,
-   "sec": 2.1
+   "sec": 1.8
   },
   {
    "key": "4-1",
    "type": "mini",
    "id": "passport",
    "forced": false,
-   "sec": 10
+   "sec": 9.4
   },
   {
    "key": "4-2",
    "type": "cut",
    "id": "niagara_arrive",
    "forced": false,
-   "sec": 1.3
+   "sec": 1.2
   },
   {
    "key": "4-3",
    "type": "level",
    "id": "HUB-NF",
    "forced": false,
-   "sec": 2.4
+   "sec": 2.3
   },
   {
    "key": "results::4",
@@ -732,28 +732,28 @@
    "type": "cut",
    "id": "hottub",
    "forced": false,
-   "sec": 1.5
+   "sec": 1.2
   },
   {
    "key": "4-5",
    "type": "mini",
    "id": "hottub",
    "forced": false,
-   "sec": 24.2
+   "sec": 23.5
   },
   {
    "key": "4-6",
    "type": "cut",
    "id": "falls_in",
    "forced": false,
-   "sec": 1.8
+   "sec": 1.7
   },
   {
    "key": "4-7",
    "type": "level",
    "id": "NF-1",
    "forced": false,
-   "sec": 2.1
+   "sec": 2
   },
   {
    "key": "results::4",
@@ -766,35 +766,35 @@
    "type": "cut",
    "id": "zipline_wish",
    "forced": false,
-   "sec": 2
+   "sec": 1.9
   },
   {
    "key": "4-9",
    "type": "mini",
    "id": "zipline",
    "forced": false,
-   "sec": 23.5
+   "sec": 23.4
   },
   {
    "key": "4-10",
    "type": "cut",
    "id": "niagara_postcard",
    "forced": false,
-   "sec": 1.7
+   "sec": 1.5
   },
   {
    "key": "4-11",
    "type": "cut",
    "id": "deli_arrive",
    "forced": false,
-   "sec": 3.3
+   "sec": 3.2
   },
   {
    "key": "4-12",
    "type": "level",
    "id": "HUB-5",
    "forced": false,
-   "sec": 3
+   "sec": 2.9
   },
   {
    "key": "results::4",
@@ -807,7 +807,7 @@
    "type": "level",
    "id": "BD-1",
    "forced": false,
-   "sec": 2.1
+   "sec": 2
   },
   {
    "key": "results::4",
@@ -820,28 +820,28 @@
    "type": "mini",
    "id": "couch",
    "forced": false,
-   "sec": 55.3
+   "sec": 54.5
   },
   {
    "key": "4-15",
    "type": "cut",
    "id": "deli_home",
    "forced": false,
-   "sec": 6.2
+   "sec": 5.3
   },
   {
    "key": "4-16",
    "type": "cut",
    "id": "office",
    "forced": false,
-   "sec": 4.1
+   "sec": 3.9
   },
   {
    "key": "4-17",
    "type": "boss",
    "id": "david",
-   "forced": true,
-   "sec": 154.2
+   "forced": false,
+   "sec": 8.8
   },
   {
    "key": "results::4",
@@ -868,21 +868,21 @@
    "type": "mini",
    "id": "kayak",
    "forced": false,
-   "sec": 192
+   "sec": 43
   },
   {
    "key": "4-21",
    "type": "cut",
    "id": "bridge",
    "forced": false,
-   "sec": 2.2
+   "sec": 1.8
   },
   {
    "key": "4-22",
    "type": "mini",
    "id": "bridgejump",
    "forced": false,
-   "sec": 195.3
+   "sec": 36.4
   },
   {
    "key": "4-23",
@@ -896,14 +896,14 @@
    "type": "mini",
    "id": "fishing",
    "forced": false,
-   "sec": 77.1
+   "sec": 77.6
   },
   {
    "key": "4-25",
    "type": "cut",
    "id": "kayak_after",
    "forced": false,
-   "sec": 1.7
+   "sec": 1.9
   },
   {
    "key": "4-26",
@@ -917,14 +917,14 @@
    "type": "mini",
    "id": "spartaints",
    "forced": false,
-   "sec": 125.4
+   "sec": 126.6
   },
   {
    "key": "4-28",
    "type": "cut",
    "id": "spartaints_out",
    "forced": false,
-   "sec": 1.4
+   "sec": 1.5
   },
   {
    "key": "4-29",
@@ -938,14 +938,14 @@
    "type": "mini",
    "id": "dogs",
    "forced": false,
-   "sec": 50.9
+   "sec": 51.6
   },
   {
    "key": "4-31",
    "type": "level",
    "id": "BD-2",
    "forced": false,
-   "sec": 2
+   "sec": 2.1
   },
   {
    "key": "results::4",
@@ -958,35 +958,35 @@
    "type": "cut",
    "id": "luna_goodbye",
    "forced": false,
-   "sec": 2.5
+   "sec": 2.6
   },
   {
    "key": "4-33",
    "type": "cut",
    "id": "deli_night",
    "forced": false,
-   "sec": 3.4
+   "sec": 3.5
   },
   {
    "key": "5-0",
    "type": "mini",
    "id": "loading",
    "forced": false,
-   "sec": 25.4
+   "sec": 25.5
   },
   {
    "key": "5-1",
    "type": "cut",
    "id": "robbery",
    "forced": false,
-   "sec": 3
+   "sec": 3.1
   },
   {
    "key": "5-2",
    "type": "level",
    "id": "HUB-6",
    "forced": false,
-   "sec": 2.9
+   "sec": 3.1
   },
   {
    "key": "results::5",
@@ -999,14 +999,14 @@
    "type": "mini",
    "id": "rooftops",
    "forced": false,
-   "sec": 42.9
+   "sec": 38.8
   },
   {
    "key": "5-4",
    "type": "level",
    "id": "3-1",
    "forced": false,
-   "sec": 1.3
+   "sec": 6.1
   },
   {
    "key": "secret:s05:",
@@ -1026,7 +1026,7 @@
    "type": "level",
    "id": "3-1",
    "forced": false,
-   "sec": 1.1
+   "sec": 5.9
   },
   {
    "key": "results::5",
@@ -1052,7 +1052,7 @@
    "type": "level",
    "id": "3-3",
    "forced": false,
-   "sec": 1.3
+   "sec": 1.4
   },
   {
    "key": "secret:s06:",
@@ -1085,7 +1085,7 @@
    "type": "boss",
    "id": "kingpin",
    "forced": false,
-   "sec": 21.4
+   "sec": 21.9
   },
   {
    "key": "results::5",
@@ -1098,28 +1098,28 @@
    "type": "cut",
    "id": "ch3end",
    "forced": false,
-   "sec": 2.8
+   "sec": 3
   },
   {
    "key": "6-0",
    "type": "cut",
    "id": "thefall",
    "forced": false,
-   "sec": 3
+   "sec": 3.1
   },
   {
    "key": "6-1",
    "type": "mini",
    "id": "hold",
    "forced": false,
-   "sec": 26.5
+   "sec": 26.7
   },
   {
    "key": "6-2",
    "type": "level",
    "id": "4-1",
    "forced": false,
-   "sec": 8.9
+   "sec": 9.3
   },
   {
    "key": "results::6",
@@ -1139,7 +1139,7 @@
    "type": "secret",
    "id": "s07",
    "forced": false,
-   "sec": 1.4
+   "sec": 1.5
   },
   {
    "key": "results::",
@@ -1165,14 +1165,14 @@
    "type": "cut",
    "id": "rockbottom",
    "forced": false,
-   "sec": 3.4
+   "sec": 3.6
   },
   {
    "key": "6-5",
    "type": "level",
    "id": "HUB-7",
    "forced": false,
-   "sec": 2.6
+   "sec": 2.8
   },
   {
    "key": "results::6",
@@ -1185,14 +1185,14 @@
    "type": "mini",
    "id": "kitchen",
    "forced": false,
-   "sec": 75.9
+   "sec": 77
   },
   {
    "key": "6-7",
    "type": "level",
    "id": "4-3",
    "forced": false,
-   "sec": 2
+   "sec": 2.2
   },
   {
    "key": "results::6",
@@ -1218,21 +1218,21 @@
    "type": "cut",
    "id": "ch4end",
    "forced": false,
-   "sec": 3.9
+   "sec": 4
   },
   {
    "key": "7-0",
    "type": "cut",
    "id": "goodbye",
    "forced": false,
-   "sec": 4.1
+   "sec": 4.2
   },
   {
    "key": "7-1",
    "type": "level",
    "id": "HUB-8",
    "forced": false,
-   "sec": 2.9
+   "sec": 3
   },
   {
    "key": "results::7",
@@ -1245,7 +1245,7 @@
    "type": "level",
    "id": "5-1",
    "forced": false,
-   "sec": 1.3
+   "sec": 1.4
   },
   {
    "key": "secret:s08:",
@@ -1278,14 +1278,14 @@
    "type": "cut",
    "id": "phonecall",
    "forced": false,
-   "sec": 3.9
+   "sec": 4.1
   },
   {
    "key": "7-4",
    "type": "mini",
    "id": "duet",
    "forced": false,
-   "sec": 38.1
+   "sec": 39
   },
   {
    "key": "7-5",
@@ -1305,7 +1305,7 @@
    "type": "boss",
    "id": "storm",
    "forced": false,
-   "sec": 37.8
+   "sec": 38.5
   },
   {
    "key": "results::7",
@@ -1351,21 +1351,21 @@
    "type": "cut",
    "id": "reunion",
    "forced": false,
-   "sec": 3.7
+   "sec": 3.8
   },
   {
    "key": "8-0",
    "type": "cut",
    "id": "road_start",
    "forced": false,
-   "sec": 3.3
+   "sec": 3.4
   },
   {
    "key": "8-1",
    "type": "level",
    "id": "RD-1",
    "forced": false,
-   "sec": 2
+   "sec": 2.1
   },
   {
    "key": "results::8",
@@ -1385,7 +1385,7 @@
    "type": "level",
    "id": "HUB-9",
    "forced": false,
-   "sec": 2.9
+   "sec": 3
   },
   {
    "key": "results::8",
@@ -1398,21 +1398,21 @@
    "type": "mini",
    "id": "roadtrip",
    "forced": false,
-   "sec": 50.2
+   "sec": 46.8
   },
   {
    "key": "8-5",
    "type": "cut",
    "id": "road_montage",
    "forced": false,
-   "sec": 5.8
+   "sec": 6
   },
   {
    "key": "8-6",
    "type": "level",
    "id": "RD-3",
    "forced": false,
-   "sec": 2
+   "sec": 2.1
   },
   {
    "key": "results::8",
@@ -1505,7 +1505,7 @@
    "type": "mini",
    "id": "drive",
    "forced": false,
-   "sec": 75.4
+   "sec": 76.3
   },
   {
    "key": "9-5",
@@ -1538,7 +1538,7 @@
    "type": "boss",
    "id": "collapse",
    "forced": false,
-   "sec": 21
+   "sec": 21.7
   },
   {
    "key": "results::9",
@@ -1578,7 +1578,7 @@
    "type": "cut",
    "id": "ending",
    "forced": false,
-   "sec": 11.2
+   "sec": 11.1
   },
   {
    "key": "credits::",
@@ -1587,24 +1587,11 @@
    "sec": 0
   }
  ],
- "softlocks": [
-  {
-   "key": "3-10",
-   "type": "mini",
-   "id": "hammock",
-   "what": "stuck 430s in Hammock phase=done"
-  },
-  {
-   "key": "4-17",
-   "type": "boss",
-   "id": "david",
-   "what": "stuck 150s in LevelScene phase=undefined"
-  }
- ],
+ "softlocks": [],
  "lunaRevive": {
-  "state": "bubble",
-  "feather": false,
-  "form": "cat"
+  "state": "ok",
+  "feather": true,
+  "form": "angel"
  },
  "credits": true,
  "guestScene": "CreditsScene",
@@ -1693,47 +1680,51 @@
   "level:HUB-10"
  ],
  "dogsSeen": [
-  "BD-2:fredrick",
-  "HUB-6:fredrick",
-  "3-1:fredrick",
-  "secret-s05:fredrick",
-  "3-2:fredrick",
-  "3-3:fredrick",
-  "secret-s06:fredrick",
-  "kingpin:fredrick",
-  "4-1:fredrick",
-  "4-2:fredrick",
-  "secret-s07:fredrick",
-  "HUB-7:fredrick",
-  "4-3:fredrick",
-  "weight:fredrick",
-  "HUB-8:fredrick",
-  "5-1:fredrick",
-  "secret-s08:fredrick",
-  "5-2:fredrick",
-  "storm:fredrick",
-  "5-3:fredrick",
-  "secret-s09:fredrick",
-  "RD-1:fredrick",
-  "HUB-9:fredrick",
-  "RD-3:fredrick",
-  "RD-2:fredrick",
-  "6-1:fredrick",
-  "6-2:fredrick",
-  "secret-s10:fredrick",
-  "6-3:fredrick",
-  "6-4:fredrick",
-  "collapse:fredrick",
-  "HUB-10:fredrick"
+  "BD-2:fredrick+levi",
+  "HUB-6:fredrick+levi",
+  "3-1:fredrick+levi",
+  "secret-s05:fredrick+levi",
+  "3-2:fredrick+levi",
+  "3-3:fredrick+levi",
+  "secret-s06:fredrick+levi",
+  "kingpin:fredrick+levi",
+  "4-1:fredrick+levi",
+  "4-2:fredrick+levi",
+  "secret-s07:fredrick+levi",
+  "HUB-7:fredrick+levi",
+  "4-3:fredrick+levi",
+  "weight:fredrick+levi",
+  "HUB-8:fredrick+levi",
+  "5-1:fredrick+levi",
+  "secret-s08:fredrick+levi",
+  "5-2:fredrick+levi",
+  "storm:fredrick+levi",
+  "5-3:fredrick+levi",
+  "secret-s09:fredrick+levi",
+  "RD-1:fredrick+levi",
+  "HUB-9:fredrick+levi",
+  "RD-3:fredrick+levi",
+  "RD-2:fredrick+levi",
+  "6-1:fredrick+levi",
+  "6-2:fredrick+levi",
+  "secret-s10:fredrick+levi",
+  "6-3:fredrick+levi",
+  "6-4:fredrick+levi",
+  "collapse:fredrick+levi",
+  "HUB-10:fredrick+levi"
  ],
  "dogsUnlocked": true,
- "artifactsHost": 283,
- "artifactsGuest": 283,
+ "artifactsHost": 285,
+ "artifactsGuest": 285,
  "totalArtifacts": 285,
- "missing": [
-  "m005",
-  "m418"
- ],
+ "missing": [],
  "stepsDone": 156,
- "errors": []
+ "errors": [
+  "guest: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "host: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "guest: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "host: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "host: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "guest: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
 }

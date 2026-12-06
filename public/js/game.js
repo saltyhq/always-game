@@ -319,7 +319,7 @@ export class LevelScene {
   drawCap(g, p, cx, cy) {
     if (!(p.char === 'james' && this.capOK)) return;
     if (p.cap === 0) { if (p.wink > 0) { const x = Math.round(p.rx - cx) + p.face * 5, y = Math.round(p.ry - cy) - 21 - Math.round((0.7 - p.wink) * 6); g.fillStyle = '#ffffff'; g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1); g.globalAlpha = 0.6; g.fillRect(x - 1, y - 1, 3, 3); g.globalAlpha = 1; } return; }
-    const S = jamesCapSet(p.skin || 0, this.app.oldAt && this.app.oldAt(this.opts.ci) ? 2 : 0); const fr = S.idle[0][0];
+    const S = jamesCapSet(p.skin || 0, this.app.gray > 0 ? this.app.gray : 0); const fr = S.idle[0][0];
     const x = Math.round(p.cx - cx), y = Math.round(p.cy - cy);
     g.save(); g.translate(x, y); if (p.cap === 1) g.rotate(this.t * 18 * Math.sign(p.cvx || 1)); else if (p.cvy) g.rotate(this.t * 9);
     g.drawImage(fr, 3, 0, 14, 6, -7, -3, 14, 6); g.restore();
@@ -879,8 +879,8 @@ export class LevelScene {
   }
   drawPlayer(g, p, cx, cy) {
     let set = this.app.heroSprites[p.char]; if (!set) return;
-    const capMode = p.char === 'james' && this.capOK; const old = capMode && this.app.oldAt && this.app.oldAt(this.opts.ci);
-    if (capMode) set = p.cap ? (old ? this.app.heroSprites.james_old_nocap : this.app.heroSprites.james_nocap) : p.skin ? jamesCapSet(p.skin, old ? 2 : 0) : set;
+    const capMode = p.char === 'james' && this.capOK; const gl = this.app.gray > 0 ? this.app.gray : 0; // the moment's gray (app.setGray)
+    if (capMode) set = p.cap ? this.app.heroSprites.james_nocap : p.skin ? jamesCapSet(p.skin, gl) : set;
     const x = Math.round(p.rx - cx), y = Math.round(p.ry - cy);
     if (p.state === 'exit') return;
     if (p.state === 'bubble') {

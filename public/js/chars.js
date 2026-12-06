@@ -141,18 +141,51 @@ export function drawChrome(def, pose) {
   return outline(c);
 }
 
+
+// ---------- Gray hair (Jim t151u/t152u) ----------
+// Gray level 0..10 rises across the story (see grayAt in campaign.js): ch1 none, a slow creep through the early chapters,
+// big steps at the years-later skips, gentle salt-and-pepper at the cottage. Strands are hand-placed per level and only ever
+// land on pixels that are already hair, so they follow the cap, the ponytail swing and every pose. James shows it at the
+// sideburns, the hair below his cap and (from the Fall on) a little salt in his stubble; Sarah as a few silver strands
+// that gather into a soft streak in the lock framing her face.
+export const GRAY_MAX = 10;
+const GRAY_TONES = { james: ['#87796e', '#aea79f', '#d5d0c9'], sarah: ['#a6988d', '#cec7bf', '#e9e4dd'] };
+// [level, dx, dy, tone] relative to the head's top-left (hx, hy)
+const J_SIDE = [[1, 12, 4, 0], [2, -1, 5, 0], [2, 11, 4, 0], [3, 12, 3, 1], [3, 0, 5, 0], [4, -1, 4, 1], [4, 11, 3, 0], [5, 12, 4, 1], [5, 0, 4, 0], [5, 2, 2, 0],
+  [6, -1, 5, 1], [6, 12, 2, 0], [6, 0, 3, 0], [7, 11, 4, 1], [7, -1, 3, 1], [7, 1, 2, 0], [8, 12, 3, 2], [8, 0, 5, 1], [8, -1, 2, 0], [8, 11, 2, 0],
+  [9, -1, 5, 2], [9, 12, 4, 2], [9, 3, 2, 1], [9, 0, 2, 0], [10, -1, 4, 2], [10, 11, 3, 1], [10, 0, 4, 1], [10, 12, 2, 1]];
+const J_TOP = [[2, 11, 1, 0], [4, 0, 1, 0], [5, 10, 0, 0], [6, 11, 0, 1], [6, 1, 0, 0], [7, 9, -1, 0], [8, 10, 0, 1], [8, 0, 0, 0], [8, 6, -1, 0], [9, 11, 1, 1], [9, 7, -1, 0], [10, 10, -1, 0], [10, 5, -1, 1], [10, 1, 1, 1]];
+const S_HEAD = [[1, 12, 6, 0], [2, 12, 7, 0], [3, 12, 5, 0], [3, 12, 6, 1], [4, 6, -1, 0], [5, 12, 8, 0], [5, 11, 9, 0], [6, 12, 5, 1], [6, 12, 7, 1], [6, 5, -1, 0],
+  [7, 12, 4, 0], [7, -1, 4, 0], [8, 12, 6, 2], [8, 7, -1, 0], [8, 6, -1, 1], [9, -1, 3, 0], [9, -1, 5, 0], [9, 12, 8, 1], [9, 12, 3, 0],
+  [10, 12, 5, 2], [10, 12, 7, 2], [10, 11, 9, 1], [10, 4, -1, 0], [10, 5, -1, 2], [10, 6, -1, 2], [10, -1, 4, 1]];
+const S_TAIL = [[5, -2, 8, 0], [7, -2, 7, 0], [7, -2, 9, 0], [9, -2, 8, 1], [10, -3, 9, 0], [10, -1, 11, 0]]; // relative to (hx + sway, hy + lift)
+// stubble: a faint shadow on the jaw from the Fall (L4) on, salted as the years go
+const STUB_SALT = [[7, 3, 9], [9, 8, 9], [10, 6, 9]];
+const rgbOf = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function strands(g, def, list, L, ox, oy) {
+  if (!L) return; const tones = GRAY_TONES[def.style]; if (!tones) return;
+  const ok = [def.hair, def.hairL, ...tones].map(rgbOf), W = g.canvas.width, H = g.canvas.height, img = g.getImageData(0, 0, W, H).data; // one read per pass
+  for (const [lv, dx, dy, t] of list) { if (lv > L) continue; const X = ox + dx, Y = oy + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+    const o = (Y * W + X) * 4; if (!img[o + 3] || !ok.some(c => c[0] === img[o] && c[1] === img[o + 1] && c[2] === img[o + 2])) continue; px(g, tones[t], X, Y); }
+}
+function stubble(g, def, L, hx, hy, mouth) {
+  if (L < 4) return; const st = shade(def.skinD, -0.1 - (L >= 8 ? 0.03 : 0));
+  px(g, st, hx + 2, hy + 9, 8, 1); px(g, st, hx + 1, hy + 8, 1, 1); px(g, st, hx + 10, hy + 8, 1, 1);
+  if (mouth !== 'grin' && mouth !== 'open') { px(g, st, hx + 4, hy + 9, 1, 1); }
+  for (const [lv, dx, dy] of STUB_SALT) if (lv <= L) px(g, '#c4b0a2', hx + dx, hy + dy, 1, 1);
+}
 export function drawChibi(def, pose) {
   if (def.raven) return drawRaven(def, pose);
   if (def.chrome) return drawChrome(def, pose);
   const W = 18, H = 22; const [c, g] = mkCanvas(W, H);
-  const cx = 9, bob = pose.bob || 0, age = pose.age || 0;
+  const cx = 9, bob = pose.bob || 0, gray = Math.max(0, Math.min(GRAY_MAX, pose.gray || 0));
   const hy = 2 + bob; // head top
   // ponytail / back hair
   if (def.style === 'sarah') { // long flowing brown hair down her back; it swings when she runs and lifts when she jumps
     const sw = pose.tail || 0, fx = sw > 0 ? -1 : sw < 0 ? -1 : 0, fy = sw < 0 ? sw : 0;
     px(g, def.hair, cx - 8 + fx, hy + 2 + fy, 5, 9); px(g, def.hair, cx - 9 + fx * 2, hy + 6 + fy, 3, 6); px(g, def.hair, cx - 7 + fx, hy + 11 + fy, 3, 2 + (sw > 0 ? 0 : 1));
     px(g, def.hairL, cx - 7 + fx, hy + 4 + fy, 1, 6); px(g, def.hair, cx + 4, hy + 3, 3, 8); px(g, def.hairL, cx + 5, hy + 4, 1, 5);
-    if (age > 1) px(g, '#d8d2ca', cx - 6 + fx, hy + 4 + fy, 1, 5);
+    strands(g, def, S_TAIL, gray, cx - 6 + fx, hy + fy);
   }
   if (def.style === 'npc' && def.longHair) px(g, def.hair, cx - 6, hy + 4, 12, 6);
   // legs
@@ -189,8 +222,7 @@ export function drawChibi(def, pose) {
   if (def.style === 'james') {
     // brown hair peeking out under a newsboy flat cap
     px(g, def.hair, hx - 1, hy + 1, 2, 5); px(g, def.hair, hx + 11, hy + 1, 2, 4); px(g, def.hair, hx + 1, hy + 2, 3, 1); px(g, def.hairL, hx - 1, hy + 2, 1, 2);
-    if (age > 1) { px(g, '#b9b4ad', hx - 1, hy + 3, 1, 3); px(g, '#b9b4ad', hx + 12, hy + 2, 1, 2); }
-    if (def.nocap) { px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 14, 2); px(g, def.hairL, hx + 2, hy - 1, 6, 1); px(g, def.hair, hx + 3, hy - 2, 3, 1); px(g, def.hair, hx + 8, hy - 2, 2, 1); if (age > 1) px(g, '#b9b4ad', hx + 1, hy, 2, 1); } else {
+    if (def.nocap) { px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 14, 2); px(g, def.hairL, hx + 2, hy - 1, 6, 1); px(g, def.hair, hx + 3, hy - 2, 3, 1); px(g, def.hair, hx + 8, hy - 2, 2, 1); } strands(g, def, J_SIDE, gray, hx, hy); if (def.nocap) strands(g, def, J_TOP, gray, hx, hy); else {
     const cap = def.cap || '#6e5e50', capL = def.capL || '#8e7e6c', capD = def.capD || '#4a3e36';
     if (def.trucker) { // baseball / trucker cap: tall foam front, mesh back, long flat bill, top button
       const fr2 = def.capF || capL; px(g, cap, hx, hy - 3, 12, 5); px(g, cap, hx - 1, hy - 1, 13, 3); px(g, fr2, hx + 5, hy - 4, 7, 5); px(g, capD, hx - 1, hy + 1, 13, 1);
@@ -201,7 +233,7 @@ export function drawChibi(def, pose) {
   } else if (def.style === 'sarah') {
     px(g, def.hair, hx, hy - 1, 12, 3); px(g, def.hair, hx - 1, hy, 3, 7); px(g, def.hair, hx + 10, hy, 3, 5); px(g, def.hair, hx + 2, hy + 2, 4, 1);
     px(g, def.hairL, hx + 3, hy - 1, 5, 1); px(g, '#ffd75e', hx + 9, hy + 1, 2, 1); // clip
-    if (age > 1) { px(g, '#d8d2ca', hx + 2, hy - 1, 6, 1); }
+    strands(g, def, S_HEAD, gray, hx, hy);
     if (def.capOn) { const cap = '#6e5e50', capL = '#8e7e6c', capD = '#4a3e36'; px(g, cap, hx, hy - 3, 12, 4); px(g, cap, hx - 1, hy - 2, 14, 3); px(g, capL, hx + 1, hy - 3, 8, 1); px(g, capD, hx - 1, hy, 14, 1); px(g, capD, hx + 8, hy + 1, 6, 1); px(g, cap, hx + 9, hy, 5, 1); px(g, capD, hx + 5, hy - 3, 1, 3); }
   } else {
     if (def.hat) { px(g, def.hat, hx - 1, hy, 14, 2); px(g, def.hat, hx + 1, hy - 3, 10, 3); if (def.badge) px(g, '#ffd75e', hx + 5, hy - 2, 2, 2); }
@@ -226,6 +258,7 @@ export function drawChibi(def, pose) {
   else if (m === 'o') { px(g, '#8a2c3a', ex + 3, ey + 3, 1, 2); }
   else if (m === 'flat') { px(g, def.eye, ex + 2, ey + 4, 3, 1); }
   else if (m === 'grin') { px(g, '#ffffff', ex + 1, ey + 3, 5, 1); px(g, def.eye, ex + 1, ey + 4, 5, 1); }
+  if (def.style === 'james') stubble(g, def, gray, hx, hy, m);
   return outline(c);
 }
 
@@ -249,12 +282,19 @@ const POSES = {
   wave: [{ armR: 'up', eyes: 'happy', mouth: 'open' }, { armR: 'fwd', eyes: 'happy', mouth: 'open' }],
 };
 export const ANIM_NAMES = Object.keys(POSES);
-export function buildHero(def, age = 0) {
+export function buildHero(def, gray = 0) {
   const set = {};
   for (const k in POSES) {
-    set[k] = POSES[k].map(p => { const r = drawChibi(def, { ...p, age }); return [r, flipCanvas(r)]; });
+    set[k] = POSES[k].map(p => { const r = drawChibi(def, { ...p, gray }); return [r, flipCanvas(r)]; });
   }
   return set;
+}
+// James / Sarah sprite sets per gray level, built on first use. variant: '' | 'nocap' (James bare-headed) | 'cap' (Sarah in his cap)
+const GRAY_SETS = new Map();
+export function heroGray(who, L = 0, variant = '') {
+  L = Math.max(0, Math.min(GRAY_MAX, L | 0)); const k = who + ':' + L + ':' + variant; let S = GRAY_SETS.get(k);
+  if (!S) { const d = { ...HEROES[who] }; if (variant === 'nocap') d.nocap = true; if (variant === 'cap') d.capOn = true; S = buildHero(d, L); GRAY_SETS.set(k, S); }
+  return S;
 }
 export function flipCanvas(src) { const [c, g] = mkCanvas(src.width, src.height); g.translate(src.width, 0); g.scale(-1, 1); g.drawImage(src, 0, 0); return c; }
 
@@ -311,12 +351,12 @@ export function buildNPC(def) {
 export function portrait(def, mood = 'smile') {
   const eyes = mood === 'sad' ? 'blink' : mood === 'happy' ? 'happy' : mood === 'hurt' ? 'hurt' : mood === 'chill' ? 'sleepy' : mood === 'mad' ? 'determined' : 'open';
   const mouth = mood === 'sad' ? 'flat' : mood === 'happy' ? 'grin' : mood === 'shock' ? 'o' : mood === 'talk' ? 'open' : 'smile';
-  const ch = drawChibi(def, { eyes, mouth, age: def.age || 0 });
+  const ch = drawChibi(def, { eyes, mouth, gray: def.gray || 0 });
   const [c, g] = mkCanvas(28, 28);
   g.fillStyle = '#2a1e3a'; g.fillRect(0, 0, 28, 28); g.fillStyle = '#3b2c52'; g.fillRect(1, 1, 26, 26);
   g.fillStyle = '#4a3a66'; g.fillRect(1, 18, 26, 9);
   if (def.chrome) g.drawImage(ch, 4, 1, 16, 13, 0, 0, 40, 28);
-  else g.drawImage(ch, 0, 1, 20, 14, 0, 0, 40, 28);
+  else g.drawImage(ch, 3, 1, 14, 14, 0, 0, 28, 28); // centred on the face, so both temples (and the gray there) are in frame
   return c;
 }
 

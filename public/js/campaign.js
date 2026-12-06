@@ -4,27 +4,48 @@ import { CUT_KEEPS, MINI_KEEPS, LEVEL_KEEPS, HUBS, HUB_LINES, ALL_KEEPS } from '
 export const ACTS = ['ACT I: TOGETHER', 'ACT II: APART', 'ACT III: HOME'];
 
 export const CHAPTERS = [
-  { id: 1, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
+  { id: 1, gray: 0, act: 0, title: 'First Night', age: 'Age 27', music: 'ch1', color: '#ff9a7a',
     steps: [['cut', 'intro'], ['level', '1-1'], ['level', '1-2'], ['level', '1-3'], ['boss', 'pigeon'], ['cut', 'trail_walk'], ['cut', 'car_kiss'], ['cut', 'shooters'], ['mini', 'billiards'], ['cut', 'afterpool'], ['cut', 'lot_back'], ['cut', 'stars'], ['mini', 'stars'], ['cut', 'his_bag'], ['cut', 'frontstep'], ['cut', 'sleepover'], ['cut', 'ch1end'], ['cut', 'brewhaha'], ['mini', 'comedy'], ['cut', 'brewhaha_after']] },
-  { id: 2, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
+  { id: 2, gray: 0, act: 0, title: 'Cloud Nine', age: 'Age 28', music: 'ch2', color: '#c8a0ff',
     steps: [['cut', 'rooftop'], ['level', '2-1'], ['level', '2-2'], ['cut', 'luna_meet'], ['cut', 'garage'], ['mini', 'pingpong'], ['level', '2-3'], ['cut', 'pv_usual'], ['mini', 'tug'], ['boss', 'paranoia'], ['cut', 'ch2end']] },
-  { id: 3, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'nola', color: '#ffb05a',
+  { id: 3, gray: 1, act: 0, title: 'The Big Easy', age: 'Age 29', music: 'nola', color: '#ffb05a',
     steps: [['cut', 'nola_arrive'], ['level', 'NO-1'], ['cut', 'jewel_stall'], ['mini', 'jewel'], ['cut', 'trombone'], ['mini', 'secondline'], ['cut', 'saints_in'], ['cut', 'saints'], ['mini', 'kisscam'], ['cut', 'saints_leave'], ['level', 'NO-2'], ['cut', 'violin_spot'], ['mini', 'violin'], ['cut', 'bite'], ['cut', 'circus'], ['mini', 'busker'], ['cut', 'sc_board'], ['mini', 'streetcar'], ['cut', 'pont_arrive'], ['cut', 'pont_lobby'], ['cut', 'pont_roof'], ['cut', 'pont_room'], ['cut', 'sandwich'], ['mini', 'sandwich'], ['cut', 'sandwich_eat'], ['cut', 'nola_postcard']] },
-  { id: 4, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'vermont', color: '#c8603a',
+  { id: 4, gray: 1, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'vermont', color: '#c8603a',
     steps: [['cut', 'vt_arrive'], ['level', 'VT-1'], ['cut', 'vt_cabin'], ['mini', 'fire'], ['mini', 'vtstars'], ['cut', 'vt_night'], ['level', 'VT-2'], ['cut', 'vt_summit'], ['level', 'VT-3'], ['mini', 'hammock'], ['cut', 'vt_sunset'], ['cut', 'vt_postcard']] },
-  { id: 5, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'deli', color: '#9ae86a',
+  { id: 5, gray: 1, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'deli', color: '#9ae86a',
     steps: [['cut', 'niagara_border'], ['mini', 'passport'], ['cut', 'niagara_arrive'], ['cut', 'hottub'], ['mini', 'hottub'], ['cut', 'falls_in'], ['level', 'NF-1'], ['cut', 'zipline_wish'], ['mini', 'zipline'], ['cut', 'niagara_postcard'], ['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'luna_goodbye'], ['cut', 'deli_night']] },
-  { id: 6, act: 0, title: 'Night Watch', age: 'Age 32', music: 'nightwatch', color: '#7ab0ff',
+  { id: 6, gray: 2, act: 0, title: 'Night Watch', age: 'Age 32', music: 'nightwatch', color: '#7ab0ff',
     steps: [['mini', 'loading'], ['cut', 'robbery'], ['mini', 'rooftops'], ['level', '3-1'], ['level', '3-2'], ['level', '3-3'], ['boss', 'kingpin'], ['cut', 'ch3end']] },
-  { id: 7, act: 1, title: 'The Fall', age: 'Age 35', music: 'fall', color: '#c09070',
+  { id: 7, gray: 4, act: 1, title: 'The Fall', age: 'Age 35', music: 'fall', color: '#c09070',
     steps: [['cut', 'thefall'], ['mini', 'hold'], ['level', '4-1'], ['level', '4-2'], ['cut', 'rockbottom'], ['mini', 'kitchen'], ['level', '4-3'], ['boss', 'weight'], ['cut', 'ch4end']] },
-  { id: 8, act: 1, capSwap: true, title: 'Separate Ways', age: 'Age 41', music: 'ch5', color: '#90a8c8',
+  { id: 8, gray: 6, act: 1, capSwap: true, title: 'Separate Ways', age: 'Age 41', music: 'ch5', color: '#90a8c8',
     steps: [['cut', 'goodbye'], ['level', '5-1'], ['cut', 'phonecall'], ['mini', 'duet'], ['level', '5-2'], ['boss', 'storm'], ['level', '5-3'], ['cut', 'reunion']] },
-  { id: 9, act: 2, title: 'Life on the Road', age: 'Age 50', music: 'road', color: '#ffc06a', old: true,
+  { id: 9, gray: 8, act: 2, title: 'Life on the Road', age: 'Age 50', music: 'road', color: '#ffc06a', old: true,
     steps: [['cut', 'road_start'], ['level', 'RD-1'], ['cut', 'road_diner'], ['mini', 'roadtrip'], ['cut', 'road_montage'], ['level', 'RD-3'], ['level', 'RD-2'], ['cut', 'road_postcard']] },
-  { id: 10, act: 2, title: 'Overgrown', age: 'Age 58', music: 'overgrown', color: '#8ad070', old: true,
+  { id: 10, gray: 9, act: 2, title: 'Overgrown', age: 'Age 58', music: 'overgrown', color: '#8ad070', old: true,
     steps: [['cut', 'overgrown'], ['level', '6-1'], ['level', '6-2'], ['cut', 'campfire'], ['mini', 'drive'], ['level', '6-3'], ['level', '6-4'], ['boss', 'collapse'], ['cut', 'cottage'], ['mini', 'harvest'], ['cut', 'ending']] },
 ];
+
+// GRAY HAIR (Jim t151u/t152u): the gray level (0..10, see chars.js) for every story step. Each chapter has a base level;
+// the beats where the story jumps forward years step it up from that step on. Small creep between early chapters,
+// big steps at the time skips, gentle salt-and-pepper at the cottage. Replays and the album use the level of the moment.
+export const GRAY_BEATS = [
+  // [chapter index, step id, level from this step on, why]
+  [4, 'deli_arrive', 2, '"A couple of years later: moving day." (Brooklyn Deli)'],
+  [7, 'reunion', 8, '"One long season. Then another..." The years apart end: "You got old!" / "Is that a grey hair?!"'],
+  [9, 'cottage', 10, 'The cottage: thirty years after the first night'],
+];
+export const TIME_SKIPS = [ // chapter openers that jump years (their chapter base level steps up)
+  ['rooftop', 'Ch2 Cloud Nine', '"A year later."', 0], ['nola_arrive', 'Ch3 The Big Easy', '"A year of Thursdays later."', 1],
+  ['deli_arrive', 'Ch5 Brooklyn Deli', '"A couple of years later: moving day."', 2], ['thefall', 'Ch7 The Fall', '"Three years later."', 4],
+  ['goodbye', 'Ch8 Separate Ways', '"Six years later."', 6], ['reunion', 'Ch8 reunion', 'years apart, "You got old!"', 8],
+  ['overgrown', 'Ch10 Overgrown', '"Years on the road."', 9], ['cottage', 'Ch10 the cottage', '"Thirty years."', 10],
+];
+export function grayAt(ci, si = 0) {
+  const C = CHAPTERS[ci]; if (!C) return 0; let L = C.gray || 0;
+  for (const [bc, id, lv] of GRAY_BEATS) if (bc === ci) { const k = C.steps.findIndex(s => s[1] === id); if (k >= 0 && si >= k) L = Math.max(L, lv); }
+  return L;
+}
 
 // Enemy slots per level: [e, f, j, k]
 export const LEVELS = {

@@ -7,8 +7,8 @@ import { Perf, drawPerfHud } from './perf.js';
 import { mkCanvas, clamp } from './util.js';
 import { drawText, wrapText, textWidth } from './font.js';
 import { icon } from './icons.js';
-import { HEROES, NPCS, buildHero, buildNPC, buildEnemies, portrait, flipCanvas } from './chars.js';
-import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, artifactInfo } from './campaign.js';
+import { HEROES, NPCS, buildHero, buildNPC, buildEnemies, portrait, flipCanvas, heroGray } from './chars.js';
+import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, artifactInfo, grayAt } from './campaign.js';
 import { LevelScene } from './game.js';
 import { SCENES } from './story.js';
 import { CutScene } from './cutscene.js';
@@ -29,12 +29,9 @@ const app = window.app = {
   progress: DEFAULT_PROGRESS(), toasts: [], shakeT: 0, shakeX: 0, shakeY: 0, portraits: {}, isIOS: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   standalone: window.navigator.standalone || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches,
   init() {
-    this.heroSprites = { james: buildHero(HEROES.james), sarah: buildHero(HEROES.sarah), james_old: buildHero(HEROES.james, 2), sarah_old: buildHero(HEROES.sarah, 2),
-      james_nocap: buildHero({ ...HEROES.james, nocap: true }), sarah_cap: buildHero({ ...HEROES.sarah, capOn: true }), james_old_nocap: buildHero({ ...HEROES.james, nocap: true }, 2), sarah_old_cap: buildHero({ ...HEROES.sarah, capOn: true }, 2) };
-    this.oldDefs = { james: { ...HEROES.james, age: 2 }, sarah: { ...HEROES.sarah, age: 2 } };
+    this.heroSprites = {}; this.gray = -1; this.setGray(0);
     this.npcSprites = {}; for (const k in NPCS) this.npcSprites[k] = buildNPC(NPCS[k]);
     this.enemySprites = buildEnemies();
-    this.faces = {}; for (const k of ['james', 'sarah']) { const [c, g] = mkCanvas(12, 12); g.drawImage(this.heroSprites[k].idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this.faces[k] = c; }
     this.flipCache = new Map();
     try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (typeof st.voiceVol === 'number') Audio.setVoice(st.voiceVol); if (st.muted) Audio.muted = true; if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
     if (Perf.show || new URLSearchParams(location.search).get('perf') === '1') Perf.enableCounting(() => this.bg);
@@ -124,14 +121,25 @@ const app = window.app = {
   buildStep(d) {
     const C = CHAPTERS[d.ci]; const [type, id] = C.steps[d.si]; this.cur = { ci: d.ci, si: d.si };
     if (this.mode !== 'online' || Net.isHost) { this.progress.cur = { ci: d.ci, si: d.si }; this.save(); }
-    if (type === 'cut') { this.useOld(false, true); this.scene = new CutScene(this, id, { age: this.oldAt(d.ci) || id === 'reunion' ? 2 : 0 }); Audio.play(id === 'ending' ? 'ending' : (SCENES[id] && SCENES[id].music) || C.music); Audio.setEnv(SCENES[id] || {}, id); }
-    else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; if (cfg.song) Audio.playSong(cfg.song); else Audio.play(cfg.music || C.music); Audio.setEnv(cfg, id); this.useOld(this.oldAt(d.ci)); }
-    else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play(cfg.music || 'boss'); Audio.setPhase(0); Audio.setEnv(cfg, id); this.useOld(this.oldAt(d.ci)); }
-    else if (type === 'mini') { this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); if (this.scene.def && this.scene.def.quiet) Audio.stop(); else Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv((this.scene.def) || { music: id }, id); }
+    const gl = grayAt(d.ci, d.si);
+    if (type === 'cut') { this.setGray(gl, true); this.scene = new CutScene(this, id, { gray: gl }); Audio.play(id === 'ending' ? 'ending' : (SCENES[id] && SCENES[id].music) || C.music); Audio.setEnv(SCENES[id] || {}, id); }
+    else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; if (cfg.song) Audio.playSong(cfg.song); else Audio.play(cfg.music || C.music); Audio.setEnv(cfg, id); this.setGray(gl); }
+    else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play(cfg.music || 'boss'); Audio.setPhase(0); Audio.setEnv(cfg, id); this.setGray(gl); }
+    else if (type === 'mini') { this.setGray(gl); this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); if (this.scene.def && this.scene.def.quiet) Audio.stop(); else Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv((this.scene.def) || { music: id }, id); }
   },
-  oldAt(ci) { return !!(CHAPTERS[ci] && CHAPTERS[ci].old); },
+  grayAt(ci, si) { return grayAt(ci, si); },
   capAt(ci) { return !!(CHAPTERS[ci] && CHAPTERS[ci].capSwap); },
-  useOld(on, noCap) { /* grey in chapters marked old; in Separate Ways Sarah wears James's cap */ const a = this.heroSprites; if (!this._young) this._young = { james: a.james, sarah: a.sarah }; const cap = !noCap && this.cur && this.capAt(this.cur.ci); const o = on ? '_old' : ''; a.james = cap ? a['james' + o + '_nocap'] : on ? a.james_old : this._young.james; a.sarah = cap ? a['sarah' + o + '_cap'] : on ? a.sarah_old : this._young.sarah; },
+  // GRAY HAIR: point heroSprites.james / .sarah (and the cap-swap variants) at the sets for gray level L. Everything that draws
+  // the heroes (levels, minis, cutscenes, HUD faces, toasts) reads these, so the whole game shows the moment's gray.
+  // In Separate Ways Sarah wears James's cap (noCap: cutscenes handle the swap themselves).
+  setGray(L, noCap) {
+    const a = this.heroSprites, cap = !noCap && this.cur && this.capAt(this.cur.ci);
+    a.james_nocap = heroGray('james', L, 'nocap'); a.sarah_cap = heroGray('sarah', L, 'cap'); a.james_base = heroGray('james', L); a.sarah_base = heroGray('sarah', L);
+    a.james = cap ? a.james_nocap : a.james_base; a.sarah = cap ? a.sarah_cap : a.sarah_base;
+    if (L === this.gray && this.faces) return; this.gray = L;
+    this.faces = { james: this.faceAt('james', L), sarah: this.faceAt('sarah', L) };
+  },
+  faceAt(k, L) { const ck = k + L; this._faces = this._faces || {}; if (!this._faces[ck]) { const [c, g] = mkCanvas(12, 12); g.drawImage(heroGray(k, L).idle[0][0], 3, 0, 14, 14, 0, 0, 12, 12); this._faces[ck] = c; } return this._faces[ck]; },
   startStep(ci, si) { this.goto({ s: 'step', ci, si }); },
   restartStep() { if (this.desc) this.goto({ ...this.desc, spawn: undefined }); },
   nextStep() {
@@ -357,7 +365,7 @@ const app = window.app = {
     const w = Math.min(300, VW - s.l - s.r - 120), x = Math.round(VW / 2 - w / 2), h = 34, y = this.scene && this.scene.players ? s.t + 32 : this.desc && this.desc.s === 'map' ? s.t + 4 : VH - h - 6; // on the map the bottom row is buttons
     const k = Math.min(1, t.t * 6, (t.dur - t.t) * 6); g.globalAlpha = k;
     g.fillStyle = '#1a1220'; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = t.who === 'narr' ? '#2a1e3a' : '#fff6e0'; g.fillRect(x, y, w, h);
-    let tx = x + 5; if (t.who !== 'narr') { const def = HEROES[t.who] || NPCS[t.who]; const key = t.who + (t.mood || 'smile'); if (def) { const p = this.portraits[key] || (this.portraits[key] = portrait(def, t.mood || 'smile')); g.drawImage(p, x + 3, y + 3, 28, 28); tx = x + 35; drawText(g, def.name, tx, y + 3, '#8a4a2a'); } }
+    let tx = x + 5; if (t.who !== 'narr') { const def = HEROES[t.who] || NPCS[t.who]; const hero = !!HEROES[t.who], key = t.who + (t.mood || 'smile') + (hero ? 'g' + this.gray : ''); if (def) { const p = this.portraits[key] || (this.portraits[key] = portrait(hero ? { ...def, gray: this.gray } : def, t.mood || 'smile')); g.drawImage(p, x + 3, y + 3, 28, 28); tx = x + 35; drawText(g, def.name, tx, y + 3, '#8a4a2a'); } }
     const lines = wrapText(t.text, w - (tx - x) - 4); lines.slice(0, 3).forEach((ln, i) => drawText(g, ln, tx, y + (t.who === 'narr' ? 5 : 12) + i * 8, t.who === 'narr' ? '#fff1c8' : '#3a2a40'));
     g.globalAlpha = 1;
   },

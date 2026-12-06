@@ -1,5 +1,6 @@
 import { OLD_LADY } from './names.js';
 import { CAP_SKINS, HAIR_TIES, JEWELS, ownedCaps, ownedTies, ownedJewels } from './caps.js';
+import { heroGray, GRAY_MAX } from './chars.js';
 import { DOG_PICKS, DOG_PICK_NAMES, drawDog, drawLuna } from './companions.js';
 // Menu scenes: title, lobby, join keypad, world map (hub), journal, results, credits, pause.
 import { drawText, textWidth, wrapText, fitText } from './font.js';
@@ -8,7 +9,7 @@ import { Audio } from './audio.js';
 import { Input } from './input.js';
 import { Net } from './net.js';
 import { buildBackground, drawBackground, TILESETS, drawSolidTile } from './art.js';
-import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, ACTS, artifactInfo, ALL_ARTIFACT_IDS, CUT_KEEPS, MINI_KEEPS } from './campaign.js';
+import { CHAPTERS, LEVELS, BOSSES, SECRETS, CHALLENGES, ACTS, artifactInfo, ALL_ARTIFACT_IDS, CUT_KEEPS, MINI_KEEPS, grayAt } from './campaign.js';
 import { mkCanvas, clamp } from './util.js';
 import { drawQR } from './qr.js';
 import { Perf } from './perf.js';
@@ -121,7 +122,7 @@ export class TitleScene {
     const gy = VH - 30; if (!this.ground || this.groundVW !== VW) { const S = Math.ceil(VW / 16) * 16 + 16, n = S / 16; const [c, gg] = mkCanvas(S, 32); for (let x = 0; x < n; x++) for (let y = 0; y < 2; y++) drawSolidTile(gg, this.ts, x * 16, y * 16, x, y, { u: y === 0 }, y); this.ground = c; this.groundVW = VW; }
     { const S = this.ground.width, o = gpx % S; g.drawImage(this.ground, -o, gy); if (S - o < VW) g.drawImage(this.ground, S - o, gy); }
     // the two friends walking side by side
-    const m = a.heroSprites.james.run, j = a.heroSprites.sarah.run; const fi = Math.floor(this.t * 10) % 4;
+    const m = heroGray('james', 0).run, j = heroGray('sarah', 0).run; const fi = Math.floor(this.t * 10) % 4; // title: the first night
     const hx = Math.round(VW * 0.5);
     g.drawImage(m[fi][0], hx - 22, gy - m[fi][0].height + 1); g.drawImage(j[(fi + 2) % 4][0], hx + 2, gy - j[0][0].height + 1);
     if (Math.floor(this.t * 2) % 6 === 0) { g.drawImage(icon('heart', '#ff5a7a'), hx - 6, gy - 34 + Math.round(Math.sin(this.t * 4) * 2)); }
@@ -188,7 +189,7 @@ export class LobbyScene {
     const slots = [0, 1]; const cx = VW / 2;
     const charY = Math.min(Math.max(s.t + 12 + (showQr ? qrS : 30) + 6, s.t + 62), by - 14 - 64);
     slots.forEach(i => {
-      const x = cx + (i === 0 ? -70 : 30), y = charY; const ch = a.chars[i]; const set = a.heroSprites[ch]; const present = i === 0 ? true : Net.peer;
+      const x = cx + (i === 0 ? -70 : 30), y = charY; const ch = a.chars[i]; const set = heroGray(ch, 0); const present = i === 0 ? true : Net.peer;
       panel(g, x, y, 40, 50, '#2a1e3a'); const fr = set[present ? 'idle' : 'sad'][Math.floor(this.t * 3) % set[present ? 'idle' : 'sad'].length][0];
       g.globalAlpha = present ? 1 : 0.35; g.drawImage(fr, x + 20 - fr.width / 2, y + 40 - fr.height); g.globalAlpha = 1;
       const me = (host ? 0 : 1) === i;
@@ -324,7 +325,7 @@ export class MapScene {
       g.fillStyle = '#1a1220'; g.fillRect(x - 9, y - 9, 18, 18); g.fillStyle = un ? C.color : '#8a8090'; g.fillRect(x - 8, y - 8, 16, 16); g.fillStyle = '#ffffff'; g.globalAlpha = 0.3; g.fillRect(x - 8, y - 8, 16, 3); g.globalAlpha = 1;
       if (un) drawText(g, String(i + 1), x, y - 3, '#1a1220', { align: 'center' }); else g.drawImage(icon('lock', '#5a5060'), x - 7, y - 7);
       if (done) g.drawImage(icon('star', '#ffd75e'), x + 5, y + 4);
-      if (sel) { const b = Math.round(Math.sin(this.t * 5) * 1.5); g.drawImage(a.faces[a.chars[0]], x - 13, y - 27 + b); g.drawImage(a.faces[a.chars[1]], x + 1, y - 27 + b); }
+      if (sel) { const b = Math.round(Math.sin(this.t * 5) * 1.5), gl = grayAt(i, 0); g.drawImage(a.faceAt(a.chars[0], gl), x - 13, y - 27 + b); g.drawImage(a.faceAt(a.chars[1], gl), x + 1, y - 27 + b); } // each chapter's own gray
     }
     if (l.dogsH) { const pk = a.progress.dogPick ?? 3; this.btn.add('dogs', l.mx + 4, l.bot - 17, Math.min(92, l.mw - 50), 14, 'DOGS: ' + DOG_PICK_NAMES[pk], { small: true, icon: 'heart', color: pk ? '#ffb0c8' : undefined }); }
     // ---- detail card for the selected chapter ----
@@ -475,7 +476,7 @@ export class CreditsScene {
     const bandT = s.t + 6, bandB = VH - s.b - 36, cwid = VW - s.l - s.r - 12, ccx = s.l + (VW - s.l - s.r) / 2;
     lines.forEach((ln, i) => { const y = y0 + i * 12, big = ln === 'ALWAYS', yt = big ? y - 13 : y, yb = big ? y + 12 : y + 7; const k = Math.min(1, (yt - bandT) / 12, (bandB - yb) / 12); if (k <= 0) return; g.globalAlpha = k;
       if (big) drawLogo(g, ccx, y - 10, this.t, 3); else drawText(g, fitText(ln, cwid), ccx, y, ln === ln.toUpperCase() && ln.length > 2 ? '#ffd75e' : '#fff6e0', { align: 'center', outline: '#1a1220' }); g.globalAlpha = 1; });
-    const m = a.heroSprites.james_old || a.heroSprites.james, j = a.heroSprites.sarah_old || a.heroSprites.sarah; const fi = Math.floor(this.t * 2) % 2;
+    const m = heroGray('james', GRAY_MAX), j = heroGray('sarah', GRAY_MAX); const fi = Math.floor(this.t * 2) % 2; // credits: the cottage years
     g.fillStyle = '#3d8a3c'; g.fillRect(s.l, VH - 10, 60, 10); g.fillStyle = '#69bf48'; g.fillRect(s.l, VH - 11, 60, 2); g.drawImage(m.sit[0][0], s.l + 8, VH - 33); g.drawImage(j.sit[0][1], s.l + 28, VH - 33);
     this.btn.begin(); if (this.t > 1.5) this.btn.add('map', VW - s.r - 70, VH - s.b - 22, 64, 16, 'MAP', { small: true, icon: 'map' }); if (this.t > 1.5 && this.t < 8) drawText(g, 'hold to speed up', VW - s.r - 6, VH - s.b - 32, '#c8b8d0', { align: 'right' }); this.btn.draw(g, this.t);
   }
