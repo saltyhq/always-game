@@ -1,0 +1,41 @@
+{
+ "tag": "overnight",
+ "url": "http://127.0.0.1:8787/",
+ "at": "2026-12-06T08:52:34.892Z",
+ "records": [
+  {
+   "key": "0-0",
+   "type": "cut",
+   "id": "intro",
+   "forced": false,
+   "sec": 5.2
+  },
+  {
+   "key": "0-1",
+   "type": "level",
+   "id": "HUB-1",
+   "forced": false,
+   "sec": 7
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "0-0",
+   "ms": 10
+  },
+  {
+   "key": "0-1",
+   "ms": 1
+  }
+ ],
+ "rttS": [
+  {
+   "h": 3,
+   "g": 0
+  }
+ ],
+ "lastKey": "results::0",
+ "checkpoint": "chapter-change"
+}

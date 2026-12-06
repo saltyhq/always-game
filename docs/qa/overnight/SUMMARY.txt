@@ -49,3 +49,4 @@
 02:13 perf-coop rc=0 fails=0 136s | coop boss david (server)     {"host":{"fps":48.7,"p50":20,"p95":27,"max":62,"upd":0,"rend":0,"q":0,"rafFps":48.7},"guest
 02:34 perf-scenes rc=0 fails=0 1267s | SUMMARY {"stallRetries":0,"scenes":103,"medianFps":61.1,"worstP95":24,"slowScenes":0,"errors":[]}
 02:34 coop-direct rc=1 fails=0 24s | Node.js v24.22.1
+03:52 campaign rc=0 fails=0 4658s | ERRORS: none
