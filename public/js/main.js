@@ -112,7 +112,7 @@ const app = window.app = {
       case 'credits': this.scene = new CreditsScene(this); break;
       case 'spartshift': this.scene = new SpartScene(this); break;
       case 'xmini': this.scene = MiniGames.make(d.id, this); Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv(this.scene.def || { music: d.id }, d.id); break; // postcard extras (side games no longer on the main path)
-      case 'spart': this.scene = MiniGames.make('spartaints', this); Audio.play('kitchen'); Audio.setEnv({ music: 'kitchen' }, 'spartaints'); break;
+      case 'spart': this.scene = MiniGames.make('spartaints', this); Audio.play('spart'); Audio.setEnv({ music: 'spart' }, 'spartaints'); break;
       case 'step': this.buildStep(d); break;
       case 'secret': { const cfg = SECRETS[d.id]; this.progress.secrets[d.id] = true; this.scene = new LevelScene(this, { kind: 'secret', id: 'secret-' + d.id, cfg: { ...cfg, artifact: cfg.artifact }, sub: 'Secret co-op room' }); Input.padMode = true; mus('mini'); break; }
       case 'challenge': { const cfg = CHALLENGES[d.id]; this.scene = new LevelScene(this, { kind: 'challenge', id: 'chal-' + d.id, cfg, sub: 'Challenge' }); Input.padMode = true; mus(cfg.music); Audio.setEnv(cfg, d.id); break; }
@@ -128,12 +128,13 @@ const app = window.app = {
     else if (type === 'mini') { this.setGray(gl); this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); if (this.scene.def && this.scene.def.quiet) Audio.stop(); else Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv((this.scene.def) || { music: id }, id); }
   },
   grayAt(ci, si) { return grayAt(ci, si); },
-  capAt(ci) { return !!(CHAPTERS[ci] && CHAPTERS[ci].capSwap); },
+  // ch8: Sarah wears his cap from the goodbye until the reunion hands it back (years_later and Spartaints: his again)
+  capAt(ci, si) { const C = CHAPTERS[ci]; if (!C || !C.capSwap) return false; const back = C.steps.findIndex(s => s[1] === 'reunion'); return si == null || back < 0 || si < back; },
   // GRAY HAIR: point heroSprites.james / .sarah (and the cap-swap variants) at the sets for gray level L. Everything that draws
   // the heroes (levels, minis, cutscenes, HUD faces, toasts) reads these, so the whole game shows the moment's gray.
   // In Separate Ways Sarah wears James's cap (noCap: cutscenes handle the swap themselves).
   setGray(L, noCap) {
-    const a = this.heroSprites, cap = !noCap && this.cur && this.capAt(this.cur.ci);
+    const a = this.heroSprites, cap = !noCap && this.cur && this.capAt(this.cur.ci, this.cur.si);
     a.james_nocap = heroGray('james', L, 'nocap'); a.sarah_cap = heroGray('sarah', L, 'cap'); a.james_base = heroGray('james', L); a.sarah_base = heroGray('sarah', L);
     a.james = cap ? a.james_nocap : a.james_base; a.sarah = cap ? a.sarah_cap : a.sarah_base;
     if (L === this.gray && this.faces) return; this.gray = L;

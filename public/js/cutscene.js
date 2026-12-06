@@ -30,7 +30,7 @@ export class CutScene {
     this.actors = {};
     for (const k of ['james', 'sarah']) this.actors[k] = { x: (S.pos[k] ?? 8) * 16, face: k === 'james' ? 1 : -1, anim: 'idle', emote: null, et: 0, tx: null, dy: (S.dy && S.dy[k]) || 0 };
     for (const [k, v] of Object.entries(S.npc || {})) this.actors[k] = { x: v * 16, face: -1, anim: 'idle', npc: true, dy: (S.dy && S.dy[k]) || 0 };
-    this.titleT = S.title ? 2.2 : 0;
+    this.titleT = S.card ? (this.cardT = 1.6 + S.card.length * 1.1) : S.title ? 2.2 : 0; // card: a full-screen time card ("A COUPLE YEARS LATER" / "TODAY")
     this.buzz = S.buzz || 0; this.haze = S.haze || 0; this.siren = S.siren || 0; this.stink = S.stink || 0; this.snap = null; this.playing = S.play || null; this.flashT = 0; this.shoot = -1; this.choiceRects = [];
     this.drunk = S.drunk || 0; this.hands = !!S.hands; this.hics = []; this.hi5 = null; this.camT = -1; this.cam = false;
     this.ground = null; this.applyPanel();
@@ -92,6 +92,7 @@ export class CutScene {
   advance() {
     const p = this.panel; if (!p) return;
     if (this.pendingChoice) return;
+    if (this.S && this.S.card && this.titleT > 0.5) { this.titleT = 0.5; return; } // a tap fades the time card instead of skipping a line under it
     if (this.chars < p.text.length) { this.chars = p.text.length; return; }
     this.i++; Audio.sfx('select');
     if (this.i >= this.lines.length) { this.finished = true; return; }
@@ -531,6 +532,10 @@ export class CutScene {
     this.drawSongCard(g, VW, VH);
     // dialogue box
     const p = this.panel; const safe = this.app.safe;
+    if (this.titleT > 0 && S.card) { // time card: black screen, the lines fade in one after another, then the scene fades up
+      const el = this.cardT - this.titleT; g.globalAlpha = Math.min(1, this.titleT / 0.6); g.fillStyle = '#0c0812'; g.fillRect(0, 0, VW, VH);
+      S.card.forEach((ln, k) => { const a = Math.max(0, Math.min(1, (el - 0.3 - k * 1.0) / 0.5)) * Math.min(1, this.titleT / 0.6); if (a <= 0) return; g.globalAlpha = a; drawText(g, ln, VW / 2, Math.round(VH / 2 - 10 - (S.card.length - 1) * 11 + k * 22), k ? '#ffd75e' : '#fff6e0', { align: 'center', scale: 2, shadow: '#3a2a3a' }); });
+      g.globalAlpha = 1; return; }
     if (this.titleT > 0) { g.globalAlpha = Math.min(1, this.titleT); g.fillStyle = '#140c1c'; g.fillRect(0, VH / 2 - 18, VW, 34); drawText(g, S.title, VW / 2, VH / 2 - 8, '#ffd75e', { align: 'center', scale: 2, shadow: '#5a3a2a' }); g.globalAlpha = 1; return; }
     if (!p) return;
     const bx = safe.l + 6, bw = VW - safe.l - safe.r - 12, bh = 46, by = Math.max(4, safe.t + 4);

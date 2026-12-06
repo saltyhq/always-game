@@ -20,6 +20,7 @@ export const TRACKS = {
   deli: 'late-night-radio', muzak: 'local-forecast',
   falls: 'majestic-hills',
   kitchen: 'hot-swing',
+  spart: 'bushwick-tarantella', // Spartaints' own bed (Jim t156u): fast Brooklyn-Italian tarantella, used nowhere else
   river: 'whiskey-mississippi',
   nightwatch: 'covert-affair',
   fall: 'with-the-sea', lonely: 'virtutes-instrumenti',
@@ -50,7 +51,7 @@ export const REAL_SONGS = {
 
 // Loudness trims (linear gain) from an EBU R128 pass over every bed and song (tools: ffmpeg loudnorm), target -16 LUFS / -1 dBTP;
 // beds within ~3% of target are left at 1.0. So the menu theme, chapter beds, boss tracks and Jim's real songs all sit at one level. Filled by tools/loudness.py.
-export const TRACK_GAIN = {'almost-new': 1.109, 'backbay-lounge': 0.968, 'circus-of-freaks': 0.947, 'clash-defiant': 1.036, 'darkest-child': 0.947, 'easy-lemon': 0.957, 'enchanted-valley': 0.918, 'folk-round': 0.856, 'hitman': 0.953, 'hot-swing': 0.887, 'lobby-time': 1.034, 'long-stroll': 0.93, 'majestic-hills': 1.174, 'our-story-begins': 0.846, 'poppers-prosecco': 1.038, 'raven-song': 0.901, 'rynos-theme': 0.897, 'spy-glass': 1.033, 'string-impromptu': 0.97, 'thatched-villagers': 0.853, 'the-descent': 0.901, 'two-together': 0.883, 'violin-nostalgic-rap': 0.959, 'whiskey-mississippi': 0.926, 'hypotheticals': 0.562, 'over-my-head': 0.385, 'purple-pills': 0.45, 'simple-life': 2.402};
+export const TRACK_GAIN = {'bushwick-tarantella': 0.695, 'almost-new': 1.109, 'backbay-lounge': 0.968, 'circus-of-freaks': 0.947, 'clash-defiant': 1.036, 'darkest-child': 0.947, 'easy-lemon': 0.957, 'enchanted-valley': 0.918, 'folk-round': 0.856, 'hitman': 0.953, 'hot-swing': 0.887, 'lobby-time': 1.034, 'long-stroll': 0.93, 'majestic-hills': 1.174, 'our-story-begins': 0.846, 'poppers-prosecco': 1.038, 'raven-song': 0.901, 'rynos-theme': 0.897, 'spy-glass': 1.033, 'string-impromptu': 0.97, 'thatched-villagers': 0.853, 'the-descent': 0.901, 'two-together': 0.883, 'violin-nostalgic-rap': 0.959, 'whiskey-mississippi': 0.926, 'hypotheticals': 0.562, 'over-my-head': 0.385, 'purple-pills': 0.45, 'simple-life': 2.402};
 // cues that duck the music for a beat so they land
 const KEY_SFX = new Set(['pv', 'artifact', 'secret', 'bosshit', 'bossdie', 'clear']);
 // rhythmic cues that are meant to repeat fast (full-auto, typing blips, notes): no repeat attenuation
@@ -475,7 +476,8 @@ export const Audio = {
   setEnv(cfg = {}, id = '') {
     const s = ((cfg.bg || '') + ' ' + (cfg.ts || '') + ' ' + id + ' ' + (cfg.music || '')).toLowerCase();
     let bed = null;
-    if (cfg.falls || cfg.wet || /falls|niagara|zip/.test(s)) bed = 'falls';
+    if (/spart/.test(s)) bed = null; // Spartaints carries its own kitchen SFX + crowd cues (and 'spartaints' would match /saints/)
+    else if (cfg.falls || cfg.wet || /falls|niagara|zip/.test(s)) bed = 'falls';
     else if (/saints|stadium|crowd/.test(s)) bed = 'crowd';
     else if (cfg.steam || /hottub|cabin|fire|camp/.test(s)) bed = 'fire';
     else if (/kitchen|sizzle/.test(s)) bed = null;

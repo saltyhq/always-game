@@ -13,32 +13,32 @@ export const CHAPTERS = [
   { id: 4, gray: 1, act: 0, title: 'Cold Cabin', age: 'Age 30', music: 'vermont', color: '#c8603a',
     steps: [['cut', 'vt_arrive'], ['level', 'VT-1'], ['cut', 'vt_cabin'], ['mini', 'fire'], ['mini', 'vtstars'], ['cut', 'vt_night'], ['level', 'VT-2'], ['cut', 'vt_summit'], ['level', 'VT-3'], ['mini', 'hammock'], ['cut', 'vt_sunset'], ['cut', 'vt_postcard']] },
   { id: 5, gray: 1, act: 0, title: 'Brooklyn Deli', age: 'Age 31', music: 'deli', color: '#9ae86a',
-    steps: [['cut', 'niagara_border'], ['mini', 'passport'], ['cut', 'niagara_arrive'], ['cut', 'hottub'], ['mini', 'hottub'], ['cut', 'falls_in'], ['level', 'NF-1'], ['cut', 'zipline_wish'], ['mini', 'zipline'], ['cut', 'niagara_postcard'], ['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'luna_goodbye'], ['cut', 'deli_night']] },
+    steps: [['cut', 'niagara_border'], ['mini', 'passport'], ['cut', 'niagara_arrive'], ['cut', 'hottub'], ['mini', 'hottub'], ['cut', 'falls_in'], ['level', 'NF-1'], ['cut', 'zipline_wish'], ['mini', 'zipline'], ['cut', 'niagara_postcard'], ['cut', 'deli_arrive'], ['level', 'BD-1'], ['mini', 'couch'], ['cut', 'deli_home'], ['cut', 'office'], ['boss', 'david'], ['cut', 'quit'], ['cut', 'kayak_putin'], ['mini', 'kayak'], ['cut', 'bridge'], ['mini', 'bridgejump'], ['cut', 'fishing_spot'], ['mini', 'fishing'], ['cut', 'kayak_after'], ['cut', 'dogsit'], ['mini', 'dogs'], ['level', 'BD-2'], ['cut', 'luna_goodbye'], ['cut', 'deli_night']] },
   { id: 6, gray: 2, act: 0, title: 'Night Watch', age: 'Age 32', music: 'nightwatch', color: '#7ab0ff',
     steps: [['mini', 'loading'], ['cut', 'robbery'], ['mini', 'rooftops'], ['level', '3-1'], ['level', '3-2'], ['level', '3-3'], ['boss', 'kingpin'], ['cut', 'ch3end']] },
-  { id: 7, gray: 4, act: 1, title: 'The Fall', age: 'Age 35', music: 'fall', color: '#c09070',
+  { id: 7, gray: 3, act: 1, title: 'The Fall', age: 'Age 35', music: 'fall', color: '#c09070',
     steps: [['cut', 'thefall'], ['mini', 'hold'], ['level', '4-1'], ['level', '4-2'], ['cut', 'rockbottom'], ['mini', 'kitchen'], ['level', '4-3'], ['boss', 'weight'], ['cut', 'ch4end']] },
-  { id: 8, gray: 6, act: 1, capSwap: true, title: 'Separate Ways', age: 'Age 41', music: 'ch5', color: '#90a8c8',
-    steps: [['cut', 'goodbye'], ['level', '5-1'], ['cut', 'phonecall'], ['mini', 'duet'], ['level', '5-2'], ['boss', 'storm'], ['level', '5-3'], ['cut', 'reunion']] },
-  { id: 9, gray: 8, act: 2, title: 'Life on the Road', age: 'Age 50', music: 'road', color: '#ffc06a', old: true,
+  { id: 8, gray: 3, act: 1, capSwap: true, title: 'Separate Ways', age: 'Ages 35-37 (today)', music: 'ch5', color: '#90a8c8', // back home with their parents (James at his dad's, Sarah at her mom's); ends today, at Spartaints
+    steps: [['cut', 'goodbye'], ['level', '5-1'], ['cut', 'phonecall'], ['mini', 'duet'], ['level', '5-2'], ['boss', 'storm'], ['level', '5-3'], ['cut', 'reunion'], ['cut', 'years_later'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out']] },
+  { id: 9, gray: 7, act: 2, future: true, title: 'Life on the Road', age: 'Someday (50)', music: 'road', color: '#ffc06a', old: true,
     steps: [['cut', 'road_start'], ['level', 'RD-1'], ['cut', 'road_diner'], ['mini', 'roadtrip'], ['cut', 'road_montage'], ['level', 'RD-3'], ['level', 'RD-2'], ['cut', 'road_postcard']] },
-  { id: 10, gray: 9, act: 2, title: 'Overgrown', age: 'Age 58', music: 'overgrown', color: '#8ad070', old: true,
+  { id: 10, gray: 9, act: 2, future: true, title: 'Overgrown', age: 'Someday (58)', music: 'overgrown', color: '#8ad070', old: true,
     steps: [['cut', 'overgrown'], ['level', '6-1'], ['level', '6-2'], ['cut', 'campfire'], ['mini', 'drive'], ['level', '6-3'], ['level', '6-4'], ['boss', 'collapse'], ['cut', 'cottage'], ['mini', 'harvest'], ['cut', 'ending']] },
 ];
 
 // GRAY HAIR (Jim t151u/t152u): the gray level (0..10, see chars.js) for every story step. Each chapter has a base level;
-// the beats where the story jumps forward years step it up from that step on. Small creep between early chapters,
-// big steps at the time skips, gentle salt-and-pepper at the cottage. Replays and the album use the level of the moment.
+// the beats where the story jumps forward years step it up from that step on. Small creep up to today (Spartaints, ch8 end:
+// still modest), then the big jumps are the future chapters (Act III: Someday), gentle salt-and-pepper at the cottage. Replays and the album use the level of the moment.
 export const GRAY_BEATS = [
   // [chapter index, step id, level from this step on, why]
   [4, 'deli_arrive', 2, '"A couple of years later: moving day." (Brooklyn Deli)'],
-  [7, 'reunion', 8, '"One long season. Then another..." The years apart end: "You got old!" / "Is that a grey hair?!"'],
+  [7, 'years_later', 4, '"A COUPLE YEARS LATER": the years at their parents\' houses, then Spartaints, today'],
   [9, 'cottage', 10, 'The cottage: thirty years after the first night'],
 ];
 export const TIME_SKIPS = [ // chapter openers that jump years (their chapter base level steps up)
   ['rooftop', 'Ch2 Cloud Nine', '"A year later."', 0], ['nola_arrive', 'Ch3 The Big Easy', '"A year of Thursdays later."', 1],
-  ['deli_arrive', 'Ch5 Brooklyn Deli', '"A couple of years later: moving day."', 2], ['thefall', 'Ch7 The Fall', '"Three years later."', 4],
-  ['goodbye', 'Ch8 Separate Ways', '"Six years later."', 6], ['reunion', 'Ch8 reunion', 'years apart, "You got old!"', 8],
+  ['deli_arrive', 'Ch5 Brooklyn Deli', '"A couple of years later: moving day."', 2], ['thefall', 'Ch7 The Fall', '"Three years later."', 3],
+  ['years_later', 'Ch8 a couple years later (today)', '"A COUPLE YEARS LATER" / Spartaints: "TODAY"', 4], ['road_start', 'Ch9 Life on the Road', '"SOMEDAY..." (Act III, the future)', 7],
   ['overgrown', 'Ch10 Overgrown', '"Years on the road."', 9], ['cottage', 'Ch10 the cottage', '"Thirty years."', 10],
 ];
 export function grayAt(ci, si = 0) {
@@ -143,7 +143,7 @@ export const ARTIFACTS = {
   a24: ['Case File #27', 'folder', '#e8c87a', '#7a5a2a', 'Subject: two civilians who keep "helping". Status: deputize them already.'],
   a25: ['Ship in a Bottle', 'bottle', '#a8d8f0', '#8a5a3a', 'Found in container 7, the only thing Big Sal never sold.'],
   a26: ['Heart Crystal', 'gem', '#ff7ab0', '#ffd0e8', 'Glows brighter when two people stand near it. Science cannot explain it. Sarah can.'],
-  a27: ['Lost Glove', 'glove', '#e85a4a', '#ffffff', 'Left on Platform 9. Its twin is in James\'s coat pocket, 2,000 miles away.'],
+  a27: ['Lost Glove', 'glove', '#e85a4a', '#ffffff', 'Left on Platform 9. Its twin is in James\'s coat pocket, back at his dad\'s.'],
   a28: ['Carved Initials', 'wood', '#c08a5a', '#6a3a2a', 'J + S, FRIENDS 4 EVER, carved into the old bench. Spelling: questionable. Meaning: clear.'],
   a29: ['Jukebox Coin', 'coin', '#ffd75e', '#b8862a', 'Plays one song. It is always the right one.'],
   a30: ['Golden Cue Tip', 'tip', '#ffd75e', '#3a7ad0', 'Awarded for shots nobody should have made. James calls it skill.'],
@@ -181,7 +181,7 @@ export const KEY_ARTIFACTS = {
   k4: ['The Lucky Lighter', 'lighter', '#5ad0a0', '#ffd75e', 'Key story artifact. From the rooftop nights. It never lights on the first try, which became the point.'],
   k5: ['Sgt. Ruiz\'s Spare Badge', 'badge', '#ffd75e', '#2f4a7a', 'Key story artifact. "Honorary. Do NOT show this to anyone." They showed everyone.'],
   k6: ['The Lantern', 'lantern', '#ffcf6a', '#5a3a2a', 'Key story artifact. What got them through rock bottom. They still light it on bad nights.'],
-  k7: ['The Train Ticket Stub', 'ticket', '#ffe8c8', '#c2453b', 'Key story artifact. One way. They taped it to the fridge after the reunion, as a joke. Mostly.'],
+  k7: ['The Train Ticket Stub', 'ticket', '#ffe8c8', '#c2453b', 'Key story artifact. One way. Sarah keeps it in her wallet, behind her license. As a joke. Mostly.'],
   k8: ['The Seed Packet', 'seed', '#8ad070', '#c08a5a', 'Key story artifact. Planted in the valley. Became a whole garden. Became a home.'],
   k9: ['The Old-Camera Tintype', 'tintype', '#c8a878', '#5a3a22', 'Key story artifact. A sepia portrait from a very old camera by the Mississippi. Sarah is laughing. James is trying very hard to hold still.'],
   k11: ['The Brooklyn Deli Key', 'delikey', '#c8a040', '#9ae86a', 'Key story artifact. Apartment 3, third floor, above a store that is neither in Brooklyn nor a deli. Their first home together: small, loud, onion-scented, and theirs.'],
@@ -189,7 +189,7 @@ export const KEY_ARTIFACTS = {
   k14: ['Fredrick & Levi\'s Leashes', 'leash', '#d83a3a', '#3a8ae8', 'Key story artifact. One red leash (Fredrick, digs), one blue leash (Levi, barks). Sarah\'s first day of dog sitting. They chose her, really.'],
   k15: ['The Unspoken Wish', 'wish', '#fff6c0', '#8ac8ff', 'Key story artifact. A shooting star over a parking lot. Two people on one blanket wished at the exact same moment. Neither has ever said what for.'],
   k16: ['Lupe\'s Recipe Card', 'recipe', '#fff6e0', '#e8402a', 'Key story artifact. "Tomatoes from your own garden. Mashed potatoes, extra butter. Serve to the people you love. Don\'t argue." In Lupe\'s handwriting, splattered from thirty years of use.'],
-  k17: ['Luna\'s Little Whisker', 'feather', '#f4efe6', '#1a1622', 'Key story artifact. One white whisker from a small black cat. Sewn into a flat cap, carried west, carried home. Sometimes the cap feels warm when nobody is wearing it.'],
+  k17: ['Luna\'s Little Whisker', 'feather', '#f4efe6', '#1a1622', 'Key story artifact. One white whisker from a small black cat. Sewn into a flat cap, carried to her mom\'s, carried back. Sometimes the cap feels warm when nobody is wearing it.'],
   k13: ['The Resignation Letter', 'paper', '#fff6e0', '#c2453b', 'Key story artifact. Four words long: "I quit, David. -S". Written on the back of a TEAMWORK poster. Framed in the Brooklyn Deli apartment, right next to the tintype.'],
   k10: ['The Two-Person Blanket', 'quilt', '#c84a5a', '#ffd75e', 'Key story artifact. One blanket, one freezing Vermont cabin, one friend burrito. Science.'],
 };

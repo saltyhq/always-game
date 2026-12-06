@@ -328,5 +328,15 @@
     "file": "music/raven-song.m4a",
     "duration": 168.0,
     "bytes": 2064582
+  },
+  {
+    "slug": "bushwick-tarantella",
+    "title": "Bushwick Tarantella",
+    "author": "Kevin MacLeod",
+    "source": "https://incompetech.com",
+    "license": "CC BY 4.0",
+    "file": "music/bushwick-tarantella.m4a",
+    "duration": 203.64,
+    "bytes": 2480086
   }
 ]

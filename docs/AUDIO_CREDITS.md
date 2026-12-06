@@ -37,6 +37,7 @@ All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC 
 - "Local Forecast - Elevator" — https://incompetech.com
 - "Majestic Hills" — https://incompetech.com
 - "Hot Swing" — https://incompetech.com
+- "Bushwick Tarantella" — https://incompetech.com (Spartaints kitchen, CC BY 4.0)
 - "Whiskey on the Mississippi" — https://incompetech.com
 - "Covert Affair" — https://incompetech.com
 - "Spy Glass" — https://incompetech.com
