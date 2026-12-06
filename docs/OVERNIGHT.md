@@ -24,6 +24,12 @@ Runner: tests/overnight.sh (every suite in sequence, logs in docs/qa/overnight/<
 - music-exclusive: full walk, title -> all 157 campaign steps -> credits, plus rapid switches and pause/resume: never two songs at once. ALL PASS.
 - perf-coop (WebKit, DPR 3, both phones on one box): solo 60 fps everywhere (p95 17 ms); co-op 49-58 fps, p95 22-27 ms (37+ fps), above the p95 >= 30 fps bar. Lowest: host in the David boss, 48.7 fps avg. Results docs/qa/perf-overnight.json.
 
+## 02:50 EST update
+- perf-scenes (WebKit 956x440 DPR 3): 103 scenes, median 61.1 fps, worst p95 24 ms, 0 slow scenes, 0 errors. Results docs/qa/perf-overnight-956*.
+- coop-direct: failed in the runner only because the long-lived local test server on :8787 was started Dec 5 06:10 (before today's server changes). On a fresh server with the current code (:8795): ALL PASS (Direct on both phones 5-8 ms, still Direct in a level, forced drop falls back to the server with no reset, pickups still sync).
+- PREVIEW REDEPLOYED: big-build ec6bdef merged into preview (caa44cf), Render deploy dep-dcagvprrjlhs739vjmlg live at 2:34 AM EST. https://always-game-preview.onrender.com verified: gate shows, wrong password rejected, songs 401 without the cookie, right password loads the game, all 4 songs fetch AND decode/play in the page (Hypotheticals 245 s, Simple Life 136 s, Over My Head 236 s, Purple Pills 307 s), all chapters unlocked, two clients join a room and the guest follows into a step, no page errors.
+- Running: two-phone campaign (runner, :8787), solo campaign (campaign.mjs --solo, :8795), then coop-campaign.
+
 ## Left
 - ui-overlap (running), pacing-estimate, story-order, music-exclusive, perf-coop, perf-scenes, coop-direct, campaign (two phones, full), coop-campaign (latency).
 - Then: commit the shots, redeploy the preview, verify, report.
