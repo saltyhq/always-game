@@ -14,7 +14,7 @@ export const TRACKS = {
   ch8: 'virtutes-instrumenti',
   ch9: 'long-stroll',
   nola: 'darxieland', nola_club: 'backbay-lounge', nola_stadium: 'night-on-the-docks',
-  nola_violin: 'hyper-violin-beats', nola_circus: 'circus-of-freaks', raven: 'raven-song',
+  nola_violin: 'violin-nostalgic-rap', // Jim t149u: Chrome plays the menu song; it plays ONLY on the menus and at the Dome nola_circus: 'circus-of-freaks', raven: 'raven-song',
   vermont: 'folk-round', woods: 'thatched-villagers',
   sunset: 'wholesome',
   deli: 'late-night-radio', muzak: 'local-forecast',
@@ -297,8 +297,9 @@ export const Audio = {
       if (REAL_SONGS[this.songKey] && !REAL_SONGS[this.songKey].keep) { this.afterSong = null; this.stopSong(true, 2.5); }
       else { this.afterSong = name; return; }
     }
-    const key = TRACKS[name] ? name : (TRACKS[name] === undefined && SONGS[name] ? name : 'title');
-    const slug = TRACKS[key] || TRACKS.title;
+    const key = TRACKS[name] ? name : (TRACKS[name] === undefined && SONGS[name] ? name : null);
+    if (!key) { console.warn('[audio] unknown music cue', name); return; } // never fall back to the menu song (it belongs to the menus and Chrome only)
+    const slug = TRACKS[key];
     if (this.cur === key && this.musSrc) return;
     // a real song still decoding loses to a newer cue: it must never start on top of this bed later
     if (this.songKey && !this.songSrc) { this.songKey = null; this.songState = 'cancelled'; this.songFallback = null; }
@@ -316,7 +317,7 @@ export const Audio = {
 
   // One-shot song (no looping) whose position the game can read, for the sing-along. Returns a promise that resolves once it is playing.
   playOnce(name) {
-    const key = TRACKS[name] ? name : 'title', slug = TRACKS[key];
+    const key = TRACKS[name] ? name : null; if (!key) { console.warn('[audio] unknown music cue', name); return Promise.resolve(false); } const slug = TRACKS[key];
     if (this.songKey) this.stopSong(true, 0.8);
     this.cur = key; this.onceKey = key; this.onceT0 = null; this.duck(false);
     if (!this.ctx) return Promise.resolve(false);

@@ -328,15 +328,5 @@
     "file": "music/raven-song.m4a",
     "duration": 168.0,
     "bytes": 2064582
-  },
-  {
-    "slug": "hyper-violin-beats",
-    "title": "Hyper Violin Beats",
-    "author": "John Bartmann",
-    "source": "https://freemusicarchive.org/music/John_Bartmann/audio-drama-soundtracks-album-four/hyper-violin-beats-1/",
-    "license": "CC0 1.0",
-    "file": "music/hyper-violin-beats.m4a",
-    "duration": 120.0,
-    "bytes": 1496542
   }
 ]

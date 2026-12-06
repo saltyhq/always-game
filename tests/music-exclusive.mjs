@@ -29,12 +29,16 @@ for (const [ci, si, type, id] of steps) {
   if (only != null && String(ci) !== only) continue;
   await p.evaluate(([ci, si]) => { app.paused = null; app.startStep(ci, si); }, [ci, si]);
   const last = await settleCheck(`ch${ci + 1} ${type} ${id}`, type === 'level' || type === 'boss' ? 2600 : 2200);
+  // Jim t149u: the menu song plays on the menus and at Chrome's spot (violin_spot cutscene + CHROME mini), nowhere else
+  if (id === 'violin_spot' || id === 'violin') { if (id === 'violin') { await p.evaluate(() => { const s = app.scene; s.rdy = [true, true]; s.phase = 'count'; s.cd = 0; }); await p.waitForTimeout(2500); last.splice(0, last.length, ...(await live())); }
+    ok(`ch${ci + 1} ${type} ${id}: Chrome plays the menu song`, last.length === 1 && last[0] === 'violin-nostalgic-rap', JSON.stringify(last)); }
+  else ok(`ch${ci + 1} ${type} ${id}: not the menu song`, !last.includes('violin-nostalgic-rap'), JSON.stringify(last));
   if (first) { ok('menu theme stops when the game starts', !last.includes('violin-nostalgic-rap'), JSON.stringify(last)); first = false; }
   n++;
 }
 // credits and back to the title
-await p.evaluate(() => app.goto({ s: 'credits' })); await settleCheck('credits');
-await p.evaluate(() => { AU.holdSong(false); app.goto({ s: 'title' }); }); await settleCheck('back to title');
+await p.evaluate(() => app.goto({ s: 'credits' })); { const c = await settleCheck('credits'); ok('credits: not the menu song', !c.includes('violin-nostalgic-rap'), JSON.stringify(c)); }
+await p.evaluate(() => { AU.holdSong(false); app.goto({ s: 'title' }); }); { const t = await settleCheck('back to title'); ok('menu song back on the title', t.length === 1 && t[0] === 'violin-nostalgic-rap', JSON.stringify(t)); }
 // rapid back-and-forth: five scene changes 120 ms apart, ten times, across songs and beds
 const pick = steps.filter(s => ['level', 'cut', 'boss', 'mini'].includes(s[2]));
 const songSteps = steps.filter(s => ['2-1', '2-2', '4-1', 'road_montage', 'ending'].includes(s[3]));
