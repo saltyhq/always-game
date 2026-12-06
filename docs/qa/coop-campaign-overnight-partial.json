@@ -1,7 +1,7 @@
 {
  "tag": "overnight",
  "url": "http://127.0.0.1:8787/",
- "at": "2026-12-06T10:09:07.386Z",
+ "at": "2026-12-06T10:27:20.078Z",
  "records": [
   {
    "key": "0-0",
@@ -890,6 +890,132 @@
    "id": "HUB-6",
    "forced": false,
    "sec": 6.8
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-3",
+   "type": "mini",
+   "id": "rooftops",
+   "forced": true,
+   "sec": 431.4
+  },
+  {
+   "key": "5-4",
+   "type": "level",
+   "id": "3-1",
+   "forced": false,
+   "sec": 13.9
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "5-5",
+   "type": "level",
+   "id": "3-2",
+   "forced": false,
+   "sec": 6
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "5-6",
+   "type": "level",
+   "id": "3-3",
+   "forced": false,
+   "sec": 9.2
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "5-7",
+   "type": "boss",
+   "id": "kingpin",
+   "forced": false,
+   "sec": 68.2
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-8",
+   "type": "cut",
+   "id": "ch3end",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "6-0",
+   "type": "cut",
+   "id": "thefall",
+   "forced": false,
+   "sec": 3.1
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "forced": false,
+   "sec": 202.6
+  },
+  {
+   "key": "6-2",
+   "type": "level",
+   "id": "4-1",
+   "forced": false,
+   "sec": 51.8
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": true,
+   "sec": 272.1
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "6-4",
+   "type": "cut",
+   "id": "rockbottom",
+   "forced": false,
+   "sec": 4
+  },
+  {
+   "key": "6-5",
+   "type": "level",
+   "id": "HUB-7",
+   "forced": false,
+   "sec": 6.6
   }
  ],
  "softlocks": [
@@ -2604,6 +2730,41 @@
     "gdesc": "{\"s\":\"step\",\"ci\":4,\"si\":22}",
     "gsc": "BridgeJump"
    }
+  },
+  {
+   "key": "5-3",
+   "type": "mini",
+   "id": "rooftops",
+   "what": "stuck 430s in Rooftops phase=done",
+   "diag": {
+    "pt": 21.3833333333334,
+    "gpt": 21.53400000000006,
+    "gph": "play",
+    "gdesc": "{\"s\":\"step\",\"ci\":5,\"si\":3}",
+    "gsc": "Rooftops"
+   }
+  },
+  {
+   "key": "5-4",
+   "what": "secret door s05 did not open"
+  },
+  {
+   "key": "5-6",
+   "what": "secret door s06 did not open"
+  },
+  {
+   "key": "6-3",
+   "what": "secret door s07 did not open"
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "what": "stuck 271s in LevelScene phase=undefined",
+   "diag": {
+    "gdesc": "{\"s\":\"step\",\"ci\":6,\"si\":3}",
+    "gsc": "LevelScene"
+   }
   }
  ],
  "desyncs": [
@@ -3131,6 +3292,82 @@
   },
   {
    "key": "5-2",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 0
+  },
+  {
+   "key": "5-3",
+   "ms": 1
+  },
+  {
+   "key": "5-4",
+   "ms": 10
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "5-5",
+   "ms": 3
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "5-6",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "5-7",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 6
+  },
+  {
+   "key": "5-8",
+   "ms": 2
+  },
+  {
+   "key": "6-0",
+   "ms": 1
+  },
+  {
+   "key": "6-1",
+   "ms": 1
+  },
+  {
+   "key": "6-2",
+   "ms": 3
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-3",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 382
+  },
+  {
+   "key": "6-4",
+   "ms": 10
+  },
+  {
+   "key": "6-5",
    "ms": 1
   }
  ],
@@ -4438,8 +4675,196 @@
   {
    "h": 1,
    "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 2,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 2
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
   }
  ],
- "lastKey": "results::5",
+ "lastKey": "results::6",
  "checkpoint": "chapter-change"
 }
