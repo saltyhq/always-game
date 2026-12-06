@@ -52,3 +52,6 @@
 03:52 campaign rc=0 fails=0 4658s | ERRORS: none
 04:10 campaign-solo rc=0 | REACHED CREDITS 227 screens; 280/287 (m057 real orphan FIXED 792c46f; rest = forced streetcar + split-unlocked secret rooms); 3 runner softlocks (not reproduced)
 04:10 campaign (two-phone) | REACHED CREDITS 227 screens, guest on credits, 6/6 challenges, 281/287 (same explanation), 5 runner softlocks (not reproduced), ERRORS none
+06:07 coop-campaign rc=0 fails=0 8106s | ERRORS: none
+DONE 06:07
+06:10 coop-campaign (two phones) | REACHED CREDITS 203 screens, guest on credits, ERRORS none; softlocks/desyncs/0 challenges caused by the harness pump (app.frame(Date.now()) froze the loop) - harness fixed, ch7 latency rerun 0 softlocks

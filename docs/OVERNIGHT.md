@@ -46,6 +46,14 @@ Runner: tests/overnight.sh (every suite in sequence, logs in docs/qa/overnight/<
 - COOP-CAMPAIGN (latency) still running from overnight.sh (04:36: screen 79/227, ch4 fire; 1 runner softlock, busker in play at a crawling clock while repro tests loaded the box). Log docs/qa/overnight/coop-campaign.log; ETA ~06:15.
 - Preview redeployed with the m057 fix (preview 54588d0, deploy dep-dcaicegu01pc73d9d1jg, live 4:09 AM EST); verify.mjs 24/24 ok incl. all 4 songs decode + play.
 
+## 06:10 EST: co-op campaign (latency) result
+- tests/coop-campaign.mjs (two phones, :8787, finished 06:07, rc=0, 135 min): REACHED THE CREDITS after 203 screens with the guest on the credits too; ERRORS: none (no page errors on either phone). Follow (guest joins the host's new step): p50 1 ms, p95 8 ms. Note: :8787 has no injected latency (RTT p50 1 ms); the latency repro below used a fresh :8796 server with NET_SIM=100,30,0.02,200.
+- Its "softlocks" (busker, bridgejump, rooftops, Only Up, level 4-2 ...; 428 entries incl. stale-API loop errors), 0/6 challenges, 261/287 album items and 2 "desyncs" (guest result null after a forced finish) are a HARNESS BUG, not a game bug:
+  - Reproduced on :8796 with the latency settings (Only Up froze at pt 48.9) and instrumented: performance.now() - app.lastFrameAt was -1.8e12. The harness's pump() called app.frame(Date.now()); an epoch timestamp became lastFrameAt, so every real rAF frame after that was rejected as "too soon" and the host's game loop froze (only the wall-clock checks kept phases crawling forward). Real phones never call frame() with Date.now(); the game only passes rAF/performance.now() times.
+  - FIXED in the harness (pump uses performance.now()). Re-run of ch7 (The Fall: Only Up, 4-1, 4-2, kitchen, 4-3, the Weight boss, HUB-8) on the latency server: 0 softlocks, secret room s07 now opens, ERRORS none (docs/qa/overnight/coop-verify-fix.log).
+  - Still stale in the harness (test-only): ping pong calls s.mySide() and the hammock calls s.mark(), which no longer exist. A clean full latency rerun needs those updated; not done.
+- No game code changed for this, so no preview redeploy.
+
 ## Left
 - Read the three campaign logs when they finish (SUMMARY.txt gets a DONE line).
 - Jim: approve merge to main + east deploy; decide on the proposed mini fixes (docs/qa/mini-scores.md).

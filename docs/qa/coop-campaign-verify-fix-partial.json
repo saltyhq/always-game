@@ -1,0 +1,375 @@
+{
+ "tag": "verify-fix",
+ "url": "http://127.0.0.1:8796/",
+ "at": "2026-12-06T11:03:44.978Z",
+ "records": [
+  {
+   "key": "6-0",
+   "type": "cut",
+   "id": "thefall",
+   "forced": false,
+   "sec": 3.8
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "forced": false,
+   "sec": 156.2
+  },
+  {
+   "key": "6-2",
+   "type": "level",
+   "id": "4-1",
+   "forced": false,
+   "sec": 12.1
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s07:",
+   "type": "secret",
+   "id": "s07",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-4",
+   "type": "cut",
+   "id": "rockbottom",
+   "forced": false,
+   "sec": 3.6
+  },
+  {
+   "key": "6-5",
+   "type": "level",
+   "id": "HUB-7",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-6",
+   "type": "mini",
+   "id": "kitchen",
+   "forced": false,
+   "sec": 76.6
+  },
+  {
+   "key": "6-7",
+   "type": "level",
+   "id": "4-3",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-8",
+   "type": "boss",
+   "id": "weight",
+   "forced": false,
+   "sec": 6.8
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-9",
+   "type": "cut",
+   "id": "ch4end",
+   "forced": false,
+   "sec": 3.9
+  },
+  {
+   "key": "6-10",
+   "type": "cut",
+   "id": "goodbye",
+   "forced": false,
+   "sec": 3.9
+  },
+  {
+   "key": "6-11",
+   "type": "level",
+   "id": "HUB-8",
+   "forced": false,
+   "sec": 3.3
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  }
+ ],
+ "softlocks": [],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "6-0",
+   "ms": 121
+  },
+  {
+   "key": "6-1",
+   "ms": 103
+  },
+  {
+   "key": "6-2",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 0
+  },
+  {
+   "key": "6-3",
+   "ms": 1
+  },
+  {
+   "key": "secret",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "6-3",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-4",
+   "ms": 1
+  },
+  {
+   "key": "6-5",
+   "ms": 6
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "6-6",
+   "ms": 1
+  },
+  {
+   "key": "6-7",
+   "ms": 112
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "6-8",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 103
+  },
+  {
+   "key": "6-9",
+   "ms": 1
+  },
+  {
+   "key": "6-10",
+   "ms": 105
+  },
+  {
+   "key": "6-11",
+   "ms": 102
+  },
+  {
+   "key": "results",
+   "ms": 0
+  }
+ ],
+ "rttS": [
+  {
+   "h": 114,
+   "g": 128
+  },
+  {
+   "h": 319,
+   "g": 100
+  },
+  {
+   "h": 99,
+   "g": 194
+  },
+  {
+   "h": 111,
+   "g": 123
+  },
+  {
+   "h": 282,
+   "g": 113
+  },
+  {
+   "h": 94,
+   "g": 83
+  },
+  {
+   "h": 321,
+   "g": 100
+  },
+  {
+   "h": 101,
+   "g": 106
+  },
+  {
+   "h": 109,
+   "g": 109
+  },
+  {
+   "h": 91,
+   "g": 84
+  },
+  {
+   "h": 102,
+   "g": 90
+  },
+  {
+   "h": 81,
+   "g": 107
+  },
+  {
+   "h": 101,
+   "g": 106
+  },
+  {
+   "h": 83,
+   "g": 89
+  },
+  {
+   "h": 97,
+   "g": 85
+  },
+  {
+   "h": 99,
+   "g": 102
+  },
+  {
+   "h": 82,
+   "g": 98
+  },
+  {
+   "h": 115,
+   "g": 300
+  },
+  {
+   "h": 85,
+   "g": 82
+  },
+  {
+   "h": 113,
+   "g": 312
+  },
+  {
+   "h": 74,
+   "g": 74
+  },
+  {
+   "h": 88,
+   "g": 98
+  },
+  {
+   "h": 120,
+   "g": 86
+  },
+  {
+   "h": 109,
+   "g": 99
+  },
+  {
+   "h": 116,
+   "g": 285
+  },
+  {
+   "h": 101,
+   "g": 201
+  },
+  {
+   "h": 80,
+   "g": 99
+  },
+  {
+   "h": 96,
+   "g": 88
+  },
+  {
+   "h": 84,
+   "g": 94
+  },
+  {
+   "h": 108,
+   "g": 119
+  },
+  {
+   "h": 104,
+   "g": 125
+  },
+  {
+   "h": 291,
+   "g": 107
+  },
+  {
+   "h": 72,
+   "g": 318
+  },
+  {
+   "h": 87,
+   "g": 292
+  }
+ ],
+ "lastKey": "7-0",
+ "checkpoint": "chapter-change"
+}

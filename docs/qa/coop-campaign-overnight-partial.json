@@ -1,7 +1,7 @@
 {
  "tag": "overnight",
  "url": "http://127.0.0.1:8787/",
- "at": "2026-12-06T10:58:22.947Z",
+ "at": "2026-12-06T11:03:43.874Z",
  "records": [
   {
    "key": "0-0",
@@ -1293,6 +1293,86 @@
    "id": "campfire",
    "forced": false,
    "sec": 2.1
+  },
+  {
+   "key": "9-4",
+   "type": "mini",
+   "id": "drive",
+   "forced": false,
+   "sec": 122.6
+  },
+  {
+   "key": "9-5",
+   "type": "level",
+   "id": "6-3",
+   "forced": false,
+   "sec": 5.9
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "9-6",
+   "type": "level",
+   "id": "6-4",
+   "forced": false,
+   "sec": 5.9
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "9-7",
+   "type": "boss",
+   "id": "collapse",
+   "forced": false,
+   "sec": 37.5
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "9-8",
+   "type": "cut",
+   "id": "cottage",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "9-9",
+   "type": "level",
+   "id": "HUB-10",
+   "forced": false,
+   "sec": 6.9
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "9-10",
+   "type": "mini",
+   "id": "harvest",
+   "forced": false,
+   "sec": 117.7
+  },
+  {
+   "key": "9-11",
+   "type": "cut",
+   "id": "ending",
+   "forced": false,
+   "sec": 11.2
   }
  ],
  "softlocks": [
@@ -3818,6 +3898,54 @@
   {
    "key": "9-3",
    "ms": 1
+  },
+  {
+   "key": "9-4",
+   "ms": 1
+  },
+  {
+   "key": "9-5",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 3
+  },
+  {
+   "key": "9-6",
+   "ms": 4
+  },
+  {
+   "key": "results",
+   "ms": 0
+  },
+  {
+   "key": "9-7",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "9-8",
+   "ms": 1
+  },
+  {
+   "key": "9-9",
+   "ms": 4
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "9-10",
+   "ms": 8
+  },
+  {
+   "key": "9-11",
+   "ms": 1
   }
  ],
  "rttS": [
@@ -5884,8 +6012,156 @@
   {
    "h": 0,
    "g": 0
+  },
+  {
+   "h": 2,
+   "g": 2
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 2
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 2
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 3
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
   }
  ],
- "lastKey": "9-4",
+ "lastKey": "credits::",
  "checkpoint": "chapter-change"
 }
