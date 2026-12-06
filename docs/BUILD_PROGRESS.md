@@ -192,7 +192,7 @@ Rule: no mini drags; any mini that can run past 30 s shows a corner HOLD control
 | 1 | Billiards | 120 | 49 | - | yes |
 | 1 | Stargazing | 40 | 11 | - | yes |
 | 1 | Brewhaha open mic | 180 | 36 | - | yes |
-| 2 | Ping pong | 120 | 123 (pre-trim run) | first to 5 wall | yes |
+| 2 | Ping pong | 120 | 123 | - (rally game, ends on its wall clock) | yes (graceful wrap) |
 | 2 | The Last Chip | 16 | 24 incl. intro | - | no (under 30 s) |
 | 3 | French Market ring | 40 | 8 | - | yes |
 | 3 | Second line | 75 | 56 | cap 75 | yes |
