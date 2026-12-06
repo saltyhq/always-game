@@ -486,7 +486,7 @@ export class CreditsScene {
 const TEXT_SPEEDS = ['NORMAL', 'FAST', 'INSTANT'];
 const QUALITY_NAMES = { auto: 'AUTO', high: 'MAX', low: 'LITE' };
 // Settings grid: 2 columns x 3 rows so it fits short landscape screens. Returns the y below the grid.
-function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 22, cw = Math.floor((w - 6) / 2); const on = (v) => v ? 'ON' : 'OFF'; const P = (i) => [x + (i % 2) * (cw + 6), y + Math.floor(i / 2) * gap];
+function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 20, cw = Math.floor((w - 6) / 2); const on = (v) => v ? 'ON' : 'OFF'; const P = (i) => [x + (i % 2) * (cw + 6), y + Math.floor(i / 2) * gap];
   const add = (i, id, label, o) => { const [bx, by] = P(i); btn.add(id, bx, by, cw, h, label, o); };
   add(0, 'set_music', 'MUSIC ' + Audio.volLabel(Audio.musVol, Audio.musicOn), { icon: 'music', color: Audio.musicOn ? '#ffd0a0' : '#b0a0a8' });
   add(1, 'set_sfx', 'SOUND ' + Audio.volLabel(Audio.sfxVol, Audio.sfxOn), { icon: 'speaker', color: Audio.sfxOn ? '#ffd0a0' : '#b0a0a8' });
@@ -499,11 +499,11 @@ function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 22, cw = Math.fl
   add(8, 'set_voice', 'VOICES ' + Audio.volLabel(Audio.voiceVol, true), { icon: 'chat', color: Audio.voiceVol > 0.01 ? '#ffd0a0' : '#b0a0a8' });
   add(9, 'set_mute', Audio.muted ? 'ALL SOUND: MUTED' : 'ALL SOUND: ON', { icon: 'speaker', color: Audio.muted ? '#e8a0a0' : '#ffd0a0' }); return y + gap * 5 - 4; }
 // shared settings page (title settings + pause settings): paper, title, grid, note, back
-function settingsPage(g, btn, a, t, note) { const VW = a.VW, VH = a.VH, s = a.safe; const w = Math.min(300, VW - s.l - s.r - 16), h = 176, x = Math.round(s.l + (VW - s.l - s.r) / 2 - w / 2), y = Math.max(s.t + 6, Math.round(s.t + (VH - s.t - s.b) / 2 - h / 2)), cx = x + w / 2;
+function settingsPage(g, btn, a, t, note) { const VW = a.VW, VH = a.VH, s = a.safe; const w = Math.min(300, VW - s.l - s.r - 16), h = 158, x = Math.round(s.l + (VW - s.l - s.r) / 2 - w / 2), y = Math.max(s.t + 6, Math.round(s.t + (VH - s.t - s.b) / 2 - h / 2)), cx = x + w / 2;
   paper(g, x, y, w, h); drawText(g, 'SETTINGS', cx, y + 6, '#3a2018', { align: 'center', scale: 2 });
   btn.begin(); const yb = settingsButtons(btn, x + 10, y + 26, w - 20, a);
-  drawText(g, fitText(note || 'Saved on this phone', w - 20), cx, yb + 4, '#8a7a6a', { align: 'center' });
-  btn.add('back', cx - 40, yb + 16, 80, 18, 'BACK', { icon: 'back', color: '#e8b0c8' }); btn.draw(g, t); }
+  drawText(g, fitText(note || 'Saved on this phone', w - 20), cx, yb + 2, '#8a7a6a', { align: 'center' });
+  btn.add('back', cx - 40, yb + 12, 80, 18, 'BACK', { icon: 'back', color: '#e8b0c8' }); btn.draw(g, t); }
 function settingsHandle(id, a) { if (!id || !id.startsWith('set_')) return false;
   if (id === 'set_music') Audio.cycleVol('mus'); if (id === 'set_sfx') Audio.cycleVol('sfx'); if (id === 'set_amb') Audio.cycleVol('amb'); if (id === 'set_voice') Audio.cycleVol('voice'); if (id === 'set_mute') Audio.toggleMute();
   if (id === 'set_hap') { Settings.haptics = !Settings.haptics; haptic(20); }

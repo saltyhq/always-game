@@ -42,3 +42,6 @@
 01:30 reach rc=0 fails=0 1s | 57 unreachable
 01:31 keepsakes rc=0 fails=0 34s | ERRORS: none
 01:31 allstages rc=0 fails=7 23s | ERRORS: none
+01:45 ui-overlap rc=0 fails=7 818s | ERRORS: none
+01:45 pacing-estimate rc=0 fails=0 0s | Total: about 4.2 hours.
+01:45 story-order rc=0 fails=0 25s | ALL PASS
