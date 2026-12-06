@@ -26,7 +26,7 @@ let GUS_FACE = null;
 const gusFace = () => GUS_FACE || (GUS_FACE = portrait(NPCS.gus, 'happy'));
 
 export function spartPlus(SP, H) {
-  const { box, disc, ring, INK, CREAM, GOLD, CHOP, STOVE, FRY, SP_ITEMS, SP_MENU, SP_SHIFTS, SP_SERVE, SP_WALK, SP_FOLKS, keyOf, recKey, spUnlocked } = H;
+  const { box, disc, ring, INK, CREAM, GOLD, CHOP, STOVE, FRY, SP_ITEMS, SP_MENU, SP_SHIFTS, SP_SERVE, SP_WALK, SP_FOLKS, keyOf, recKey, spUnlocked, PAN_TOPS, dishNeeds } = H;
   const P = SP.prototype;
   const base = { init: P.init, interact: P.interact, pack: P.pack, unpack: P.unpack, local: P.local, after: P.after };
 
@@ -53,7 +53,8 @@ export function spartPlus(SP, H) {
     if (this.prac) { this.stage = 'prac'; this.stageT = 0; const R = this.pracDish(); this.tix = [{ id: this.tixId++, r: R, life: 999, max: 999, who: 'GUS (PRACTICE)' }]; this.nextTix = 999; this.emit('prac', { r: R }); }
     else this.openDoors();
   };
-  P.pracDish = function () { const m = this.SH.menu; return m.find(k => SP_MENU[k].kind === 'pizza') || m.find(k => SP_MENU[k].kind === 'plate') || m[0]; };
+  P.pracDish = function () { const w0 = (this.SH.w && this.SH.w[0]) || this.SH.menu, ok = w0.filter(k => !SP_MENU[k].pan && dishNeeds(SP_MENU[k]).every(x => this.idx(x) >= 0)); return (ok.length ? ok : w0).slice().sort((a, b) => this.work(SP_MENU[a]) - this.work(SP_MENU[b]))[0]; };
+  P.work = function (D) { return D.kind === 'pizza' ? 2 + D.top.length : D.parts.length + D.parts.filter(x => STOVE.has(x) || FRY.has(x) || CHOP.has(x)).length; };
   P.openDoors = function () { this.stage = 'shift'; this.stageT = 0; this.pt = 0; this.simT = 0; this.tix = []; this.nextTix = 1.5; this.wave = -1; this.score = 0; this.streak = 0; this.served = 0; this.expired = 0; this.wrong = 0; this.best = 0; this.passes = 0; this.prepN = 0; this.lineN = 0; this.fires = 0; };
 
   // ------------------------------------------------------------------ tutorial cards (each phone pages its own; last tap = READY)
@@ -70,7 +71,7 @@ export function spartPlus(SP, H) {
       'You run ' + (me === 0 ? 'PREP (left side)' : 'THE LINE (right side)') + '. ' + pn + ' runs the other half.',
       'You can only reach your own side.',
       'The PASS COUNTER in the middle is shared: everything crosses it.',
-      'Tap a station: your chef walks over and uses it.'] };
+      'Tap a station: your chef walks over and uses it.'].concat(this.online ? [] : ['Solo: a practice partner (AI) runs the other half.']) };
     if (id === 'prep') return pz ? { t: 'PREP: BUILD THE PIZZA', s: ['1  Tap a crate to grab DOUGH', '2  Tap a board: ROLL it (tap, tap, tap)', '3  Grab the topping on the ticket, tap the pizza', '4  Pick it up, tap the COUNTER: pass it!'] }
       : { t: 'PREP: FEED THE LINE', s: ['1  Tap a crate to grab what the ticket needs', '2  Veggies? CHOP them on a board (tap, tap)', '3  Tap the COUNTER to pass it across', '4  Rolls, cheese, meat: all start with you'] };
     if (id === 'line') return pz ? { t: 'THE LINE: BAKE & SERVE', s: ['1  Grab the pizza off the COUNTER', '2  Tap the OVEN to bake it', '3  Pull it in the GOLD. Red means burning!', '4  Serve it at UP. Cha-ching!'] }
@@ -85,8 +86,8 @@ export function spartPlus(SP, H) {
     box(g, x, y, w, h, '#2a1e3a');
     const id = this.cards[this.card], C = this.cardText(id), N = this.cards.length;
     // header: neon logo + card title + page count
-    const fl = Math.sin(t * 9) > -0.85 ? 1 : 0.45; g.globalAlpha = fl; drawText(g, 'SPARTAINTS', x + 6, y + 5, RED, { outline: '#5a1a1a' }); g.globalAlpha = 1;
-    drawText(g, fitText(C.t, w - 120), x + w / 2 + 18, y + 5, GOLD, { align: 'center', outline: INK });
+    const fl = Math.sin(t * 9) > -0.85 ? 1 : 0.45; g.globalAlpha = fl; drawText(g, 'SPARTAINTS', Math.max(x + 6, s.l + 38), y + 5, RED, { outline: '#5a1a1a' }); g.globalAlpha = 1;
+    drawText(g, fitText(C.t, w - 170), x + w / 2 + 30, y + 5, GOLD, { align: 'center', outline: INK });
     drawText(g, (this.card + 1) + '/' + N, x + w - 6, y + 5, '#c8b8d0', { align: 'right' });
     // demo pane (left) and the steps (right); the step being demonstrated lights up
     const dx = x + 6, dy = y + 17, dw = Math.round(w * 0.5), dh = h - 17 - 22;
@@ -100,7 +101,6 @@ export function spartPlus(SP, H) {
     if (this.card > 0) drawText(g, '< BACK', x + 6, fy + 2, '#c8b8d0');
     if (this.card < N - 1) drawText(g, 'TAP: NEXT >', x + w - 6, fy + 2, Math.floor(t * 3) % 2 ? GOLD : CREAM, { align: 'right' });
     else [0, 1].forEach(i => { const fx = i === 0 ? x + w - 196 : x + w - 96; this.face(g, i, fx, fy - 2); const ok = this.rdy[i]; const tx2 = i === this.me ? (ok ? 'READY!' : 'TAP TO READY') : (ok ? 'READY!' : (this.online && !Net.peer ? 'offline' : 'reading...')); drawText(g, tx2, fx + 15, fy + 1, ok ? MINT : (i === this.me && Math.floor(t * 3) % 2 ? GOLD : '#c8b8d0')); });
-    if (!this.online && this.card === 0) drawText(g, 'Practice partner (AI) plays the other phone.', VW / 2, y + h + 2, '#c8b8d0', { align: 'center', outline: INK });
   };
 
   // ------------------------------------------------------------------ animated demos (the real station art, a pointing finger)
@@ -224,7 +224,7 @@ export function spartPlus(SP, H) {
   // ------------------------------------------------------------------ station art (shared by the kitchen and the tutorial demos)
   P.drawSt = function (g, st) {
     const x = st.x, y = st.y, t = this.animT || this.t, R = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); };
-    if (st.type === 'crate') { R(INK, -10, -8, 20, 16); R('#9a6a42', -9, -7, 18, 14); R('#7a5030', -9, -3, 18, 1); R('#7a5030', -9, 2, 18, 1); R('#b8865a', -9, -7, 18, 1); R('#5a3a22', -9, 6, 18, 1); this.drawItem(g, st.k, x, y - 2); if (SP_ITEMS[st.k]) drawText(g, SP_ITEMS[st.k][2] || '', x, y + 9, '#5a3a28', { align: 'center' }); return; }
+    if (st.type === 'crate') { const nw = st.newT > 0; if (nw) { g.globalAlpha = clamp(st.newT, 0, 1); R(GOLD, -12, -10, 24, 20); g.globalAlpha = 1; } R(INK, -10, -8, 20, 16); R('#9a6a42', -9, -7, 18, 14); R('#7a5030', -9, -3, 18, 1); R('#7a5030', -9, 2, 18, 1); R('#b8865a', -9, -7, 18, 1); R('#5a3a22', -9, 6, 18, 1); this.drawItem(g, st.k, x, y - 2 - (nw && st.newT > 0.9 ? Math.round((st.newT - 0.9) * 20) : 0)); if (SP_ITEMS[st.k]) drawText(g, SP_ITEMS[st.k][2] || '', x, y + 9, nw && Math.floor(t * 8) % 2 ? '#c84a1a' : '#5a3a28', { align: 'center' }); return; }
     if (st.type === 'board') { R(INK, -12, -7, 24, 15); R('#d8b880', -11, -6, 22, 13); R('#c8a468', -9, -3, 16, 1); R('#c8a468', -7, 2, 14, 1); R('#e8cc98', -11, -6, 22, 1); R('#a8885a', 8, -4, 2, 2);
       const raw = st.item && (CHOP.has(st.item) || st.item === 'dough'); if (raw) { R('#c8c8d8', 11, -6, 2, 8); R('#5a3a28', 11, 2, 2, 4); }
       this.drawItem(g, st.item, x, y);
@@ -262,14 +262,17 @@ export function spartPlus(SP, H) {
     if (st.type === 'trash') { R(INK, -6, -7, 12, 14); R('#6a7a8a', -5, -6, 10, 12); R('#8a9aaa', -7, -8, 14, 3); R('#5a6a7a', -2, -2, 1, 7); R('#5a6a7a', 1, -2, 1, 7); }
   };
   P.drawTicket = function (g, tk, x, y, tw, t) {
-    const R2 = SP_MENU[tk.r]; if (!R2) return; const u = tk.life / tk.max, prac = tk.life > 900, urgent = !prac && u < 0.25 && Math.floor(t * 4) % 2;
+    const R2 = this.rec(tk); if (!R2) return; const u = tk.life / tk.max, prac = tk.life > 900, urgent = !prac && u < 0.25 && Math.floor(t * 4) % 2;
     const held = this.C && this.C[this.me] && this.C[this.me].held, match = held && keyOf(held) === recKey(R2);
     const sx = urgent ? Math.round(Math.sin(t * 40)) : 0; x += sx;
     g.fillStyle = match ? MINT : INK; g.fillRect(x - 1, y - 1, tw + 2, 35); g.fillStyle = urgent ? '#ffd8d0' : '#fff6e0'; g.fillRect(x, y, tw, 33); g.fillStyle = '#8a8a9a'; g.fillRect(x + tw / 2 - 3, y - 2, 6, 3);
-    drawText(g, fitText(R2.short, tw - 4), x + 2, y + 1, INK); drawText(g, fitText(tk.who, tw - 4), x + 2, y + 9, '#8a7a6a');
-    if (R2.kind === 'pizza') { this.drawItem(g, 'pz:', x + 9, y + 23); R2.top.forEach((p, q) => this.drawItem(g, CHOP.has(p) ? p + '*' : p, x + 24 + q * 13, y + 23)); }
-    else (R2.kind === 'plate' ? R2.parts.map(p => CHOP.has(p) ? p + '*' : p) : ['beer']).forEach((p, q) => this.drawItem(g, p, x + 9 + q * 13, y + 23));
-    if (prac) drawText(g, 'NO RUSH', x + tw - 2, y + 26, '#5a8a5a', { align: 'right' });
+    const nm = R2.name.toUpperCase(), L = wrapText(nm, tw - 4), two = L.length <= 2 && L.every(l => textWidth(l) <= tw - 4);
+    if (two) { drawText(g, L[0], x + 2, y + 1, INK); if (L[1]) drawText(g, L[1], x + 2, y + 9, INK); }
+    else { const full = textWidth(nm), span = full - (tw - 4), ph = (t * 14 + tk.id * 7) % (span * 2 + 40), off = Math.round(clamp(ph - 20, 0, span) - clamp(ph - span - 40, 0, span)); g.save(); g.beginPath(); g.rect(x + 1, y, tw - 2, 9); g.clip(); drawText(g, nm, x + 2 - off, y + 1, INK); g.restore(); }
+    if (!two || L.length < 2) drawText(g, fitText(R2.tag + ' ' + R2.price.replace(/^(Small|Cup|1 pc|8 pcs) /, ''), tw - 4), x + 2, y + 9, '#8a7a6a');
+    if (R2.kind === 'pizza') { const n = R2.top.length, step = Math.min(13, Math.floor((tw - 26) / Math.max(1, n - 1 + 0.6))); this.drawItem(g, 'pz:', x + 9, y + 23); R2.top.forEach((p, q) => this.drawItem(g, CHOP.has(p) ? p + '*' : p, x + 23 + q * step, y + 23)); }
+    else { const n = R2.parts.length, step = Math.min(13, Math.floor((tw - 14) / Math.max(1, n - 0.4))); R2.parts.map(p => CHOP.has(p) ? p + '*' : p).forEach((p, q) => this.drawItem(g, p, x + 8 + q * step, y + 23)); }
+    if (prac) { g.fillStyle = '#5a8a5a'; g.fillRect(x, y + 31, tw, 2); }
     else { g.fillStyle = u > 0.5 ? SKY : u > 0.25 ? GOLD : '#ff6a6a'; g.fillRect(x, y + 31, Math.round(tw * u), 2); }
   };
   P.arrow = function (g, x, y, label) {
@@ -280,22 +283,37 @@ export function spartPlus(SP, H) {
   };
 
   // ------------------------------------------------------------------ waves
-  const mkWaves = (SH) => {
-    const m = SH.menu || [];
+  const secNames = (ids) => [...new Set(ids.map(k => SP_MENU[k] && SP_MENU[k].sub).filter(Boolean))];
+  const nice = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
+  const mkWaves = (SH) => { // Jim t158u: doors open on the simple dishes, the rush brings the mains, last call is the whole menu
+    const m = SH.menu || [], w = SH.w && SH.w.length === 3 ? SH.w : [m.slice(0, Math.ceil(m.length / 3)), m.slice(Math.ceil(m.length / 3), Math.ceil(m.length * 2 / 3)), m.slice(Math.ceil(m.length * 2 / 3))];
+    const rush = w[1].concat(w[1], w[0]), all = w[0].concat(w[1], w[2], w[2]); // the new dishes come up more often
+    const short = (ids) => ids.slice(0, 3).map(k => SP_MENU[k].name).join(', ');
     if (SH.id === 'story') return [
-      { at: 0, name: 'DOORS OPEN', sub: 'Mozz pies and drafts. Warm up.', menu: m.filter(k => k !== 'meatparm'), gap: 1.0, life: 1.15, g: 0 },
-      { at: 40, name: 'THE DINNER RUSH', sub: 'Meatball parms join in. Faster!', menu: m, gap: 0.8, g: 1 },
-      { at: 92, name: 'LAST CALL', sub: 'Tickets come in pairs. TIPS x2!', menu: m, gap: 0.74, pairs: 0.35, tip: 2, g: 2 }];
+      { at: 0, name: 'DOORS OPEN', sub: 'Starters & sides: ' + short(w[0]) + '.', menu: w[0], gap: 1.0, life: 1.15, g: 0 },
+      { at: 40, name: 'THE DINNER RUSH', sub: 'Pizzas & grinders hit the rail. Faster!', menu: rush, gap: 0.8, g: 1 },
+      { at: 92, name: 'LAST CALL', sub: 'The whole menu, in pairs. TIPS x2!', menu: all, gap: 0.74, pairs: 0.35, tip: 2, g: 2 }];
     if (SH.endless) return [
       { at: 0, name: 'DOORS OPEN', sub: 'Three walkouts and Gus closes early.', menu: m, g: 0 },
       { at: 50, name: 'THE RUSH', sub: 'It only gets busier from here.', menu: m, gap: 0.92, g: 1 },
       { at: 130, name: 'NO END IN SIGHT', sub: 'TIPS x1.5. Hold the line!', menu: m, gap: 0.86, tip: 1.5, g: 2 }];
-    const food = m.filter(k => k !== 'beer'), half = food.slice(0, Math.max(1, Math.ceil(food.length / 2))).concat(m.includes('beer') ? ['beer'] : []), d = SH.dur;
+    const d = SH.dur, s0 = nice(secNames(w[0])), s1 = nice(secNames(w[1]));
     return [
-      { at: 0, name: 'DOORS OPEN', sub: 'Easy start: ' + half.slice(0, 3).map(k => SP_MENU[k].short).join(', ') + '.', menu: half, gap: 1.0, life: 1.1, g: 0 },
-      { at: Math.round(d * 0.3), name: 'THE RUSH', sub: 'The full menu. Faster tickets!', menu: m, gap: 0.8, g: 1 },
-      { at: Math.round(d * 0.74), name: 'LAST CALL', sub: 'TIPS x2! Leave it all on the line!', menu: m, gap: 0.72, pairs: 0.3, tip: 2, g: 2 }];
+      { at: 0, name: 'DOORS OPEN', sub: (s0 ? s0 + ': ' : '') + short(w[0]) + '.', menu: w[0], gap: 1.0, life: 1.1, g: 0 },
+      { at: Math.round(d * 0.3), name: 'THE RUSH', sub: 'More of the menu: ' + short(w[1]) + '...', menu: rush, gap: 0.8, g: 1 },
+      { at: Math.round(d * 0.74), name: 'LAST CALL', sub: 'Everything on the menu. TIPS x2!', menu: all, gap: 0.72, pairs: 0.3, tip: 2, g: 2 }];
   };
+  // ------------------------------------------------------------------ the pantry: 12 crate slots, restocked as tickets need them
+  P.openNeeds = function () { const n = new Set(); for (const t of this.tix) dishNeeds(this.rec(t)).forEach(x => n.add(x)); return n; };
+  P.restock = function (needs) { // returns true if every ingredient in `needs` is (now) on a crate
+    const crates = this.all('crate'), keep = this.openNeeds(); needs.forEach(x => keep.add(x)); const miss = needs.filter(x => this.idx(x) < 0);
+    const free = crates.filter(j => !keep.has(this.S[j].k) && !this.C.some(c => c.go === j && c.walk)); if (miss.length > free.length) return false;
+    free.sort((a, b) => (this.S[a].used || 0) - (this.S[b].used || 0)); miss.forEach((x, q) => { const st = this.S[free[q]]; st.k = x; st.newT = 1.2; st.used = this.simT || 0; });
+    if (miss.length && this.stage === 'shift') this.emit('restock', { n: miss.length }); return true; };
+  P.panTops = function (n) { // the "N Toppings" pan pizzas: N toppings from the menu's own list, favouring what's already stocked
+    const stocked = PAN_TOPS.filter(x => this.idx(x) >= 0), rest = PAN_TOPS.filter(x => this.idx(x) < 0), out = [];
+    const take = (arr) => { while (arr.length && out.length < n) out.push(arr.splice(Math.floor(this.rnd() * arr.length), 1)[0]); };
+    take(stocked.slice()); take(rest.slice()); return ['cheese', ...out]; };
 
   // ------------------------------------------------------------------ host sim: stages (practice > doors > shift), waves, events
   P.sim = function (dt, ins) {
@@ -312,24 +330,31 @@ export function spartPlus(SP, H) {
     const W = this.waves; while (this.wave + 1 < W.length && this.pt >= W[this.wave + 1].at) { this.wave++; this.tipMul = W[this.wave].tip || 1; this.emit('wave', { n: this.wave }); }
     const wv = W[Math.max(0, this.wave)] || {};
     this.nextTix -= dt; const maxT = SH.endless ? 5 : 4;
-    if (this.nextTix <= 0 && this.tix.length < maxT && this.pt < this.dur - 12) { this.spawnW(wv); if ((SH.mod === 2 || (wv.pairs && this.rnd() < wv.pairs)) && this.tix.length < maxT) this.spawnW(wv); const gp = SH.gap * (wv.gap || 1) * (SH.mod === 4 ? 1.3 : 1) * (SH.endless ? Math.max(0.45, 1 - this.pt / 300) : 1); this.nextTix = gp * (0.75 + this.rnd() * 0.5); if (this.tix.length === 1 && this.pt < 3) this.nextTix = 4; }
+    if (this.nextTix <= 0 && this.tix.length < maxT && this.pt < this.dur - 12) { const okS = this.spawnW(wv); if (okS && (SH.mod === 2 || (wv.pairs && this.rnd() < wv.pairs)) && this.tix.length < maxT) this.spawnW(wv); const gp = SH.gap * (wv.gap || 1) * (SH.mod === 4 ? 1.3 : 1) * (SH.endless ? Math.max(0.45, 1 - this.pt / 300) : 1); this.nextTix = okS ? gp * (0.75 + this.rnd() * 0.5) : 1.2; if (this.tix.length === 1 && this.pt < 3) this.nextTix = 4; }
     for (const t of this.tix) t.life -= dt;
     const ex = this.tix.filter(t => t.life <= 0); if (ex.length) { this.expired += ex.length; this.streak = 0; this.score = Math.max(0, this.score - 10 * ex.length * (SH.mod === 3 ? 2 : 1)); this.yell = { s: ex[0].who + ' LEFT.', t: 1.8, q: SP_WALK[Math.floor(this.rnd() * SP_WALK.length)] }; for (const t of ex) this.emit('walk', { id: t.id }); } this.tix = this.tix.filter(t => t.life > 0);
     if (this.pt >= this.dur || (SH.endless && this.expired >= 3)) this.endShift();
   };
-  P.spawnW = function (wv) { const SH = this.SH; const pool = (wv.menu && wv.menu.length ? wv.menu : SH.menu); let r = pool[Math.floor(this.rnd() * pool.length)]; if (SH.mod === 1 && pool.includes('wings') && this.rnd() < 0.5) r = 'wings'; const life = SH.life * (wv.life || 1) * (SH.mod === 4 ? 1.25 : 1) * (SH.endless ? Math.max(0.6, 1 - this.pt / 600) : 1); this.tix.push({ id: this.tixId++, r, life, max: life, who: SP_FOLKS[Math.floor(this.rnd() * SP_FOLKS.length)] }); Audio.sfx('bell'); };
+  P.spawnW = function (wv) { const SH = this.SH; const pool = (wv.menu && wv.menu.length ? wv.menu : SH.menu).filter(k => SP_MENU[k]);
+    const order = pool.slice(); for (let q = order.length - 1; q > 0; q--) { const z = Math.floor(this.rnd() * (q + 1)); [order[q], order[z]] = [order[z], order[q]]; }
+    if (SH.mod === 1) { const wi = order.indexOf('wings'); if (wi > 0 && this.rnd() < 0.5) order.unshift(order.splice(wi, 1)[0]); }
+    for (const r of order) { const D = SP_MENU[r], top = D.pan ? this.panTops(D.pan) : null, R2 = top ? { ...D, top } : D;
+      if (!this.restock(dishNeeds(R2))) continue; // the pantry is full of what open tickets need: try another dish
+      const life = SH.life * (wv.life || 1) * clamp(0.72 + this.work(R2) * 0.08, 0.8, 1.45) * (SH.mod === 4 ? 1.25 : 1) * (SH.endless ? Math.max(0.6, 1 - this.pt / 600) : 1);
+      const t = { id: this.tixId++, r, life, max: life, who: SP_FOLKS[Math.floor(this.rnd() * SP_FOLKS.length)] }; if (top) t.top = top; this.tix.push(t); this.seen = this.seen || {}; this.seen[r] = 1; Audio.sfx('bell'); return true; }
+    return false; };
   P.spawn = function () { this.spawnW(this.waves[Math.max(0, this.wave)] || {}); };
   P.starsFor = function (sc) { const S = this.SH.stars; return sc >= S[2] ? 3 : sc >= S[1] ? 2 : sc >= S[0] ? 1 : 0; };
   P.endShift = function () {
     const SH = this.SH, sc = this.score, stars = this.starsFor(sc); this.stars = stars;
-    const SPp = this.app.progress.spart || { best: {}, stars: {} }, pb = (SPp.best || {})[SH.id] || 0, idx = SP_SHIFTS.findIndex(x => x.id === SH.id), nxt = idx >= 0 && idx < 5 ? SP_SHIFTS[idx + 1] : null, wasLocked = nxt && !spUnlocked(this.app.progress, nxt.id), opens = stars >= 1 && wasLocked ? 'NOW OPEN: ' + nxt.name.toUpperCase() + (SH.id === 'happy' ? ', DAILY SPECIAL & ENDLESS RUSH' : '') + '!' : '';
+    const SPp = this.app.progress.spart || { best: {}, stars: {} }, pb = (SPp.best || {})[SH.id] || 0, idx = SP_SHIFTS.findIndex(x => x.id === SH.id), nxt = idx >= 0 && idx < SP_SHIFTS.length - 1 && !SP_SHIFTS[idx + 1].daily && !SP_SHIFTS[idx + 1].endless ? SP_SHIFTS[idx + 1] : null, wasLocked = nxt && !spUnlocked(this.app.progress, nxt.id), opens = stars >= 1 && wasLocked ? 'NOW OPEN: ' + nxt.name.toUpperCase() + (SH.id === 'happy' ? ', DAILY SPECIAL & ENDLESS RUSH' : '') + '!' : '';
     const gus = ['You are both fired. You are also hired. Come back Tuesday.', 'Food was technically food. I\'ll allow it.', 'Good shift! Take a Bada-Bing home.', 'BEST NIGHT IN SPARTAINTS HISTORY. I am crying into the marinara.'][stars], nb = SH.id !== 'story' && sc > pb && pb > 0;
     this.finish({ title: (stars ? stars + (stars > 1 ? ' STARS' : ' STAR') : 'NO STARS') + '  -  $' + sc + (nb ? '  NEW BEST!' : ''), opens: opens ? '  ' + opens : '', text: SH.name + ': ' + this.served + ' orders up, ' + this.expired + ' walkouts, best streak ' + this.best + ', ' + this.passes + ' clean passes' + (this.fires ? ', ' + this.fires + ' fire' + (this.fires > 1 ? 's' : '') : '') + '. Gus: "' + gus + '"' + (opens ? '  ' + opens : ''),
-      stars, score: sc, shift: SH.id, served: this.served, expired: this.expired, best: this.best, passes: this.passes, fires: this.fires, prepN: this.prepN, lineN: this.lineN, gus, nb: nb ? 1 : 0, practiced: 1 });
+      stars, score: sc, shift: SH.id, served: this.served, expired: this.expired, best: this.best, passes: this.passes, fires: this.fires, prepN: this.prepN, lineN: this.lineN, gus, nb: nb ? 1 : 0, practiced: 1, dishes: Object.keys(this.dishOK || {}) });
   };
   P.skipNow = function () { // HOLD TO SKIP: a fair, complete result from where the shift stands
     if (this.phase === 'done') return; const sc = this.stage === 'shift' ? this.score : 0;
-    this.finish2({ title: 'Skipped, together.', text: 'You both held SKIP. Gus waves you out with a box of Bada-Bings: "Go home, you two. Same time next Saturday." It still counts.', skipped: true, stars: this.stage === 'shift' ? this.starsFor(sc) : 0, score: sc, shift: this.SH.id, practiced: 1 });
+    this.finish2({ title: 'Skipped, together.', text: 'You both held SKIP. Gus waves you out with a box of Bada-Bings: "Go home, you two. Same time next Saturday." It still counts.', skipped: true, stars: this.stage === 'shift' ? this.starsFor(sc) : 0, score: sc, shift: this.SH.id, practiced: 1, dishes: Object.keys(this.dishOK || {}) });
   };
   P.interact = function (i, j) {
     const C = this.C[i], s = this.S[j], h = C.held;
@@ -345,14 +370,14 @@ export function spartPlus(SP, H) {
   P.serve = function (i, j) {
     const C = this.C[i], s = this.S[j], h = C.held;
     if (!h || h === 'plate:' || h === 'ext') { if (i === this.me || this.botBoth) this.tip = { s: 'Bring a finished order here.', t: 1.3 }; return; }
-    const ti = this.tix.findIndex(t => recKey(SP_MENU[t.r]) === keyOf(h)); C.held = null;
+    const ti = this.tix.findIndex(t => recKey(this.rec(t)) === keyOf(h)); C.held = null;
     if (ti < 0) { this.wrong++; this.streak = 0; this.score = Math.max(0, this.score - 5); this.yell = { s: 'NOBODY ORDERED THAT.', t: 1.4, q: '"Is this... a mozzarella stick on a grinder?"' }; this.emit('wrong', { x: s.x, y: s.y }); return; }
-    const t = this.tix[ti], R = SP_MENU[t.r]; this.tix.splice(ti, 1);
-    if (this.stage === 'prac') { this.pracDone = true; this.yell = { s: R.short + ' UP!', t: 1.8, q: '"THAT is how it\'s done. Okay. For real now."' }; this.emit('sv', { x: s.x, y: s.y, v: R.$, n: 0, id: t.id, p: 1 }); return; }
+    const t = this.tix[ti], R = this.rec(t); this.tix.splice(ti, 1); (this.dishOK = this.dishOK || {})[t.r] = 1;
+    if (this.stage === 'prac') { this.pracDone = true; this.yell = { s: R.name.toUpperCase() + ' UP!', t: 1.8, q: '"THAT is how it\'s done. Okay. For real now."' }; this.emit('sv', { x: s.x, y: s.y, v: R.$, n: 0, id: t.id, p: 1 }); return; }
     this.streak++; this.best = Math.max(this.best, this.streak);
     const tip = Math.round((Math.round(t.life / t.max * 8) + Math.min(10, (this.streak - 1) * 2) + (this.SH.mod === 2 ? 4 : 0)) * this.tipMul), v = R.$ + tip;
     this.score += v; this.served++; this.lineN++;
-    this.yell = { s: R.short + ' UP! +$' + v + (this.streak > 2 ? '  STREAK x' + this.streak : ''), t: 1.4, q: SP_SERVE[Math.floor(this.rnd() * SP_SERVE.length)] };
+    this.yell = { s: fitText(R.name.toUpperCase(), 190) + ' UP! +$' + v + (this.streak > 2 ? '  STREAK x' + this.streak : ''), t: 1.4, q: SP_SERVE[Math.floor(this.rnd() * SP_SERVE.length)] };
     this.emit('sv', { x: s.x, y: s.y, v, n: this.streak, id: t.id });
     if (STREAK_CALLS[this.streak]) this.emit('streak', { n: this.streak });
   };
@@ -375,8 +400,9 @@ export function spartPlus(SP, H) {
     else if (e.k === 'streak') { if (!(this.banner && this.banner.slam && this.banner.t > 1)) this.banner = { s: STREAK_CALLS[e.n] || 'STREAK!', q: 'STREAK x' + e.n + ': bigger tips every order', t: 1.7, c: GOLD }; this.cheerT = 1.6; Audio.sfx('cheer', 1.1, 0.45); }
     else if (e.k === 'pass') { this.pops.push({ s: 'CLEAN PASS +$2', x: e.x, y: e.y - 14, t: 0, d: 1.2, c: MINT }); Audio.sfx('swap', 1.2, 0.6); }
     else if (e.k === 'doors') { this.banner = { s: 'DOORS OPEN!', q: e.ok ? 'Practice done. Now for real: here they come!' : 'Close enough. Here they come!', t: 2.4, c: GOLD, slam: true }; this.cheerT = 1.6; Audio.sfx('whistle'); Audio.sfx('cheer', 1, 0.5); }
-    else if (e.k === 'prac') { this.banner = { s: 'PRACTICE', q: 'One ' + ((SP_MENU[e.r] || {}).short || 'order') + '. No clock. Follow the gold arrow.', t: 3, c: SKY }; this.gus = { s: 'Easy one first. Show me what you got.', t: 3.4 }; Audio.sfx('sp_ding', 0.8, 0.6); }
+    else if (e.k === 'prac') { this.banner = { s: 'PRACTICE', q: 'One ' + ((SP_MENU[e.r] || {}).name || 'order') + '. No clock. Follow the gold arrow.', t: 3, c: SKY }; this.gus = { s: 'Easy one first. Show me what you got.', t: 3.4 }; Audio.sfx('sp_ding', 0.8, 0.6); }
     else if (e.k === 'ding') Audio.sfx('sp_ding', 1.3, 0.4);
+    else if (e.k === 'restock') { Audio.sfx('crate', 0.9, 0.5); if (!this.restockSeen) { this.restockSeen = 1; this.tip = { s: 'New crates in the pantry: the menu just changed!', t: 2.2 }; } }
     else if (e.k === 'wrong') { this.vigT = 0.4; this.pops.push({ s: 'WRONG ORDER', x: e.x, y: e.y - 26, t: 0, d: 1.1, c: RED }); }
   };
   P.pack = function () { const d = base.pack.call(this); d.push([this.stage, +this.stageT.toFixed(1), this.wave, this.tipMul, this.prac ? 1 : 0, this.passes, this.best, this.prepN, this.lineN, this.fires, Object.keys(this.handT).map(Number)], this.evq); return d; };
@@ -389,6 +415,7 @@ export function spartPlus(SP, H) {
 
   // ------------------------------------------------------------------ per-frame (both phones): fx timers, hints, steam, countdown
   P.after = function (dt) {
+    for (const st of this.S) if (st.newT > 0) st.newT -= dt;
     base.after.call(this, dt);
     if (this.phase === 'intro') this.cardT += dt;
     if (this.hitT > 0) this.hitT -= dt; else this.animT += dt;
@@ -470,10 +497,10 @@ export function spartPlus(SP, H) {
       this.hero2(g, i, C.walk ? 'run' : 'idle', C.x, C.y + 8, C.go >= 0 && this.S[C.go] && this.S[C.go].x < C.x, C.walk ? 10 : 3);
       const hx = Math.round(C.x), hy = Math.round(C.y - 13); g.fillStyle = INK; g.fillRect(hx - 5, hy - 7, 11, 8); g.fillStyle = '#ffffff'; g.fillRect(hx - 4, hy - 6, 9, 6); g.fillRect(hx - 3, hy - 8, 7, 3); g.fillStyle = '#e8e0d8'; g.fillRect(hx - 4, hy - 1, 9, 1);
       if (C.held) { g.fillStyle = INK; g.globalAlpha = 0.25; g.fillRect(hx - 1, Math.round(C.y) - 26, 13, 12); g.globalAlpha = 1; this.drawItem(g, C.held, C.x + 6, C.y - 20); }
-      if (i === this.me) drawText(g, 'YOU', C.x, C.y - 38, GOLD, { align: 'center', outline: INK }); });
+      if (i === this.me) drawText(g, 'YOU', C.x, C.y - 38 < 44 ? C.y + 12 : C.y - 38, GOLD, { align: 'center', outline: INK }); });
     // smoke puffs (fire out)
     for (const q of this.puffs) { g.globalAlpha = 1 - q.t / 0.7; disc(g, q.x, q.y, 2 + Math.round(q.t * 6), '#ffffff'); } g.globalAlpha = 1;
-    this.drawRail(g); this.drawHUD(g); this.drawHint(g); this.drawFx(g);
+    this.drawRail(g); this.drawKHUD(g); this.drawHint(g); this.drawFx(g);
   };
   P.drawRail = function (g) {
     const VW = this.VW, s = this.safe, t = this.animT, x0 = s.l + 38, n = Math.max(4, this.tix.length), tw = Math.min(78, Math.floor((VW - x0 - s.r - 66) / n) - 3);
@@ -486,16 +513,18 @@ export function spartPlus(SP, H) {
       else { g.fillStyle = '#ffd8d0'; g.fillRect(Math.round(q.x - u * 10), Math.round(2 + u * 40), Math.round(tw / 2) - 1, 33); g.fillRect(Math.round(q.x + tw / 2 + u * 10), Math.round(2 + u * 46), Math.round(tw / 2), 33); drawText(g, 'WALKED', Math.round(q.x + tw / 2), Math.round(12 + u * 30), RED, { align: 'center', outline: INK }); } }
     g.globalAlpha = 1;
   };
-  P.drawHUD = function (g) {
+  P.drawKHUD = function (g) { // NOT drawHUD: main.js draws scene.drawHUD() above every overlay (cards, results)
     const VW = this.VW, VH = this.VH, s = this.safe, t = this.animT, rx = VW - s.r - 4, top = 42, SH = this.SH, stars = this.starsFor(this.score);
     const big = this.bump > 0; drawText(g, '$' + this.score, rx, big ? 1 : 3, big ? '#fff6c0' : GOLD, { align: 'right', outline: INK, scale: big ? 2 : 1 });
     for (let k = 0; k < 3; k++) g.drawImage(icon('star', k < stars ? '#ffd23a' : '#5a4a60', k < stars ? '#fff6c0' : '#3a3040'), rx - 36 + k * 12, 13);
     const left = Math.max(0, Math.ceil(this.dur - this.pt));
     const lab = this.stage === 'prac' ? 'PRACTICE' : this.stage === 'doors' || this.stage === 'pre' ? 'GET READY' : SH.endless ? 'WALKOUTS ' + this.expired + '/3' : left + 's';
     drawText(g, lab, rx, 27, this.stage === 'prac' ? SKY : (SH.endless && this.expired >= 2) || (!SH.endless && this.stage === 'shift' && left <= 10) ? RED : CREAM, { align: 'right', outline: INK });
-    if (this.stage === 'shift') { const W = this.waves[Math.max(0, this.wave)]; if (W) drawText(g, W.name + (this.tipMul > 1 ? '  TIPS x' + this.tipMul : ''), rx, top + 13, this.tipMul > 1 ? RED : '#8a6a50', { align: 'right', outline: this.tipMul > 1 ? INK : undefined }); }
-    if (this.streak > 1) drawText(g, 'STREAK x' + this.streak, rx, top + 22, GOLD, { align: 'right', outline: INK });
-    if (this.passes > 0 && this.stage === 'shift') drawText(g, 'CLEAN PASSES ' + this.passes, s.l + 3, VH - s.b - 18, '#5a8a5a');
+    // bottom-left stack, clear of every station: wave, streak, clean passes
+    let by = VH - s.b - 18; const bl = (txt, c, o) => { drawText(g, txt, s.l + 3, by, c, o ? { outline: INK } : undefined); by -= 9; };
+    if (this.passes > 0 && this.stage === 'shift') bl('CLEAN PASSES ' + this.passes, '#4a7a4a');
+    if (this.streak > 1) bl('STREAK x' + this.streak, GOLD, 1);
+    if (this.stage === 'shift') { const W = this.waves[Math.max(0, this.wave)]; if (W) bl(W.name + (this.tipMul > 1 ? '  TIPS x' + this.tipMul : ''), this.tipMul > 1 ? RED : '#8a6a50', this.tipMul > 1); }
   };
   P.drawHint = function (g) {
     if (this.phase !== 'play' || this.stage === 'doors' || this.stage === 'pre') return;
@@ -538,7 +567,7 @@ export function spartPlus(SP, H) {
   P.drawResults = function (g) {
     const VW = this.VW, VH = this.VH, s = this.safe, r = this.res, T = this.doneT, cx = Math.round(VW / 2);
     g.globalAlpha = clamp(T * 3, 0, 0.7); g.fillStyle = '#0c0812'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1;
-    const w = Math.min(VW - s.l - s.r - 12, 340), h = Math.min(VH - s.t - s.b - 8, 176), x = Math.round(cx - w / 2), y = Math.round(s.t + (VH - s.t - s.b - h) / 2);
+    const w = Math.min(VW - s.l - s.r - 12, 340), h = Math.min(VH - s.t - s.b - 16, 150), x = Math.round(cx - w / 2), y = Math.round(s.t + (VH - s.t - s.b - h) / 2);
     const slide = clamp(T / 0.3, 0, 1), yy0 = Math.round(y + (1 - slide) * 30); box(g, x, yy0, w, h, '#2a1e3a', '#c84a3a');
     let yy = yy0 + 5; drawText(g, (this.SH.name || 'SHIFT').toUpperCase() + '  -  SHIFT OVER', cx, yy, '#c8b8d0', { align: 'center' }); yy += 10;
     // the stamp

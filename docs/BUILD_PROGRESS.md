@@ -279,3 +279,23 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 - [ ] perf WebKit: 60 fps target, p95 >= 30 fps everywhere (perf-scenes/perf-coop)
 - [ ] pacing timing per chapter logged above
 - [ ] merge to main, deploy east, live two-client smoke
+
+## Spartaints: the real Spartan menu, earned stars, two-phone test (Dec 5, ~9:15 PM ET)
+- Jim t158u/t159u: every ticket is now an exact item from https://spartanrestaurant.com ("Our Menu", fetched Dec 5 2026 ~8:25 PM ET,
+  saved verbatim in docs/spartaints-menu.md). 171 dishes across all 17 published sections (starters, soups, salads, wraps,
+  sandwiches, grinders, specialty + pan pizza, calzones, grill, Greek, Italian, seafood, kids, sides, sauces/extras), exact names,
+  prices as shown (Small price where sizes exist). Recipes use <=4 ingredients from each item's own description; the N-topping
+  pan pizzas draw from the menu's own topping list. Nothing invented; beer/tap removed (the site lists no drinks or desserts).
+  Bot check: curl/headless get "One moment, please..."; the text came from a web fetch. Nothing on the site was unreadable.
+- Progressive: 11 arcade shifts each walk whole sections (3 waves simple -> full); Daily Special = 2 sections by date, Saturday
+  Double = 3 (both phones seed the same mix); story shift: starters & sides -> pizzas & grinders -> whole-menu last call.
+  12 crate slots restock live from ~80 ingredients (only crates no open ticket needs; NEW flash + sound, replayed on the guest).
+- Pixel icon per ingredient family (30 shapes) in the ingredient's colours; tickets show the exact name (wrap/marquee), section tag and price.
+- Shift board keeps the neon/chalkboard look: subtitle PIZZA * GRINDERS * GREEK, 14 shifts with PREV/MORE paging, the menu
+  in two chalk columns that page by itself, "SERVED x/171" menu collection (saved in progress.spart.menu).
+- AI/practice brain fixes: no duplicate pizzas (most-built pie claims its ticket), reuses counter toppings, clears junk.
+- Stars retuned per shift with tests/tmp/sptune.mjs: 3 stars sits between a flawless bot pair and a sharp human pair
+  (~0.6 s/action); 2 stars ~1 s/action. The bot pair still reaches 3 stars, but only with zero walkouts.
+- Tests: tests/spartaints-menu.mjs (menu fidelity + reachability), tests/spartaints.mjs (all 15 shifts, cards, practice,
+  asserts), tests/online-spartaints.mjs, tests/spartaints-two-phone.mjs (956 host + 852 guest: independent cards,
+  practice, replayed tickets/waves/restocks/score, both-phones hold-to-skip, ~65 fps): ALL PASS.
