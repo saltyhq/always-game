@@ -1,0 +1,179 @@
+{
+  "url": "http://127.0.0.1:8795/",
+  "tag": "overnight",
+  "stun": "stun:127.0.0.1:55198",
+  "checks": {
+    "direct connects on both phones": {
+      "pass": true,
+      "host": {
+        "direct": true,
+        "ping": 8,
+        "path": "direct",
+        "peer": true,
+        "code": "VKPK",
+        "connected": true,
+        "scene": "lobby",
+        "label": "Direct · 8ms"
+      },
+      "guest": {
+        "direct": true,
+        "ping": 5,
+        "path": "direct",
+        "peer": true,
+        "code": "VKPK",
+        "connected": true,
+        "scene": "lobby",
+        "label": "Direct · 5ms"
+      }
+    },
+    "ping shown on direct badge": {
+      "pass": true,
+      "host": "Direct · 8ms",
+      "guest": "Direct · 5ms",
+      "hostPing": 8,
+      "guestPing": 5
+    },
+    "still direct in a level": {
+      "pass": true,
+      "host": {
+        "direct": true,
+        "ping": 2,
+        "path": "direct",
+        "peer": true,
+        "code": "VKPK",
+        "connected": true,
+        "scene": "step",
+        "label": "Direct · 2ms"
+      },
+      "guest": {
+        "direct": true,
+        "ping": 2,
+        "path": "direct",
+        "peer": true,
+        "code": "VKPK",
+        "connected": true,
+        "scene": "step",
+        "label": "Direct · 2ms"
+      },
+      "hostTag": "keep-scene",
+      "guestX": 56
+    },
+    "forced drop falls back to the server (no reset)": {
+      "pass": true,
+      "host": {
+        "direct": false,
+        "ping": 2,
+        "path": "server",
+        "peer": true,
+        "code": "VKPK",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 2ms"
+      },
+      "guest": {
+        "direct": false,
+        "ping": 2,
+        "path": "server",
+        "peer": true,
+        "code": "VKPK",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 2ms"
+      },
+      "hostTag": "keep-scene",
+      "guestX": 56,
+      "guestPeer": true
+    },
+    "guest kept playing after host dropped Direct": {
+      "pass": true,
+      "mid": 56,
+      "after": 56,
+      "guest": {
+        "direct": false,
+        "ping": 2,
+        "path": "server",
+        "peer": true,
+        "code": "VKPK",
+        "connected": true,
+        "scene": "step",
+        "label": "Online · 2ms"
+      }
+    },
+    "server fallback still delivers a pickup": {
+      "pass": true,
+      "gem": 0,
+      "got": true
+    }
+  },
+  "code": "VKPK",
+  "hostLink": {
+    "direct": true,
+    "ping": 8,
+    "path": "direct",
+    "peer": true,
+    "code": "VKPK",
+    "connected": true,
+    "scene": "lobby",
+    "label": "Direct · 8ms"
+  },
+  "guestLink": {
+    "direct": true,
+    "ping": 5,
+    "path": "direct",
+    "peer": true,
+    "code": "VKPK",
+    "connected": true,
+    "scene": "lobby",
+    "label": "Direct · 5ms"
+  },
+  "fallback": {
+    "host": {
+      "direct": false,
+      "ping": 2,
+      "path": "server",
+      "peer": true,
+      "code": "VKPK",
+      "connected": true,
+      "scene": "step",
+      "label": "Online · 2ms"
+    },
+    "guest": {
+      "direct": false,
+      "ping": 2,
+      "path": "server",
+      "peer": true,
+      "code": "VKPK",
+      "connected": true,
+      "scene": "step",
+      "label": "Online · 2ms"
+    },
+    "hostTag": "keep-scene",
+    "guestX": 56,
+    "guestPeer": true
+  },
+  "hostStats": {
+    "n": 12,
+    "last": 1,
+    "min": 0,
+    "avg": 2,
+    "p50": 1,
+    "p95": 8,
+    "max": 8,
+    "jitter": 3,
+    "offset": 0,
+    "path": "server"
+  },
+  "guestStats": {
+    "n": 11,
+    "last": 1,
+    "min": 1,
+    "avg": 3,
+    "p50": 2,
+    "p95": 5,
+    "max": 5,
+    "jitter": 2,
+    "offset": 0,
+    "path": "server"
+  },
+  "errors": []
+}

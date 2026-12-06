@@ -1,0 +1,1684 @@
+{
+ "records": [
+  {
+   "key": "0-0",
+   "type": "cut",
+   "id": "intro",
+   "forced": false,
+   "sec": 5
+  },
+  {
+   "key": "0-1",
+   "type": "level",
+   "id": "HUB-1",
+   "forced": false,
+   "sec": 3.1
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-2",
+   "type": "level",
+   "id": "1-1",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s01:",
+   "type": "secret",
+   "id": "s01",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-2",
+   "type": "level",
+   "id": "1-1",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-3",
+   "type": "level",
+   "id": "1-2",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s02:",
+   "type": "secret",
+   "id": "s02",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-3",
+   "type": "level",
+   "id": "1-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-4",
+   "type": "level",
+   "id": "1-3",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-5",
+   "type": "boss",
+   "id": "pigeon",
+   "forced": false,
+   "sec": 23.6
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "0-6",
+   "type": "cut",
+   "id": "trail_walk",
+   "forced": false,
+   "sec": 2.4
+  },
+  {
+   "key": "0-7",
+   "type": "cut",
+   "id": "car_kiss",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "0-8",
+   "type": "cut",
+   "id": "shooters",
+   "forced": false,
+   "sec": 4.6
+  },
+  {
+   "key": "0-9",
+   "type": "mini",
+   "id": "billiards",
+   "forced": false,
+   "sec": 46.5
+  },
+  {
+   "key": "0-10",
+   "type": "cut",
+   "id": "afterpool",
+   "forced": false,
+   "sec": 1.2
+  },
+  {
+   "key": "0-11",
+   "type": "cut",
+   "id": "lot_back",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "0-12",
+   "type": "cut",
+   "id": "stars",
+   "forced": false,
+   "sec": 4.2
+  },
+  {
+   "key": "0-13",
+   "type": "mini",
+   "id": "stars",
+   "forced": false,
+   "sec": 12.4
+  },
+  {
+   "key": "0-14",
+   "type": "cut",
+   "id": "his_bag",
+   "forced": false,
+   "sec": 0.9
+  },
+  {
+   "key": "0-15",
+   "type": "cut",
+   "id": "frontstep",
+   "forced": false,
+   "sec": 4.6
+  },
+  {
+   "key": "0-16",
+   "type": "cut",
+   "id": "sleepover",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "0-17",
+   "type": "cut",
+   "id": "ch1end",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "0-18",
+   "type": "cut",
+   "id": "brewhaha",
+   "forced": false,
+   "sec": 2.5
+  },
+  {
+   "key": "0-19",
+   "type": "mini",
+   "id": "comedy",
+   "forced": false,
+   "sec": 45.6
+  },
+  {
+   "key": "0-20",
+   "type": "cut",
+   "id": "brewhaha_after",
+   "forced": false,
+   "sec": 2.2
+  },
+  {
+   "key": "1-0",
+   "type": "cut",
+   "id": "rooftop",
+   "forced": false,
+   "sec": 3.2
+  },
+  {
+   "key": "1-1",
+   "type": "level",
+   "id": "HUB-2",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-2",
+   "type": "level",
+   "id": "2-1",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s03:",
+   "type": "secret",
+   "id": "s03",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-2",
+   "type": "level",
+   "id": "2-1",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-3",
+   "type": "level",
+   "id": "2-2",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s04:",
+   "type": "secret",
+   "id": "s04",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-3",
+   "type": "level",
+   "id": "2-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-4",
+   "type": "cut",
+   "id": "luna_meet",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "1-5",
+   "type": "cut",
+   "id": "garage",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-6",
+   "type": "mini",
+   "id": "pingpong",
+   "forced": false,
+   "sec": 59.7
+  },
+  {
+   "key": "1-7",
+   "type": "level",
+   "id": "2-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-8",
+   "type": "cut",
+   "id": "pv_usual",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "1-9",
+   "type": "mini",
+   "id": "tug",
+   "forced": false,
+   "sec": 23.8
+  },
+  {
+   "key": "1-10",
+   "type": "boss",
+   "id": "paranoia",
+   "forced": false,
+   "sec": 10.3
+  },
+  {
+   "key": "results::1",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "1-11",
+   "type": "cut",
+   "id": "ch2end",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "2-0",
+   "type": "cut",
+   "id": "nola_arrive",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "2-1",
+   "type": "level",
+   "id": "HUB-3",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-2",
+   "type": "level",
+   "id": "NO-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-3",
+   "type": "cut",
+   "id": "jewel_stall",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "2-4",
+   "type": "mini",
+   "id": "jewel",
+   "forced": false,
+   "sec": 13.9
+  },
+  {
+   "key": "2-5",
+   "type": "cut",
+   "id": "trombone",
+   "forced": false,
+   "sec": 1.5
+  },
+  {
+   "key": "2-6",
+   "type": "mini",
+   "id": "secondline",
+   "forced": true,
+   "sec": 275.1
+  },
+  {
+   "key": "2-7",
+   "type": "cut",
+   "id": "saints_in",
+   "forced": false,
+   "sec": 1.7
+  },
+  {
+   "key": "2-8",
+   "type": "cut",
+   "id": "saints",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "2-9",
+   "type": "mini",
+   "id": "kisscam",
+   "forced": false,
+   "sec": 45.6
+  },
+  {
+   "key": "2-10",
+   "type": "cut",
+   "id": "saints_leave",
+   "forced": false,
+   "sec": 2.3
+  },
+  {
+   "key": "2-11",
+   "type": "level",
+   "id": "NO-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::2",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-12",
+   "type": "cut",
+   "id": "violin_spot",
+   "forced": false,
+   "sec": 2.3
+  },
+  {
+   "key": "2-13",
+   "type": "mini",
+   "id": "violin",
+   "forced": false,
+   "sec": 104.6
+  },
+  {
+   "key": "2-14",
+   "type": "cut",
+   "id": "bite",
+   "forced": false,
+   "sec": 3.4
+  },
+  {
+   "key": "2-15",
+   "type": "cut",
+   "id": "circus",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "2-16",
+   "type": "mini",
+   "id": "busker",
+   "forced": false,
+   "sec": 95.4
+  },
+  {
+   "key": "2-17",
+   "type": "cut",
+   "id": "sc_board",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "2-18",
+   "type": "mini",
+   "id": "streetcar",
+   "forced": true,
+   "sec": 581.3
+  },
+  {
+   "key": "2-19",
+   "type": "cut",
+   "id": "pont_arrive",
+   "forced": false,
+   "sec": 1.2
+  },
+  {
+   "key": "2-20",
+   "type": "cut",
+   "id": "pont_lobby",
+   "forced": false,
+   "sec": 0.9
+  },
+  {
+   "key": "2-21",
+   "type": "cut",
+   "id": "pont_roof",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "2-22",
+   "type": "cut",
+   "id": "pont_room",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "2-23",
+   "type": "cut",
+   "id": "sandwich",
+   "forced": false,
+   "sec": 0.9
+  },
+  {
+   "key": "2-24",
+   "type": "mini",
+   "id": "sandwich",
+   "forced": false,
+   "sec": 35.1
+  },
+  {
+   "key": "2-25",
+   "type": "cut",
+   "id": "sandwich_eat",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "2-26",
+   "type": "cut",
+   "id": "nola_postcard",
+   "forced": false,
+   "sec": 0.7
+  },
+  {
+   "key": "3-0",
+   "type": "cut",
+   "id": "vt_arrive",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "3-1",
+   "type": "level",
+   "id": "VT-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-2",
+   "type": "cut",
+   "id": "vt_cabin",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "3-3",
+   "type": "level",
+   "id": "HUB-4",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-4",
+   "type": "mini",
+   "id": "fire",
+   "forced": false,
+   "sec": 46.6
+  },
+  {
+   "key": "3-5",
+   "type": "mini",
+   "id": "vtstars",
+   "forced": false,
+   "sec": 14.7
+  },
+  {
+   "key": "3-6",
+   "type": "cut",
+   "id": "vt_night",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "3-7",
+   "type": "level",
+   "id": "VT-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-8",
+   "type": "cut",
+   "id": "vt_summit",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "3-9",
+   "type": "level",
+   "id": "VT-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "3-10",
+   "type": "mini",
+   "id": "hammock",
+   "forced": false,
+   "sec": 154.1
+  },
+  {
+   "key": "3-11",
+   "type": "cut",
+   "id": "vt_sunset",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "3-12",
+   "type": "cut",
+   "id": "vt_postcard",
+   "forced": false,
+   "sec": 0.7
+  },
+  {
+   "key": "4-0",
+   "type": "cut",
+   "id": "niagara_border",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "4-1",
+   "type": "mini",
+   "id": "passport",
+   "forced": false,
+   "sec": 23.8
+  },
+  {
+   "key": "4-2",
+   "type": "cut",
+   "id": "niagara_arrive",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "4-3",
+   "type": "level",
+   "id": "HUB-NF",
+   "forced": false,
+   "sec": 2.3
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-4",
+   "type": "cut",
+   "id": "hottub",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "4-5",
+   "type": "mini",
+   "id": "hottub",
+   "forced": false,
+   "sec": 23.9
+  },
+  {
+   "key": "4-6",
+   "type": "cut",
+   "id": "falls_in",
+   "forced": false,
+   "sec": 1.5
+  },
+  {
+   "key": "4-7",
+   "type": "level",
+   "id": "NF-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-8",
+   "type": "cut",
+   "id": "zipline_wish",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "4-9",
+   "type": "mini",
+   "id": "zipline",
+   "forced": false,
+   "sec": 380.9
+  },
+  {
+   "key": "4-10",
+   "type": "cut",
+   "id": "niagara_postcard",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "4-11",
+   "type": "cut",
+   "id": "deli_arrive",
+   "forced": false,
+   "sec": 3.5
+  },
+  {
+   "key": "4-12",
+   "type": "level",
+   "id": "HUB-5",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-13",
+   "type": "level",
+   "id": "BD-1",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-14",
+   "type": "mini",
+   "id": "couch",
+   "forced": false,
+   "sec": 55
+  },
+  {
+   "key": "4-15",
+   "type": "cut",
+   "id": "deli_home",
+   "forced": false,
+   "sec": 6.3
+  },
+  {
+   "key": "4-16",
+   "type": "cut",
+   "id": "office",
+   "forced": false,
+   "sec": 4
+  },
+  {
+   "key": "4-17",
+   "type": "boss",
+   "id": "david",
+   "forced": false,
+   "sec": 8.8
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-18",
+   "type": "cut",
+   "id": "quit",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "4-19",
+   "type": "cut",
+   "id": "kayak_putin",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "4-20",
+   "type": "mini",
+   "id": "kayak",
+   "forced": false,
+   "sec": 53.4
+  },
+  {
+   "key": "4-21",
+   "type": "cut",
+   "id": "bridge",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "4-22",
+   "type": "mini",
+   "id": "bridgejump",
+   "forced": false,
+   "sec": 31
+  },
+  {
+   "key": "4-23",
+   "type": "cut",
+   "id": "fishing_spot",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-24",
+   "type": "mini",
+   "id": "fishing",
+   "forced": false,
+   "sec": 62.3
+  },
+  {
+   "key": "4-25",
+   "type": "cut",
+   "id": "kayak_after",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "4-26",
+   "type": "cut",
+   "id": "dogsit",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "4-27",
+   "type": "mini",
+   "id": "dogs",
+   "forced": false,
+   "sec": 56
+  },
+  {
+   "key": "4-28",
+   "type": "level",
+   "id": "BD-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::4",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "4-29",
+   "type": "cut",
+   "id": "luna_goodbye",
+   "forced": false,
+   "sec": 2.5
+  },
+  {
+   "key": "4-30",
+   "type": "cut",
+   "id": "deli_night",
+   "forced": false,
+   "sec": 3.4
+  },
+  {
+   "key": "5-0",
+   "type": "mini",
+   "id": "loading",
+   "forced": false,
+   "sec": 17.7
+  },
+  {
+   "key": "5-1",
+   "type": "cut",
+   "id": "robbery",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "5-2",
+   "type": "level",
+   "id": "HUB-6",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-3",
+   "type": "mini",
+   "id": "rooftops",
+   "forced": false,
+   "sec": 45.5
+  },
+  {
+   "key": "5-4",
+   "type": "level",
+   "id": "3-1",
+   "forced": false,
+   "sec": 6.1
+  },
+  {
+   "key": "secret:s05:",
+   "type": "secret",
+   "id": "s05",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 336.7
+  },
+  {
+   "key": "5-4",
+   "type": "level",
+   "id": "3-1",
+   "forced": false,
+   "sec": 6
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-5",
+   "type": "level",
+   "id": "3-2",
+   "forced": false,
+   "sec": 2.1
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-6",
+   "type": "level",
+   "id": "3-3",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "secret:s06:",
+   "type": "secret",
+   "id": "s06",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-6",
+   "type": "level",
+   "id": "3-3",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-7",
+   "type": "boss",
+   "id": "kingpin",
+   "forced": false,
+   "sec": 21.7
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "5-8",
+   "type": "cut",
+   "id": "ch3end",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "6-0",
+   "type": "cut",
+   "id": "thefall",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "forced": false,
+   "sec": 155.1
+  },
+  {
+   "key": "6-2",
+   "type": "level",
+   "id": "4-1",
+   "forced": false,
+   "sec": 11.7
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s07:",
+   "type": "secret",
+   "id": "s07",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-4",
+   "type": "cut",
+   "id": "rockbottom",
+   "forced": false,
+   "sec": 3.4
+  },
+  {
+   "key": "6-5",
+   "type": "level",
+   "id": "HUB-7",
+   "forced": false,
+   "sec": 2.6
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-6",
+   "type": "mini",
+   "id": "kitchen",
+   "forced": false,
+   "sec": 75.9
+  },
+  {
+   "key": "6-7",
+   "type": "level",
+   "id": "4-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-8",
+   "type": "boss",
+   "id": "weight",
+   "forced": false,
+   "sec": 7
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "6-9",
+   "type": "cut",
+   "id": "ch4end",
+   "forced": false,
+   "sec": 3.9
+  },
+  {
+   "key": "6-10",
+   "type": "cut",
+   "id": "goodbye",
+   "forced": false,
+   "sec": 3.9
+  },
+  {
+   "key": "6-11",
+   "type": "level",
+   "id": "HUB-8",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-0",
+   "type": "cut",
+   "id": "years_later",
+   "forced": false,
+   "sec": 1.7
+  },
+  {
+   "key": "7-1",
+   "type": "cut",
+   "id": "spartaints_in",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "7-2",
+   "type": "mini",
+   "id": "spartaints",
+   "forced": true,
+   "sec": 395.1
+  },
+  {
+   "key": "7-3",
+   "type": "cut",
+   "id": "spartaints_out",
+   "forced": false,
+   "sec": 2.3
+  },
+  {
+   "key": "7-4",
+   "type": "mini",
+   "id": "split1",
+   "forced": false,
+   "sec": 69.3
+  },
+  {
+   "key": "7-5",
+   "type": "cut",
+   "id": "phonecall",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "7-6",
+   "type": "mini",
+   "id": "split2",
+   "forced": false,
+   "sec": 73.7
+  },
+  {
+   "key": "7-7",
+   "type": "mini",
+   "id": "split3",
+   "forced": false,
+   "sec": 47.9
+  },
+  {
+   "key": "7-8",
+   "type": "boss",
+   "id": "storm",
+   "forced": false,
+   "sec": 45.4
+  },
+  {
+   "key": "results::7",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "7-9",
+   "type": "mini",
+   "id": "split4",
+   "forced": false,
+   "sec": 22.5
+  },
+  {
+   "key": "7-10",
+   "type": "cut",
+   "id": "reunion",
+   "forced": false,
+   "sec": 3.2
+  },
+  {
+   "key": "8-0",
+   "type": "cut",
+   "id": "road_start",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "8-1",
+   "type": "level",
+   "id": "RD-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-2",
+   "type": "cut",
+   "id": "road_diner",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "8-3",
+   "type": "level",
+   "id": "HUB-9",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-4",
+   "type": "mini",
+   "id": "roadtrip",
+   "forced": false,
+   "sec": 51.1
+  },
+  {
+   "key": "8-5",
+   "type": "cut",
+   "id": "road_montage",
+   "forced": false,
+   "sec": 5.7
+  },
+  {
+   "key": "8-6",
+   "type": "level",
+   "id": "RD-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-7",
+   "type": "level",
+   "id": "RD-2",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::8",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "8-8",
+   "type": "cut",
+   "id": "road_postcard",
+   "forced": false,
+   "sec": 0.7
+  },
+  {
+   "key": "9-0",
+   "type": "cut",
+   "id": "overgrown",
+   "forced": false,
+   "sec": 2.7
+  },
+  {
+   "key": "9-1",
+   "type": "level",
+   "id": "6-1",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-2",
+   "type": "level",
+   "id": "6-2",
+   "forced": false,
+   "sec": 1.3
+  },
+  {
+   "key": "secret:s10:",
+   "type": "secret",
+   "id": "s10",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "results::",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-2",
+   "type": "level",
+   "id": "6-2",
+   "forced": false,
+   "sec": 1.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-3",
+   "type": "cut",
+   "id": "campfire",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "9-4",
+   "type": "mini",
+   "id": "drive",
+   "forced": false,
+   "sec": 59.3
+  },
+  {
+   "key": "9-5",
+   "type": "level",
+   "id": "6-3",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-6",
+   "type": "level",
+   "id": "6-4",
+   "forced": false,
+   "sec": 2
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-7",
+   "type": "boss",
+   "id": "collapse",
+   "forced": false,
+   "sec": 21.2
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-8",
+   "type": "cut",
+   "id": "cottage",
+   "forced": false,
+   "sec": 1.6
+  },
+  {
+   "key": "9-9",
+   "type": "level",
+   "id": "HUB-10",
+   "forced": false,
+   "sec": 3.1
+  },
+  {
+   "key": "results::9",
+   "type": "results",
+   "forced": false,
+   "sec": 1.4
+  },
+  {
+   "key": "9-10",
+   "type": "mini",
+   "id": "harvest",
+   "forced": false,
+   "sec": 46.9
+  },
+  {
+   "key": "9-11",
+   "type": "cut",
+   "id": "ending",
+   "forced": false,
+   "sec": 11
+  },
+  {
+   "key": "credits::",
+   "type": "credits",
+   "forced": false,
+   "sec": 0
+  }
+ ],
+ "softlocks": [
+  {
+   "key": "2-6",
+   "type": "mini",
+   "id": "secondline",
+   "what": "stuck 274s in SecondLine phase=done"
+  },
+  {
+   "key": "2-18",
+   "type": "mini",
+   "id": "streetcar",
+   "what": "stuck 581s in Streetcar phase=done"
+  },
+  {
+   "key": "7-2",
+   "type": "mini",
+   "id": "spartaints",
+   "what": "stuck 394s in Spartaints phase=done"
+  }
+ ],
+ "lunaRevive": {
+  "state": "ok",
+  "feather": true,
+  "form": "angel"
+ },
+ "credits": true,
+ "guestScene": "CreditsScene",
+ "secretsEntered": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s10"
+ ],
+ "secretsProgress": {
+  "s01": true,
+  "s02": true,
+  "s03": true,
+  "s04": true,
+  "s05": true,
+  "s06": true,
+  "s07": true,
+  "s09": true,
+  "s10": true
+ },
+ "challenges": {
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": true,
+  "c5": true,
+  "c6": true
+ },
+ "extras": {
+  "s01": true,
+  "s02": true,
+  "s03": true,
+  "s04": true,
+  "s05": true,
+  "s06": true,
+  "s07": true,
+  "s10": true,
+  "c1": true,
+  "c2": true,
+  "c3": true,
+  "c4": true,
+  "c5": true,
+  "c6": true
+ },
+ "lunaSeen": [
+  "level:HUB-5",
+  "level:BD-1",
+  "level:HUB-6",
+  "level:3-1",
+  "level:secret-s05",
+  "level:3-2",
+  "level:3-3",
+  "level:secret-s06",
+  "level:kingpin",
+  "level:4-2",
+  "level:secret-s07",
+  "level:HUB-7",
+  "level:4-3",
+  "level:weight",
+  "level:HUB-8",
+  "level:storm",
+  "level:RD-1",
+  "level:HUB-9",
+  "level:RD-3",
+  "level:RD-2",
+  "level:6-1",
+  "level:6-2",
+  "level:secret-s10",
+  "level:6-3",
+  "level:6-4",
+  "level:collapse",
+  "level:HUB-10"
+ ],
+ "dogsSeen": [
+  "BD-2:fredrick+levi",
+  "HUB-6:fredrick+levi",
+  "3-1:fredrick+levi",
+  "secret-s05:fredrick+levi",
+  "3-2:fredrick+levi",
+  "3-3:fredrick+levi",
+  "secret-s06:fredrick+levi",
+  "kingpin:fredrick+levi",
+  "4-1:fredrick+levi",
+  "4-2:fredrick+levi",
+  "secret-s07:fredrick+levi",
+  "HUB-7:fredrick+levi",
+  "4-3:fredrick+levi",
+  "weight:fredrick+levi",
+  "HUB-8:fredrick+levi",
+  "storm:fredrick+levi",
+  "RD-1:fredrick+levi",
+  "HUB-9:fredrick+levi",
+  "RD-3:fredrick+levi",
+  "RD-2:fredrick+levi",
+  "6-1:fredrick+levi",
+  "6-2:fredrick+levi",
+  "secret-s10:fredrick+levi",
+  "6-3:fredrick+levi",
+  "6-4:fredrick+levi",
+  "collapse:fredrick+levi",
+  "HUB-10:fredrick+levi"
+ ],
+ "dogsUnlocked": true,
+ "artifactsHost": 280,
+ "artifactsGuest": 280,
+ "totalArtifacts": 287,
+ "missing": [
+  "a27",
+  "a28",
+  "a53",
+  "a54",
+  "m057",
+  "m117",
+  "m118"
+ ],
+ "stepsDone": 157,
+ "errors": []
+}

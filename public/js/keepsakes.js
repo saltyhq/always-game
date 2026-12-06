@@ -96,7 +96,7 @@ export const MINI_KEEPS = {
   rooftops: K('m054', 'Thief\'s Lost Sneaker', 'shoe', '#e85a4a', '#fff6e0', 'Size 11. He ran the rest of the way in one shoe.'),
   hold: K('m055', 'Worn Work Glove', 'glove', '#c8a070', '#fff6e0', 'From the night neither of them let go.'),
   kitchen: K('m056', 'Lupe\'s Spatula', 'spoon', '#c8c8d0', '#5a3a22', 'Twelve plates, zero on the floor. She engraved it: "BACK ON YOUR FEET."'),
-  duet: K('m057', 'The Song They Both Hummed', 'music', '#ff8ab8', '#fff6e0', 'Two houses, one tune. His dad asked who he was singing to. Everybody knew.'),
+  split2: K('m057', 'The Song They Both Hummed', 'music', '#ff8ab8', '#fff6e0', 'Two houses, one tune. His dad asked who he was singing to. Everybody knew.'),
   kisscam: K('m059', 'Too-Salty Popcorn Bucket', 'popcorn', '#e84a3a', '#fff0b0', 'Section 112. More salt than corn. They finished every last kernel, then drank a gallon of water.'),
   drive: K('m058', 'Dashboard Compass', 'compass', '#3a8a5a', '#e85a4a', 'It spun wildly the whole drive, then settled pointing at the valley.'),
 };

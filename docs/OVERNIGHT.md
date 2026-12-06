@@ -24,6 +24,27 @@ Runner: tests/overnight.sh (every suite in sequence, logs in docs/qa/overnight/<
 - music-exclusive: full walk, title -> all 157 campaign steps -> credits, plus rapid switches and pause/resume: never two songs at once. ALL PASS.
 - perf-coop (WebKit, DPR 3, both phones on one box): solo 60 fps everywhere (p95 17 ms); co-op 49-58 fps, p95 22-27 ms (37+ fps), above the p95 >= 30 fps bar. Lowest: host in the David boss, 48.7 fps avg. Results docs/qa/perf-overnight.json.
 
+## 02:50 EST update
+- perf-scenes (WebKit 956x440 DPR 3): 103 scenes, median 61.1 fps, worst p95 24 ms, 0 slow scenes, 0 errors. Results docs/qa/perf-overnight-956*.
+- coop-direct: failed in the runner only because the long-lived local test server on :8787 was started Dec 5 06:10 (before today's server changes). On a fresh server with the current code (:8795): ALL PASS (Direct on both phones 5-8 ms, still Direct in a level, forced drop falls back to the server with no reset, pickups still sync).
+- PREVIEW REDEPLOYED: big-build ec6bdef merged into preview (caa44cf), Render deploy dep-dcagvprrjlhs739vjmlg live at 2:34 AM EST. https://always-game-preview.onrender.com verified: gate shows, wrong password rejected, songs 401 without the cookie, right password loads the game, all 4 songs fetch AND decode/play in the page (Hypotheticals 245 s, Simple Life 136 s, Over My Head 236 s, Purple Pills 307 s), all chapters unlocked, two clients join a room and the guest follows into a step, no page errors.
+- Running: two-phone campaign (runner, :8787), solo campaign (campaign.mjs --solo, :8795), then coop-campaign.
+
+## 03:05 EST: report sent; still running
+- Two-phone campaign (runner, log docs/qa/overnight/campaign.log): past ch4 with no softlocks so far.
+- Solo campaign (log docs/qa/overnight/campaign-solo.log, results tests/campaign-solo-results.json): into ch3, cleared the ch2 Paranoia boss (a test race there was fixed).
+- coop-campaign (latency) starts after the two-phone campaign; results docs/qa/overnight/coop-campaign.log.
+- mini-scores.md: streetcar moved 3 -> 4 now that the sightseeing pass is in.
+
+## 04:10 EST: campaign results
+- TWO-PHONE CAMPAIGN (tests/campaign.mjs, host 956x440 + guest 896x414, finished 03:52, rc=0, 78 min): reached the CREDITS after 227 screens with the guest on the credits too; all 6 challenges cleared; Luna revive ok; 8 secret rooms entered by door (s08/s09 are unlocked by keys in the split stretches and were marked found); 281/287 album items on both phones; ERRORS: none.
+- SOLO CAMPAIGN (campaign.mjs --solo, finished ~04:05, rc=0): reached the CREDITS after 227 screens; all 6 challenges; Luna revive ok; 280/287 album items; ERRORS: none.
+- Missing album items, checked one by one:
+  - REAL BUG, FIXED (792c46f): m057 "The Song They Both Hummed" belonged to the Long Distance Duet mini, which left the campaign when ch8 became split paths, so nobody could ever get it (and 100% was impossible). Long Distance (split2) awards it now. New tests/orphans.mjs checks that every album item has a source in the current campaign and that split2 awards m057 + a14 live (it fails on the old code with "orphans m057").
+  - Not bugs: a14/m147/m148 (two-phone) come from Long Distance's finish and lane pickups, and the runner force-ended that stretch; a53/a54/m117/m118 (solo) are streetcar window pickups, and the runner force-ended the streetcar; a27/a28 are the s08/s09 secret rooms, which the split stretches unlock for Extras and the runner only enters secret rooms by level doors.
+- "Softlocks" logged by the runner: two-phone violin, vt_summit, kayak, hold (Only Up), split2; solo secondline, streetcar, spartaints. All logged as "stuck in phase=done" (the results card), on different minis each run. Not reproduced: in isolation on a fresh server, with the same random two-phone input, violin, kayak and Only Up reached done and moved on 3 s later, and a forced finish moves on within 8-13 s for violin/kayak/hold/split2/tug. The results card also has a working wall-clock exit (new guard tests/done-wall.mjs: it leaves at 9 s even with a frozen frame clock). The 270-580 s gaps mean the runner's own loop was starved: up to four WebKit browsers on the box at once, and the two-phone run used the stale :8787 server. Treated as test environment, not a game bug.
+- COOP-CAMPAIGN (latency) still running from overnight.sh.
+
 ## Left
-- ui-overlap (running), pacing-estimate, story-order, music-exclusive, perf-coop, perf-scenes, coop-direct, campaign (two phones, full), coop-campaign (latency).
-- Then: commit the shots, redeploy the preview, verify, report.
+- Read the three campaign logs when they finish (SUMMARY.txt gets a DONE line).
+- Jim: approve merge to main + east deploy; decide on the proposed mini fixes (docs/qa/mini-scores.md).
