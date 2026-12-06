@@ -1,7 +1,7 @@
 {
  "tag": "overnight",
  "url": "http://127.0.0.1:8787/",
- "at": "2026-12-06T09:29:29.114Z",
+ "at": "2026-12-06T09:36:56.094Z",
  "records": [
   {
    "key": "0-0",
@@ -534,6 +534,61 @@
    "id": "HUB-4",
    "forced": false,
    "sec": 6.8
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "3-4",
+   "type": "mini",
+   "id": "fire",
+   "forced": false,
+   "sec": 397.2,
+   "miniHost": null
+  },
+  {
+   "key": "3-5",
+   "type": "mini",
+   "id": "vtstars",
+   "forced": false,
+   "sec": 28.4
+  },
+  {
+   "key": "3-6",
+   "type": "cut",
+   "id": "vt_night",
+   "forced": false,
+   "sec": 1.8
+  },
+  {
+   "key": "3-7",
+   "type": "level",
+   "id": "VT-2",
+   "forced": false,
+   "sec": 5.9
+  },
+  {
+   "key": "results::3",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "3-8",
+   "type": "cut",
+   "id": "vt_summit",
+   "forced": false,
+   "sec": 1.9
+  },
+  {
+   "key": "3-9",
+   "type": "level",
+   "id": "VT-3",
+   "forced": false,
+   "sec": 6
   }
  ],
  "softlocks": [
@@ -571,7 +626,12 @@
    }
   }
  ],
- "desyncs": [],
+ "desyncs": [
+  {
+   "key": "3-4",
+   "what": "mini result host=\"Close enough.\" guest=\"null\""
+  }
+ ],
  "follows": [
   {
    "key": "0-0",
@@ -883,6 +943,38 @@
   },
   {
    "key": "3-3",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 0
+  },
+  {
+   "key": "3-4",
+   "ms": 1
+  },
+  {
+   "key": "3-5",
+   "ms": 3
+  },
+  {
+   "key": "3-6",
+   "ms": 1
+  },
+  {
+   "key": "3-7",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "3-8",
+   "ms": 3
+  },
+  {
+   "key": "3-9",
    "ms": 1
   }
  ],
@@ -1681,6 +1773,46 @@
   },
   {
    "h": 0,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 2,
    "g": 1
   }
  ],
