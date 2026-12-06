@@ -86,7 +86,7 @@ export function makeOnlyUp(Duo, H) {
       if (!this.L) return; this.gustT -= dt; if (this.gustT <= 0) { if (this.gust) { this.gust = 0; this.gustT = 2.5 + Math.random() * 2; } else { this.gust = Math.random() < 0.5 ? -1 : 1; this.gustT = 1.3; } }
       for (const i of [0, 1]) {
         const c = this.c[i]; if (c.top) continue; const inp = ins[i] || {};
-        for (const e of inp.ev || []) if (e.a === 'J' && c.vy === 0 && (c.g > 0 || c.y >= 0)) { const k = clamp(+e.k || 0.15, 0.15, 1), d = clamp(Math.round(+e.d || 0), -1, 1); c.vy = -(150 + 210 * k) * this.boost[i]; c.vx = d * (30 + 80 * k); c.g = 0; c.peak = c.y; c.bounced = 0; Audio.sfx(i ? 'jump2' : 'jump', 0.9 + k * 0.3, 0.6); }
+        for (const e of inp.ev || []) if (e.a === 'J' && c.vy === 0 && (c.g > 0 || c.y >= 0)) { const k = clamp(+e.k || 0.15, 0.15, 1), d = clamp(Math.round(+e.d || 0), -1, 1); c.vy = -(150 + 210 * k) * this.boost[i]; c.vx = d * (30 + 80 * k); c.g = 0; c.peak = c.y; c.bounced = 0; /* plain jumps are silent (Jim t181u) */ }
         if (c.g > 0) { const l = this.L[c.g - 1]; c.x = this.ledgeX(l, i); c.y = l.y; continue; } // standing: ride a sliding box
         if (c.vy === 0 && c.y >= 0) { c.y = 0; continue; } // on the floor
         const py = c.y; c.vy += CLIMB.G * dt; if (this.gust && c.y < -27 * CLIMB.GAP) c.vx += this.gust * 70 * dt; // river wind up on the balconies

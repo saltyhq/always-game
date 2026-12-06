@@ -36,7 +36,7 @@ export function makeKayak(Duo, H) {
       this.tilt *= Math.pow(0.6, dt); if (Math.abs(this.tilt) > 1) { this.tilt = 0; this.v *= 0.5; this.wob = 1; this.shakeT = 0.3; Audio.sfx('splash1', 1, 0.6); this.say = { s: this.tilt > 0 ? 'Whoa! Other side!' : 'Whoa! WHOA!', t: 1.2 }; this.bumps++; }
       this.v += ((rap ? KAYAK.BASE + 18 : KAYAK.BASE) - this.v) * dt * 0.9; this.d += this.v * dt; if (this.wob > 0) this.wob -= dt;
       for (const o of this.obs) if (!this.hit.has(o.d) && this.d >= o.d - 4 && this.d < o.d + 10) { this.hit.add(o.d);
-        if (this.hopFor === o.d) { this.hops++; Audio.sfx('jump', 1.2, 0.5); if (o.k === 'turtle') this.say = { s: 'Sorry Gary!', t: 1.2 }; }
+        if (this.hopFor === o.d) { this.hops++; Audio.sfx('splash1', 1.3, 0.35); if (o.k === 'turtle') this.say = { s: 'Sorry Gary!', t: 1.2 }; }
         else { this.v *= 0.4; this.shakeT = 0.25; this.bumps++; if (o.k === 'turtle') { this.turtles++; Audio.sfx('bite2'); this.say = { s: 'GARY! Sorry!', t: 1.4 }; } else { Audio.sfx('crate'); this.say = { s: o.k === 'log' ? 'BONK.' : 'Ow. Rock.', t: 1 }; } } }
       // Austin & Alex: a strong steady pace with a soft rubber band, so it's a race to the end
       const gap = this.a - this.d; const tgt = 54 + clamp(-gap, -120, 160) * 0.1; this.av += (tgt - this.av) * dt * 0.8; this.a += this.av * dt;

@@ -77,7 +77,7 @@ const SFX_MAP = {
   stomp: ['slam', 'woodhit2'], punch: ['hit_body', 'hit1'], whiff: ['air2'],
   hurt: ['hit2', 'slap'], bosshit: ['hit_metal', 'hit1'], bossdie: ['gong', 'slam'],
   roar: ['thunder_s'], thunder: ['thunder_s'], zap: ['hit_metal'], shoot: ['air1'],
-  whistle: ['whistle'], pat: ['slap'], squeak: ['rubber2', 'rubber'], bump: ['cloth2', 'cloth'], capbonk: ['hatflop', 'cloth'], capwink: ['flip', 'cloth2'],
+  whistle: ['whistle'], headbounce: ['hatflop'], headbounce2: ['pong2'], throw: ['clothbelt'], throw2: ['chime1'], pat: ['slap'], squeak: ['rubber2', 'rubber'], bump: ['cloth2', 'cloth'], capbonk: ['hatflop', 'cloth'], capwink: ['flip', 'cloth2'],
   capback: ['leather', 'cloth'],
   chop: ['chop', 'knife'], sizzle: ['sizzle', 'sizzle2'], fire: ['fire_crackle', 'match'],
   bell: ['bell1', 'chime1'], tie: ['tiesnap', 'rubber'], knot: ['clothbelt', 'rubber2'],

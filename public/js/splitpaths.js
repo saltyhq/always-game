@@ -74,7 +74,7 @@ export function makeSplitPaths(H) {
       for (const i of [0, 1]) { const l = this.laneOf(i), L = this.L[l], inp = ins[i] || {}; const tap = (inp.ev || []).includes('j'); L.hurry = !!inp.h; L.fb = Math.max(0, L.fb - dt);
         if (L.m === 0) { // on the road
           const sp = L.stum > 0 ? SLOW : L.hurry && L.y === 0 ? HURRY : SPD; L.stum = Math.max(0, L.stum - dt); L.x += sp * dt;
-          if (tap && L.y === 0) { L.vy = JV; Audio.sfx('jump', 0.4); }
+          if (tap && L.y === 0) { L.vy = JV; /* silent jump (Jim t181u) */ }
           if (L.y > 0 || L.vy > 0) { L.y += L.vy * dt; L.vy -= GRAV * dt; if (L.y <= 0) { L.y = 0; L.vy = 0; } }
           for (const o of this.obs[l]) if (!o.hit && Math.abs(o.x - L.x) < 7 && L.y < o.h) { o.hit = 1; L.stum = 0.7; Audio.sfx(l ? 'splash' : 'crate', 0.35); }
           for (const e of this.ech[l]) if (!(L.got & (1 << e.id)) && Math.abs(e.x - L.x) < 9 && Math.abs(e.y + 4 - L.y) < 11) { L.got |= 1 << e.id; Audio.sfx(e.keep || e.secret ? 'artifact' : 'gem', 0.5); this.emitP(l, e);

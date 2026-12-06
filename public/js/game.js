@@ -183,7 +183,7 @@ export class LevelScene {
     if (p.climb) {
       if (!onLadder && this.tileAt(ctx, ctyF) !== 3) p.climb = false;
       p.vx = dir * 45; p.vy = ((inp.d ? 1 : 0) - (inp.u ? 1 : 0)) * 75;
-      if (inp.jp) { p.climb = false; p.vy = -JUMP * 0.75; inp.jp = false; Audio.sfx('jump'); }
+      if (inp.jp) { p.climb = false; p.vy = -JUMP * 0.75; inp.jp = false; } // silent jump off a ladder/vine
       if (p.vy && Math.floor(this.t * 6) !== Math.floor((this.t - dt) * 6)) Audio.sfx('ladder');
     } else {
       const icy = this.kit.onIce(p); const acc = ground ? (icy ? 240 : 1500) : 1000; const target = dir * RUN * (this.crowd ? this.crowd.mul(p) : 1) * (this.esc ? this.esc.mul(p) : 1) * this.kit.mul(p) * (icy ? 1.25 : 1);
@@ -197,8 +197,8 @@ export class LevelScene {
       if (inp.jp && !(this.kit.parcels.length && this.kit.heavy(p))) p.jbuf = 0.12; else p.jbuf -= dt; // can't jump holding a heavy parcel
       if (p.jbuf > 0 && inp.d && ground && p.groundWhat === 'plank') { p.drop = 0.25; p.jbuf = 0; p.onGround = false; }
       else if (p.jbuf > 0 && p.coyote > 0) {
-        p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; Audio.sfx(p.slot ? 'jump2' : 'jump', 1, this.app.mode === 'online' || p.slot === 0 ? 0.9 : 0.5); this.fx.burst('dust', p.x, p.y); // solo: the AI partner's jump sits softer than yours
-        if (p.standOn && p.standOn.partner) p.vy -= 20;
+        p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; this.fx.burst('dust', p.x, p.y); // a plain jump is SILENT (Jim t181u): footsteps only
+        if ((p.standOn && p.standOn.partner) || this.lt - (p.leftPartnerLt ?? -9) < 0.15) { p.vy -= 20; this.cue('headbounce', this.app.mode === 'solo' && p.slot !== this.ctrl ? 0.7 : 1); } // ...except jumping off your partner's head
       }
       if (p.jumpHeld && !inp.j && p.vy < -120) { p.vy *= 0.5; p.jumpHeld = false; }
       if (p.vy >= 0) p.jumpHeld = false;
@@ -237,7 +237,7 @@ export class LevelScene {
     if (p.y > this.L.H * T + 24) { Audio.sfx('fall'); this.fallOut(p); }
     if (this.kit.any) this.kit.hazards(p);
     // action: toss or punch
-    if (inp.ap && p.pcool <= 0 && p.char === 'james' && this.capOK && p.cap === 2) { p.pcool = 0.3; this.capGag(p); }
+    if (inp.ap && p.pcool <= 0 && p.char === 'james' && this.capOK && p.cap === 2 && !this.riderOn(p)) { p.pcool = 0.3; this.capGag(p); } // a rider on his head wins: toss first, cap gag after
     else if (inp.ap && p.pcool <= 0 && p.char === 'james' && this.capOK && p.cap === 0 && inp.d && p.onGround) { this.capFlip(p); }
     else if (inp.ap && p.pcool <= 0) {
       const q = this.partnerOf(p);
@@ -246,7 +246,7 @@ export class LevelScene {
       const qOnMe = q.state === 'ok' && ((Math.abs(q.rx - p.x) < PW + 2 && Math.abs(q.ry - (p.y - PH)) < 3) || (!this.owns(q.slot) && Math.abs(q.rx - p.x) < PW + 8 && q.ry < p.y - PH + 6 && q.ry > p.y - PH - 24 && (q.onPartner || Net.now() - (q.onPartnerAt || -1e9) < 250)));
       const meOnQ = this.app.mode === 'solo' && p.standOn && p.standOn.partner;
       if (qOnMe) { this.doToss(q, p); p.lift = 0.35; p.pcool = 0.4; }
-      else if (meOnQ) { p.vy = -TOSS; p.onGround = false; this.fx.burst('tossburst', p.x, p.y); Audio.sfx('toss'); p.pcool = 0.4; }
+      else if (meOnQ) { p.vy = -TOSS; p.onGround = false; this.fx.burst('tossburst', p.x, p.y); this.cue('throw'); p.pcool = 0.4; }
       else if (this.kit.any && this.kit.act(p)) { p.pcool = 0.35; }
       else if (p.char === 'sarah' && !this.boss && q.state === 'ok' && Math.abs(q.rx - p.x) < PW + 5 && Math.abs(q.ry - p.y) < 5) { p.punch = 0.18; p.pcool = 0.5; this.doBump(q, p); }
       else { p.punch = 0.18; p.pcool = 0.3; Audio.sfx('whiff'); this.tryInteract(p); }
@@ -328,14 +328,17 @@ export class LevelScene {
     g.drawImage(fr, 3, 0, 14, 6, -7, -3, 14, 6); g.restore();
     if (p.cap === 2 && !p.cvy && Math.floor(this.t * 3) % 2 === 0) { g.fillStyle = '#ffffff'; g.fillRect(x, y - 8, 1, 3); g.fillRect(x - 1, y - 7, 3, 1); }
   }
+  // the only two jump-ish sounds left (Jim t181u), recorded samples, two soft layers each: off the partner's head / thrown high
+  cue(k, vol = 1) { if (k === 'headbounce') { Audio.sfx('headbounce', 1, 0.5 * vol); Audio.sfx('headbounce2', 0.8, 0.22 * vol); } else if (k === 'throw') { Audio.sfx('throw', 1.05, 0.5 * vol); Audio.sfx('throw2', 1.25, 0.18 * vol); } }
+  riderOn(p) { const q = this.partnerOf(p); return !!q && q.state === 'ok' && Math.abs(q.rx - p.x) < PW + 4 && q.ry < p.y - PH + 4 && q.ry > p.y - PH - 8 && (q.onGround || q.onPartner); }
   doToss(q, by) {
-    this.fx.burst('tossburst', q.rx, q.ry); Audio.sfx('toss');
+    this.fx.burst('tossburst', q.rx, q.ry); this.cue('throw'); this.tossLt = this.lt; // the thrower's phone (the rider's phone plays its own in recvToss)
     if (this.owns(q.slot)) { q.vy = -TOSS; q.onGround = false; q.vx += by.face * 30; }
     else Net.send({ t: 'ev', e: 'toss', vx: by.face * 30 });
   }
   // 38: Sarah's butt bump. Act while you're right next to him and he gets shoved off along the ground (handy for ledges)
   doBump(q, by) {
-    const dir = Math.sign(q.rx - by.x) || -by.face; Audio.sfx('toss'); this.fx.burst('tossburst', (q.rx + by.x) / 2, q.ry - 6);
+    const dir = Math.sign(q.rx - by.x) || -by.face; Audio.sfx('bump', 1, 0.5); this.fx.burst('tossburst', (q.rx + by.x) / 2, q.ry - 6);
     if (this.owns(q.slot)) this.recvBump({ vx: dir * 180 }, q); else Net.send({ t: 'ev', e: 'bump', vx: dir * 180 });
     const st = this.app.progress.stats || (this.app.progress.stats = {}); st.bumps = (st.bumps || 0) + 1;
     if (st.bumps === 1) this.app.toast([['sarah', 'Butt bump!'], ['james', 'Rude. Effective, but rude.']]);
@@ -346,7 +349,7 @@ export class LevelScene {
     const me = this.players[Net.isHost ? 0 : 1]; if (!me || me.state !== 'ok') return;
     const onNow = me.onGround && me.standOn && me.standOn.partner, recent = this.lt - (me.leftPartnerLt ?? -9) < 0.25 && me.vy > -JUMP * 0.6;
     if (!onNow && !recent) return;
-    me.vy = -TOSS; me.onGround = false; me.vx += m.vx || 0; Audio.sfx('toss'); this.fx.burst('tossburst', me.x, me.y); this.stats.tosses = (this.stats.tosses || 0) + 1;
+    me.vy = -TOSS; me.onGround = false; me.vx += m.vx || 0; this.cue('throw'); this.fx.burst('tossburst', me.x, me.y); this.stats.tosses = (this.stats.tosses || 0) + 1;
   }
   hurt(p, dmg, kx) {
     if (this.road && this.road.rest > 0) return; // nobody gets hurt in the hammock
@@ -698,7 +701,7 @@ export class LevelScene {
     const L = B[B.length - 1], dt = Math.min(0.15, (rt - L.ts) / 1000); // late: extrapolate a little, then hold
     return [L.x + L.vx * dt, L.og ? L.y : L.y + Math.min(L.vy, 400) * dt];
   }
-  unpackP(p, a, ts) { if (p.net && p.net.og && !a[8] && a[3] < -150) Audio.sfx(p.slot ? 'jump2' : 'jump', 1, 0.45, 0); // co-op: hear your partner's jump, softer than your own
+  unpackP(p, a, ts) { if (p.net && p.net.og && !a[8] && a[3] < -150 && p.onPartner && this.lt - (this.tossLt ?? -9) > 0.5) this.cue('headbounce', 0.75); // (not when that launch was our own toss) // co-op: the partner's plain jump is silent; their jump off your head isn't
     p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] };
     { const B = p.nbuf || (p.nbuf = []); const t = ts || Net.now(); const late = Net.now() - t; const D = p.nlate || (p.nlate = []); D.push(Math.max(0, late)); if (D.length > 60) D.shift(); if (B.length && t < B[B.length - 1].ts) B.length = 0; B.push({ ts: t, x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8] }); while (B.length > 24 || (B.length > 2 && B[1].ts < Net.now() - 1000)) B.shift(); }
     if (a.length > 16) { p.onPartner = a[16]; if (a[16]) p.onPartnerAt = Net.now(); } p.face = a[4]; if (p.anim !== a[5]) p.at = 0; p.anim = a[5]; p.hp = a[6]; p.state = a[7]; p.onGround = !!a[8]; p.flash = a[10]; p.vx = a[2]; p.vy = a[3]; p.inDir = a[9]; if (a.length > 11) { p.cap = a[11]; p.cx = a[12]; p.cy = a[13]; p.skin = a[14]; p.cvy = p.cap === 2 && a[15] ? 1 : 0; p.cvx = p.cvx || 1; } }

@@ -408,7 +408,7 @@ class Rooftops extends Duo {
   stepRunner(R, lane, dt, jump, isAI) {
     const other = this.run[1 - lane]; let spd = 150; if (other.x - R.x > 180) spd = 185;
     if (R.stun > 0) { R.stun -= dt; spd = 0; }
-    if (jump && R.y >= 0 && R.stun <= 0) { R.vy = -330; Audio.sfx(isAI ? 'jump2' : 'jump'); }
+    if (jump && R.y >= 0 && R.stun <= 0) { R.vy = -330; /* silent jump (Jim t181u) */ }
     R.vy += 1100 * dt; R.y += R.vy * dt; let ground = true;
     for (const o of this.obs[lane]) if (o.type === 'gap' && R.x + 4 > o.x && R.x - 4 < o.x + o.w) ground = false;
     if (ground && R.y >= 0) { R.y = 0; R.vy = 0; }
@@ -1624,18 +1624,18 @@ class BridgeJump extends Duo {
   airY() { return clamp(this.stT / 1.1, 0, 1); }
   sim(dt, ins) { this.stT += dt; const w = this.who;
     if (typeof w === 'string') { // Austin / Alex jump on their own
-      if (this.st === 'ready' && this.stT > 1.2) { this.st = 'air'; this.stT = 0; this.pow = 0.8; Audio.sfx('jump'); }
+      if (this.st === 'ready' && this.stT > 1.2) { this.st = 'air'; this.stT = 0; this.pow = 0.8; /* silent jump (Jim t181u) */ }
       else if (this.st === 'air' && this.stT > 1.1) { this.splash(this.npcScores[w][this.j < 4 ? 0 : 1], w); } }
     else { const evs = ins[w].ev || [];
       if (this.st === 'ready' && !evs.includes('jump') && this.stT > 5) evs.push('jump'); // nobody tapped: you jump anyway (no dead air)
-      if (this.st === 'ready' && evs.includes('jump')) { this.pow = this.bounce(); this.st = 'air'; this.stT = 0; Audio.sfx('jump'); if (this.app.chars[w] === 'james' && this.j < 4) this.cap = { x: 0, y: 0, t: 0 }; }
+      if (this.st === 'ready' && evs.includes('jump')) { this.pow = this.bounce(); this.st = 'air'; this.stT = 0; /* silent jump (Jim t181u) */ if (this.app.chars[w] === 'james' && this.j < 4) this.cap = { x: 0, y: 0, t: 0 }; }
       else if (this.st === 'air' && evs.includes('tuck') && !this.tucked) { this.tucked = this.airY(); Audio.sfx('swoosh'); }
       else if (this.st === 'air' && this.stT > 1.1) { const tk = this.tucked ? clamp(1 - Math.abs(this.tucked - 0.86) * 4, 0, 1) : 0; const sc = Math.round((2 + this.pow * 4 + tk * 4) * 2) / 2; this.splash(sc, w); } }
     if (this.st === 'splash' && this.stT > 1.8) { this.j++; this.st = 'ready'; this.stT = 0; this.tucked = 0; if (this.j >= this.order.length) { const team = this.score[0] + this.score[1] + this.score.austin + this.score.alex; this.finish({ title: 'SPLASH!', text: 'Team splash: ' + team.toFixed(1) + '. Alex took one photo, mid-air, all four of them in their undies, screaming. It\'s the best photo any of them own.', key: this.def.key }); } }
   }
   splash(sc, w) { this.st = 'splash'; this.stT = 0; this.score[w] += sc; this.lastS = { w, sc }; this.shakeT = 0.3; Audio.sfx('bigsplash'); }
   pack() { return [this.j, this.st, +this.stT.toFixed(2), this.score[0], this.score[1], this.score.austin, this.score.alex, this.lastS ? [this.lastS.w, this.lastS.sc] : 0, this.tucked || 0, +(this.pow || 0).toFixed(2)]; }
-  unpack(d) { if (!d.length) return; const prevSt = this.st; [this.j, this.st, this.stT, this.score[0], this.score[1], this.score.austin, this.score.alex] = d; this.lastS = d[7] ? { w: d[7][0], sc: d[7][1] } : null; this.tucked = d[8]; this.pow = d[9]; if (prevSt !== 'splash' && this.st === 'splash') { Audio.sfx('bigsplash'); this.shakeT = 0.3; } if (prevSt === 'ready' && this.st === 'air') Audio.sfx('jump'); }
+  unpack(d) { if (!d.length) return; const prevSt = this.st; [this.j, this.st, this.stT, this.score[0], this.score[1], this.score.austin, this.score.alex] = d; this.lastS = d[7] ? { w: d[7][0], sc: d[7][1] } : null; this.tucked = d[8]; this.pow = d[9]; if (prevSt !== 'splash' && this.st === 'splash') { Audio.sfx('bigsplash'); this.shakeT = 0.3; } /* silent jump (Jim t181u) */ }
   drawScene(g) {
     const VW = this.VW, VH = this.VH, t = this.t, s = this.safe; if (this.bg) drawBackground(g, this.bg, 0, 0, VW, VH, t); else { g.fillStyle = '#8ac8f0'; g.fillRect(0, 0, VW, VH); }
     const wy = Math.round(VH * 0.74), by = Math.round(VH * 0.34);

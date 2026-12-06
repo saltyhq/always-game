@@ -12,7 +12,7 @@ await p.touchscreen.tap(426, 196); await p.waitForTimeout(400);
 await p.evaluate(async () => {
   const { Audio } = await import('./js/audio.js'); window.__A = Audio; if (Audio.ctx && Audio.ctx.state !== 'running') await Audio.ctx.resume();
   Audio.sfxOn = true; window.__starts = []; window.__ramp = 0; window.__maxLive = 0;
-  const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { const n = Object.entries({ jump: 'sfx/jump_soft.wav', jump2: 'sfx/jump2_soft.wav', land: 'sfx/land_soft.wav', air1: 'sfx/air1.wav', air2: 'sfx/air2.wav' }).find(([k, f]) => Audio.buffers.get(f) === this.buffer); window.__starts.push({ n: n ? n[0] : '?', t: performance.now(), d: this.buffer && this.buffer.duration }); setTimeout(() => { window.__maxLive = Math.max(window.__maxLive, Audio.softLive || 0); }, 5); return st.apply(this, a); };
+  const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { const ALIAS = { jump_soft: 'jump', jump2_soft: 'jump2', land_soft: 'land' }; let n = null; for (const [f, buf] of Audio.buffers) if (buf === this.buffer) { const base = String(f).replace(/^.*\//, '').replace(/\.\w+$/, ''); n = ALIAS[base] || base; break; } window.__starts.push({ n: n || '?', t: performance.now(), d: this.buffer && this.buffer.duration }); setTimeout(() => { window.__maxLive = Math.max(window.__maxLive, Audio.softLive || 0); }, 5); return st.apply(this, a); };
   const lr = AudioParam.prototype.linearRampToValueAtTime; AudioParam.prototype.linearRampToValueAtTime = function (v, t) { if (v > 0.001) window.__ramp = v; return lr.call(this, v, t); };
   await Promise.all(['sfx/jump_soft.wav', 'sfx/jump2_soft.wav', 'sfx/land_soft.wav', 'sfx/ui_click2.wav', 'sfx/ui_switch.wav', 'sfx/pickup_magic.wav', 'sfx/chime1.wav'].map(f => Audio.load(f)));
 });
@@ -35,17 +35,42 @@ ok(rec.j2 >= 0.85 && rec.land >= 0.85, 'double-jump and land use the same soft p
 const tame = await p.evaluate(async () => { const g = {}; for (const n of ['select', 'gem']) { await new Promise(r => setTimeout(r, 600)); __ramp = 0; __A.sfx(n); g[n] = __ramp; } return g; });
 ok(tame.select <= 0.46 && tame.select > 0.3, 'menu tap trimmed ~-6 dB (' + tame.select.toFixed(2) + ')');
 ok(tame.gem <= 0.5 && tame.gem > 0.35, 'gem pickup trimmed ~-5 dB (' + tame.gem.toFixed(2) + ')');
-// D. in game: hold-spam the jump key on a real level
-const lvl = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); for (let ci = 0; ci < CHAPTERS.length; ci++) { const si = CHAPTERS[ci].steps.findIndex(s => s[0] === 'level'); if (si >= 0) return [ci, si]; } return null; });
+// D. Jim t181u: a PLAIN jump is silent (own + partner), footsteps stay, and the landing thud never fires at takeoff
+const lvl = await p.evaluate(async () => { const { CHAPTERS } = await import('./js/campaign.js'); const si = CHAPTERS[0].steps.findIndex(s => s[1] === '1-1'); return [0, si]; });
 await p.evaluate(([ci, si]) => app.startStep(ci, si), lvl); await p.waitForFunction(() => app.scene && app.scene.players && app.scene.players.length, null, { timeout: 10000 }); await p.waitForTimeout(2500);
+await Promise.all(['sfx/hatflop.wav', 'sfx/pong2.wav', 'sfx/clothbelt.wav', 'sfx/chime1.wav'].map(f => __A_load(p, f)));
+await p.evaluate(() => { const sc = app.scene; sc.aiInput = () => ({}); app.toasts = []; sc.titleT = 0; const [a, q] = sc.players; q.x = a.x + 60; q.rx = q.x; window.__home = [q.x, q.y]; });
+await p.waitForTimeout(300);
+const plain = await p.evaluate(async () => { const sc = app.scene, me = sc.players[sc.ctrl]; __starts.length = 0; const t0 = performance.now(); let land = -1, air = false;
+  const Input = app.Input; Input.keys.add('Space'); Input.pressedKeys.add('Space'); await new Promise(r => setTimeout(r, 60)); Input.keys.delete('Space');
+  for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 16)); if (!me.onGround) air = true; if (air && me.onGround && land < 0) land = performance.now() - t0; }
+  return { air, land: Math.round(land), cues: __starts.map(s => ({ n: s.n, t: Math.round(s.t - t0) })) }; });
+console.log('  plain jump cues:', JSON.stringify(plain.cues), 'landed at', plain.land, 'ms');
+const loud = plain.cues.filter(c => !/^step/.test(c.n) && c.n !== 'land');
+ok(plain.air && loud.length === 0, 'a plain jump plays NO jump sound (only footsteps / the landing thud allowed): ' + JSON.stringify(loud));
+ok(plain.cues.filter(c => c.n === 'land').every(c => c.t >= plain.land - 60), 'the landing thud only plays on landing, never at takeoff');
+// spam: 30 taps, still no jump sound and no hiss
 await p.evaluate(() => { __starts.length = 0; __maxLive = 0; });
 for (let i = 0; i < 30; i++) { await p.keyboard.down('Space'); await p.waitForTimeout(25); await p.keyboard.up('Space'); await p.waitForTimeout(25); }
 await p.waitForTimeout(400);
 const ing = await p.evaluate(() => ({ n: __starts.map(s => s.n), live: __maxLive }));
-const jumps = ing.n.filter(n => n === 'jump' || n === 'jump2').length;
-console.log('  in-game cues:', ing.n.join(','));
-ok(jumps >= 1 && jumps <= 13, 'in-game jump spam (30 taps in 1.5 s): ' + jumps + ' soft jump plays');
-ok(!ing.n.includes('air1') && !ing.n.includes('air2'), 'no air-whoosh hiss during in-game jumping');
-ok(ing.live <= 3, 'no voice pile-up in game (max live soft voices ' + ing.live + ')');
+ok(!ing.n.some(n => n === 'jump' || n === 'jump2' || n === 'air1' || n === 'air2' || n === 'hatflop' || n === 'clothbelt'), 'jump spam on a level: no jump, whoosh, head-bounce or throw cue (' + ing.n.join(',') + ')');
+// E. jumping off the partner's head: its own soft two-layer cue, exactly once
+await p.waitForTimeout(600);
+const head = await p.evaluate(async () => { const sc = app.scene, me = sc.players[sc.ctrl], q = sc.players[1 - sc.ctrl]; sc.aiInput = () => ({}); q.vx = 0; me.vx = 0; me.x = q.x; me.rx = me.x; me.y = q.y - 16; me.ry = me.y; me.vy = 0;
+  for (let i = 0; i < 30; i++) sc.update(1 / 60); const on = !!(me.standOn && me.standOn.partner); __starts.length = 0; const t0 = performance.now();
+  const Input = app.Input; Input.keys.add('Space'); Input.pressedKeys.add('Space'); await new Promise(r => setTimeout(r, 60)); Input.keys.delete('Space'); await new Promise(r => setTimeout(r, 700));
+  return { on, cues: __starts.map(s => s.n) }; });
+console.log('  head-bounce cues:', head.cues.join(','));
+ok(head.on && head.cues.filter(n => n === 'hatflop').length === 1 && head.cues.filter(n => n === 'pong2').length === 1, 'jumping off the partner\'s head plays the head-bounce cue once (hatflop + soft pong)');
+// F. thrown high by the partner: a different cue, exactly once
+await p.waitForTimeout(600);
+const thr = await p.evaluate(async () => { const sc = app.scene, me = sc.players[sc.ctrl], q = sc.players[1 - sc.ctrl]; sc.aiInput = () => ({}); q.x = q.rx = __home[0]; q.y = q.ry = __home[1]; q.vx = q.vy = 0; me.vx = 0; me.vy = 0; me.x = q.x; me.rx = me.x; me.y = q.y - 16; me.ry = me.y; me.pcool = 0;
+  for (let i = 0; i < 30; i++) sc.update(1 / 60); const on = !!(me.standOn && me.standOn.partner); __starts.length = 0;
+  const Input = app.Input; Input.keys.add('KeyX'); Input.pressedKeys.add('KeyX'); await new Promise(r => setTimeout(r, 60)); Input.keys.delete('KeyX'); await new Promise(r => setTimeout(r, 700));
+  return { on, vyMin: Math.round(me.vy), cues: __starts.map(s => s.n) }; });
+console.log('  throw cues:', thr.cues.join(','), 'on partner', thr.on, 'vy', thr.vyMin);
+ok(thr.on && thr.cues.filter(n => n === 'clothbelt').length === 1 && thr.cues.filter(n => n === 'chime1').length === 1 && !thr.cues.includes('hatflop'), 'getting thrown high plays the throw cue once (cloth swoosh + soft chime), distinct from the head bounce');
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 console.log(fails ? 'FAILURES: ' + fails : 'ALL PASS'); await b.close(); process.exit(fails ? 1 : 0);
+async function __A_load(pg, f) { return pg.evaluate((f) => __A.load(f), f); }
