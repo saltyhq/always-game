@@ -60,7 +60,7 @@ for (const id of must) {
 }
 // --- Niagara cuts + minis ---
 const cuts = [
-  ['niagara_border', 4, 'passport-booth', 'm420'],
+  ['niagara_border', 4, 'passport-booth', null], // m420 comes from the Passports mini (checked below), not the cut
   ['niagara_arrive', 3, 'lodge-deck', 'm422'],
   ['hottub', 2, 'hottub-stars', null],
   ['falls_in', 5, 'behind-falls', 'm423'],
