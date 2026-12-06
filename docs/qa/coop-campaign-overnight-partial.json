@@ -1,7 +1,7 @@
 {
  "tag": "overnight",
  "url": "http://127.0.0.1:8787/",
- "at": "2026-12-06T08:52:34.892Z",
+ "at": "2026-12-06T08:54:29.914Z",
  "records": [
   {
    "key": "0-0",
@@ -16,9 +16,83 @@
    "id": "HUB-1",
    "forced": false,
    "sec": 7
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "0-2",
+   "type": "level",
+   "id": "1-1",
+   "forced": false,
+   "sec": 8.8
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "0-3",
+   "type": "level",
+   "id": "1-2",
+   "forced": false,
+   "sec": 8.8
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "0-4",
+   "type": "level",
+   "id": "1-3",
+   "forced": false,
+   "sec": 5.9
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "0-5",
+   "type": "boss",
+   "id": "pigeon",
+   "forced": false,
+   "sec": 74.6
+  },
+  {
+   "key": "results::0",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "0-6",
+   "type": "cut",
+   "id": "trail_walk",
+   "forced": false,
+   "sec": 2.4
   }
  ],
- "softlocks": [],
+ "softlocks": [
+  {
+   "key": "0-2",
+   "what": "secret door s01 did not open"
+  },
+  {
+   "key": "0-3",
+   "what": "secret door s02 did not open"
+  }
+ ],
  "desyncs": [],
  "follows": [
   {
@@ -28,14 +102,94 @@
   {
    "key": "0-1",
    "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-2",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-3",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-4",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-5",
+   "ms": 3
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "0-6",
+   "ms": 0
   }
  ],
  "rttS": [
   {
    "h": 3,
    "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 1
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 2,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 1,
+   "g": 0
+  },
+  {
+   "h": 0,
+   "g": 0
   }
  ],
- "lastKey": "results::0",
+ "lastKey": "0-7",
  "checkpoint": "chapter-change"
 }
