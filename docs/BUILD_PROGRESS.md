@@ -344,3 +344,17 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
   - Loudness: -9.7 LUFS integrated, +1.6 dBTP. TRACK_GAIN 0.562 -> 0.484 (-16 LUFS target).
   - The sing-along bob runs on its own ~110 BPM clock and has no lyric timestamps, so nothing else needed re-syncing. The preview branch keeps its older radio fade, moved 75 s -> 59 s so it lands on the same musical point.
 - Tests: tests/hypo-ring.mjs (ALL PASS: start, skip x2, only music, latest-wins, pause, end handoff at 229.5 s, cutscene duck, title stops, no doubling, two phones). The music-exclusive walk gained a Hypotheticals ring-out section.
+
+## Music: never two songs, hardened (Dec 5 late)
+- [x] Root cause of the last music-exclusive failure: a superseded song source could outlive its stop (rapid double start of 4-1). Every song source is now tracked; a new song start or any stop fades out every stray one. Full walk: 157 steps, ALL PASS.
+
+## Spicy dialogue + the butt smack (Jim t176u-t180u, approved with edits)
+- [x] Settings: SPICY DIALOGUE (ON by default, saved). FPS readout moved to `?fps`.
+- [x] Cutscenes: ch1 frontstep (basement, door-close fade), ch2 ch2end (towel), ch5 deli_home (air mattress + one censored visual: clothes trail, mosaic, squeaks, deflates). 3 and 4 cut. Every line has a tame twin, same count (online sync 1:1).
+- [x] Random barks (public/js/spicy.js): 36 pairs incl. Jim's two verbatim, 5 ch8 phone texts, 2-3 per chapter rolled per playthrough, never repeat, never in cutscenes/bosses/4-1 chase/minis. Host rolls, both phones show it.
+- [x] Butt smack: ambient (close, rare, 60-90 s cooldown) + tap your partner (2.5 s cooldown), both phones; soft recorded pat; hip bump when OFF; levels only.
+- Tests: tests/spicy.mjs ALL PASS. Final lines: docs/spicy-lines.md. Screenshots: docs/qa/spicy/.
+
+## Minis push
+- [x] Only Up (public/js/climb.js) replaces Hold On in The Fall: charge-jump climb, one wall per phone, 36 ledges in 4 zones (Deli stairwell, moving van with sliding boxes, Luna's sunbeam with bouncy cushions, NOLA balconies with wind), checkpoints every 6, quiet miss assist, finisher boosts partner +10%, 150 s pull-up cap, hold-to-skip. tests/climb.mjs ALL PASS; docs/qa/minis/onlyup-*.png.
+- [ ] Kayak 2D race, Passports rework, Ring build step, rooftops/loading polish, score every mini 1-5
