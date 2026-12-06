@@ -103,7 +103,7 @@ Chosen automatically from the scene (`Audio.setEnv`): birds and woods, night cri
 
 ## Sound effects
 
-Recorded one-shots, trimmed and softened. Magical pickups layer a real bell/chime with glass or a completion ding — never a synth beep. James’s hat uses a cloth/blanket flop; Sarah’s hair tie uses a rubber-band snap. Ring shimmer is a real small chime.
+Recorded one-shots, trimmed and softened. Jump / double-jump / land are soft low-passed boops and thumps (no breathy whoosh), rate-limited, attenuated on quick repeats, and played with voice stealing; the partner's jump plays 6 dB softer (Jim t157u). Magical pickups layer a real bell/chime with glass or a completion ding — never a synth beep. James’s hat uses a cloth/blanket flop; Sarah’s hair tie uses a rubber-band snap. Ring shimmer is a real small chime.
 
 Coverage includes: UI taps, footsteps by surface, jump/land, hat flop, hair-tie snap, ring shimmer, Luna purr/meow, popcorn crunch, pool balls, ping pong, paddles and water splashes, kitchen sizzle/chop, crowd cheers, doors, cars, rain/wind/birds beds, boss hits.
 

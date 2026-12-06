@@ -76,10 +76,10 @@ Attribution format: Music: [Title] by Kevin MacLeod (incompetech.com), Licensed 
 ## Sound effects and ambience
 
 - **14FPanskaBubik_Lukas** (CC0): Ping pong hit — https://freesound.org/people/14FPanskaBubik_Lukas/
-- **aijikl** (CC0): bell_01, bell_02, bell_03, dishes_01, gong_01, hit_01, hit_03, paper_02, plop_01, slam_02, splash_01, spring_03, wooden_01 — https://opengameart.org/content/100-cc0-sfx
+- **aijikl** (CC0): bell_01, bell_02, bell_03, dishes_01, gong_01, hit_01, hit_03, paper_02, plop_01 (also the source of the soft jump_soft / jump2_soft one-shots), slam_02, splash_01, spring_03, wooden_01 — https://opengameart.org/content/100-cc0-sfx
 - **AmberdeMeillon** (CC0): Pool_Table_Ball_Hit_Sink — https://freesound.org/people/AmberdeMeillon/
 - **applauseav** (CC0): BACON FRYING SIZZLE POP — https://freesound.org/people/applauseav/
-- **avas_ter** (CC BY 3.0): boots footstep — https://opengameart.org/content/footsteps-on-different-surfaces
+- **avas_ter** (CC BY 3.0): boots footstep (also the source of the soft land_soft thump) — https://opengameart.org/content/footsteps-on-different-surfaces
 - **avas_ter (from swuing)** (CC BY 3.0): water footstep — https://opengameart.org/content/footsteps-on-different-surfaces
 - **BaggoNotes** (CC0): CarHorn_Takes — https://freesound.org/people/BaggoNotes/
 - **BorzSounds** (CC0): Eating Sound Effects (Chomp, Bite, Chewing) — https://freesound.org/people/BorzSounds/

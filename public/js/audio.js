@@ -62,7 +62,7 @@ export const SONGS = Object.fromEntries(Object.keys(TRACKS).map((k) => [k, { fil
 
 // Game sfx name -> one or more recorded files under public/audio/sfx/*.wav
 const SFX_MAP = {
-  jump: ['air1'], jump2: ['air2'], land: ['land', 'leather'],
+  jump: ['jump_soft'], jump2: ['jump2_soft'], land: ['land_soft'],
   gem: ['pickup_magic', 'chime1'], heart: ['pickup_heart', 'chime2'],
   artifact: ['pickup_artifact', 'chime3'], secret: ['chime2', 'pickup_magic'],
   sparkle: ['chime2'], twinkle: ['chime1'], pv: ['chime3', 'coins'],
@@ -92,6 +92,8 @@ const SFX_MAP = {
   meow: ['meow1', 'meow2'], purr: ['purr'], popcorn: ['popcorn', 'crunch'],
   cheer: ['cheer', 'cheer2'], hatflop: ['hatflop'], tiesnap: ['tiesnap'],
   shimmer: ['pickup_magic', 'chime1'],
+  // Spartaints kitchen kit
+  sp_ding: ['bell3', 'bell2'], sp_coin: ['coins'], sp_tear: ['paper'], sp_gong: ['gong'], sp_tick: ['metalclick'], sp_tickhi: ['ui_click'], sp_star: ['chime3', 'chime2'],
   // A (real guns): recorded CC0 firearm foley, see docs/AUDIO_CREDITS.md
   ak: ['gun_ak1', 'gun_ak2'], aktail: ['gun_ak_tail'], pistol: ['gun_pistol1', 'gun_pistol2'],
   paint: ['gun_paint'], casing: ['gun_casing', 'gun_casing2'], dryfire: ['metalclick'],
@@ -134,7 +136,14 @@ function resolveSfx(name) {
 
 export const SFX_COUNT = Object.keys(SFX_MAP).length + Object.keys(STEP_MAP).length + 3 /* note/voice/hit families */;
 
-const PREFETCH_SFX = ['ui_click2', 'ui_confirm', 'ui_back', 'ui_error', 'land', 'air1', 'pickup_magic', 'chime1', 'page'];
+const PREFETCH_SFX = ['ui_click2', 'ui_confirm', 'ui_back', 'ui_error', 'jump_soft', 'jump2_soft', 'land_soft', 'pickup_magic', 'chime1', 'page'];
+// Jim t157u: the most-repeated cues are tamed. Jump / double-jump / land used breathy whooshes (air1/air2: 82% of their energy
+// above 3 kHz = hiss when spammed). They are now short real recorded 'boop'/thump one-shots (plop and boot-step, low-passed
+// at ~1.3-2 kHz / 700 Hz, 100-130 ms, smooth 5 ms in / 60-80 ms out, ~9 dB quieter A-weighted; see tools/soft-sfx.sh), played
+// with a 120 ms retrigger limit, progressive attenuation on quick repeats (-3 dB each, back to full after 0.5 s), +/-4% pitch
+// and voice stealing so they never stack. Other frequent cues get a level trim and gentler repeat attenuation.
+const SOFT = { jump: 1, jump2: 1, land: 1 };
+const TAME = { gem: 0.55, select: 0.5, heart: 0.65, confirm: 0.7, back: 0.7, swap: 0.7, chop: 0.75, sizzle: 0.75, bell: 0.8, step_hard: 0.6, step_grass: 0.6, crate: 0.75 };
 
 export const Audio = {
   ctx: null, master: null, mus: null, sfxG: null, ambG: null,
@@ -496,12 +505,21 @@ export const Audio = {
     if (bed) this.ambience(bed); else if (this.ambCur) this._stopBed('amb');
   },
 
+  softState: {},
   sfx(name, pitch = 1, vol = 0.9, pan) {
     if (!this.ctx || !this.sfxOn) return;
+    let soft = null;
+    if (SOFT[name] || TAME[name]) {
+      const st = this.softState[name] || (this.softState[name] = { last: -1e9, att: 0, v: null }), t = performance.now();
+      if (SOFT[name] && t - st.last < 120) return; // rate limit: spamming jump can't machine-gun
+      st.att = t - st.last < 500 ? Math.min(SOFT[name] ? 4 : 3, st.att + 1) : 0; st.last = t;
+      vol = (+vol || 0.9) * (TAME[name] || 1) * Math.pow(10, -(SOFT[name] ? 3 : 2.5) * st.att / 20);
+      if (SOFT[name]) soft = st;
+    }
     const files = resolveSfx(name);
     if (!files) return;
     // anti-machine-gun: the same cue twice inside 35 ms is one sound; inside 120 ms the repeat is quieter
-    const nowMs = performance.now(), last = this.sfxLast[name] || -1e9; if (nowMs - last < 35 && !/^(note|voice_)/.test(name)) return; const rep = nowMs - last < 120 && !REPEAT_OK.test(name); this.sfxLast[name] = nowMs;
+    const nowMs = performance.now(), last = this.sfxLast[name] || -1e9; if (nowMs - last < 35 && !/^(note|voice_)/.test(name)) return; const rep = !soft && nowMs - last < 120 && !REPEAT_OK.test(name); this.sfxLast[name] = nowMs;
     const file = files[Math.floor(Math.random() * files.length)];
     let rate = (typeof pitch === 'number' && pitch > 0) ? pitch : 1;
     const isVoice = name.startsWith('voice_'), isNote = name.startsWith('note');
@@ -512,7 +530,7 @@ export const Audio = {
       rate *= table[who] || (0.9 + (who.length % 5) * 0.05);
     }
     // small random pitch + stereo spread so repeated cues never sound copy-pasted (musical notes stay in tune)
-    if (!isNote) rate *= 1 + (Math.random() - 0.5) * (isVoice ? 0.04 : 0.07);
+    if (!isNote) rate *= 1 + (Math.random() - 0.5) * (isVoice ? 0.04 : soft ? 0.08 : 0.07);
     if (KEY_SFX.has(name)) this.duckKey();
     const rel = 'sfx/' + file + '.wav';
     const playBuf = (buf) => {
@@ -526,6 +544,10 @@ export const Audio = {
       let out = g;
       if (c.createStereoPanner && !isVoice) { const pn = c.createStereoPanner(); pn.pan.value = Math.max(-0.6, Math.min(0.6, typeof pan === 'number' ? pan : (Math.random() - 0.5) * 0.24)); g.connect(pn); out = pn; }
       s.connect(g); out.connect(isVoice && this.voiceG ? this.voiceG : this.sfxG);
+      if (soft) { // voice stealing: the previous jump fades out in ~15 ms, so jumps never stack
+        const o = soft.v; if (o) { try { o.g.gain.cancelScheduledValues(now); o.g.gain.setValueAtTime(o.g.gain.value, now); o.g.gain.linearRampToValueAtTime(0.0001, now + 0.015); o.s.stop(now + 0.02); } catch (e) {} }
+        const v = { s, g }; soft.v = v; this.softLive = (this.softLive || 0) + 1; s.onended = () => { this.softLive--; if (soft.v === v) soft.v = null; };
+      }
       try { s.start(now); } catch (e) {}
     };
     const cached = this.buffers.get(rel);

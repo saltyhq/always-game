@@ -236,6 +236,34 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 - [x] QA: docs/qa/aging/aging-sheet.png (every chapter and in-chapter skip side by side, 6x, with portraits), chapters-side-by-side.png (in-game crops ch1-10), chNN-cut/level.png per chapter, beat-reunion / beat-flashback-photo / beat-cottage-photo / beat-cottage / beat-credits.png
 - [x] tests/aging.mjs: never goes down, ch1 none, cottage/ending grayest, skips step most, creep elsewhere, every story step's sprites + faces + cutscene actors at its level, portraits gray, photos present, no page errors. ALL PASS
 
+## Jump sound: no hiss, quieter, spam-proof (Jim t157u)
+- The old jump / double-jump were breathy air whooshes (air1/air2, 0.8-0.9 s, 82% of their energy above 3 kHz), so spamming jump sounded like hiss. Land layered a loud thud (peak -2.7 dBFS).
+- They are now short recorded one-shots: a pitched-down plop that is low-passed (~1.3-2 kHz, 0% energy above 3 kHz, 0.10-0.13 s, 5 ms fade-in, 60-80 ms fade-out), and a low-passed boot-step thump for landing. They stay real recordings, so the "no synth beeps" audio rule holds. Rebuild with `tools/soft-sfx.sh`.
+- Levels, measured as A-weighted 50 ms short-term loudness:
+
+  | Cue | Before | After | Change |
+  |---|---|---|---|
+  | jump | -26.1 | -34.5 | -8.4 dB |
+  | double-jump | -21.5 | -34.5 | -13 dB (the old one was the louder cue) |
+  | land | -23.0 | -32.0 | -9 dB |
+
+- Anti-spam, in the engine (audio.js `SOFT`):
+  - 120 ms retrigger limit
+  - each quick repeat is about 3 dB softer (down to -12 dB), and the cue is back to full after a 0.5 s rest
+  - ±4% random pitch
+  - voice stealing: the previous jump fades out in 15 ms, so jumps never stack
+- Co-op: your partner's jump plays 6 dB softer than your own. Before this change, online partner jumps made no sound at all. In solo, the AI partner's jump and landing, and Luna's hop, are softer too.
+- Other frequent cues get a level trim plus gentler repeat attenuation (-2.5 dB per quick repeat):
+  - menu tap: -6 dB
+  - gem: -5 dB
+  - heart: -4 dB
+  - confirm/back/swap: -3 dB
+  - footsteps: -4.4 dB
+- Verified on WebKit:
+  - `tests/jump-sfx.mjs`, ALL PASS: 40 presses in 1.2 s play 10 sounds, at gains 0.90 > 0.64 > 0.45 > 0.32 > 0.23, with at most 2 voices alive. In-game spam of 30 taps gives 6 soft jumps, no air whoosh and no page errors.
+  - `tests/jump-sfx-online.mjs`, ALL PASS, on two phones: the jumping phone plays its jump at 0.9 and the partner's phone at 0.45, in both directions.
+  - `tests/audio-cues.mjs` passes (recorded audio only, no oscillator path).
+
 ## Final polish pass (Jim t133u: this release is FINAL; before verification)
 - [x] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends (all 84 scenes read; fixed: ending cap-hook continuity, dog-pick question names Fredrick+Levi now that Pickles exists, NOLA postcard line; no TODO/placeholder strings in public/js)
 - [x] art-consistency sweep: unified palette, lighting, UI and typography across all chapters (13-level sweep grid; fixed: blocky 'cliffs' read as a grey city in quarry/climb/desert/coast, now natural crags with ledges and strata; coast far layer is sea-haze mountains; burning skylines get warm lit windows only; shots in docs/qa/art-*.png)

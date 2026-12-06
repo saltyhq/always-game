@@ -194,7 +194,7 @@ export class LevelScene {
       if (inp.jp && !(this.kit.parcels.length && this.kit.heavy(p))) p.jbuf = 0.12; else p.jbuf -= dt; // can't jump holding a heavy parcel
       if (p.jbuf > 0 && inp.d && ground && p.groundWhat === 'plank') { p.drop = 0.25; p.jbuf = 0; p.onGround = false; }
       else if (p.jbuf > 0 && p.coyote > 0) {
-        p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; Audio.sfx(p.slot ? 'jump2' : 'jump'); this.fx.burst('dust', p.x, p.y);
+        p.vy = -JUMP * (this.grav < 1 ? 0.92 : 1); p.jbuf = 0; p.coyote = 0; p.onGround = false; p.jumpHeld = true; Audio.sfx(p.slot ? 'jump2' : 'jump', 1, this.app.mode === 'online' || p.slot === 0 ? 0.9 : 0.5); this.fx.burst('dust', p.x, p.y); // solo: the AI partner's jump sits softer than yours
         if (p.standOn && p.standOn.partner) p.vy -= 20;
       }
       if (p.jumpHeld && !inp.j && p.vy < -120) { p.vy *= 0.5; p.jumpHeld = false; }
@@ -214,7 +214,7 @@ export class LevelScene {
     if (p.vy >= 0) {
       const s = this.landOn(p, prevBot);
       if (s) {
-        if (!ground && p.vy > 200) { this.fx.burst('land', p.x, s.y); Audio.sfx('land'); p.landed = 0.12; }
+        if (!ground && p.vy > 200) { this.fx.burst('land', p.x, s.y); Audio.sfx('land', 1, this.app.mode === 'online' || p.slot === 0 ? 0.9 : 0.5); p.landed = 0.12; }
         if (!ground && typeof s.what === 'object' && s.what.partner) this.headLanding(p, s.what.partner, p.vy);
         p.y = s.y; p.vy = 0; p.onGround = true; p.groundWhat = typeof s.what === 'string' ? s.what : 'obj'; p.standOn = typeof s.what === 'object' ? s.what : null;
         if (s.what === 'solid' && !p.climb) { const tx = Math.floor(p.x / T); const ty = Math.floor(s.y / T); if (!this.crumbleAt(tx, ty) && this.solidTile(tx - 1, ty) && this.solidTile(tx + 1, ty)) p.safe = { x: p.x, y: p.y }; }
@@ -688,7 +688,8 @@ export class LevelScene {
     const L = B[B.length - 1], dt = Math.min(0.15, (rt - L.ts) / 1000); // late: extrapolate a little, then hold
     return [L.x + L.vx * dt, L.og ? L.y : L.y + Math.min(L.vy, 400) * dt];
   }
-  unpackP(p, a, ts) { p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] };
+  unpackP(p, a, ts) { if (p.net && p.net.og && !a[8] && a[3] < -150) Audio.sfx(p.slot ? 'jump2' : 'jump', 1, 0.45, 0); // co-op: hear your partner's jump, softer than your own
+    p.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8], dir: a[9] };
     { const B = p.nbuf || (p.nbuf = []); const t = ts || Net.now(); const late = Net.now() - t; const D = p.nlate || (p.nlate = []); D.push(Math.max(0, late)); if (D.length > 60) D.shift(); if (B.length && t < B[B.length - 1].ts) B.length = 0; B.push({ ts: t, x: a[0], y: a[1], vx: a[2], vy: a[3], og: a[8] }); while (B.length > 24 || (B.length > 2 && B[1].ts < Net.now() - 1000)) B.shift(); }
     if (a.length > 16) { p.onPartner = a[16]; if (a[16]) p.onPartnerAt = Net.now(); } p.face = a[4]; if (p.anim !== a[5]) p.at = 0; p.anim = a[5]; p.hp = a[6]; p.state = a[7]; p.onGround = !!a[8]; p.flash = a[10]; p.vx = a[2]; p.vy = a[3]; p.inDir = a[9]; if (a.length > 11) { p.cap = a[11]; p.cx = a[12]; p.cy = a[13]; p.skin = a[14]; p.cvy = p.cap === 2 && a[15] ? 1 : 0; p.cvx = p.cvx || 1; } }
   onNet(m) {
