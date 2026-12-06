@@ -44,6 +44,7 @@ Runner: tests/overnight.sh (every suite in sequence, logs in docs/qa/overnight/<
   - Not bugs: a14/m147/m148 (two-phone) come from Long Distance's finish and lane pickups, and the runner force-ended that stretch; a53/a54/m117/m118 (solo) are streetcar window pickups, and the runner force-ended the streetcar; a27/a28 are the s08/s09 secret rooms, which the split stretches unlock for Extras and the runner only enters secret rooms by level doors.
 - "Softlocks" logged by the runner: two-phone violin, vt_summit, kayak, hold (Only Up), split2; solo secondline, streetcar, spartaints. All logged as "stuck in phase=done" (the results card), on different minis each run. Not reproduced: in isolation on a fresh server, with the same random two-phone input, violin, kayak and Only Up reached done and moved on 3 s later, and a forced finish moves on within 8-13 s for violin/kayak/hold/split2/tug. The results card also has a working wall-clock exit (new guard tests/done-wall.mjs: it leaves at 9 s even with a frozen frame clock). The 270-580 s gaps mean the runner's own loop was starved: up to four WebKit browsers on the box at once, and the two-phone run used the stale :8787 server. Treated as test environment, not a game bug.
 - COOP-CAMPAIGN (latency) still running from overnight.sh.
+- Preview redeployed with the m057 fix (preview 54588d0, deploy dep-dcaicegu01pc73d9d1jg, live 4:09 AM EST); verify.mjs 24/24 ok incl. all 4 songs decode + play.
 
 ## Left
 - Read the three campaign logs when they finish (SUMMARY.txt gets a DONE line).
