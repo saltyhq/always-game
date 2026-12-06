@@ -20,6 +20,7 @@ import { rollBark } from './barks.js';
 import { Cinema } from './cinema.js';
 import { spartPlus } from './spart_plus.js';
 import { makeSplitPaths } from './splitpaths.js';
+import { makeOnlyUp } from './climb.js';
 import { LEVEL_KEEPS } from './keepsakes.js';
 import { SP_ING, SP_DISHES, SP_SECTIONS, SP_SHIFT_DEFS, SP_STORY_DEF, PAN_TOPS, dishNeeds } from './spart_menu.js';
 
@@ -256,7 +257,7 @@ class Tug extends Duo {
   }
 }
 
-// ---------------------------------------------------------------- 2. Hold On: both thumbs on the glass (The Fall)
+// ---------------------------------------------------------------- 2. Hold On (RETIRED: replaced by Only Up, climb.js; kept for reference)
 class Hold extends Duo {
   init() { this.prog = 0; this.grip = [0.6, 0.6]; this.inside = [false, false]; this.aiSlip = 0; }
   tgt(i) { const VW = this.VW, VH = this.VH; const k = clamp(this.pt / 14, 0.15, 1); const sp = 0.55 + i * 0.17 + this.pt * 0.008;
@@ -2240,6 +2241,7 @@ class Zipline extends Duo {
 
 const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo), Violin = makeViolin(Duo);
 const SplitPaths = makeSplitPaths({ Duo, LEVEL_KEEPS });
+const OnlyUp = makeOnlyUp(Duo, { box, INK, CREAM, GOLD });
 const SPLIT_HOW = ['The screen splits in two. James\'s road on one half, Sarah\'s on the other. Each phone walks its OWN half.', 'TAP to hop (potholes, puddles, cones). HOLD to hurry. Grab the little things that remind you of each other.', 'When a ring appears, TAP as it closes: his packages, her plates, a selfie with her sister.', 'Some nights the roads cross. Nobody has to do anything but get there.'];
 export const DEFS = {
   split1: { cls: SplitPaths, seg: 1, title: 'TWO ROADS', noTitle: true, noTogether: true, sub: 'Chapter 8 - his route, her shift, one split screen', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
@@ -2256,7 +2258,7 @@ export const DEFS = {
   bridgejump: { maxT: 75, cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },
   fishing: { maxT: 65, cls: Fishing, title: 'GONE FISHING', sub: 'The old dock - late afternoon', bg: 'preserve', music: 'sunset', how: ['The slow part of a perfect day.', 'Tap to cast. When the bobber dips (!), tap to hook it.', 'Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low.'] },
   tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.', 'Once per round: HOLD your thumb down, then LET GO for a fake pull. They flinch and miss.', 'Dead even at the buzzer? You split it.'] },
-  hold: { noTogether: true, cls: Hold, title: 'HOLD ON', sub: 'The Fall - both thumbs, two phones', bg: 'storm', how: ['Sarah slipped over the edge. James has her hand.', 'Keep your thumb inside YOUR glowing circle. It drifts. If either of you lets go, you slide back.', 'Only when you BOTH hold on does the climb go up.'] },
+  hold: { cls: OnlyUp, title: 'ONLY UP', sub: 'The Fall - the climb back, one wall each', bg: null, music: 'fall', maxT: 160, how: ['The street split open under you. The only way out is up: two walls side by side, one yours, one your friend\'s, climbing through everything you had.', 'HOLD to crouch and charge. LET GO to jump. Where your thumb is aims it: left third, middle, right third. (Keys: hold Space, arrows aim.)', 'Miss and you drop to whatever is below, but never under your last glowing checkpoint. Four flights of memories to the roof.', 'First one up makes the other\'s jumps 10% stronger. Get there together.'] },
   duet: { cls: Duet, title: 'LONG DISTANCE DUET', sub: 'A phone call, two houses apart', bg: 'parknight', how: ['You each sing your own part. Your notes slide into YOUR ring: tap the screen right as they arrive.', 'First you take turns. At the end, the pink notes need both of you at once.'] },
   kitchen: { maxT: 80, cls: Kitchen, title: 'KITCHEN RUSH', sub: 'Puerta Vallarta - getting back up', bg: null, how: ['Lupe gave you both a shift at Puerta Vallarta. Read the ticket and add the ingredients IN ORDER.', 'Your phone has 4 ingredients. Your friend\'s phone has the other 4. A wrong one splats the plate.'] },
   rooftops: { cls: Rooftops, title: 'THIEF ON THE ROOFS', sub: 'Fighting crime, one rooftop each', bg: 'rooftop', how: ['The purse thief is running across the rooftops. You each take a roof.', 'TAP to jump gaps and vents. The thief is caught only when you BOTH reach him. Fall behind and you sprint faster.'] },
@@ -2279,7 +2281,7 @@ export const DEFS = {
   streetcar: { cls: Streetcar, title: 'ST. CHARLES STREETCAR', sub: 'New Orleans - out to the park and back to the Pontchartrain', bg: null, music: 'nola', ts: 'nola', key: 'a38', maxT: 200, how: ['A calm ride on the green streetcar. No hurry, nothing to fail.', 'SIT TOGETHER: use < > or tap a seat. STAND to look out. WAVE at people. Pull the BELL for the stop. Tap sights and glints out the windows.', 'At the stops you can HOP OFF for a look. The ride ends at the Pontchartrain Hotel.'] },
   loading: { cls: Loading, title: 'PLEASE WAIT', sub: 'Something is loading', bg: null, maxT: 40, how: ['The next chapter is loading.', 'Probably nothing will go wrong.'] },
 };
-export const MINI_NAMES = { kisscam: 'Kiss Cam', streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Hold On', split1: 'Two Roads', split2: 'Long Distance', split3: 'The Way Back', split4: 'One Road', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
+export const MINI_NAMES = { kisscam: 'Kiss Cam', streetcar: 'St. Charles Streetcar', jewel: 'The French Market Ring', passport: 'Two Passports', hottub: 'The Deck at Night', zipline: 'The Zip Line We Never Took', spartaints: 'Spartaints', hammock: 'The Orange Hammock', kayak: 'Down the Preserve', bridgejump: 'The Bridge Jump', fishing: 'Gone Fishing', billiards: 'Billiards', pingpong: 'Ping Pong', tug: 'The Last Chip', hold: 'Only Up', split1: 'Two Roads', split2: 'Long Distance', split3: 'The Way Back', split4: 'One Road', duet: 'Long Distance Duet', kitchen: 'Kitchen Rush', rooftops: 'Thief on the Roofs', drive: 'Night Drive', loading: 'Please Wait', comedy: 'Brewhaha Open Mic', violin: 'Chrome at the Dome', photo: 'The Old Camera', fire: 'Keep the Fire Going', couch: 'Moving Day', roadtrip: 'Road Trip', dogs: 'Dog Sitting', stars: 'Stargazing', vtstars: 'Too Cold to Sleep', secondline: 'Second Line', busker: 'The Raven\'s Song', sandwich: 'Silver Whistle B.E.C.', harvest: 'Tomatoes & Mashed Potatoes', popcorn: 'Salty Popcorn' };
 export const MiniGames = {
   ids: Object.keys(DEFS),
   make(id, app) { const d = DEFS[id]; if (!d) throw new Error('unknown mini ' + id); return new d.cls(app, { id, ...d }); },
