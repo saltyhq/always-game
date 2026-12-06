@@ -23,7 +23,7 @@ export class CutScene {
   constructor(app, id, opts = {}) { Audio.duck(true);
     this.app = app; this.id = id; this.S = SCENES[id]; this.i = 0; this.chars = 0; this.t = 0; this.fx = new FX(); this.opts = opts;
     const S = this.S; this.bg = S.sky === 'stars' || S.interior ? null : buildBackground(S.bg, app.VH); this.ts = TILESETS[S.ts] || TILESETS.meadow;
-    this.lines = S.lines.map(l => ({ ...l }));
+    this.lines = S.lines.map(l => l.sp ? { ...(Settings.spicy !== false ? l.sp : l.tm) } : { ...l }); // SP() lines: spicy or tame, same count either way
     { const sl = this.lines.find(l => l.song); if (sl) Audio.preloadSong(sl.song); } // decode the real song ahead of its line
     this.songCard = 0;
     this.gray = opts.gray !== undefined ? opts.gray : (this.app.gray > 0 ? this.app.gray : 0); // gray-hair level of the moment shown
@@ -34,6 +34,33 @@ export class CutScene {
     this.buzz = S.buzz || 0; this.haze = S.haze || 0; this.siren = S.siren || 0; this.stink = S.stink || 0; this.snap = null; this.playing = S.play || null; this.flashT = 0; this.shoot = -1; this.choiceRects = [];
     this.drunk = S.drunk || 0; this.hands = !!S.hands; this.hics = []; this.hi5 = null; this.camT = -1; this.cam = false;
     this.ground = null; this.applyPanel();
+  }
+  // ch5 night one: an air mattress on the floor. 'mattress' (spicy): a trail of clothes from the door, a mosaic over a bouncing mattress,
+  // then it slowly deflates with a squeak. 'sleep' (tame): the two of them asleep under one blanket while it goes flat
+  drawCensor(g, ox, gy) {
+    const t = this.censorT || 0, d = this.deflateT ? Math.min(1, this.deflateT / 4) : 0, spicy = this.censor === 'mattress';
+    const cx = Math.round(ox + 14 * 16), w = 54, h = Math.max(2, Math.round(9 - d * 7)), x = cx - w / 2, y = gy - h;
+    if (spicy) { // clothes trail from the left: boots, his cap, jeans, her top, one sock
+      const C = [[ox + 2.6 * 16, '#5a3a22', 7, 4], [ox + 4.4 * 16, '#2f6fb0', 8, 3], [ox + 5.6 * 16, '#3a5a8a', 10, 3], [ox + 6.8 * 16, '#e86a8a', 9, 3], [ox + 7.9 * 16, '#fff6e0', 4, 2], [x - 6, '#5cc9b8', 8, 3]];
+      for (const [px, c, ww, hh] of C) { fr(g, '#1a1220', px - 1, gy - hh - 1, ww + 2, hh + 1); fr(g, c, px, gy - hh, ww, hh); }
+      fr(g, '#2a1e1a', ox + 4.4 * 16 + 2, gy - 5, 4, 2); // cap brim
+    }
+    const bob = spicy && !d ? Math.round(Math.abs(Math.sin(t * 7)) * 2) : 0;
+    // the mattress: blue flocked vinyl with ribs; it sags as it deflates
+    fr(g, '#1a1220', x - 1, y - 1 - bob, w + 2, h + 2 + bob); fr(g, '#4a7ad0', x, y - bob, w, h + bob); fr(g, '#7aa6f0', x, y - bob, w, 1);
+    for (let i = 6; i < w; i += 8) fr(g, '#3a62b0', x + i, y - bob + 1, 1, Math.max(1, h + bob - 2));
+    if (d > 0) { const sag = Math.round(d * 3); fr(g, '#3a62b0', x + w / 2 - 8, y - bob, 16, sag); fr(g, '#7aa6f0', x + 2, y - bob - 1 + sag, 3, 1); }
+    if (spicy) { // the mosaic: chunky shifting pixels over everything on the mattress
+      const mh = Math.round(16 - d * 6), my = y - bob - mh + 2, st = Math.floor(t * 8), P = ['#f2c29b', '#d99a74', '#e8b0c8', '#ffd0a0', '#c88a6a', '#fff6e0', '#4a7ad0'];
+      for (let yy = 0; yy < mh; yy += 4) for (let xx = 4; xx < w - 4; xx += 4) { const r = ((xx * 7 + yy * 13 + st * 5) * 2654435761 >>> 0) % 97; fr(g, P[r % P.length], x + xx, my + yy, 4, 4); }
+      g.globalAlpha = 0.9; fr(g, '#1a1220', cx - 23, my - 9, 46, 8); g.globalAlpha = 1; drawText(g, 'CENSORED', cx, my - 8, '#ff8ab0', { align: 'center' });
+      if (!d && Math.floor(t * 3) % 2 === 0) { drawText(g, '*squeak*', x + w + 4, y - 14 - bob, '#fff6e0', { outline: '#1a1220' }); }
+    } else { // asleep under one blanket, two heads poking out
+      const by = y - 5; fr(g, '#1a1220', x + 5, by - 1, w - 10, 7); fr(g, '#e86a8a', x + 6, by, w - 12, 5); fr(g, '#ffb0c8', x + 6, by, w - 12, 1);
+      fr(g, '#5a3a22', x + 3, by - 2, 6, 5); fr(g, '#f2c29b', x + 4, by - 1, 4, 3); fr(g, '#c8783a', x + w - 9, by - 2, 6, 5); fr(g, '#f2c29b', x + w - 8, by - 1, 4, 3);
+      if (Math.floor(t * 1.5) % 2 === 0) drawText(g, 'z', x + w / 2, by - 10 - Math.round((t * 4) % 6), '#c8d8ff', { outline: '#1a1220' });
+    }
+    if (d > 0 && d < 1 && Math.floor(t * 6) % 2 === 0) drawText(g, 'pfffft', x + w + 4, y - 8, '#c8d8ff', { outline: '#1a1220' });
   }
   get panel() { return this.lines[this.i]; }
   get pendingChoice() { const p = this.panel; return !!(p && p.choice && p.chosen === undefined); }
@@ -70,7 +97,9 @@ export class CutScene {
     // cinematic beats: cine: { push, fx, fy, slow, slowSec, swell, bars } or 'off'; fade: 0..1 (to black); door: a door shuts
     if (p.cine === 'off') { Cinema.reset(); } else if (p.cine) Cinema.beat(p.cine === true ? {} : p.cine);
     if (p.fade !== undefined) this.fadeT = p.fade;
-    if (p.door) Audio.sfx('door');
+    if (p.door) Audio.sfx('door_close', 1, 0.7);
+    if (p.censor) { const md = p.censor === 'keep' ? this.censor : p.censor; if (md && md !== this.censor) { this.censor = md; this.censorT = 0; } } else this.censor = null;
+    if (p.deflate && !this.deflateT) { this.deflateT = 0.001; Audio.sfx('squeak', 0.9, 0.35); }
     if (p.candle !== undefined) this.candle = p.candle;
     if (p.quake) { this.app.shake(p.quake); Audio.sfx('slam'); Audio.sfx('crumble'); }
     // face each other while talking (lying actors keep their pose)
@@ -135,6 +164,7 @@ export class CutScene {
     if (this.S.cold) for (const k of ['james', 'sarah']) { const a = this.actors[k]; if (a && Math.random() < 0.025) this.fx.add(ox + a.x + a.face * 7, gy - 18 - (a.dy || 0), a.face * 10, -6, 0.9, '#e8f0ff', 2); }
     if (this.playing && this.actors[this.playing] && Math.random() < 0.06) { const a = this.actors[this.playing]; this.fx.burst('notes', ox + a.x + 6, gy - 26); }
     this.flashT = Math.max(0, (this.flashT || 0) - dt);
+    if (this.censor) { this.censorT = (this.censorT || 0) + dt; if (this.deflateT) { this.deflateT += dt; if (this.censor === 'mattress' && this.deflateT < 3.2 && (this.sqT = (this.sqT || 0) - dt) <= 0) { this.sqT = 0.9 + Math.random() * 0.5; Audio.sfx('squeak', 0.75 + Math.random() * 0.3, 0.22); } } else if (this.censor === 'mattress' && (this.sqT = (this.sqT || 0) - dt) <= 0) { this.sqT = 0.55 + Math.random() * 0.5; Audio.sfx('squeak', 1.1 + Math.random() * 0.3, 0.16); } }
     { const ft = this.fadeT || 0; this.fadeA = (this.fadeA || 0) + (ft - (this.fadeA || 0)) * Math.min(1, dt * 2.2); }
     if (this.shoot >= 0) { this.shoot += dt; if (this.shoot > 1.6) this.shoot = this.S.sky === 'stars' ? -4 : -1; }
     else if (this.S.sky === 'stars' && this.shoot < -1) { this.shoot += dt * 0.25; if (this.shoot > -1) this.shoot = 0; }
@@ -457,7 +487,9 @@ export class CutScene {
     if (S.sky === 'stars') { g.globalAlpha = 0.25; g.fillStyle = '#0a0820'; g.fillRect(0, gy, VW, VH - gy); g.globalAlpha = 1; }
     const p0 = this.panel;
     if (p0 && p0.kiss) { const m = this.actors.james, j = this.actors.sarah; const cx = ox + (m.x + j.x) / 2, cy = gy - 8; const rr = 46 + Math.sin(this.t * 2) * 4; const grd = g.createRadialGradient(cx, cy, 2, cx, cy, rr); grd.addColorStop(0, 'rgba(255,190,220,0.55)'); grd.addColorStop(1, 'rgba(255,190,220,0)'); g.fillStyle = grd; g.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
+    if (this.censor) this.drawCensor(g, ox, gy);
     for (const [k, a] of Object.entries(this.actors)) {
+      if (this.censor && !a.npc) continue; // the censored bit: the two of them are under the mosaic
       if (S.hideUntil && S.hideUntil[k] !== undefined && this.i < S.hideUntil[k]) continue; // e.g. still sitting in her car
       let frm;
       if (a.npc) { const spr = this.app.npcSprites[k]; if (!spr) continue; const talking = this.panel && this.panel.who === k && this.chars < this.panel.text.length; const strum = !talking && spr.play && this.playing === k; const set = talking ? spr.talk : strum ? spr.play : spr.idle; frm = set[Math.floor(this.t * (talking ? 8 : strum ? 4 : 2)) % set.length]; if (a.face > 0) frm = this.app.flipped(frm); }

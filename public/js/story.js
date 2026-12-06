@@ -1,6 +1,9 @@
 // Narrative: cutscene scripts. Each panel = one line of dialogue with optional staging.
 // who: james | sarah | <npc id> | narr (narration card). x positions are in tiles from the left of the stage.
 const N = (text, extra) => ({ who: 'narr', text, ...(extra || {}) });
+// Spicy dialogue (Settings.spicy, on by default): SP(spicy, tame) is ONE line with two versions. The cutscene picks one when it builds,
+// so both versions always have the same number of lines (online line sync stays 1:1). Lines Jim approved: docs/spicy-lines.md
+const SP = (spicy, tame) => ({ ...spicy, sp: spicy, tm: tame });
 export const SCENES = {
   intro: { bg: 'park', ts: 'city', lot: true, set: ['police', 18], pos: { james: 28, sarah: 5 }, npc: { ruiz: 15 }, hideUntil: { sarah: 8 },
     props: [{ k: 'stripes', x: 0, n: 9 }, { k: 'pathsign', x: 11 }, { k: 'car', x: 1, c: '#c8604a', driver: 'sarah', driverUntil: 8 }, { k: 'lamp', x: 9 }], title: 'ACT I: TOGETHER', lines: [
@@ -142,9 +145,15 @@ export const SCENES = {
     { who: 'sarah', mood: 'chill', text: 'It\'s not breathing. It\'s... vibing.', anim: { james: 'sit', sarah: 'sit' }, emote: { james: 'note' } },
     { who: 'james', mood: 'smile', text: 'Every one of these has a fireplace. Seven chimneys. It looks like a postcard.', anim: { james: 'sit', sarah: 'sit' } },
     { who: 'sarah', mood: 'smile', text: 'My sister\'s is the end one. Best one. Most chimney.', anim: { james: 'sit', sarah: 'sit' }, emote: { sarah: 'heart' } },
+    SP({ who: 'james', mood: 'smile', text: 'Real talk? I\'ve been thinking about taking you down to that basement room of yours and wrecking that bed since about the second game of pool.', anim: { james: 'sit', sarah: 'sit' } },
+       { who: 'james', mood: 'smile', text: 'Real talk? I\'ve been wanting to see that basement room of yours since about the second game of pool.', anim: { james: 'sit', sarah: 'sit' } }),
+    SP({ who: 'sarah', mood: 'happy', text: 'Mmm. Then put that out and stop talking, pool boy.', anim: { james: 'sit', sarah: 'sit' }, emote: { sarah: 'heart' } },
+       { who: 'sarah', mood: 'happy', text: 'Mmm. It has a beanbag AND a lava lamp, pool boy.', anim: { james: 'sit', sarah: 'sit' }, emote: { sarah: 'heart' } }),
     { who: 'sarah', mood: 'happy', text: 'Okay. Come inside before the streetlight starts telling us its feelings.', anim: { sarah: 'cheer' }, dy: { sarah: 0, james: 0 } },
-    { who: 'james', mood: 'shock', text: 'Inside. Like a... sleepover? Is that what this is?', emote: { james: '!' } },
-    { who: 'sarah', mood: 'happy', text: 'It\'s a sleepover. Shoes off. Be cool.', emote: { sarah: 'heart' } },
+    SP({ who: 'james', mood: 'happy', text: 'Down to the basement. Lead the way.', emote: { james: 'heart' } },
+       { who: 'james', mood: 'shock', text: 'Inside. Like a... sleepover? Is that what this is?', emote: { james: '!' } }),
+    SP({ who: 'sarah', mood: 'happy', text: 'Shoes off. Quiet on the stairs. My sister\'s asleep.', emote: { sarah: 'heart' }, door: true, fade: 1 },
+       { who: 'sarah', mood: 'happy', text: 'It\'s a sleepover. Shoes off. Be cool.', emote: { sarah: 'heart' } }),
   ] },
   sleepover: { bg: 'parknight', ts: 'city', set: null, pos: { james: 12, sarah: 13.5 },
     props: [{ k: 'condos', x: 16 }, { k: 'lamp', x: 21.5, on: true }], title: '1:10 AM', lines: [
@@ -240,6 +249,10 @@ export const SCENES = {
     { who: 'james', mood: 'happy', text: 'Like what? Fight crime?', anim: { james: 'cheer' } },
     { who: 'sarah', mood: 'mad', text: '...' },
     { who: 'james', mood: 'shock', text: 'I was joking. Sarah. I was JOKING.', emote: { james: '!' } },
+    SP({ who: 'james', mood: 'smile', text: 'I want you up against that railing with the whole city watching. Just so the skyline knows who you\'re screaming for.' },
+       { who: 'james', mood: 'smile', text: 'Okay, real answer: something that matters is right here. You, me, and the whole city watching.' }),
+    SP({ who: 'sarah', mood: 'happy', text: 'Mmmm, yes please. Bring a towel though. For after.', emote: { sarah: 'heart' } },
+       { who: 'sarah', mood: 'happy', text: 'Mmm. Okay. That one was good.', emote: { sarah: 'heart' } }),
     N('Key artifact found: The Lucky Lighter.'),
   ] },
   // ---------------- CHAPTER III: THE BIG EASY (New Orleans)
@@ -547,7 +560,7 @@ export const SCENES = {
     { who: 'walt', mood: 'happy', text: 'Then we\'re gonna get along fine.', emote: { walt: 'heart' } },
     N('TIP: Stinkbulbs live in the stairwell. Three flights up. Boost each other.'),
   ] },
-  deli_home: { music: 'deli', interior: 'apartment', ts: 'city', stink: 0.4, pos: { james: 8, sarah: 12 }, props: [{ k: 'couch', x: 10 }, { k: 'boxes', x: 18, n: 3 }, { k: 'luna', cat: true, x: 4.3, dy: 0, act: 'loaf', f: 1, from: 2, until: 14 }, { k: 'luna', cat: true, x: 11.3, dy: -9, act: 'loaf', f: 1, from: 14 }], title: '11:20 PM', lines: [
+  deli_home: { music: 'deli', interior: 'apartment', ts: 'city', stink: 0.4, pos: { james: 8, sarah: 12 }, props: [{ k: 'couch', x: 10 }, { k: 'boxes', x: 18, n: 3 }, { k: 'luna', cat: true, x: 4.3, dy: 0, act: 'loaf', f: 1, from: 2, until: 14 }, { k: 'luna', cat: true, x: 11.3, dy: -9, act: 'loaf', f: 1, from: 14, until: 20 }, { k: 'luna', cat: true, x: 4.3, dy: 0, act: 'loaf', f: 1, from: 20 }], title: '11:20 PM', lines: [
     N('Their first home together. One room, one window, one radiator with opinions.'),
     N('Halfway up the third flight, James on the low end of the couch, his eyes drifted. Just for a second. Sarah looked back and caught him.'),
     { who: 'sarah', mood: 'smile', text: 'Eyes on the couch, mister.' },
@@ -572,7 +585,16 @@ export const SCENES = {
     N('Luna walked right past James, climbed into Sarah\'s lap, and gave her one long, slow blink.'),
     { who: 'james', mood: 'shock', text: 'Traitor. Two years I\'ve been feeding you.', emote: { james: '!' } },
     { who: 'sarah', mood: 'happy', text: 'She knows who has the good lap now.', emote: { sarah: 'heart' } },
-    N('A home isn\'t the square feet. It\'s who is laughing in them.'),
+    N('No bed for the first week. Just one air mattress from the box marked MISC.', { anim: { james: 'idle', sarah: 'idle' }, dy: { james: 0, sarah: 0 } }),
+    SP({ who: 'james', mood: 'happy', text: 'No bed, one air mattress. We\'re christening this floor tonight, and that thing better hold.' },
+       { who: 'james', mood: 'happy', text: 'No bed, one air mattress. We\'re camping indoors tonight, and that thing better hold.' }),
+    SP({ who: 'sarah', mood: 'happy', text: 'Mmmm, yes please. Patch kit\'s in the box.', emote: { sarah: 'heart' } },
+       { who: 'sarah', mood: 'happy', text: 'Indoor camping? Yes please. Patch kit\'s in the box.', emote: { sarah: 'heart' } }),
+    SP(N('(The rest of this scene has been tastefully censored.)', { censor: 'mattress' }),
+       N('They lay on it in the dark and watched the radiator until they fell asleep.', { censor: 'sleep' })),
+    SP(N('Squeeeak. Pfffffffft. It did not hold.', { censor: 'mattress', deflate: 1 }),
+       N('Pfffffffft. By morning it was flat. Neither of them cared.', { censor: 'sleep', deflate: 1 })),
+    N('A home isn\'t the square feet. It\'s who is laughing in them.', { censor: 'keep', fade: 0.55 }),
   ] },
   office: { music: 'muzak', bg: 'office', ts: 'city', pos: { sarah: 7, james: -3 }, npc: { david: 14 }, title: 'BROOKE TEAM', lines: [
     N('Meanwhile, rent above the Brooklyn Deli was not going to pay itself. Sarah took a job at a real estate office.'),

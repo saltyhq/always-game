@@ -1,4 +1,5 @@
 // ALWAYS: app shell (scaling, loop, scenes, campaign flow, saves, networking glue).
+import { Spicy } from './spicy.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { Cinema } from './cinema.js';
@@ -33,7 +34,8 @@ const app = window.app = {
     this.npcSprites = {}; for (const k in NPCS) this.npcSprites[k] = buildNPC(NPCS[k]);
     this.enemySprites = buildEnemies();
     this.flipCache = new Map();
-    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (typeof st.voiceVol === 'number') Audio.setVoice(st.voiceVol); if (st.muted) Audio.muted = true; if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
+    try { const st = JSON.parse(localStorage.getItem('always_settings') || '{}'); if (typeof st.musVol === 'number') Audio.setMusic(st.musVol); else if (st.music === false) Audio.setMusic(false); if (typeof st.sfxVol === 'number') Audio.setSfx(st.sfxVol); else if (st.sfx === false) Audio.setSfx(false); if (typeof st.ambVol === 'number') Audio.setAmb(st.ambVol); if (typeof st.voiceVol === 'number') Audio.setVoice(st.voiceVol); if (st.muted) Audio.muted = true; if (st.haptics === false) Settings.haptics = false; if (st.motion === false) Settings.motion = false; if (st.textSpeed) Settings.textSpeed = st.textSpeed; if (st.spicy === false) Settings.spicy = false; if (st.showFps) Perf.show = true; if (st.quality === 'high' || st.quality === 'low') Perf.qualityPref = st.quality; if (st.motion === undefined && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) Settings.motion = false; } catch (e) {}
+    if (new URLSearchParams(location.search).has('fps')) Perf.show = true; // the FPS readout lives behind ?fps now (its settings slot became SPICY DIALOGUE)
     if (Perf.show || new URLSearchParams(location.search).get('perf') === '1') Perf.enableCounting(() => this.bg);
     Input.init(canvas); Input.onFirstGesture = () => Audio.unlock();
     this.resize(); window.addEventListener('resize', () => this.resize()); window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
@@ -126,6 +128,7 @@ const app = window.app = {
     else if (type === 'level') { const cfg = LEVELS[id]; this.scene = new LevelScene(this, { kind: 'level', id, ci: d.ci, cfg, spawn: d.spawn, collected: d.collected, sub: C.title }); Input.padMode = true; if (cfg.song) Audio.playSong(cfg.song); else Audio.play(cfg.music || C.music); Audio.setEnv(cfg, id); this.setGray(gl); }
     else if (type === 'boss') { const cfg = BOSSES[id]; this.scene = new LevelScene(this, { kind: 'boss', id, ci: d.ci, cfg, sub: cfg.sub }); Input.padMode = true; Audio.play(cfg.music || 'boss'); Audio.setPhase(0); Audio.setEnv(cfg, id); this.setGray(gl); }
     else if (type === 'mini') { this.setGray(gl); this.scene = id === 'billiards' ? new Billiards(this) : id === 'pingpong' ? new PingPong(this) : MiniGames.make(id, this); if (this.scene.def && this.scene.def.quiet) Audio.stop(); else Audio.play((this.scene.def && this.scene.def.music) || 'mini'); Audio.setEnv((this.scene.def) || { music: id }, id); }
+    Spicy.enter(this, d, type, id); // spicy barks: is this step one of the chapter's 2-3 rolled bark spots?
     Audio.ringDuck(type === 'cut'); // a ringing Hypotheticals ducks under the next cutscene's dialogue, not under gameplay
   },
   grayAt(ci, si) { return grayAt(ci, si); },
@@ -214,7 +217,7 @@ const app = window.app = {
     try { localStorage.setItem('always_progress', JSON.stringify(this.progress)); } catch (e) {}
     if (this.mode === 'online') Net.sendCtl({ c: 'save', data: this.progress });
   },
-  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, voiceVol: Audio.voiceVol, muted: Audio.muted, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed, showFps: Perf.show, quality: Perf.qualityPref })); } catch (e) {} },
+  saveSettings() { try { localStorage.setItem('always_settings', JSON.stringify({ music: Audio.musicOn, sfx: Audio.sfxOn, musVol: Audio.musVol, sfxVol: Audio.sfxVol, ambVol: Audio.ambVol, voiceVol: Audio.voiceVol, muted: Audio.muted, haptics: Settings.haptics, motion: Settings.motion, textSpeed: Settings.textSpeed, spicy: Settings.spicy, showFps: Perf.show, quality: Perf.qualityPref })); } catch (e) {} },
   // ---------------- online ----------------
   hostOnline() { this.openRoom(false); },
   hostDirect() { this.openRoom(true); },
@@ -258,7 +261,7 @@ const app = window.app = {
     Net.on('sync', (m) => { if (Net.isHost) return; this.hostKey = m.k; const sc = this.scene; if (m.i !== undefined && sc instanceof CutScene && this.hostKey === this.descKey(this.desc) && sc.i < m.i) { let n = 0; while (sc.i < m.i && !sc.finished && n++ < 200) { if (sc.pendingChoice) sc.choose(0); sc.chars = 1e9; sc.advance(); } } });
     Net.on('ev2', (m) => { if (!Net.isHost) return; if (m.e === 'resync' && this.desc) { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, gp }); return; } if (m.e === 'swapchars') this.swapChars(); if (m.e === 'adv' && this.scene instanceof CutScene) this.cutAdvance(); if (m.e === 'skip' && this.scene instanceof CutScene) this.cutSkip(); if (m.e === 'choice' && this.scene instanceof CutScene && this.scene.i === m.i) { this.scene.choose(m.k); Net.send({ t: 'cutchoice', i: m.i, k: m.k }); } });
     for (const t of ['s', 'g', 'ev']) Net.on(t, (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
-    Net.on('mg', (m) => { if (SkipHold.onNet(m)) return; if (this.scene && this.scene.onNet) this.scene.onNet(m); });
+    Net.on('mg', (m) => { if (SkipHold.onNet(m)) return; if (Spicy.onNet(this, m)) return; if (this.scene && this.scene.onNet) this.scene.onNet(m); });
   },
   cutAdvance() { const sc = this.scene; sc.advance(); if (this.mode === 'online') Net.send({ t: 'cut', i: sc.i }); if (sc.finished) this.nextStep(); },
   cutChoose(k) { const sc = this.scene; if (!sc.pendingChoice || !sc.canPick()) return; if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'choice', i: sc.i, k }, true); return; } sc.choose(k); if (this.mode === 'online') Net.send({ t: 'cutchoice', i: sc.i, k }); },
@@ -330,7 +333,7 @@ const app = window.app = {
     }
     if (this.toasts.length && sc.players) { const taps = Input.taps; for (let i = taps.length - 1; i >= 0; i--) if (taps[i].y > this.VH - 50 && taps[i].x > this.VW * 0.3 && taps[i].x < this.VW * 0.7) { this.toasts.shift(); taps.splice(i, 1); break; } }
     SkipHold.update(this, dt); // HOLD TO SKIP corner for minis (captures its own pointers before the mini reads input)
-    Cinema.update(dt); sc.update(Cinema.scale(dt));
+    Cinema.update(dt); sc.update(Cinema.scale(dt)); Spicy.update(this, dt);
     if (sc.players) Input.consumeTaps();
     this.updateToasts(dt);
     if (this.shakeT > 0) { this.shakeT -= dt; this.shakeX = (Math.random() - 0.5) * this.shakeMag; this.shakeY = (Math.random() - 0.5) * this.shakeMag; } else this.shakeX = this.shakeY = 0;
@@ -380,6 +383,7 @@ const app = window.app = {
     if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe);
     else SkipHold.draw(g, this); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
     if (sc.drawHUD) sc.drawHUD(g, this.VW, this.VH, this.safe);
+    Spicy.drawOverlay(g, this); // ch8 texts on the phone overlay (split minis)
     if (sc.players && sc.esc && sc.esc.hard) SkipHold.draw(g, this); // the Over My Head chase: HOLD TO SKIP over the level HUD
     if (sc.players) this.drawControls(g);
     this.drawToast(g);

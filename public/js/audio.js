@@ -77,7 +77,7 @@ const SFX_MAP = {
   stomp: ['slam', 'woodhit2'], punch: ['hit_body', 'hit1'], whiff: ['air2'],
   hurt: ['hit2', 'slap'], bosshit: ['hit_metal', 'hit1'], bossdie: ['gong', 'slam'],
   roar: ['thunder_s'], thunder: ['thunder_s'], zap: ['hit_metal'], shoot: ['air1'],
-  whistle: ['whistle'], capbonk: ['hatflop', 'cloth'], capwink: ['flip', 'cloth2'],
+  whistle: ['whistle'], pat: ['slap'], squeak: ['rubber2', 'rubber'], bump: ['cloth2', 'cloth'], capbonk: ['hatflop', 'cloth'], capwink: ['flip', 'cloth2'],
   capback: ['leather', 'cloth'],
   chop: ['chop', 'knife'], sizzle: ['sizzle', 'sizzle2'], fire: ['fire_crackle', 'match'],
   bell: ['bell1', 'chime1'], tie: ['tiesnap', 'rubber'], knot: ['clothbelt', 'rubber2'],
@@ -396,7 +396,7 @@ export const Audio = {
       this._applyVol();
       g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(S.file), now + 0.8); g.connect(this.songBus);
       const lpEnd = S.loop ? Math.min(S.loopTo || buf.duration, buf.duration) : 0; const off = at ? Math.max(0, Math.min(buf.duration - 0.5, at() || 0)) : S.loop ? ((S.resume && this.songResume[key]) || S.loopFrom || 0) : 0; const src = c.createBufferSource(); src.buffer = buf; src.connect(g);
-      if (S.loop) { src.loop = true; src.loopStart = S.loopFrom || 0; src.loopEnd = lpEnd; } src.start(now, off); this.songEndAt = S.endAt || 0; if (S.endAt && S.endAt > off) src.stop(now + (S.endAt - off)); // ends where the music ends (trailing silence skipped)
+      if (S.loop) { src.loop = true; src.loopStart = S.loopFrom || 0; src.loopEnd = lpEnd; } this._killStray(null, 0.6); this._track(src); src.start(now, off); this.songEndAt = S.endAt || 0; if (S.endAt && S.endAt > off) src.stop(now + (S.endAt - off)); // ends where the music ends (trailing silence skipped)
       this.songBuf = buf; this.songSrc = src; this.songGain = g; this.songT0 = now - off; this.songLoopSpan = S.loop ? [S.loopFrom || 0, lpEnd] : null; this.songDur = buf.duration; this.songState = 'playing'; this.cur = 'song:' + key;
       src.onended = (ev) => { if (this.songSrc !== ev.target) return;
         // held (ending cut -> credits): the song never runs out under the credits; it loops a soft middle stretch instead
@@ -417,15 +417,19 @@ export const Audio = {
   // jump the playing song to t seconds (quick crossfade); used when the level clock and the song drift apart
   seekSong(t) { const c = this.ctx, buf = this.songBuf, old = this.songSrc, og = this.songGain; if (!c || !buf || !old || this.songLooping) return; t = Math.max(0, Math.min(buf.duration - 0.3, t));
     const now = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + 0.25); g.connect(this.songBus);
-    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(buf._slug), now + 0.25); const src = c.createBufferSource(); src.buffer = buf; src.connect(g); src.onended = old.onended; old.onended = null; src.start(now, t); if (this.songEndAt && this.songEndAt > t) src.stop(now + (this.songEndAt - t));
+    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(this.tgain(buf._slug), now + 0.25); const src = c.createBufferSource(); src.buffer = buf; src.connect(g); this._track(src); src.onended = old.onended; old.onended = null; src.start(now, t); if (this.songEndAt && this.songEndAt > t) src.stop(now + (this.songEndAt - t));
     og.gain.cancelScheduledValues(now); og.gain.setValueAtTime(Math.max(0.0001, og.gain.value), now); og.gain.linearRampToValueAtTime(0.0001, now + 0.25); setTimeout(() => { try { old.stop(); } catch (e) {} }, 400);
     this.songSrc = src; this.songGain = g; this.songT0 = now - t; },
+  // belt and braces for "never two songs": every song source is tracked; a new song or a stop fades out any stray one
+  _track(src) { (this._srcs = this._srcs || new Set()).add(src); src.addEventListener('ended', () => this._srcs.delete(src)); },
+  _killStray(except, fade = 0.6) { const c = this.ctx; if (!c || !this._srcs) return; for (const x of [...this._srcs]) { if (x === except) continue; this._srcs.delete(x); try { x.stop(c.currentTime + fade); } catch (e) { try { x.stop(); } catch (e2) {} } } },
   songElapsed() { return this.songSrc && this.ctx ? this.ctx.currentTime - this.songT0 : null; },
   stopSong(quiet, fade = 1.2) {
     if (this.ringing() && !this._ringForce) return; // let-ring: skips and scene changes never cut it (ringEnd() is the only way)
     { const k = this.songKey, S = REAL_SONGS[k], sp = this.songLoopSpan; if (S && S.resume && sp && this.songSrc && this.ctx) { const t = this.ctx.currentTime - this.songT0, len = sp[1] - sp[0]; this.songResume[k] = t < sp[1] ? t : sp[0] + ((t - sp[0]) % len); } }
     const s = this.songSrc, g = this.songGain, c = this.ctx, had = !!s; this.songLooping = false; this.songSrc = null; this.songGain = null; this.songKey = null; this.songFallback = null;
     if (had) { this.songState = 'ended'; if (this.songRel) this.buffers.delete(this.songRel); }
+    if (c && this._srcs) setTimeout(() => this._killStray(this.songSrc, 0.05), fade * 1000 + 150); // strays (a superseded load or seek) never outlive a stop
     if (c && g) { const now = c.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now); g.gain.linearRampToValueAtTime(0.0001, now + fade); setTimeout(() => { try { s && s.stop(); } catch (e) {} }, fade * 1000 + 100); }
     if (!quiet && this.afterSong) { const n = this.afterSong; this.afterSong = null; this.cur = null; this.play(n); }
   },

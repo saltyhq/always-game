@@ -1,30 +1,88 @@
-# Spicy dialogue (Jim t170u / t171u). DRAFT, NOT WIRED IN, waiting for Jim's approval
+# Spicy dialogue: FINAL (Jim t176u-t180u, wired in)
 
-Rules:
-- Exactly one exchange per chapter (ch1 to ch10), at a quiet cutscene beat, never during gameplay.
-- James says something dirty and direct about what he wants to do with Sarah. Sarah answers eagerly ("mmm, yes please"),
-  sometimes teasing him or one-upping him.
-- Settings gets a **Spicy dialogue** toggle, ON by default. With it OFF, the tame line plays instead and the visual beats are skipped.
-- Visual beats (4 of the 10 chapters) are quick, comic pixel art. Shirts come off, there's underwear, or a bedsheet that barely covers.
-  A huge mosaic or censor blur covers anything more. Nothing explicit is ever drawn. Each one ends on a fade, a wink, a heart or a blush.
-- The tone is bawdy and funny, TV-MA language, with no graphic play-by-play. If Jim wants any line cruder or tamer, say which one.
+Settings > **SPICY DIALOGUE** (ON by default, saved on the phone). OFF swaps every line below for its tame twin and the smack for a hip bump. Online, each phone follows its own toggle; both phones always agree on which line or pair is showing.
 
-| Ch | Where (quiet beat) | James (spicy) | Sarah (spicy) | Tame fallback (toggle OFF) | Visual beat |
-|---|---|---|---|---|---|
-| 1 First Night | `frontstep`: the stoop, sharing a smoke after the first night out | "Real talk? I've been thinking about taking you upstairs and wrecking that bed since about the second game of pool." | "Mmm. Then put that out and stop talking, pool boy." | J: "I've been wanting to kiss you since the second game of pool." / S: "Then stop talking." | none (this is where it starts: a door closes, fade) |
-| 2 Cloud Nine | `ch2end`: night on the rooftop, city lights | "I want you up against that railing with the whole city watching. Just so the skyline knows who you're screaming for." | "Mmmm, yes please. Bring a jacket, though. For after." | J: "Best view in the city, and I'm looking at you." / S: "Smooth. Keep going." | none |
-| 3 The Big Easy | `pont_room`: the Pontchartrain hotel room after the streetcar | "This bed costs more a night than my car. I plan to get our money's worth. All night. Every inch of it." | "Mmm, then you'd better pace yourself, baby, because I'm getting a refund on nothing." | J: "This bed is fancier than my whole apartment." / S: "Then let's never leave it." | **Yes**: a pillow fight that turns into a bedsheet tangle. The sheet barely covers them, a giant pink mosaic pops over the middle, the room-service cart rolls in, the door slams, a heart, fade. |
-| 4 Cold Cabin | `vt_night`: too cold to sleep in the cabin | "Fireplace is dead. Only one way to stay warm. Clothes off, under the blankets, and I'm not letting you sleep." | "Mmmm. Body heat, the scientific way. Get in here before I start without you." | J: "Fire's out. Share the blanket?" / S: "Scoot over, cold feet incoming." | **Yes**: shirts fly off-screen, then socks, then boxers, piling onto a chair. The blanket lump wiggles with a censor bar across it, steam rises, and a moose looks in the window, mortified. Fade. |
-| 5 Brooklyn Deli | `deli_home`: first night in the apartment above the deli, boxes everywhere | "We're christening every room in this place tonight. Starting with the counter. Vic is NOT getting his knives back clean." | "Mmmm, yes please. And the fire escape. And the bathtub. I made a list." | J: "Our place. Every room. Ours." / S: "I already made a list of where the couch goes." | **Yes**: a trail of clothes from the door to the kitchen. Her bra hangs on a box marked "FRAGILE", his boxers land on the light fixture. A blur bubble covers the counter. Downstairs, Vic's ceiling lamp swings. Fade on a wink. |
-| 6 Night Watch | `ch3end`: after catching the crooks | "You know what I keep thinking about? You. Me. These cuffs. And the backseat of a cop car that's very much off duty." | "Mmm. Officer, I'd like to file a complaint. Rough handling. Twice." | J: "Partners in crime-fighting. Lunch, partner?" / S: "Only if you're buying." | none |
-| 7 The Fall | `rockbottom`: broke, no job, the apartment gone | "No job, no money, no heat. Doesn't matter. I can still make you forget your own name for a while." | "Mmmm. Prove it. Then make me forget it again." | J: "We've got nothing. Except us." / S: "Then we've got everything that counts." | none (fade only: the hardest chapter keeps it tender) |
-| 8 Separate Ways | `phonecall`: the 11:48 p.m. "you up?" text thread | (text) "you up? because I'm thinking about the last time and what I'm going to do to you when your mom's at bingo thursday." | (text) "mmmmm yes please. wear the cap. ONLY the cap." | (text) J: "you up?" / S: "always." | none (the porch light, the door and two mugs on the sill already carry it) |
-| 9 Life on the Road | `road_postcard`: the camper parked at a canyon overlook | "Best part of owning a van? The van's rocking and no one can knock. I'm keeping you in the back till sunrise." | "Mmm. Bold of you to assume you're the one doing the keeping." | J: "Best part of owning a van? Sunrise from the back." / S: "Coffee first. Then sunrise." | **Yes**: the camper rocks on its springs. A huge mosaic covers the back window, his boxers hang from the side mirror, and a family in an RV drives past and covers the kids' eyes. Fade on a heart. |
-| 10 Overgrown | `campfire`: at the campfire by the cottage, older and gray | "Fifty-eight and I still want to take you to bed and ruin the sheets. Bad hip and all." | "Mmmm, yes please. I'll get the heating pad. For after." | J: "Thirty years and I'd still pick you." / S: "Mmm. You'd better." | none (they shuffle off arm in arm, a blush, fade) |
+## Cutscene exchanges (only these three; Jim cut 3 and 4)
 
-## Implementation notes (after approval)
-- The lines go into the named cutscenes as `spicy: { lines, tame }` blocks. Each cutscene picks lines by `Settings.spicy` (default true).
-- Visual beats are a new cutscene beat type, `censor`, with mosaic and blur blocks drawn over the sprites. It's skipped when the toggle is off.
-- The Settings menu gets a "Spicy dialogue: ON/OFF" row, saved in localStorage.
-- Online, each phone follows its own toggle, so a phone with it off sees the tame lines.
-- Tests check one exchange per chapter, none during gameplay, that the toggle swaps every line and skips every visual beat, and that the text fits at 852x393 and 956x440.
+| Scene | Spicy | Tame (toggle OFF) |
+|---|---|---|
+| frontstep (james) | Real talk? I've been thinking about taking you down to that basement room of yours and wrecking that bed since about the second game of pool. | Real talk? I've been wanting to see that basement room of yours since about the second game of pool. |
+| frontstep (sarah) | Mmm. Then put that out and stop talking, pool boy. | Mmm. It has a beanbag AND a lava lamp, pool boy. |
+| frontstep (james) | Down to the basement. Lead the way. | Inside. Like a... sleepover? Is that what this is? |
+| frontstep (sarah) | Shoes off. Quiet on the stairs. My sister's asleep. *[door closes, fade]* | It's a sleepover. Shoes off. Be cool. |
+| ch2end (james) | I want you up against that railing with the whole city watching. Just so the skyline knows who you're screaming for. | Okay, real answer: something that matters is right here. You, me, and the whole city watching. |
+| ch2end (sarah) | Mmmm, yes please. Bring a towel though. For after. | Mmm. Okay. That one was good. |
+| deli_home (james) | No bed, one air mattress. We're christening this floor tonight, and that thing better hold. | No bed, one air mattress. We're camping indoors tonight, and that thing better hold. |
+| deli_home (sarah) | Mmmm, yes please. Patch kit's in the box. | Indoor camping? Yes please. Patch kit's in the box. |
+| deli_home (narr) | (The rest of this scene has been tastefully censored.) *[censor: mattress]* | They lay on it in the dark and watched the radiator until they fell asleep. *[sleep]* |
+| deli_home (narr) | Squeeeak. Pfffffffft. It did not hold. *[censor: mattress]* | Pfffffffft. By morning it was flat. Neither of them cared. *[sleep]* |
+
+- ch1 frontstep: after the exchange the last two lines follow it ("Down to the basement. Lead the way." / "Shoes off. Quiet on the stairs. My sister's asleep.") and the door-close fade plays. Tame keeps the original sleepover lines, no fade.
+- ch5 deli_home (night one): one comic censored visual. A clothes trail from the door (boots, his cap, jeans, her top, a sock), a CENSORED mosaic over a bouncing air mattress with *squeak*s, then it slowly deflates (pfffft). No counter gag, no Vic gag. Tame: the two of them asleep under one blanket while it goes flat.
+
+## Random barks during gameplay
+
+- 2-3 per chapter. Which levels/hubs get them is rolled fresh each playthrough; a pair never repeats within a playthrough (36 bark pairs + 5 texts; a max-quota playthrough uses 30).
+- Chapter-tagged pairs are used first in their chapter, then the general pool.
+- Speech bubbles over the heroes: James first, Sarah answers. Never in cutscenes, bosses, the 4-1 Over My Head chase, or any mini (so never in a rhythm mini); never touch input.
+- ch8 Separate Ways has no levels, so its pairs arrive as texts on a little phone overlay during the apart split minis (Two Roads, Long Distance, The Way Back).
+
+| id | Where | James | Sarah | Tame (OFF) |
+|---|---|---|---|---|
+| b01 | any | Good lord, I need to be inside of you. | Mmm, yes please. | Good lord, you look good today. / Mmm, I know. |
+| b02 | any | Throbbing at just the thought of ya. | Getting swollen for you too, oomf. | My heart's racing just thinking about ya. / Mine too, oomf. |
+| b03 | any | Keep bending over like that and we are not finishing this level. | Who said I wanted to finish the level? | Keep smiling like that and I'll forget the whole level. / Good. Forget it with me. |
+| b04 | any | You, me, no clothes, tonight. That's the plan. | Mmm. Best plan you've ever had. | You, me, takeout, tonight. That's the plan. / Best plan you've ever had. |
+| b05 | any | I can't stop staring at that ass. | Then stop staring and grab it. | I can't stop staring at you. / Then come stare closer. |
+| b06 | any | Tonight I'm taking my time with you. All of you. | Promises, promises, pool boy. | Tonight I'm cooking for you. Three courses. / Promises, promises, pool boy. |
+| b07 | any | Every time you walk ahead of me I forget what we're doing. | I know. I walk like this on purpose. | Every time you laugh I forget what we're doing. / I know. I do it on purpose. |
+| b08 | any | Skipping dinner tonight. Going straight to dessert. | Mmm, and I'm dessert? Yes please. | Skipping dinner tonight. Straight to dessert. / Ice cream? Yes please. |
+| b09 | any | How fast can we get home? Asking for a very hard reason. | Faster than you can say oomf. | How fast can we get home? I miss the couch. / Faster than you can say oomf. |
+| b10 | any | Keep looking at me like that and I'm taking you right here. | Mmm. Don't threaten me with a good time. | Keep looking at me like that and I'm gonna blush. / Don't threaten me with a good time. |
+| b11 | any | I want you so bad it's actually distracting. | Good. Stay distracted. I'll be waiting. | I like you so much it's actually distracting. / Good. Stay distracted. |
+| b12 | any | Your lips. Later. Everywhere. | Everywhere? Mmm. Yes please. | Your laugh. Later. All night. / All night? Yes please. |
+| b13 | any | I need you naked and bent over that couch tonight. | Say please and maybe. | I need you on that couch with me tonight. Movie night. / Say please and maybe. |
+| b14 | any | Sweaty, dirty, out of breath... and we haven't even started yet. | Oh, we start the second we get home. | Sweaty, dirty, out of breath, and still into you. / Good. Stay that way. |
+| b15 | any | That outfit is coming off the second we're alone. | Or you could rip it. I don't hate that. | That outfit is the best thing I've seen all day. / I picked it for you. |
+| b16 | any | Still thinking about last night. Can't walk straight. | Mmm, me neither. Round two? | Still thinking about last night. Best night ever. / Round two tonight? |
+| b17 | any | Come here and let me taste you. | In public? ...Later. Definitely later. | Come here and let me kiss you. / In public? ...Okay. One. |
+| b18 | any | You make me so hard it's embarrassing. | Good. I like you embarrassed. | You make me so nervous it's embarrassing. / Good. I like you nervous. |
+| b19 | any | I'm gonna make you forget your own name tonight. | Bold. I'll remember yours though. Loudly. | I'm gonna make you laugh till you snort tonight. / Bold. You will though. |
+| b20 | any | God, the things I want to do to you. | Mmm. Tell me later. In detail. | God, the things I want to do with you. / Tell me later. In detail. |
+| b21 | any | If we weren't saving the world right now... | Then what? Finish that sentence tonight. | If we weren't saving the world right now... / Then what? Tell me tonight. |
+| b22 | any | You on top tonight. That's not a question. | Mmm. Yes sir. | You pick the movie tonight. That's not a question. / Mmm. Yes sir. |
+| b23 | any | Lock the door when we get in. Phones off. | Already planning it, oomf. | When we get in: blanket fort. Phones off. / Already planning it, oomf. |
+| b24 | any | I'm counting the minutes till I get my hands on you. | Count faster. | I'm counting the minutes till we're on the couch. / Count faster. |
+| c1a | ch1 First Night | Rack 'em up. Then I'm racking you up on that pool table. | Mmm. Loser's on top. | Rack 'em up. Loser buys the next round. / Mmm. Then you're buying. |
+| c1b | ch1 First Night | First night and I already can't keep my hands to myself. | Who asked you to? | First night and I already can't stop grinning. / Who asked you to stop? |
+| c2a | ch2 Cloud Nine | This city never sleeps. Neither are we tonight. | Mmm, yes please. Bring that energy home. | This city never sleeps. Let's not either. / Late night pizza? Yes please. |
+| c3a | ch3 The Big Easy | New Orleans heat. You. That little dress. I'm done for. | Then let's skip the parade and go back to the room. | New Orleans heat, you, that little dress. I'm done for. / Then buy me a beignet. |
+| c3b | ch3 The Big Easy | What happens in the Quarter stays in the hotel bed. | Mmm. Lots is gonna happen, then. | What happens in the Quarter stays in the Quarter. / Then let's make it good. |
+| c4a | ch4 Cold Cabin | Cold cabin, one bed. Guess we'll have to make some heat. | Already ahead of you. Hot tub's step two. | Cold cabin, one blanket. Guess we'll share. / Already ahead of you. Cocoa's step two. |
+| c5a | ch5 Brooklyn Deli | New apartment. Every room needs christening. | It's one room. We'll do it twice. | New apartment. Every room needs a dance party. / It's one room. We'll dance twice. |
+| c6a | ch6 Night Watch | Saving the city all night makes me want you so bad. | Mmm. Hero sex. Yes please. | Saving the city all night makes me want a nap with you. / Mmm. Hero nap. Yes please. |
+| c7a | ch7 The Fall | Even on the bad days, I still want you. All of you. | Then come hold me tonight. Then more than hold me. | Even on the bad days, I still want you around. / Then come hold me tonight. |
+| c9a | ch9 Life on the Road | Pull over. Back seat. Now. | Mmm. Find a quiet road, pool boy. | Pull over. That sunset. Now. / Mmm. Find a quiet road, pool boy. |
+| c9b | ch9 Life on the Road | Motel tonight? I'm breaking that bed. | Mmm, yes please. Ask for the room at the end. | Motel tonight? I'm hogging the remote. / Fine. I'm hogging the blankets. |
+| c10a | ch10 Overgrown | Our own house, finally. Every room. Starting with the kitchen. | Mmm. Garden later. Kitchen now. | Our own house, finally. Every room gets a dance. / Garden later. Dance now. |
+
+### ch8 texts (phone overlay)
+
+| id | Where | James | Sarah | Tame (OFF) |
+|---|---|---|---|---|
+| t1 | ch8 Separate Ways | Thought about you in the shower. Not clean thoughts. | Get home. Now. | Thinking about you this morning. Good thoughts. / Get home soon. |
+| t2 | ch8 Separate Ways | Good lord, I need to be inside of you. | Mmm, yes please. Hurry. | Good lord, I miss you. / Mmm, me too. Hurry. |
+| t3 | ch8 Separate Ways | Throbbing at just the thought of ya. | Getting swollen for you too, oomf. | Heart racing at just the thought of ya. / Same here, oomf. |
+| t4 | ch8 Separate Ways | Counting the minutes till I get my hands on you again. | Already in bed. Waiting. No clothes. | Counting the minutes till I see you again. / Already on the couch. Saving your spot. |
+| t5 | ch8 Separate Ways | Send me something to get me through this shift. | Check your other phone, pool boy. | Send me something to get me through this shift. / A picture of Luna. You're welcome. |
+
+## The butt smack (Jim t180u)
+
+- **Ambient:** standing within about a tile, both on the ground, nobody hurt, no enemy close: rarely, either direction, at least 60-90 s apart.
+- **Manual:** tap your partner while you are next to them (H on a keyboard); 2.5 s anti-spam cooldown. Shows on both phones online.
+- A cartoon hand, a *smack!*, the one who got smacked hops, blushes, hearts pop. Soft recorded pat (Owlish Media CC0 slap, low volume).
+- Reaction bark, random: "Hey!", "Mmm, again", ";)", "Oh it's ON".
+- Toggle OFF: a hip bump (*bump!*, cloth sound) with "Hey!", "Ha!", "Bump back!", "Oh it's ON".
+- Never in bosses, the 4-1 chase, minis or cutscenes (levels and hubs only); never blocks input.
+
+Tests: tests/spicy.mjs. Screenshots: docs/qa/spicy/.

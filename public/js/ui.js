@@ -18,7 +18,7 @@ import { SCENES } from './story.js';
 
 // ---- plank buttons ----
 export const ease = { outBack: (k) => { const c = 1.70158; k = Math.min(1, Math.max(0, k)); return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, inOut: (k) => { k = Math.min(1, Math.max(0, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }, out: (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3) };
-export const Settings = { haptics: true, motion: true, textSpeed: 0 };
+export const Settings = { haptics: true, motion: true, textSpeed: 0, spicy: true }; // spicy: Jim's grown-up lines + barks (OFF = tame flirty versions)
 export function haptic(ms = 8) { if (Settings.haptics && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 const now = () => performance.now() / 1000;
 export class Buttons {
@@ -494,7 +494,7 @@ function settingsButtons(btn, x, y, w, a) { const h = 18, gap = 22, cw = Math.fl
   add(3, 'set_hap', 'VIBRATE ' + on(Settings.haptics), { icon: 'phone', color: Settings.haptics ? '#ffd0a0' : '#b0a0a8' });
   add(4, 'set_mot', 'MOTION ' + (Settings.motion ? 'FULL' : 'LESS'), { icon: 'heart', color: Settings.motion ? '#ffd0a0' : '#a8d0f0' });
   add(5, 'set_txt', 'TEXT ' + TEXT_SPEEDS[Settings.textSpeed], { icon: 'chat', color: '#ffd0a0' });
-  add(6, 'set_fps', 'SHOW FPS ' + on(Perf.show), { icon: 'gear', color: Perf.show ? '#ffd0a0' : '#b0a0a8' });
+  add(6, 'set_spicy', 'SPICY DIALOGUE ' + on(Settings.spicy), { icon: 'heart', color: Settings.spicy ? '#ff9ab8' : '#b0a0a8' }); // FPS counter moved to ?fps
   add(7, 'set_qual', 'QUALITY ' + QUALITY_NAMES[Perf.qualityPref], { icon: 'star', color: Perf.qualityPref === 'auto' ? '#ffd0a0' : '#a8d0f0' });
   add(8, 'set_voice', 'VOICES ' + Audio.volLabel(Audio.voiceVol, true), { icon: 'chat', color: Audio.voiceVol > 0.01 ? '#ffd0a0' : '#b0a0a8' });
   add(9, 'set_mute', Audio.muted ? 'ALL SOUND: MUTED' : 'ALL SOUND: ON', { icon: 'speaker', color: Audio.muted ? '#e8a0a0' : '#ffd0a0' }); return y + gap * 5 - 4; }
@@ -508,6 +508,7 @@ function settingsHandle(id, a) { if (!id || !id.startsWith('set_')) return false
   if (id === 'set_music') Audio.cycleVol('mus'); if (id === 'set_sfx') Audio.cycleVol('sfx'); if (id === 'set_amb') Audio.cycleVol('amb'); if (id === 'set_voice') Audio.cycleVol('voice'); if (id === 'set_mute') Audio.toggleMute();
   if (id === 'set_hap') { Settings.haptics = !Settings.haptics; haptic(20); }
   if (id === 'set_fps') { Perf.show = !Perf.show; if (Perf.show) Perf.enableCounting(() => a.bg); } if (id === 'set_qual') { Perf.qualityPref = Perf.qualityPref === 'auto' ? 'low' : Perf.qualityPref === 'low' ? 'high' : 'auto'; Perf.level = Perf.qualityPref === 'low' ? 2 : 0; }
+  if (id === 'set_spicy') Settings.spicy = !Settings.spicy;
   if (id === 'set_mot') Settings.motion = !Settings.motion; if (id === 'set_txt') Settings.textSpeed = (Settings.textSpeed + 1) % 3; a.saveSettings(); return true; }
 export class SettingsScene {
   constructor(app) { this.app = app; this.t = 0; this.btn = new Buttons(); this.bg = buildBackground('dusk', app.VH); }

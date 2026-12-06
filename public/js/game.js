@@ -1,5 +1,7 @@
 // Platformer scene: levels, boss arenas and secret rooms. Host simulates the world; each phone simulates its own hero.
 import { rollBark } from './barks.js';
+import { Spicy, SPANK_REACT, BUMP_REACT, speech } from './spicy.js';
+import { Settings } from './ui.js';
 import { jamesCapSet, CAP_LINES, CAP_SORRY, HAIR_TIES } from './caps.js';
 import { buildLevel, buildArena, LH } from './levelgen.js';
 // [soft-light color, alpha, optional screen haze color, haze alpha] per chapter index
@@ -469,6 +471,7 @@ export class LevelScene {
     if (this.boss) this.boss.update(dt, this.host);
     if (this.guns) this.guns.step(dt);
     this.fx.update(dt);
+    this.spankStep(dt); // before Luna's tap check takes the touches
     if (!this.comp) this.comp = new Companions(this); this.comp.tapCheck();
     this.ambient(dt);
     this.updateCamera(dt);
@@ -868,6 +871,7 @@ export class LevelScene {
     if (!this.comp) this.comp = new Companions(this); this.comp.draw(g, cx, cy, this.t);
     for (const e of this.enemies) if (e.alive && e.stun > 0) for (let i = 0; i < 3; i++) { const an = this.t * 6 + i * 2.1; g.fillStyle = '#ffe066'; g.fillRect(Math.round(e.x - cx + Math.cos(an) * 6), Math.round(e.y - cy - 16 + Math.sin(an) * 2), 2, 2); }
     for (const p of this.players) { this.drawPlayer(g, p, cx, cy); this.drawCap(g, p, cx, cy); }
+    this.drawSpank(g, cx, cy); Spicy.drawLevel(g, this, cx, cy); // spicy barks + the smack, over the heroes
     if (this.kit.any) this.kit.drawFront(g, cx, cy);
     if (this.guns) this.guns.drawArms(g, cx, cy);
     this.fx.draw(g, cx, cy);
@@ -911,6 +915,55 @@ export class LevelScene {
     if (c.sirens) { const on = Math.floor(t / 7) % 2 === 0 && t % 7 < 2.5; if (on) { const ph = Math.floor(t * 4) % 2; g.globalAlpha = 0.14; g.fillStyle = ph ? '#ff3a50' : '#4a7aff'; g.fillRect(ph ? 0 : VW * 0.6, 0, VW * 0.4, VH); g.globalAlpha = 1; if (t % 7 < 1.2) this.bubbleHint(g, VW * 0.7, 40, 'WEE-OOO (somewhere close)'); } }
     if (c.crowd && Math.random() < 0.08) { const cols = ['#e8c040', '#1a1a1a', '#ffffff']; this.fx.add(cx + Math.random() * VW, cy - 4, (Math.random() - 0.5) * 20, 30, 3, cols[Math.floor(Math.random() * 3)], 2, 10); }
     if (c.crowd && !this.crowd && Math.floor(t / 6) % 2 === 0 && t % 6 < 1.2) this.bubbleHint(g, VW / 2, 50, 'WHO DAT! (distant roaring)');
+  }
+  // THE BUTT SMACK (Jim: "when we're close sometimes I give Sarah a spank on the butt and sometimes vice versa").
+  // Ambient: standing together (within ~1 tile, both on the ground, nobody hurt, no enemy close), rarely, either direction,
+  // at least 60-90 s apart. Manual: tap your partner while you're next to them (short anti-spam cooldown); shows on both phones.
+  // Never in bosses, the 4-1 chase, minis or cutscenes (levels only), never touches input. Spicy OFF: a hip bump instead.
+  spankOk() {
+    if (this.boss || this.esc || this.kind !== 'level' || this.done || this.titleT > 0 || this.app.paused) return false;
+    const [a, b] = this.players; if (!a || !b || a.state !== 'ok' || b.state !== 'ok' || !a.onGround || !b.onGround || a.inv > 0 || b.inv > 0) return false;
+    if (Math.abs(a.x - b.x) > 18 || Math.abs(a.y - b.y) > 8) return false;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; for (const e of this.enemies) if (e.alive && Math.abs((e.rx ?? e.x) - mx) < 90 && Math.abs((e.ry ?? e.y) - my) < 60) return false; // danger nearby
+    return true;
+  }
+  spankStep(dt) {
+    const a = this.app, now = performance.now() / 1000; if (a.spankAt === undefined) a.spankAt = now + 40 + Math.random() * 40;
+    if (this.spk && this.spk.fx) { this.spk.fx.t += dt; if (this.spk.fx.t > 2.2) this.spk.fx = null; }
+    this.spk = this.spk || { fx: null, near: 0, man: 0 }; this.spk.man = Math.max(0, this.spk.man - dt);
+    const ok = this.spankOk(); this.spk.near = ok ? this.spk.near + dt : 0;
+    // manual: a tap on your partner while you're adjacent (or H on a keyboard)
+    const mine = a.mode === 'online' ? (Net.isHost ? 0 : 1) : a.mode === 'solo' ? this.ctrl : -1;
+    let hit = -1; const downs = Input.downs;
+    for (let i = 0; i < downs.length && hit < 0; i++) { const d = downs[i], wx = d.x + this.cam.x, wy = d.y + this.cam.y;
+      for (const p of this.players) { if (p.slot === mine || p.state !== 'ok') continue; if (Math.abs(wx - p.x) < 11 && wy > p.y - 28 && wy < p.y + 3) { hit = p.slot; downs.splice(i, 1); break; } } }
+    if (hit < 0 && Input.keyPressed && Input.keyPressed('KeyH') && mine >= 0) hit = 1 - mine;
+    if (hit >= 0 && ok && this.spk.man <= 0 && !(this.spk.fx && this.spk.fx.t < 0.9)) { this.spk.man = 2.5; this.spankFx(1 - hit, true); a.spankAt = Math.max(a.spankAt, now + 30); return; }
+    // ambient: host rolls (solo/local: this phone)
+    if (!this.host || !ok || now < a.spankAt || this.spk.near < 1.0) return;
+    if (Math.random() < dt * 0.3) { a.spankAt = now + 60 + Math.random() * 30; this.spankFx(Math.random() < 0.5 ? 0 : 1, true); }
+  }
+  spankFx(giver, send, r) {
+    const rec = this.players[1 - giver]; if (!rec) return; const spicy = Settings.spicy !== false;
+    if (r === undefined) r = Math.floor(Math.random() * 4);
+    this.spk = this.spk || { fx: null, near: 0, man: 0 }; this.spk.fx = { g: giver, t: 0, r, spicy };
+    if (this.owns(rec.slot) && rec.onGround && rec.state === 'ok') { rec.vy = -120; rec.onGround = false; } // the recipient hops (their own phone moves them; the net carries it)
+    Audio.sfx(spicy ? 'pat' : 'bump', spicy ? 1.15 : 1, spicy ? 0.3 : 0.35); this.fx.burst('hearts', rec.x, rec.y - 22);
+    if (send && this.app.mode === 'online') Net.send({ t: 'mg', e: 'spk', g: giver, r });
+  }
+  drawSpank(g, cx, cy) {
+    const f = this.spk && this.spk.fx; if (!f) return; const gv = this.players[f.g], rc = this.players[1 - f.g]; if (!gv || !rc) return;
+    const x = Math.round(rc.rx - cx), y = Math.round(rc.ry - cy), back = -(rc.face || 1), spicy = Settings.spicy !== false;
+    if (spicy) {
+      if (f.t < 0.22) { const hx = x + back * 7 - 2, hy = y - 11; g.fillStyle = '#1a1220'; g.fillRect(hx - 1, hy - 1, 6, 6); g.fillStyle = '#f2c29b'; g.fillRect(hx, hy, 4, 4); g.fillStyle = '#d99a74'; g.fillRect(hx, hy + 3, 4, 1); // the hand
+        g.fillStyle = '#fff6e0'; for (const [dx, dy] of [[-4, -3], [4, -4], [0, -6], [5, 2]]) g.fillRect(hx + 2 + dx * (1 + f.t * 4), hy + 2 + dy * (1 + f.t * 4), 1, 1); }
+      if (f.t < 0.7) drawText(g, 'smack!', x + back * 9, y - 22 - Math.round(f.t * 10), '#ff8ab0', { align: 'center', outline: '#1a1220' });
+    } else {
+      if (f.t < 0.3) { g.fillStyle = '#fff6e0'; for (let i = 0; i < 3; i++) g.fillRect(x + back * (7 + i * 2), y - 9 + i * 2, 2, 1); }
+      if (f.t < 0.7) drawText(g, 'bump!', x + back * 9, y - 22 - Math.round(f.t * 10), '#ffd76a', { align: 'center', outline: '#1a1220' });
+    }
+    if (f.t < 1.4) { g.fillStyle = '#ff7a9a'; g.fillRect(x + (rc.face || 1) * 2 - 3, y - 17, 2, 1); g.fillRect(x + (rc.face || 1) * 2 + 2, y - 17, 2, 1); } // blush
+    if (f.t > 0.35 && f.t < 2.0) { const R = spicy ? SPANK_REACT : BUMP_REACT; speech(g, this.app, x, y - 30, R[f.r % R.length], rc.char === 'james' ? '#5cc9b8' : '#ffd76a', f.t - 0.35, 1.65); }
   }
   bubbleHint(g, x, y, text) {
     const w = textWidth(text) + 8; const bx = Math.round(clamp(x - w / 2, 2, this.app.VW - w - 2)), by = Math.round(y - 12);
