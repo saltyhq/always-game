@@ -1,0 +1,564 @@
+{
+ "tag": "repro-lat",
+ "url": "http://127.0.0.1:8796/",
+ "at": "2026-12-06T10:42:59.462Z",
+ "records": [
+  {
+   "key": "5-0",
+   "type": "mini",
+   "id": "loading",
+   "forced": false,
+   "sec": 43.9
+  },
+  {
+   "key": "5-1",
+   "type": "cut",
+   "id": "robbery",
+   "forced": false,
+   "sec": 3
+  },
+  {
+   "key": "5-2",
+   "type": "level",
+   "id": "HUB-6",
+   "forced": false,
+   "sec": 7.8
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-3",
+   "type": "mini",
+   "id": "rooftops",
+   "forced": false,
+   "sec": 87.5
+  },
+  {
+   "key": "5-4",
+   "type": "level",
+   "id": "3-1",
+   "forced": false,
+   "sec": 13.8
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-5",
+   "type": "level",
+   "id": "3-2",
+   "forced": false,
+   "sec": 6.2
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-6",
+   "type": "level",
+   "id": "3-3",
+   "forced": false,
+   "sec": 9.1
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-7",
+   "type": "boss",
+   "id": "kingpin",
+   "forced": false,
+   "sec": 66.9
+  },
+  {
+   "key": "results::5",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "5-8",
+   "type": "cut",
+   "id": "ch3end",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "6-0",
+   "type": "cut",
+   "id": "thefall",
+   "forced": false,
+   "sec": 3.1
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "forced": true,
+   "sec": 444.6
+  },
+  {
+   "key": "6-2",
+   "type": "level",
+   "id": "4-1",
+   "forced": false,
+   "sec": 53.3
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 2.9
+  },
+  {
+   "key": "6-3",
+   "type": "level",
+   "id": "4-2",
+   "forced": false,
+   "sec": 9.2
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "6-4",
+   "type": "cut",
+   "id": "rockbottom",
+   "forced": false,
+   "sec": 3.6
+  },
+  {
+   "key": "6-5",
+   "type": "level",
+   "id": "HUB-7",
+   "forced": false,
+   "sec": 7.1
+  },
+  {
+   "key": "results::6",
+   "type": "results",
+   "forced": false,
+   "sec": 2.8
+  },
+  {
+   "key": "6-6",
+   "type": "mini",
+   "id": "kitchen",
+   "forced": false,
+   "sec": 121.5
+  },
+  {
+   "key": "6-7",
+   "type": "level",
+   "id": "4-3",
+   "forced": false,
+   "sec": 6.2
+  }
+ ],
+ "softlocks": [
+  {
+   "key": "5-4",
+   "what": "secret door s05 did not open"
+  },
+  {
+   "key": "5-6",
+   "what": "secret door s06 did not open"
+  },
+  {
+   "key": "6-1",
+   "type": "mini",
+   "id": "hold",
+   "what": "stuck 443s in OnlyUp phase=done",
+   "diag": {
+    "pt": 48.88333333333184,
+    "gpt": 49.07858927408704,
+    "gph": "play",
+    "gdesc": "{\"s\":\"step\",\"ci\":6,\"si\":1}",
+    "gsc": "OnlyUp"
+   }
+  },
+  {
+   "key": "6-3",
+   "what": "secret door s07 did not open"
+  }
+ ],
+ "desyncs": [],
+ "follows": [
+  {
+   "key": "5-0",
+   "ms": 109
+  },
+  {
+   "key": "5-1",
+   "ms": 1
+  },
+  {
+   "key": "5-2",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "5-3",
+   "ms": 0
+  },
+  {
+   "key": "5-4",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 106
+  },
+  {
+   "key": "5-5",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "5-6",
+   "ms": 2
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "5-7",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 103
+  },
+  {
+   "key": "5-8",
+   "ms": 1
+  },
+  {
+   "key": "6-0",
+   "ms": 0
+  },
+  {
+   "key": "6-1",
+   "ms": 1
+  },
+  {
+   "key": "6-2",
+   "ms": 358
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "6-3",
+   "ms": 1
+  },
+  {
+   "key": "results",
+   "ms": 1
+  },
+  {
+   "key": "6-4",
+   "ms": 2
+  },
+  {
+   "key": "6-5",
+   "ms": 0
+  },
+  {
+   "key": "results",
+   "ms": 2
+  },
+  {
+   "key": "6-6",
+   "ms": 5
+  },
+  {
+   "key": "6-7",
+   "ms": 1
+  }
+ ],
+ "rttS": [
+  {
+   "h": 128,
+   "g": 105
+  },
+  {
+   "h": 108,
+   "g": 88
+  },
+  {
+   "h": 110,
+   "g": 112
+  },
+  {
+   "h": 87,
+   "g": 110
+  },
+  {
+   "h": 127,
+   "g": 103
+  },
+  {
+   "h": 87,
+   "g": 110
+  },
+  {
+   "h": 77,
+   "g": 113
+  },
+  {
+   "h": 87,
+   "g": 117
+  },
+  {
+   "h": 113,
+   "g": 87
+  },
+  {
+   "h": 93,
+   "g": 102
+  },
+  {
+   "h": 103,
+   "g": 87
+  },
+  {
+   "h": 96,
+   "g": 117
+  },
+  {
+   "h": 91,
+   "g": 100
+  },
+  {
+   "h": 102,
+   "g": 80
+  },
+  {
+   "h": 114,
+   "g": 106
+  },
+  {
+   "h": 107,
+   "g": 104
+  },
+  {
+   "h": 94,
+   "g": 111
+  },
+  {
+   "h": 94,
+   "g": 105
+  },
+  {
+   "h": 117,
+   "g": 89
+  },
+  {
+   "h": 103,
+   "g": 95
+  },
+  {
+   "h": 123,
+   "g": 104
+  },
+  {
+   "h": 80,
+   "g": 80
+  },
+  {
+   "h": 109,
+   "g": 113
+  },
+  {
+   "h": 265,
+   "g": 106
+  },
+  {
+   "h": 105,
+   "g": 88
+  },
+  {
+   "h": 119,
+   "g": 98
+  },
+  {
+   "h": 84,
+   "g": 107
+  },
+  {
+   "h": 119,
+   "g": 109
+  },
+  {
+   "h": 119,
+   "g": 105
+  },
+  {
+   "h": 166,
+   "g": 90
+  },
+  {
+   "h": 219,
+   "g": 304
+  },
+  {
+   "h": 110,
+   "g": 97
+  },
+  {
+   "h": 111,
+   "g": 92
+  },
+  {
+   "h": 83,
+   "g": 108
+  },
+  {
+   "h": 107,
+   "g": 101
+  },
+  {
+   "h": 99,
+   "g": 93
+  },
+  {
+   "h": 108,
+   "g": 108
+  },
+  {
+   "h": 106,
+   "g": 92
+  },
+  {
+   "h": 98,
+   "g": 115
+  },
+  {
+   "h": 82,
+   "g": 84
+  },
+  {
+   "h": 121,
+   "g": 125
+  },
+  {
+   "h": 92,
+   "g": 98
+  },
+  {
+   "h": 82,
+   "g": 105
+  },
+  {
+   "h": 127,
+   "g": 94
+  },
+  {
+   "h": 119,
+   "g": 105
+  },
+  {
+   "h": 279,
+   "g": 103
+  },
+  {
+   "h": 101,
+   "g": 99
+  },
+  {
+   "h": 108,
+   "g": 112
+  },
+  {
+   "h": 116,
+   "g": 91
+  },
+  {
+   "h": 80,
+   "g": 100
+  },
+  {
+   "h": 102,
+   "g": 99
+  },
+  {
+   "h": 129,
+   "g": 105
+  },
+  {
+   "h": 102,
+   "g": 102
+  },
+  {
+   "h": 82,
+   "g": 269
+  },
+  {
+   "h": 122,
+   "g": 104
+  },
+  {
+   "h": 104,
+   "g": 74
+  },
+  {
+   "h": 81,
+   "g": 78
+  },
+  {
+   "h": 96,
+   "g": 94
+  },
+  {
+   "h": 114,
+   "g": 100
+  },
+  {
+   "h": 91,
+   "g": 105
+  },
+  {
+   "h": 85,
+   "g": 118
+  },
+  {
+   "h": 106,
+   "g": 105
+  },
+  {
+   "h": 104,
+   "g": 84
+  },
+  {
+   "h": 103,
+   "g": 81
+  }
+ ],
+ "lastKey": "results::6",
+ "checkpoint": "chapter-change"
+}
