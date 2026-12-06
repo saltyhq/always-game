@@ -74,7 +74,17 @@ Fairness on phones: every telegraph >= 0.6 s, hurtboxes never bigger than the sp
 ## Estimated minutes per chapter (update as items land)
 | Ch | Est. min | Flag |
 |---|---|---|
-| (to be filled after the pacing pass) | | |
+| 1 First Night | 26 | ok: story-heavy opener, three short minis between levels |
+| 2 Cloud Nine | 21 | ok |
+| 3 The Big Easy | 36 | ok: the street-mini chapter (7 minis), only 2 levels so it never feels like a grind |
+| 4 Cold Cabin | 22 | ok |
+| 5 Brooklyn Deli | 46 | longest, by design: two places (Niagara, then the deli). Every step saves, so it splits cleanly at the Niagara postcard |
+| 6 Night Watch | 21 | ok |
+| 7 The Fall | 22 | ok |
+| 8 Separate Ways | 22 | ok: shortest story by design (they're apart) |
+| 9 Life on the Road | 18 | ok: a breather before the finale |
+| 10 Overgrown | 32 | ok: finale + ending |
+| Total | about 4.4 h | estimated with tests/pacing-estimate.mjs (reading model for cuts, bot run times for minis, 13 s per level chunk, bosses 2.5-5 min) |
 
 ## Soundtrack (Jim's own songs; files live in public/audio/songs/, gitignored, served only behind the password gate)
 | Song | File | Where it plays |
@@ -173,7 +183,7 @@ Escalation: boss HP 7/8/7/9/10/11/12 with tier intensity 1-7; David is the delib
 - [x] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends (all 84 scenes read; fixed: ending cap-hook continuity, dog-pick question names Fredrick+Levi now that Pickles exists, NOLA postcard line; no TODO/placeholder strings in public/js)
 - [x] art-consistency sweep: unified palette, lighting, UI and typography across all chapters (13-level sweep grid; fixed: blocky 'cliffs' read as a grey city in quarry/climb/desert/coast, now natural crags with ledges and strata; coast far layer is sea-haze mountains; burning skylines get warm lit windows only; shots in docs/qa/art-*.png)
 - [x] every transition smooth (scene fades, music handoffs, no pops): page-turn wipe on every scene change (main.js startTransition), beds crossfade 1.2-1.8 s, real songs fade in 0.8 s / out 1.2-2.5 s and loop or resume cleanly, songs load .mp3 first so no 404 stall; audio-cues + songs tests pass
-- [ ] every chapter's pacing timed and logged
+- [x] every chapter's pacing timed and logged (table above: 18-46 min per chapter, about 4.4 h total)
 
 ## Final verification (must pass before merge/deploy)
 - [ ] two-client co-op campaign to credits via server (tests/coop-campaign.mjs) and Direct (tests/coop-direct.mjs)

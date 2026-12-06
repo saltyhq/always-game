@@ -15,6 +15,7 @@ import { CutScene } from './cutscene.js';
 import { Billiards } from './billiards.js';
 import { PingPong } from './pingpong.js';
 import { MiniGames } from './minis.js';
+import { SkipHold } from './skiphold.js';
 import { CUT_KEEPS, MINI_KEEPS } from './campaign.js';
 import { TitleScene, LobbyScene, JoinScene, MapScene, JournalScene, ResultsScene, CreditsScene, SpartScene, PauseOverlay, SettingsScene, Settings, ease, badgeText, pingColor } from './ui.js';
 
@@ -245,7 +246,7 @@ const app = window.app = {
     Net.on('sync', (m) => { if (Net.isHost) return; this.hostKey = m.k; const sc = this.scene; if (m.i !== undefined && sc instanceof CutScene && this.hostKey === this.descKey(this.desc) && sc.i < m.i) { let n = 0; while (sc.i < m.i && !sc.finished && n++ < 200) { if (sc.pendingChoice) sc.choose(0); sc.chars = 1e9; sc.advance(); } } });
     Net.on('ev2', (m) => { if (!Net.isHost) return; if (m.e === 'resync' && this.desc) { const sc = this.scene; const gp = sc && sc.players && sc.players[1] ? { x: Math.round(sc.players[1].x), y: Math.round(sc.players[1].y), hp: sc.players[1].hp } : null; Net.send({ t: 'scene', d: this.desc, chars: this.chars, prog: this.progress, sync: true, gp }); return; } if (m.e === 'swapchars') this.swapChars(); if (m.e === 'adv' && this.scene instanceof CutScene) this.cutAdvance(); if (m.e === 'skip' && this.scene instanceof CutScene) this.cutSkip(); if (m.e === 'choice' && this.scene instanceof CutScene && this.scene.i === m.i) { this.scene.choose(m.k); Net.send({ t: 'cutchoice', i: m.i, k: m.k }); } });
     for (const t of ['s', 'g', 'ev']) Net.on(t, (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
-    Net.on('mg', (m) => { if (this.scene && this.scene.onNet) this.scene.onNet(m); });
+    Net.on('mg', (m) => { if (SkipHold.onNet(m)) return; if (this.scene && this.scene.onNet) this.scene.onNet(m); });
   },
   cutAdvance() { const sc = this.scene; sc.advance(); if (this.mode === 'online') Net.send({ t: 'cut', i: sc.i }); if (sc.finished) this.nextStep(); },
   cutChoose(k) { const sc = this.scene; if (!sc.pendingChoice || !sc.canPick()) return; if (this.mode === 'online' && !Net.isHost) { Net.send({ t: 'ev2', e: 'choice', i: sc.i, k }, true); return; } sc.choose(k); if (this.mode === 'online') Net.send({ t: 'cutchoice', i: sc.i, k }); },
@@ -316,6 +317,7 @@ const app = window.app = {
       else if (taps.length || Input.keyPressed('Space', 'Enter', 'KeyZ', 'KeyX')) { if (this.mode === 'online' && !Net.isHost) Net.send({ t: 'ev2', e: 'adv' }); else this.cutAdvance(); }
     }
     if (this.toasts.length && sc.players) { const taps = Input.taps; for (let i = taps.length - 1; i >= 0; i--) if (taps[i].y > this.VH - 50 && taps[i].x > this.VW * 0.3 && taps[i].x < this.VW * 0.7) { this.toasts.shift(); taps.splice(i, 1); break; } }
+    SkipHold.update(this, dt); // HOLD TO SKIP corner for minis (captures its own pointers before the mini reads input)
     Cinema.update(dt); sc.update(Cinema.scale(dt));
     if (sc.players) Input.consumeTaps();
     this.updateToasts(dt);
@@ -363,7 +365,8 @@ const app = window.app = {
     const g = this.bg, sc = this.scene; if (!g || !sc) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
     const zoomed = sc.players ? Cinema.begin(g, this.VW, this.VH) : false; sc.draw(g); if (zoomed) g.setTransform(1, 0, 0, 1, 0, 0); // cutscenes push their own camera (dialogue stays put)
-    if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
+    if (sc.players) Cinema.draw(g, this.VW, this.VH, this.safe);
+    else SkipHold.draw(g, this); // levels: bars over the world, under the HUD (cutscenes draw their own, under the dialogue)
     if (sc.drawHUD) sc.drawHUD(g, this.VW, this.VH, this.safe);
     if (sc.players) this.drawControls(g);
     this.drawToast(g);

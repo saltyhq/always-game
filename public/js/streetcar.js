@@ -15,7 +15,7 @@ function panel(g, x, y, w, h, col = '#2a1e3a', edge = '#4a3a66') { g.fillStyle =
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ---------------------------------------------------------------- the route (world distance D, outbound to the park and back to the hotel)
-export const ROUTE = { turn: 5300, end: 9700, stops: [2600, 5300, 9700], vmax: 66 };
+export const ROUTE = { turn: 5300, end: 9700, stops: [2600, 5300, 9700], vmax: 88 }; // Jim t150u: no mini drags; ~2 min ride with stops
 export const wdOf = (D) => (D <= ROUTE.turn ? D : 2 * ROUTE.turn - D);
 const SIGHTS = [
   { id: 'hotel', cwd: 900, hw: 54, label: 'The Pontchartrain Hotel!', fact: 'Our hotel. Cream tower, red awning, green neon.' },
@@ -265,7 +265,7 @@ export function makeStreetcar(Duo) {
       } else if (this.mode === 3) {
         this.endT += dt; if (this.endT > 2.4) this.done();
       }
-      if (this.pt > 330 && this.mode < 3) { this.D = ROUTE.end; this.mode = 3; this.endT = 0; }
+      if (this.pt > 215 && this.mode < 3) { this.D = ROUTE.end; this.mode = 3; this.endT = 0; }
     }
     done() {
       const n = ITEM_IDS.filter((id, k) => this.found & (1 << k)).length, mins = Math.round(this.together);

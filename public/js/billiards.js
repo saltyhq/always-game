@@ -67,6 +67,7 @@ export class Billiards {
     }
   }
   pockets() { const w = this.tw, h = this.th; return [[0, 0], [w / 2, -2], [w, 0], [0, h], [w / 2, h + 2], [w, h]]; }
+  skipNow() { if (this.phase === 'done') return; this.potted = []; this.scratch = false; this.shots = 15; for (const b of this.balls) { b.vx = 0; b.vy = 0; } this.resolve(); this.msg = 'Skipped together. Rack \'em up another night.'; } // HOLD TO SKIP: ends on the current score
   resolve() {
     const who = this.turn; const pts = this.potted.filter(n => n > 0).reduce((s, n) => s + (n === 9 ? 2 : 1), 0);
     this.scores[who] += pts;
