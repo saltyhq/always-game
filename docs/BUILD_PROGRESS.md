@@ -93,6 +93,82 @@ Method: layout pass on every level/hub (tests/fun-audit.mjs: dead stretches > 64
 - FIXED: several art reads (grey-city cliffs, blue windows in burning skylines, the coast); see the art sweep.
 - Checked and kept: Couch (clear per-phone HOLD and PIVOT prompts), Busker (skip vote plus trimmed length), Hammock (240 s cap but ends on a tap), Streetcar (300 s cap, ride ends at the hotel), bosses (HP 7/8/7/9/10/11/12, named phases, final slow-mo; David has 3 phases instead of guns, so he still reads as a step up).
 
+## Chapter identity (Jim t145u: every chapter its own place, mechanic and sound)
+Audit of ch1-10 for sameness (palette/backdrop, signature mechanic, music bed, ambience). Every level and hub bed is now unique to its chapter (tools check: no level/hub/boss track shared across chapters; two cutscene callbacks are on purpose: late-night-radio when ch7 opens back at the deli, whiskey-mississippi when NOLA comes up again in ch5).
+| Ch | Look (backdrops + grade) | Signature mechanic / twist | Music bed(s) | Ambience |
+|---|---|---|---|---|
+| 1 First Night | canal, sunset, twilight; warm peach grade | first co-op kit: boost wall, plate gates, toss tower, heavy crate | almost-new; boss: le-grand-chase | birds |
+| 2 Cloud Nine | rooftop, cloud9 haze, munchies; violet grade | low gravity + call-and-response plates; Sarah raps along | Purple Pills (D12) on 2-1/2-2, easy-lemon; boss: darkest-child | city, crickets, wind |
+| 3 The Big Easy | Jackson Square, Superdome; amber grade | parcel carry across gaps; crowd flow in the stadium; 7 street minis | darxieland, night-on-the-docks | city, crowd |
+| 4 Cold Cabin | autumn woods, snow, summit; rust grade | ice ponds + belay rope | folk-round, thatched-villagers | birds, snow wind, fire |
+| 5 Brooklyn Deli | Niagara falls/tunnel, deli block, stairwell; cream grade | mist walk + current rails (falls), timed doors + lanes (deli); Luna the cat | late-night-radio, poppers-prosecco (suite deck), majestic-hills; boss: local-forecast | falls, city |
+| 6 Night Watch | rain-soaked alley, rooftops, docks; cold blue grade | NEW: noir rain streaks + red/blue siren wash; spotlight roofs; angel Luna revives | covert-affair, NEW spy-glass rooftop chase; boss: rynos-theme | NEW rain |
+| 7 The Fall | collapse escape, cave, climb; sepia grade | auto-scroll escape to "Over My Head"; fragile floors in the dark | with-the-sea, NEW stages-of-grief (Rock Bottom), NEW string-impromptu (The Climb); boss: the-descent | NEW collapse wind, water |
+| 8 Separate Ways | station, storm, dawn road; steel-blue grade | split paths, wind, long-distance Luna | virtutes-instrumenti (now ch8 only); boss: NEW hitman (was the-descent, shared with ch7) | storm, birds |
+| 9 Life on the Road | desert, NEW redwoods, coast; gold grade | van hops + hammock stops; karaoke montage | long-stroll (RD-3 was sharing ch10's bed) | NEW desert wind, NEW coast surf |
+| 10 Overgrown | ruins, flood, wild pass, valley; green grade | vine gaps + flood pads; finale collapse | enchanted-valley, our-story-begins; boss: clash-defiant | NEW dripping ruins, crickets |
+- [x] sameness fixed: ch6/7/8 levels were still on old beds (ch6 played the deli's radio, ch7 played Vermont's folk round, ch8's bed doubled as the deli hub); the 4 unused beds now give ch6/7/5 their own voice; Storm boss no longer reuses the Weight's track; NOLA, Deli and Night Watch hubs use their own chapter beds
+- [x] ch6 noir identity: rain streaks, siren wash at the screen edges, rain ambience (docs/qa/identity-ch6-rain-siren.png)
+- [x] ch9 Redwood Giants no longer shares ch10's 'wild' backdrop: new redwoods layer (trunks off the top of the screen, bark, ferns) (docs/qa/identity-ch9-redwoods.png)
+- [x] ambience map covers every backdrop (desert, coast, ruins/flood, snow, collapse used to be silent or wrong)
+
+## Minis and bosses re-review (Jim t145u): one-line hook each, and what changed
+| Ch | Mini / boss | Hook | Changed |
+|---|---|---|---|
+| 1 | Billiards | real pool at Shooters, two phones take turns | kept |
+| 1 | Stargazing | draw your own constellation, catch the shooting star together | now also awards the orphaned keepsake "The Star They Both Picked" (m005) |
+| 1 | Brewhaha open mic | one phone's setup arms the other's punchline; land it on the rimshot | kept |
+| 1 | BOSS Pigeon King (7 HP) | lord of the trail benches: HIS MAJESTY, then THE KING IS ANGRY | kept (tier 1) |
+| 2 | Ping pong | rally on one table across two phones | kept |
+| 2 | The Last Chip | tap tug-of-war with a once-a-round fake pull | kept |
+| 2 | BOSS Paranoia (8 HP) | it comes at 3 AM: 3 AM / 3:30 AM / 4 AM, worse each phase | kept (tier 2) |
+| 3 | French Market ring | both phones must pick the same charm | kept |
+| 3 | Second line | answer Earl's trombone phrase note by note, split by face | kept |
+| 3 | Kiss cam | lean out of the jumbotron, then both tap to kiss | kept |
+| 3 | Chrome | one phone shreds riffs, the other works the crowd | together card moved off the CHROME sign |
+| 3 | The Raven's Song | hold to sing your line, last line of each verse together | skip vote + trim (earlier) |
+| 3 | Streetcar | calm ride, no fail state; bell, wave, hop off | kept |
+| 3 | Silver Whistle B.E.C. | build the sandwich in order with hold/release timing | kept |
+| 4 | Keep the fire going | chopper + tender, swap halfway, the night gets colder | kept |
+| 4 | Too cold to sleep | join two constellations with a both-at-once bridge star | kept |
+| 4 | The orange hammock | tie your end, both hold, swing in turns, watch the sunset | results card now also ends on the wall clock (a stalled phone can't strand it) |
+| 5 | Two passports | stamp timing, both must get stamped | kept |
+| 5 | The deck at night | no score: splash, lean back, look up | kept |
+| 5 | Zip line | balance by holding sides, tap together when steady | kept |
+| 5 | Moving day | hold to lift your end, keep it level, pivot at landings | kept |
+| 5 | BOSS David (7 HP, 3 phases) | gun-free office boss: TEAMWORK! (Sarah sends his posters back), EXCELLENCE! (smash his trophies), PER MY LAST EMAIL (type it, hit send) | kept (tier 3 by mechanics, not HP) |
+| 5 | Down the preserve | each phone paddles its own side; together goes straight | kept |
+| 5 | Bridge jump | jump at the top of the bounce, tuck for the cannonball | kept |
+| 5 | Gone fishing | cast, hook on the dip, ease off when the line goes red | kept |
+| 5 | Spartaints | two-half kitchen with a pass counter | kept |
+| 5 | Dog sitting | two dogs each, switch lanes to dodge | rebalanced: dodges +1, hits -6 |
+| 6 | Please wait | a fourth-wall fake loading bar both phones have to nudge along; the robbery follows | kept |
+| 6 | Thief on the roofs | one roof each; caught only when you both reach him | kept |
+| 6 | BOSS Big Sal (9 HP, guns) | owns half the docks: THE CAR / THE CRANE / THE CREW | kept (tier 4) |
+| 7 | Hold on | keep your thumb in your drifting circle; only both holding climbs | kept |
+| 7 | Kitchen rush | ingredients in order, split across two phones | kept |
+| 7 | BOSS The Weight (10 HP, guns) | everything that holds you down: THE WEIGHT / THE CRACKS / THE DEBT, in the dark | kept (tier 5) |
+| 8 | Long distance duet | notes slide into your ring; pink notes need both | kept |
+| 8 | BOSS The Storm (11 HP, guns) | the distance between us: THE DISTANCE / THE RODS / THE EYE | own boss track now (hitman) (tier 6) |
+| 9 | Road trip | navigator reads the map, driver only sees the road | kept |
+| 10 | Night drive | driver steers in fog, navigator calls forks, swap seats | kept |
+| 10 | BOSS The Collapse (12 HP, guns) | last guardian of the old world: THE HANDS / THE CORE / THE DUST / THE ROOTS, final slow-mo | kept (tier 7) |
+| 10 | Tomatoes & mashed potatoes | picker + masher, swap halfway, to June Christy | kept |
+Escalation: boss HP 7/8/7/9/10/11/12 with tier intensity 1-7; David is the deliberate puzzle boss (3 phases instead of more HP). No two similar minis back to back (checked against the step order above).
+
+## Audio engineering (Jim t145u/t146u: on point; never two songs at once)
+- [x] mix bus: music -> filter -> dialogue duck -> key-SFX duck -> shelf -> compressor -> limiter -> master; separate SFX, voice-blip (inside SFX) and ambience groups, each with its own volume
+- [x] loudness: every bed and song measured with an EBU R128 pass (tools/loudness.py), per-track trims to -16 LUFS / -1 dBTP (Jim's songs: Purple Pills x0.45, Over My Head x0.385, Hypotheticals x0.56, Simple Life x2.4)
+- [x] ducking under dialogue (voice blips) and under key SFX (artifact, secret, boss hit, boss down, clear, pv)
+- [x] smooth crossfades: beds 1.2-1.8 s, real songs fade in 0.8 s / out 1.2-2.5 s, pause dims music instead of cutting it
+- [x] no clipping or pops: limiter on the master; every source starts on a ramp (4 ms SFX attack, 30 ms one-shots, song/bed gain ramps), never a hard step
+- [x] iOS Safari: audio unlocks on the first tap; resumes on any later tap/key if iOS suspended it; suspends on visibilitychange and resumes on return
+- [x] variation on repeated SFX: +/-3.5% pitch (voices +/-2%, music notes exact), small random stereo pan, 35 ms de-dupe, rapid repeats play softer
+- [x] quick volume/mute: MUSIC / SOUND / AMBIENCE / VOICES sliders and ALL SOUND mute in Settings (title + pause), M key toggles mute, all saved per phone
+- [x] single-owner music channel: every music start takes a ticket; a newer request cancels an older one still loading; a real song and its fallback theme share the channel; no bed can start under a live song; the menu theme fades when the game starts; co-op phones pick the track from the same step on both sides
+- [ ] automated WebKit walk (tests/music-exclusive.mjs): menu -> every chapter step (levels, hubs, minis, bosses, cutscenes) -> credits -> title, plus 10 rapid switch rounds and pause/resume; asserts at most one music source at every step (ch2 run ALL PASS; full run pending)
+- [x] fixed: Purple Pills kept playing under a ch2 bed (the fallback-cue exemption let a bed start under a live song)
+
 ## Final polish pass (Jim t133u: this release is FINAL; before verification)
 - [x] full dialogue read-through: voice consistency (James dry/deadpan, Sarah quick/teasing), no placeholders, TODOs or dead ends (all 84 scenes read; fixed: ending cap-hook continuity, dog-pick question names Fredrick+Levi now that Pickles exists, NOLA postcard line; no TODO/placeholder strings in public/js)
 - [x] art-consistency sweep: unified palette, lighting, UI and typography across all chapters (13-level sweep grid; fixed: blocky 'cliffs' read as a grey city in quarry/climb/desert/coast, now natural crags with ledges and strata; coast far layer is sea-haze mountains; burning skylines get warm lit windows only; shots in docs/qa/art-*.png)
