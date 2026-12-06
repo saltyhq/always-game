@@ -22,6 +22,7 @@ import { spartPlus } from './spart_plus.js';
 import { makeSplitPaths } from './splitpaths.js';
 import { makeOnlyUp } from './climb.js';
 import { makeKayak } from './kayak.js';
+import { makePassport } from './passport.js';
 import { LEVEL_KEEPS } from './keepsakes.js';
 import { SP_ING, SP_DISHES, SP_SECTIONS, SP_SHIFT_DEFS, SP_STORY_DEF, PAN_TOPS, dishNeeds } from './spart_menu.js';
 
@@ -2016,6 +2017,7 @@ class Jewel extends Duo {
   }
 }
 
+// RETIRED (minis push): replaced by Passport2 in passport.js
 class Passport extends Duo {
   init() {
     this.stamped = [false, false]; this.mark = 0; this.win = 0; this.wave = 0; this.miss = 0; this.line = ''; this.lineT = 0; this.stampY = -20;
@@ -2244,6 +2246,7 @@ const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo), Violin = mak
 const SplitPaths = makeSplitPaths({ Duo, LEVEL_KEEPS });
 const OnlyUp = makeOnlyUp(Duo, { box, INK, CREAM, GOLD });
 const Kayak2D = makeKayak(Duo, { box, disc, INK, CREAM, GOLD });
+const Passport2 = makePassport(Duo, { box, disc, INK, CREAM, GOLD });
 const SPLIT_HOW = ['The screen splits in two. James\'s road on one half, Sarah\'s on the other. Each phone walks its OWN half.', 'TAP to hop (potholes, puddles, cones). HOLD to hurry. Grab the little things that remind you of each other.', 'When a ring appears, TAP as it closes: his packages, her plates, a selfie with her sister.', 'Some nights the roads cross. Nobody has to do anything but get there.'];
 export const DEFS = {
   split1: { cls: SplitPaths, seg: 1, title: 'TWO ROADS', noTitle: true, noTogether: true, sub: 'Chapter 8 - his route, her shift, one split screen', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
@@ -2251,7 +2254,7 @@ export const DEFS = {
   split3: { cls: SplitPaths, seg: 3, title: 'THE WAY BACK', noTitle: true, noTogether: true, sub: 'Two roads, bending the same way', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW.slice(0, 3).concat(['Somewhere ahead, a storm is building over both roads.']) },
   split4: { cls: SplitPaths, seg: 4, title: 'ONE ROAD', noTitle: true, sub: 'After the storm - out of room between you', bg: null, music: 'split', maxT: 0, how: ['The storm is gone. Two halves of the screen, one last stretch.', 'Each phone walks its own half. HOLD to hurry.', 'When the halves meet: tap together.'] },
   jewel: { cls: Jewel, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - pick a charm together', bg: 'nola', music: 'ch2', maxT: 40, how: ['Miss Evie will make a custom ring while you wait.', 'Each phone taps a charm: the cat, the star, the moon, or the lucky nine.', 'When you both pick the SAME one and confirm, she sets it. It only counts if you both like it.'] },
-  passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
+  passport: { cls: Passport2, title: 'TWO PASSPORTS', sub: 'The Rainbow Bridge booth - Officer Wren, seven stamps, one rubber duck', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport. A stamp drops on both at once.', 'Tap when it hits the GOLD box. Same split second = IN SYNC.', 'Watch Wren: she fakes you out. And do NOT stamp Gerald.'] },
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },
   zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Hold the left or right side of the screen to keep your balance.', 'When you are both steady, TAP TOGETHER to grab hands: you fly faster and keep each other level.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
   spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'spart', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
