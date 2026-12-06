@@ -14,7 +14,7 @@ export const TRACKS = {
   ch8: 'virtutes-instrumenti',
   ch9: 'long-stroll',
   nola: 'darxieland', nola_club: 'backbay-lounge', nola_stadium: 'night-on-the-docks',
-  nola_violin: 'violin-nostalgic-rap', // Jim t149u: Chrome plays the menu song; it plays ONLY on the menus and at the Dome nola_circus: 'circus-of-freaks', raven: 'raven-song',
+  nola_violin: 'violin-nostalgic-rap', nola_circus: 'circus-of-freaks', raven: 'raven-song', // Jim t149u: Chrome plays the menu song; it plays ONLY on the menus and at the Dome
   vermont: 'folk-round', woods: 'thatched-villagers',
   sunset: 'wholesome',
   deli: 'late-night-radio', muzak: 'local-forecast',
