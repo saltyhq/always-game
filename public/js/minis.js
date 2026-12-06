@@ -21,6 +21,7 @@ import { Cinema } from './cinema.js';
 import { spartPlus } from './spart_plus.js';
 import { makeSplitPaths } from './splitpaths.js';
 import { makeOnlyUp } from './climb.js';
+import { makeKayak } from './kayak.js';
 import { LEVEL_KEEPS } from './keepsakes.js';
 import { SP_ING, SP_DISHES, SP_SECTIONS, SP_SHIFT_DEFS, SP_STORY_DEF, PAN_TOPS, dishNeeds } from './spart_menu.js';
 
@@ -2242,6 +2243,7 @@ class Zipline extends Duo {
 const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo), Violin = makeViolin(Duo);
 const SplitPaths = makeSplitPaths({ Duo, LEVEL_KEEPS });
 const OnlyUp = makeOnlyUp(Duo, { box, INK, CREAM, GOLD });
+const Kayak2D = makeKayak(Duo, { box, disc, INK, CREAM, GOLD });
 const SPLIT_HOW = ['The screen splits in two. James\'s road on one half, Sarah\'s on the other. Each phone walks its OWN half.', 'TAP to hop (potholes, puddles, cones). HOLD to hurry. Grab the little things that remind you of each other.', 'When a ring appears, TAP as it closes: his packages, her plates, a selfie with her sister.', 'Some nights the roads cross. Nobody has to do anything but get there.'];
 export const DEFS = {
   split1: { cls: SplitPaths, seg: 1, title: 'TWO ROADS', noTitle: true, noTogether: true, sub: 'Chapter 8 - his route, her shift, one split screen', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
@@ -2254,7 +2256,7 @@ export const DEFS = {
   zipline: { cls: Zipline, title: 'THE ZIP LINE WE NEVER TOOK', noTitle: true, sub: 'A fourth-wall gift, over the falls', bg: 'falls', music: 'falls', maxT: 35, how: ['The ticket booth said BACK TOMORROW. They were leaving tonight. So the game opened it anyway.', 'Both of you ride side by side. Hold the left or right side of the screen to keep your balance.', 'When you are both steady, TAP TOGETHER to grab hands: you fly faster and keep each other level.', 'Collect mist sparkles. Sarah has been waiting for this one.'] },
   spartaints: { cls: Spartaints, title: 'SPARTAINTS', noTitle: true, sub: 'Pizza, grinders & bar food - Waterbury\'s finest (parody)', bg: null, music: 'spart', maxT: 0, how: ['Gus is short-staffed and the tickets are already printing. One kitchen, two halves, one pass counter.', 'PREP (left): tap a crate to grab it, tap a board to CHOP veg or ROLL dough. Top the rolled pizza on the board, then pass it across the counter.', 'LINE (right): bake pizzas, cook parm fillings, fry wings, pour drafts (stop in the gold), plate, and serve at UP. Pans burn, then catch fire: grab the extinguisher.'] },
   hammock: { noTogether: true, cls: Hammock, title: 'THE ORANGE HAMMOCK', sub: 'The summit - Vermont, golden hour', bg: null, music: 'sunset', maxT: 150, how: ['Two trees. One orange hammock. One end each.', 'Tap once to tie your end, then both hold to settle in.', 'Then just watch the sun go down. Tap in turns to swing if you like. Nothing to win, nothing to lose.'] },
-  kayak: { maxT: 80, cls: Kayak, title: 'DOWN THE PRESERVE', sub: 'Summer - a long, winding river with Austin & Alex', bg: null, music: 'river', how: ['One tandem kayak, two paddles. Austin and Alex are racing alongside.', 'Each phone paddles ITS OWN side: tap to stroke. One side alone turns the boat.', 'Tap together to go straight and fast. Steer around rocks, logs and (please) the turtles.'] },
+  kayak: { maxT: 80, cls: Kayak2D, title: 'DOWN THE PRESERVE', sub: 'Summer - racing Austin & Alex to the walking bridge', bg: null, music: 'river', how: ['One red tandem kayak, side by side with Austin and Alex. First to the walking bridge wins.', 'Each phone paddles ITS OWN side: tap to stroke. Strokes TOGETHER are a surge.', 'A surge right before a log or rock hops the boat over it. Paddle only one side and you wobble.', 'Rapids rock the boat. And please hop Gary the turtle.'] },
   bridgejump: { maxT: 75, cls: BridgeJump, title: 'THE BRIDGE JUMP', sub: 'The walking bridge - undies only, dignity optional', bg: 'preserve', music: 'river', how: ['All four of you, up on the walking bridge, in your underwear. (It\'s tradition now.)', 'On your turn: tap at the TOP of the bounce to jump high.', 'Tap again right before you hit the water to TUCK for a cannonball. Biggest team splash wins.'] },
   fishing: { maxT: 65, cls: Fishing, title: 'GONE FISHING', sub: 'The old dock - late afternoon', bg: 'preserve', music: 'sunset', how: ['The slow part of a perfect day.', 'Tap to cast. When the bobber dips (!), tap to hook it.', 'Hold to reel. If the line turns red, ease off. Catch a few together before the sun gets low.'] },
   tug: { cls: Tug, title: 'THE LAST CHIP', sub: 'Puerta Vallarta - tap tug-of-war', bg: null, how: ['One chip left in the basket. Neither of you is letting go.', 'TAP your screen as fast as you can to pull it to your side. 16 seconds.', 'Once per round: HOLD your thumb down, then LET GO for a fake pull. They flinch and miss.', 'Dead even at the buzzer? You split it.'] },
