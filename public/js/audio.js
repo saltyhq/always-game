@@ -43,7 +43,7 @@ export const REAL_SONGS = {
   // Jim's karaoke (instrumental) version, 4:06: the van-radio beat plays ~60-90 s of it, the whole song only if they stay on the sing-along line
   // Jim's instrumental of D12's Purple Pills (5:07): ch2 level bed for 2-1 and 2-2, looped between its silences; picks up where it left off
   purple: { file: 'purple-pills', title: 'Purple Pills (Instrumental)', artist: 'D12', fallback: 'ch2', loop: true, loopFrom: 1.75, loopTo: 303.3, resume: true },
-  hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 75 },
+  hypo: { file: 'hypotheticals', title: 'Hypotheticals', artist: 'Lake Street Dive', fallback: 'road', keep: false, beat: 59 }, // Jim's new file (Dec 5) starts 16 s earlier than the old one: same musical fade point
 };
 
 // Keep SONGS export so asset-count and any cue maps still work.
