@@ -6,7 +6,7 @@ const p = await ctx.newPage(); const errs = []; let fail = 0; const ok = (c, m) 
 p.on('pageerror', e => errs.push(e.message));
 await p.goto(url); await p.waitForTimeout(800);
 const make = (id) => p.evaluate((id) => { app.mode = 'solo'; app.chars = ['james', 'sarah']; app.miniDoneCalls = []; app.miniDone = (n, r) => app.miniDoneCalls.push([n, r]); app.scene = app.MiniGames.make(id, app); }, id);
-await make('tug'); await p.waitForTimeout(400); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
+await make('tug'); await p.waitForTimeout(800); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
 await p.keyboard.down('Space'); await p.waitForTimeout(650); await p.keyboard.up('Space'); await p.waitForTimeout(120);
 let st = await p.evaluate(() => ({ f: app.scene.fakes, fl: app.scene.flinch }));
 ok(st.f[0] === 0 && st.fl[1] > 0, 'hold+release = fake pull, partner flinches ' + JSON.stringify(st));
@@ -21,12 +21,12 @@ st = await p.evaluate(() => app.scene.res);
 ok(st.title === 'Shared bite.' && /High five/.test(st.text), 'even buzzer = shared bite, together beat landed: ' + st.title);
 await p.waitForTimeout(500); await p.screenshot({ path: 'docs/qa/mini-tug-sharedbite.png' });
 // never a fail: no taps -> moves on after 5 s
-await make('dogs'); await p.waitForTimeout(400); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
+await make('dogs'); await p.waitForTimeout(800); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
 await p.evaluate(() => app.scene.finish({ title: 'x', text: 'y' }));
 ok(await p.evaluate(() => app.scene.phase) === 'together', 'finish -> together beat');
 await p.waitForFunction(() => app.scene.phase === 'done', null, { timeout: 7000 });
 ok(await p.evaluate(() => app.scene.res.text === 'y'), 'no taps: moves on after 5 s, no penalty');
-await make('hammock'); await p.waitForTimeout(400); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
+await make('hammock'); await p.waitForTimeout(800); await p.keyboard.press('Space'); await p.waitForFunction(() => app.scene.phase === 'play', null, { timeout: 8000 });
 await p.evaluate(() => app.scene.finish({ title: 'x', text: 'y' }));
 ok(await p.evaluate(() => app.scene.phase) === 'done', 'quiet minis (hammock) skip the beat');
 ok(!errs.length, 'no page errors ' + errs.join(' | '));
