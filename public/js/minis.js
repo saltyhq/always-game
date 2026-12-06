@@ -19,6 +19,8 @@ import { makeViolin } from './violin.js';
 import { rollBark } from './barks.js';
 import { Cinema } from './cinema.js';
 import { spartPlus } from './spart_plus.js';
+import { makeSplitPaths } from './splitpaths.js';
+import { LEVEL_KEEPS } from './keepsakes.js';
 import { SP_ING, SP_DISHES, SP_SECTIONS, SP_SHIFT_DEFS, SP_STORY_DEF, PAN_TOPS, dishNeeds } from './spart_menu.js';
 
 const INK = '#1a1220', CREAM = '#fff6e0', GOLD = '#ffd75e';
@@ -2237,7 +2239,12 @@ class Zipline extends Duo {
 
 
 const Streetcar = makeStreetcar(Duo), Sandwich = makeSandwich(Duo), Violin = makeViolin(Duo);
+const SplitPaths = makeSplitPaths({ Duo, LEVEL_KEEPS });
+const SPLIT_HOW = ['The screen splits in two. James\'s road on one half, Sarah\'s on the other. Each phone walks its OWN half.', 'TAP to hop (potholes, puddles, cones). HOLD to hurry. Grab the little things that remind you of each other.', 'When a ring appears, TAP as it closes: his packages, her plates, a selfie with her sister.', 'Some nights the roads cross. Nobody has to do anything but get there.'];
 export const DEFS = {
+  split1: { cls: SplitPaths, seg: 1, title: 'TWO ROADS', noTitle: true, noTogether: true, sub: 'Chapter 8 - his route, her shift, one split screen', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
+  split2: { cls: SplitPaths, seg: 2, title: 'LONG DISTANCE', noTitle: true, noTogether: true, sub: 'Rain on his windshield, sun on her steps', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW },
+  split3: { cls: SplitPaths, seg: 3, title: 'THE WAY BACK', noTitle: true, sub: 'Two roads, bending the same way', bg: null, music: 'split', maxT: 0, how: SPLIT_HOW.slice(0, 3).concat(['At the end, when the halves meet: tap together.']) },
   jewel: { cls: Jewel, title: 'THE FRENCH MARKET RING', sub: 'A stall at the edge of the market - pick a charm together', bg: 'nola', music: 'ch2', maxT: 40, how: ['Miss Evie will make a custom ring while you wait.', 'Each phone taps a charm: the cat, the star, the moon, or the lucky nine.', 'When you both pick the SAME one and confirm, she sets it. It only counts if you both like it.'] },
   passport: { cls: Passport, title: 'TWO PASSPORTS', sub: 'The border - a very large amount of water, on purpose', bg: 'station', music: 'falls', maxT: 45, how: ['Each phone is one passport.', 'A stamp comes down. Tap when it hits the gold box.', 'Both of you have to get stamped. Officer Wren is surprisingly funny about it.'] },
   hottub: { cls: HotTub, title: 'THE DECK AT NIGHT', sub: 'Little Falls Lodge, unit 3 - late, steamy, PG', bg: 'fallsnight', music: 'falls', maxT: 22, how: ['The guest suite deck, late. Steam lifting off the water. Summer stars.', 'Tap to splash. Hold the screen to lean back and look up.', 'No score to chase. Just a few quiet minutes, together.'] },

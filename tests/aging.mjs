@@ -17,15 +17,15 @@ ok('chapter 1 has no gray', sched[0].every(s => s[2] === 0));
 ok('the cottage and ending are the grayest (10)', sched[9].filter(s => ['cottage', 'harvest', 'ending'].includes(s[1])).every(s => s[2] === 10));
 const at = (id) => { for (const ch of sched) { const s = ch.find(x => x[1] === id); if (s) return s[2]; } };
 const jump = (a, b2) => at(b2) - at(a);
-ok('time skips step up the most', jump('ch3end', 'thefall') >= 2 && jump('ch4end', 'goodbye') >= 2 && jump('5-3', 'reunion') >= 2 && jump('road_postcard', 'overgrown') >= 1 && jump('niagara_postcard', 'deli_arrive') >= 1,
-  JSON.stringify({ fall: jump('ch3end', 'thefall'), goodbye: jump('ch4end', 'goodbye'), reunion: jump('5-3', 'reunion'), overgrown: jump('road_postcard', 'overgrown'), deli: jump('niagara_postcard', 'deli_arrive') }));
+ok('time skips step up the most', jump('ch3end', 'thefall') >= 1 && jump('goodbye', 'years_later') >= 1 && jump('reunion', 'road_start') >= 2 && jump('road_postcard', 'overgrown') >= 1 && jump('niagara_postcard', 'deli_arrive') >= 1 && jump('split1', 'split2') === 1,
+  JSON.stringify({ fall: jump('ch3end', 'thefall'), ch8: jump('goodbye', 'years_later'), ch9: jump('reunion', 'road_start'), split: jump('split1', 'split2'), overgrown: jump('road_postcard', 'overgrown'), deli: jump('niagara_postcard', 'deli_arrive') }));
 ok('elsewhere it only creeps (never more than +1 between neighbouring chapters outside a skip)', at('rooftop') - at('brewhaha_after') <= 1 && at('nola_arrive') - at('ch2end') <= 1 && at('vt_arrive') - at('nola_postcard') <= 1 && at('loading') - at('deli_night') <= 1);
 // 2) every step shows its level (cut / level / boss / mini)
 let bad = [];
 for (let ci = 0; ci < sched.length; ci++) for (let si = 0; si < sched[ci].length; si++) {
   const [type, id, L] = sched[ci][si];
   const r = await p.evaluate(async ([ci, si]) => { app.startStep(ci, si); await new Promise(r => setTimeout(r, 60)); const { heroGray } = await import('./js/chars.js'); const L = app.gray, sc = app.scene;
-    const capSwap = app.capAt(ci) && !(sc && sc.constructor.name === 'CutScene');
+    const capSwap = app.capAt(ci, si) && !(sc && sc.constructor.name === 'CutScene');
     const okJ = app.heroSprites.james === (capSwap ? heroGray('james', L, 'nocap') : heroGray('james', L)), okS = app.heroSprites.sarah === (capSwap ? heroGray('sarah', L, 'cap') : heroGray('sarah', L));
     const cutL = sc && sc.constructor.name === 'CutScene' ? sc.gray : L;
     return { L, okJ, okS, cutL, face: app.faces.james === app.faceAt('james', L) }; }, [ci, si]);

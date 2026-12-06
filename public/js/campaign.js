@@ -17,9 +17,9 @@ export const CHAPTERS = [
   { id: 6, gray: 2, act: 0, title: 'Night Watch', age: 'Age 32', music: 'nightwatch', color: '#7ab0ff',
     steps: [['mini', 'loading'], ['cut', 'robbery'], ['mini', 'rooftops'], ['level', '3-1'], ['level', '3-2'], ['level', '3-3'], ['boss', 'kingpin'], ['cut', 'ch3end']] },
   { id: 7, gray: 3, act: 1, title: 'The Fall', age: 'Age 35', music: 'fall', color: '#c09070',
-    steps: [['cut', 'thefall'], ['mini', 'hold'], ['level', '4-1'], ['level', '4-2'], ['cut', 'rockbottom'], ['mini', 'kitchen'], ['level', '4-3'], ['boss', 'weight'], ['cut', 'ch4end']] },
-  { id: 8, gray: 3, act: 1, capSwap: true, title: 'Separate Ways', age: 'Ages 35-37 (today)', music: 'ch5', color: '#90a8c8', // back home with their parents (James at his dad's, Sarah at her mom's); ends today, at Spartaints
-    steps: [['cut', 'goodbye'], ['level', '5-1'], ['cut', 'phonecall'], ['mini', 'duet'], ['level', '5-2'], ['boss', 'storm'], ['level', '5-3'], ['cut', 'reunion'], ['cut', 'years_later'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out']] },
+    steps: [['cut', 'thefall'], ['mini', 'hold'], ['level', '4-1'], ['level', '4-2'], ['cut', 'rockbottom'], ['mini', 'kitchen'], ['level', '4-3'], ['boss', 'weight'], ['cut', 'ch4end'], ['cut', 'goodbye']] }, // the end of summer: two trains, back to their parents' houses
+  { id: 8, gray: 3, act: 1, capSwap: true, title: 'Separate Ways', age: 'Ages 37-39', music: 'ch5', color: '#90a8c8', // Jim t161u-t166u: their real present day. A couple years back at their parents' houses; Sarah works at Spartaints (still does), James drives a delivery route. Opens on Spartaints, then the split screen: two roads that intertwine, their nights together implied, and the halves merge as he pulls up in a van of their own
+    steps: [['cut', 'years_later'], ['cut', 'spartaints_in'], ['mini', 'spartaints'], ['cut', 'spartaints_out'], ['mini', 'split1'], ['cut', 'phonecall'], ['mini', 'split2'], ['mini', 'split3'], ['cut', 'reunion']] },
   { id: 9, gray: 7, act: 2, future: true, title: 'Life on the Road', age: 'Someday (50)', music: 'road', color: '#ffc06a', old: true,
     steps: [['cut', 'road_start'], ['level', 'RD-1'], ['cut', 'road_diner'], ['mini', 'roadtrip'], ['cut', 'road_montage'], ['level', 'RD-3'], ['level', 'RD-2'], ['cut', 'road_postcard']] },
   { id: 10, gray: 9, act: 2, future: true, title: 'Overgrown', age: 'Someday (58)', music: 'overgrown', color: '#8ad070', old: true,
@@ -32,13 +32,14 @@ export const CHAPTERS = [
 export const GRAY_BEATS = [
   // [chapter index, step id, level from this step on, why]
   [4, 'deli_arrive', 2, '"A couple of years later: moving day." (Brooklyn Deli)'],
-  [7, 'years_later', 4, '"A COUPLE YEARS LATER": the years at their parents\' houses, then Spartaints, today'],
+  [7, 'years_later', 4, '"A COUPLE YEARS LATER": the years at their parents\' houses (ch8 opens here, Spartaints)'],
+  [7, 'split2', 5, 'Ch8 split screen, Long Distance: a little more gray on both roads (Jim t161u: it ages them just a little)'],
   [9, 'cottage', 10, 'The cottage: thirty years after the first night'],
 ];
 export const TIME_SKIPS = [ // chapter openers that jump years (their chapter base level steps up)
   ['rooftop', 'Ch2 Cloud Nine', '"A year later."', 0], ['nola_arrive', 'Ch3 The Big Easy', '"A year of Thursdays later."', 1],
   ['deli_arrive', 'Ch5 Brooklyn Deli', '"A couple of years later: moving day."', 2], ['thefall', 'Ch7 The Fall', '"Three years later."', 3],
-  ['years_later', 'Ch8 a couple years later (today)', '"A COUPLE YEARS LATER" / Spartaints: "TODAY"', 4], ['road_start', 'Ch9 Life on the Road', '"SOMEDAY..." (Act III, the future)', 7],
+  ['years_later', 'Ch8 Separate Ways', '"A COUPLE YEARS LATER" (their present day)', 4], ['road_start', 'Ch9 Life on the Road', '"SOMEDAY..." (Act III, the future)', 7],
   ['overgrown', 'Ch10 Overgrown', '"Years on the road."', 9], ['cottage', 'Ch10 the cottage', '"Thirty years."', 10],
 ];
 export function grayAt(ci, si = 0) {

@@ -129,7 +129,7 @@ const app = window.app = {
   },
   grayAt(ci, si) { return grayAt(ci, si); },
   // ch8: Sarah wears his cap from the goodbye until the reunion hands it back (years_later and Spartaints: his again)
-  capAt(ci, si) { const C = CHAPTERS[ci]; if (!C || !C.capSwap) return false; const back = C.steps.findIndex(s => s[1] === 'reunion'); return si == null || back < 0 || si < back; },
+  capAt(ci, si) { const C = CHAPTERS[ci]; if (C && !C.capSwap && si != null) { const g = C.steps.findIndex(s => s[1] === 'goodbye'); if (g >= 0 && si > g) return true; } if (!C || !C.capSwap) return false; const back = C.steps.findIndex(s => s[1] === 'reunion'); return si == null || back < 0 || si < back; },
   // GRAY HAIR: point heroSprites.james / .sarah (and the cap-swap variants) at the sets for gray level L. Everything that draws
   // the heroes (levels, minis, cutscenes, HUD faces, toasts) reads these, so the whole game shows the moment's gray.
   // In Separate Ways Sarah wears James's cap (noCap: cutscenes handle the swap themselves).

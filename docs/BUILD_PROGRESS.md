@@ -299,3 +299,23 @@ James and Sarah gray a little at a time, most at the years-later jumps. Level 0-
 - Tests: tests/spartaints-menu.mjs (menu fidelity + reachability), tests/spartaints.mjs (all 15 shifts, cards, practice,
   asserts), tests/online-spartaints.mjs, tests/spartaints-two-phone.mjs (956 host + 852 guest: independent cards,
   practice, replayed tickets/waves/restocks/score, both-phones hold-to-skip, ~65 fps): ALL PASS.
+
+## Chapter 8 "Separate Ways": their real present day, the split screen (Dec 5, ~9:10 PM ET; Jim t161u-t166u)
+- Order: ch7 now ends with `goodbye` (two trains home to their parents; HUB-8 station platform follows; Sarah wears his cap from
+  there). Ch8: years_later ("CHAPTER VIII" / "A COUPLE YEARS LATER") -> spartaints_in (Sarah's workplace, she still works there;
+  no "TODAY" label) -> Spartaints -> spartaints_out -> split1 "Two Roads" -> phonecall (late-night texts, "mom's at bingo
+  thursday", implied) -> split2 "Long Distance" -> split3 "The Way Back" -> reunion (he pulls up in the teal 1979 camper,
+  cap + Luna's whisker returned) -> ch9 road_start rewritten (she gives Gus notice, he turns in his scanner, they drive off together; still "SOMEDAY...", the future).
+- public/js/splitpaths.js (Duo-based, host-authoritative, each phone plays its own half; solo: practice partner on the other road):
+  weaving divider, lanes that cross over/under (sweep swap), mirror moments (ghost of the other when progress lines up, gold
+  divider), echoes of each other in each lane (her yellow, laugh, Spartaints boxes / his teal, packages, Orioles ticket, his
+  van passing her street, the cap), James drives a plain white box van (no branding) with a package-toss beat; Sarah's beats
+  are Spartaints plates and a selfie with her sister (new `sister` NPC) at the white condos; two crossing nights (porch light,
+  door, fade to black, morning after) and the merge into one screen with a van of their own.
+- Removed from the story flow (still in code): levels 5-1/5-2/5-3, the Long Distance Duet mini and the storm boss (co-op
+  mechanics; Jim: barely any interaction). Their artifacts (a13-a15), the six 5-x keepsakes (rewritten as ch8 echoes) and
+  secrets s08/s09 (hidden high echoes) now come from the split stretches; hold-to-skip still awards them.
+- Music: "Dreamer" (Kevin MacLeod, CC BY 4.0) is ch8's own bed (years_later, split, phonecall), used nowhere else; gain 1.35.
+- Gray: +1 step at split2 (4 -> 5), ch9 stays 7.
+- Test: tests/ch8-split.mjs (order, all 3 stretches at 852x393 + 956x440, crossings, swaps, merge, artifacts, no errors): ALL PASS.
+  Screenshots: docs/qa/ch8-split/.

@@ -23,6 +23,7 @@ If a file is missing, each moment falls back to the game's own score (Over My He
 All of the following by **Kevin MacLeod** (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
 
 - "Two Together" — https://incompetech.com
+- "Dreamer" — https://incompetech.com (ch8 split screen, Jim t161u)
 - "Almost New" — https://incompetech.com
 - "Easy Lemon" — https://incompetech.com
 - "DarxieLand" — https://incompetech.com

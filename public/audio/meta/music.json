@@ -338,5 +338,15 @@
     "file": "music/bushwick-tarantella.m4a",
     "duration": 203.64,
     "bytes": 2480086
+  },
+  {
+    "slug": "dreamer",
+    "title": "Dreamer",
+    "author": "Kevin MacLeod",
+    "source": "https://incompetech.com",
+    "license": "CC BY 4.0",
+    "file": "music/dreamer.m4a",
+    "duration": 204.1,
+    "bytes": 2493595
   }
 ]
